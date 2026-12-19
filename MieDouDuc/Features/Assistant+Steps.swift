@@ -60,7 +60,7 @@ extension Assistant {
                  "你今天走了 \(number(card.today)) 步。" + (more ? "比平時多，好棒！" : less ? "比平時少一點，有空出去走走。" : card.average > 0 ? "跟平時差不多。" : ""),
                  en: "Today: \(number(card.today)) steps." + (more ? " More than usual, well done!" : less ? " A bit less than usual." : ""))
         }
-        steps = card
+        self.steps = card          // the card on screen; the local `steps` above is the raw Health list
     }
 }
 
