@@ -1,0 +1,199 @@
+// Directions, and finding places
+// ---------- getting around (Google Maps) ----------
+
+var RIDE = /uber|的士|叫車|叫架車|打車/i;
+var URGENT = /^(?:我)?(?:好|覺得)?(?:暈|頭暈|好暈)(?:呀|啊|喇|啦|咗)?$|喘(?:唔|不)(?:到|過)|喘不上|跌倒|摔倒|摔了|跌(?:咗|了)?落(?:地|樓|床)|(?:叫|嗌)(?:唔|不)醒|(?:冇|沒有?|無)反應|昏迷|半邊身|嘴歪|口歪|(?:煤氣|瓦斯|gas).{0,2}(?:漏|味)|(?:食|吃)(?:多|錯)(?:咗|了).{0,4}藥|[鯁哽噎](?:親|住|到|咗)|救(?:救)?我|can ?not breath|can'?t get up|collapsed|not (?:waking|wake) up|out of breath|(?:我|佢|媽|爸|公|婆|人).{0,4}(?:跌倒|跌低|跌咗|跌傷|摔倒|摔了|滑倒|仆咗)|^(?:跌倒|跌低|摔倒|仆低)|跌咗?(?:一)?跤|撞親頭|頭(?:好|很|有啲)暈|好暈|(?:入|抖|唞|透)唔到氣|喘不過氣|不能呼吸|有賊|有小偷|爆竊|入屋(?:打劫|偷嘢)|搶劫|打劫|失火|起火|冒煙|噎(?:住|到)|鯁(?:住|親)喉|瓦斯味|\bburglar|break(?:ing)? in(?:to)? my|being robbed|[心胸]口.{0,4}(?:痛|翳|頂住)|胸.{0,2}痛|心臟病|(?:唞|透|抖|呼吸|吸).{0,2}(?:唔到|不到|困難)|唔夠氣|起唔到身|起不來|暈低|暈倒|中風|流好多血|流血不止|血流不止|食錯藥|食多咗藥|吃錯藥|火燭|着火|著火|跌親|仆親|頭暈|天旋地轉|漏煤氣|煤氣味|聞到煤氣|chest (?:pain|hurts?|is tight|feels? tight|pressure)|(?:can'?t|cannot|trouble|hard to|difficulty) breath|faint(?:ed|ing)|passed out|bleeding (?:a lot|badly)|(?:wrong|too many|too much) (?:pills?|medicines?|meds)|smell(?:s like)? gas|(?:not|stopped|isn'?t) breathing|unconscious|won'?t wake up|choking|(?:took|had|swallowed) (?:too many|the wrong|too much|extra)|(?:阿?媽|阿?爸|老公|老婆|個仔|個女|佢|我)(?:暈|昏)(?:咗|倒|低|了)|燒(?:着|著)咗|(?:有|好多)煙火|there(?:'s| is) (?:a )?(?:fire|smoke)|smoke (?:in|coming)|(?:call|need|get) (?:me )?(?:an? |the )?(?:ambulance|police|fire department)|白車|救護車|報警|救火|dizzy|i fell|stroke|heart attack|call 911|九一一|911/i;
+var NOT_URGENT = /記低|寫低|記下|提我|提醒|預防|youtube|影片|買|紀念/i;
+var SCAM = /(?:中咗|中了|贏咗|中).{0,3}(?:獎|彩票|大獎|lottery|prize).{0,14}(?:手續費|行政費|稅|俾錢|畀錢|交錢|過錢|匯款|gift ?card|禮物卡)|(?:銀行|bank|apple|amazon|微軟|microsoft).{0,10}(?:問|要|叫我講|叫我俾).{0,6}(?:密碼|password|pin|驗證碼|code)|(?:問|要|攞)我?(?:個|嘅)?驗證碼|(?:短訊|短信|訊息|text|message|whatsapp|微信|email|電郵).{0,24}(?:撳|㩒|click|按|點).{0,6}(?:link|連結|網址|條)|包裹.{0,12}(?:問題|撳|link|連結|俾錢|付錢|運費)|(?:問|要|叫)我?(?:攞|要|俾|畀|講).{0,4}(?:密碼|驗證碼|password)|(?:有人|佢|對方|打(?:電話|嚟|來)|話我|說我|叫我|要我).{0,12}(?:匯款|轉帳|轉賬|轉錢|信用卡號|銀行(?:戶口|帳號|卡號)|社保號|(?:apple|蘋果|steam|google ?play) ?card|蘋果卡|禮物卡|欠(?:咗|了)?稅|欠(?:咗|了)?錢)|(?:帳戶|戶口|賬戶|銀行卡)(?:被|俾人)?凍結|(?:公安|領事館|移民局|警察|稅局|irs).{0,8}(?:打(?:電話|來|嚟)|要錢|叫我|要我)|(?:孫|仔|女)(?:撞車|出事|被捉|坐監).{0,8}(?:錢)|(?:grandson|granddaughter|son|daughter|relative).{0,20}needs? (?:bail )?money|(?:叫|要|話|問|講).{0,8}(?:撳|㩒|點擊|click|入|輸入|俾|講|畀)(?:個)? ?(?:link|連結|password|密碼|驗證碼)|(?:罰款|fine|bail|保釋|tax|稅).{0,14}(?:gift ?cards?|禮品卡)|bail money|in jail.{0,12}money|(?:有人|對方|打(?:電話|嚟|來)(?:話|叫|要|說)|話我|叫我|要我|呃).*(?:過錢|過數|轉賬|轉錢|匯錢|gift ?card|禮品卡|密碼|驗證碼|社安號|social security|俾錢|保釋)/i;
+var LOST = /[蕩盪]失(?:咗|左)?路|唔認得路|迷路|唔識路|唔知(?:道)?(?:自己|我)?喺邊|唔知(?:道)?(?:自己|我)?而家喺邊|^(?:i'?m |i am |im )?lost$/i;
+var MODES = { transit: ['搭 bus 或者 subway ', 'by transit'], driving: ['揸車', 'by car'], walking: ['行路', 'on foot'], uber: ['Uber', 'by Uber'] };
+function findMode(s) {
+  if (RIDE.test(s)) return 'uber';
+  if (/揸車|駕車|開車|自己揸/.test(s)) return 'driving';
+  if (/行路|步行|走路|行去|行過去/.test(s)) return 'walking';
+  if (/搭|坐|巴士|地鐵|火車|公車|公交|小巴|港鐵/.test(s)) return 'transit';
+  return null;
+}
+// Opens Uber with the trip filled in. She still sees the price and presses the button there herself.
+function uberURL(dest, origin) {
+  return 'https://m.uber.com/ul/?action=setPickup&' + (origin ? 'pickup[formatted_address]=' + encodeURIComponent(origin) : 'pickup=my_location') +
+    '&dropoff[formatted_address]=' + encodeURIComponent(dest);
+}
+function mapsURL(dest, mode, origin) {
+  return 'https://www.google.com/maps/dir/?api=1' + (origin ? '&origin=' + encodeURIComponent(origin) : '') +
+    '&destination=' + encodeURIComponent(dest) + '&travelmode=' + mode + (mode === 'driving' && !origin ? '&dir_action=navigate' : '');
+}
+function tidyPlace(p) {
+  return p.replace(/^(?:去|到|返)/, '').replace(/(?:呀|啊|啦|喇|吖|呢|嘅|唔該|點樣去|點去|點行|點搭車?|要點樣?|應該|搭咩車|要搭咩車|搭咩巴士|坐咩車|邊度)+$/g, '')
+    .replace(/嘅?(?:巴士|公車|車)$/, '').replace(/(?:點樣|點|應該|要)$/, '').replace(/(?:搭|坐)(?:巴士|地鐵|火車|公車|車|小巴)(?:去)?$/, '').trim();
+}
+function go(dest, mode, origin, ctx) {
+  var place = dest, words = dest, who = null;
+  if (/^(?:屋企|我屋企|家|家裏|家裡|屋)$/.test(dest)) {
+    if (!ctx.home) return reply('我未知道你屋企喺邊。講個地方名,再問我一次。', 'Home address is not set. Add it in Family settings.', { pose: 'GoatLost' });
+    place = ctx.home; words = '屋企';
+  }
+  if (place === dest) {
+    who = personOf(dest, ctx);
+    var next = { then: 'go', mode: mode || null, origin: origin || null, maps: ctx.maps || null }, someone = who.home || familyGroup(who.name) >= 0 || /^阿.|醫生$|^dr\b/i.test(who.name);
+    if (who.all.length > 1) return askWho(who, next);
+    if (who.all.length) { place = who.all[0].address; dest = who.all[0].names[0]; words = spokenName(dest); }
+    else if (someone && ctx.contacts === 'ask') return reply('等等,我睇下 Contacts。', 'Asking to see Contacts, for the address.', { action: { type: 'contacts' }, pending: ctx.pending || null });
+    else if (who.home && nameOnly(who.name, ctx)) return reply(who.name + '喺電話簿冇地址。講或者打個地址俾我,我會記住。', 'Found ' + nameOnly(who.name, ctx)[0] + ' in Contacts, but the card has no address. Say or type it and he keeps it.', { pending: { kind: 'address', who: who.name, mode: mode || null }, buttons: [PICK] });
+    else if (who.home && (ctx.people || []).length) {
+      var near1 = closePeople(who.name, ctx, true);
+      next.alias = near1.length || /朋友|親戚|同事|人$|friend|someone|relative/i.test(who.name) ? null : who.name;
+      return near1.length ? offer('我搵唔到' + who.name + '。係咪呢個人呢?', 'Nobody called ' + who.name + ' in Contacts. Similar names:', near1, next) : offer('我搵唔到' + who.name + '嘅地址。你想去邊個屋企呢?', 'No address for ' + who.name + '. People with an address:', ctx.people, next);
+    }
+    else if (who.home && ctx.contacts) return reply('我搵唔到' + who.name + '嘅地址。講或者打個地址俾我,我會記住。', 'No address for ' + who.name + ' in Contacts. Say or type the street, or choose the person.', { pending: { kind: 'address', who: who.name, mode: mode || null }, buttons: [PICK] });
+    else if (findable(dest, ctx)) {
+      var spot = lookFor(dest, ctx);
+      if (spot.ask) return spot.ask;
+      var both = closePeople(who.name, ctx, false).concat(spot.list);
+      if (both.length === 1 && both[0].place && !spot.need) { who.all = both; place = both[0].address; words = dest = both[0].names[0]; }
+      else if (both.length) return offer('你想去邊一個呢?', 'Which one? ' + both.slice(0, 3).map(function (c) { return c.names[0]; }).join(', ') + '.', both, next, dest);
+    }
+    else if (closePeople(who.name, ctx, false).length) return offer('係咪呢個人呢?', 'Does she mean one of these people?', closePeople(who.name, ctx, false), next, dest);
+  }
+  if (!mode) return reply('去' + words + ',你想點去呢?', 'To ' + dest + ': transit, walking or driving?', {
+    pending: { kind: 'mode', dest: dest, who: who && who.all.length === 1 ? who.all[0] : null, origin: origin || null, maps: ctx.maps || null },
+    buttons: [{ label: '🚌 Bus / subway', text: '搭車' }, { label: '🚶 行路', text: '行路' }, { label: '🚗 揸車', text: '揸車' }, { label: '🚕 Uber', text: 'Uber' }]
+  });
+  if (mode === 'uber') return reply('好,開 Uber 去' + words + '。睇清楚地址同價錢先好撳。', 'Opening Uber to ' + dest + '. Check the address and price before you press.', {
+    action: { type: 'open', url: uberURL(place, origin), recent: (words === '屋企' ? '返屋企' : '去 ' + words) + ' (Uber)' }
+  });
+  return reply('好,幫你搵點樣' + MODES[mode][0] + '去' + words + '。', 'Opening Google Maps to ' + dest + ' ' + MODES[mode][1] + '.', {
+    action: { type: 'open', url: mapsURL(place, mode, origin) + (typeof ctx.maps === 'string' ? '#' + ctx.maps : ''), recent: (words === '屋企' ? '返屋企' : '去 ' + words) + ' (' + { transit: 'bus / subway', driving: '揸車', walking: '行路' }[mode] + ')' }
+  });
+}
+
+// ---------- asking for the map by name, and where something is ----------
+function placeSearch(q) {
+  return reply('好,開 Google Maps 搵 ' + q + '。', 'Finding on Google Maps: ' + q + '.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), recent: '地圖 ' + q } });
+}
+function mapsTalk(text, ctx) {
+  var x = String(text || '').trim().replace(/[.!?。！？]+$/, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' '), m, NAMED = /(?:google|谷歌|apple|蘋果) ?(?:maps?|地圖|地图)|\bgmaps?\b/i, apple = /(?:apple|蘋果) ?(?:maps?|地圖)/i.test(x), more = Object.assign({}, ctx, { maps: apple ? 'apple' : NAMED.test(x) ? 'google' : true, mapped: true });
+  if (/\bcontacts?\b|電話簿|通訊錄|聯絡人|聯繫人/i.test(x) && !/lens/i.test(x)) {
+    var mate = x.replace(/\b(?:please|can you|could you|help me|open|search(?: for)?|find|look ?up|look for|show(?: me)?|get|check|use|go to|from|in|on|the|app|for|contacts?|cards?|list|address|book|info|number)\b/ig, ' ').replace(/幫我|唔該|打開|開|喺|在|搵下|搵|找|查下|查|睇下|睇|電話簿|通訊錄|聯絡人|聯繫人|入面|裡面|度|嘅|的|地址|卡/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!mate) return pickCard('', null);
+    var her = personOf(mate, ctx);
+    if (her.all.length > 1) return askWho(her, { then: 'address' });
+    return her.all.length ? addressOf(her.all[0]) : nameOnly(her.name, ctx) || ctx.contacts === 'ask' ? go(mate + ' house', null, null, ctx) : pickCard(her.name, null);
+  }
+  if (/^開地圖搵巴士站$/.test(x)) return null;                 // the button under the nearby buses
+  var named = NAMED.test(x);
+  if (named || /\b(?:on|in) (?:the |my )?maps?\b|(?:喺|在|用|開|打開)(?:個)?地圖/i.test(x)) {
+    var rest = x.replace(NAMED, ' ').replace(/\b(?:on|in|using|use|with|open|via) (?:the |my )?maps?\b/ig, ' ').replace(/(?:喺|在|用|開|打開)(?:個)?地圖(?:上面?|度)?/g, ' ').replace(/\b(?:please|can you|could you|help me|use|using|open|with|on|the app|app|show me|launch)\b/ig, ' ').replace(/幫我|唔該|打開|開|用|喺|在|上面|入面/g, ' ').replace(/\s+/g, ' ').replace(/^(?:and|同) /, '').trim();
+    if (!rest) return apple ? reply('好,開 Apple Maps。', 'Opening Apple Maps.', { action: { type: 'open', url: 'https://maps.apple.com/' } }) : reply('好,開 Google Maps。', 'Opening Google Maps.', { action: { type: 'open', url: 'https://www.google.com/maps' } });
+    if (/^to /i.test(rest)) rest = 'directions ' + rest;
+    if (/去|返|點行/.test(rest) || /\b(?:to|home|directions|drive|walk|bus|train)\b/i.test(rest)) { var way = decide(rest, more); if (!way.lost) return way; }
+    return placeSearch(rest.replace(/^(?:find|search(?: for)?|look ?up|look for|where(?:'s| is)|where|搵|揾|搜尋?|查|睇)(?:下|吓)? ?/i, '').replace(/^(?:the|a|an) /i, '').replace(/ ?(?:喺邊度?|在哪裡?)$/, '').trim() || rest);
+  }
+  if (/^navigate (?:me )?home$/i.test(x)) return decide('返屋企', more);
+  if ((m = x.match(/^(?:show me (?:the |a )?)?map (?:to|of) (.+)$/i))) return decide('directions to ' + m[1], more);
+  m = x.match(/^(?:where(?:'s| is| are| does)|(?:what(?:'s| is) )?(?:the )?address (?:of|for)|find (?:the )?address (?:of|for)|what(?:'s| is)) (?:the )?(.+?)(?:'s address| address| live)?$/i);
+  if (m && !/address|where/i.test(x)) m = null;
+  if (!m && /[一-鿿]/.test(x)) m = x.match(/^(.+?)(?:嘅|的)?(?:地址|喺邊度?|在哪裡?|在哪兒|住(?:喺)?邊度?|住(?:在)?哪裡?)(?:係咩|係乜|係邊|是什麼|呀|啊)?$/);
+  if (!m) return null;
+  var who = personOf(m[1], ctx);
+  if (who.all.length > 1) return askWho(who, { then: 'address' });
+  if (who.all.length) return addressOf(who.all[0]);
+  if (familyGroup(who.name) >= 0 || nameOnly(who.name, ctx)) return go(who.name + ' house', null, null, ctx);       // never look a person up on Google
+  if (/最近|附近|自己|唔知|不知|我哋|我們|嗰個|\b(?:nearest|closest|near(?:by)?|around)\b/i.test(m[1])) return null;
+  if (needOf(m[1]) || needOf(m[1].replace(/^(?:(?:an?|the|some|any|good|nice|great|cheap) )+/i, ''))) return /[一-鿿]/.test(m[1]) ? null : nearInEnglish(m[1]);      // "where is the bathroom": the nearest one
+  if (/^(?:my|me|i|he|she|it|they|you|we|this|that|everyone|he's|bus|the bus)\b|^(?:我|你|佢|他|她|呢|這|那|嗰|架|巴士|bus)/i.test(m[1])) return null;
+  return placeSearch(m[1].replace(/^(?:the|a|an) /i, '').trim());
+}
+function spokenName(n) { return String(n).replace(/[^\p{L}\p{N}\p{P}\s]/gu, '').replace(/\s+/g, ' ').trim() || n; }
+function addressOf(c) {
+  return reply(spokenName(c.names[0]) + '嘅地址係 ' + c.address.replace(/, */g, ' ') + '。', c.names[0] + ': ' + c.address + '.', { buttons: [{ label: '🗺️ 點去', text: '去' + c.names[0] }] });
+}
+function directions(s, ctx) {
+  var mode = findMode(s), origin = null, m = s.match(/(?:由|從)(.+?)(?:去|到)(.+)$/);
+  if (m) { origin = m[1].replace(/(?:搭|坐)(?:巴士|地鐵|火車|車)$|揸車$|行路$/, '').trim(); return go(tidyPlace(m[2]), mode, /^(?:呢度|而家)/.test(origin) ? null : origin, ctx); }
+  if (/(?:返|番|回)(?:屋企|家)/.test(s)) return go('屋企', mode, null, ctx);
+  m = s.match(/(?:點樣|點)去(.+)$/) || s.match(/(?:帶我去|我想去|我要去|想去|要去|車去|士去|鐵去|路去|行去|坐去|去到|導航去|導航到|去)(.+)$/);
+  if (!m) m = s.match(/^(?:返|番|回)(.+(?:屋企|家))$/);
+  var dest = m ? tidyPlace(m[1]) : '';
+  if (!dest || /^(?:邊|邊度|咩)$/.test(dest)) {
+    // Only the question is spoken. The suggestion is on the screen for her to read, and two small buttons: home and the subway.
+    var ask = reply('你想去邊度呢?', 'Where would you like to go? Say a place, a person or an address.', { pending: { kind: 'dest', mode: mode, people: (ctx.people || []).slice(0, 4) }, buttons: [{ label: '🏠 回家', text: '返屋企' }, { label: '🚇 Subway 情況', text: '地鐵有冇事' }] });
+    ask.written = '你想去哪里？\n可以说一个地方、一个人，或者一个地址。';
+    return ask;
+  }
+  return go(dest, mode, null, ctx);
+}
+// "I need gas", "the car is out of gas": she wants a gas station, whatever words she uses.
+var GAS = /入油|(?:入|加|冇|冇晒|要)油站|加油|冇油|冇晒油|汽油|油站/;
+function nearby(s) {
+  // Asked in her words, shown in her words; only the map search itself is in English.
+  if (GAS.test(s)) return reply('好,幫你搵附近嘅油站。', 'Searching Google Maps for nearby: gas station.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=gas%20station%20near%20me', recent: '附近的加油站' } });
+  var food = eatTalk(s);
+  if (food) return food;
+  var q = bareThing(s.replace(/附近|呢度|喺|(?:離我)?最近嘅?|周圍|邊度有|邊度|有冇|有無|有咩|幫我|幫手|搵下|搵|間|我想|我要|嘅|呀|呢|啊|有/g, ' ').replace(/([一-鿿]) +(?=[一-鿿])/g, '$1').replace(/ +/g, ' ').trim());
+  if (!q) return reply('你想搵啲咩呢?', 'What are you looking for?', { pending: { kind: 'near' } });
+  var need = needOf(q);
+  if (need) return nearReply(need[1], need[2] + ' near me', need[2]);
+  var r = reply('好,幫你搵附近嘅' + q + '。', 'Searching Google Maps for nearby: ' + q + '.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' 附近'), recent: '附近 ' + q } });
+  r.unsure = !/[A-Za-z]/.test(q) ? q.length > 5 : q.split(' ').length > 3;          // still a sentence, not a place: worth asking the online helper
+  return r;
+}
+// The thing itself: "可唔可以帶我去買鞋" is 買鞋.
+function bareThing(q) {
+  var before;
+  do { before = q; q = q.replace(/^(?:請問|唔該|麻煩你?|可唔可以|可不可以|可以|你|我哋|我們|我|知道|知|想|要|帶|去|睇下|睇|話俾我聽|話我知|今日|今晚|聽日|而家|一?[個啲間]|咩|乜嘢|什麼|邊[個啲間]?|地方|鋪頭|舖頭|店舖|賣|同|係)+(?=.)/, '').replace(/(?:可以|去|買到|買|食|有得|係|喺|幾點.*|推薦|介紹|先|嗎|呀|呢|啦|好|下)$/, '').trim(); } while (q !== before && q);
+  return q || before;
+}
+// Somewhere to eat, however long the sentence: what matters is the kind of food. [words, spoken name, what to search on the map]
+var CUISINES = [
+  [/粵菜|廣東菜|廣東餐廳|cantonese/i, '粵菜餐廳', 'cantonese restaurant'], [/川菜|四川菜|麻辣|sichuan|szechuan/i, '川菜館', 'sichuan restaurant'], [/上海菜|小籠包|shanghai/i, '上海菜館', 'shanghainese restaurant'], [/東北菜/, '東北菜館', 'dongbei restaurant'],
+  [/台灣菜|台灣餐|taiwanese/i, '台灣餐廳', 'taiwanese restaurant'], [/壽司|sushi/i, '壽司店', 'sushi'], [/拉麵|ramen/i, '拉麵店', 'ramen'], [/日本(?:菜|餐|嘢食|料理)|日式|日餐|japanese/i, '日本餐廳', 'japanese restaurant'], [/韓國(?:菜|餐|嘢食|燒烤|料理)|韓式|korean/i, '韓國餐廳', 'korean restaurant'],
+  [/泰國(?:菜|餐|嘢食)|泰式|泰餐|\bthai\b/i, '泰國餐廳', 'thai restaurant'], [/越南(?:菜|餐|粉|河|嘢食)|vietnamese|\bpho\b/i, '越南餐廳', 'vietnamese restaurant'], [/印度(?:菜|餐)|\bindian\b/i, '印度餐廳', 'indian restaurant'], [/意大利(?:菜|餐|粉)|意粉|italian/i, '意大利餐廳', 'italian restaurant'],
+  [/墨西哥(?:菜|餐)|mexican|tacos?\b/i, '墨西哥餐廳', 'mexican restaurant'], [/西餐|扒房|牛扒|steak ?house/i, '西餐廳', 'steakhouse'], [/素食|齋菜|食齋|吃素|vegetarian|vegan/i, '素食餐廳', 'vegetarian restaurant'], [/海鮮|seafood/i, '海鮮餐廳', 'seafood restaurant'], [/茶餐廳/, '茶餐廳', 'hong kong style cafe'], [/自助餐|buffet/i, '自助餐', 'buffet'],
+  [/飲茶|飲早茶|點心|茶樓|酒樓|dim ?sum/i, '茶樓', 'dim sum restaurant'], [/火鍋|打邊爐|hot ?pot/i, '火鍋店', 'hot pot restaurant'], [/薄餅|pizza/i, 'pizza 店', 'pizza'], [/粥(?:店|舖|麵)|食粥/, '粥店', 'congee'], [/中餐|中菜|唐餐|中國菜|chinese/i, '中餐廳', 'chinese restaurant']
+];
+var EATING = /餐廳|餐館|飯店|食肆|菜館|食店|食飯|吃飯|吃的|好食|好吃|美食|嘢食|食嘢|食咩|食乜|吃什麼|吃東西|早餐|午餐|晚餐|晏晝飯|晚飯|宵夜|肚餓|肚子餓|\b(?:restaurants?|diners?|eats?|eating|food|dinner|lunch|breakfast|brunch)\b/i;
+var ORDINARY = /附近|呢度|呢頭|呢區|這裡|這附近|周圍|(?:離我|離呢度)?最近[嘅的]?|請問|唔該|麻煩你?|可唔可以|可不可以|可以|幫我|幫手|幫|話俾我聽|話我知|告訴我|知唔知道?|知道|推薦|推介|介紹|評價|評分|出名|有名|有冇|有無|有沒有|有邊[啲間個]?|有哪些|有咩|有啲|有|冇|邊度|邊[個啲間]|哪些|哪裡|哪家|什麼|甚麼|咩|乜嘢|乜|搵下|搵|找|睇下|睇|查|去|帶|今日|今晚|今朝|聽晚|而家|現在|等陣|一陣|朋友|家人|屋企人|老公|老婆|個仔|個女|孫|我哋|我們|我|你|佢|大家|想|要|同|和|跟|喺|在|係|是|開緊|開門|開|仲|夜|近|平|抵|便宜|幾好|好食|好吃|正|好|啲|些|間|家|個|地方|嘢|東西|嘅|的|呀|啊|呢|嗎|啦|喇|吖|未|晒|俾|畀|給|出|一|兩|下|又|都|先|得|到|唔|不|食|吃|菜|\b(?:can|could|would|will|you|please|help|find|search|for|show|tell|me|my|i|i'?m|we|us|want|need|like|to|go|what|whats|what's|which|where|wheres|where's|are|is|do|does|there|any|some|a|an|the|good|great|nice|best|better|cheap|decent|popular|around|here|near|nearby|by|close|closest|nearest|recommend|suggest|looking|look|at|in|with|and|of|open|now|tonight|today|right|know|place|places|spot|spots|somewhere|something|eat|this|area|have|get|got|that|it|so|hungry|kind|type|options?)\b/gi;
+function eatTalk(text) {
+  var s = String(text || '').replace(/[’‘]/g, "'"), kind = CUISINES.filter(function (c) { return c[0].test(s); })[0];
+  if (!EATING.test(s) && !(kind && /附近|最近|near|around here|close/i.test(s)) || /藥|超市|街市|supermarket|grocer|cat food|dog food|貓糧|狗糧/i.test(s)) return null;
+  // What is left once the ordinary words are gone. A name right in front of 餐廳 is the place she wants.
+  var left = s.replace(/[，。？！,.?!]/g, ' ').replace(kind ? kind[0] : /^$/, ' ').replace(new RegExp(EATING.source, 'gi'), ' ').replace(ORDINARY, ' ').replace(/\s+/g, ' ').trim();
+  if (kind) return nearReply(kind[1], kind[2] + ' near me', kind[2]);
+  var named = left && /[A-Za-z]{3}/.test(left) ? left.replace(/[^A-Za-z0-9'& ]/g, ' ').replace(/ +/g, ' ').trim() : left && left.length >= 2 && left.length <= 5 && left.indexOf(' ') < 0 && new RegExp(left + '(?:嘅|的)?(?:餐廳|餐館|飯店|菜館|食店)').test(s) ? left : '';
+  var r = named && named.split(' ').length <= 3 ? nearReply(named, named + ' restaurant near me', named) : nearReply('餐廳', 'restaurants near me', 'restaurants');
+  r.unsure = !named && left.replace(/ /g, '').length > 3;
+  return r;
+}
+// The same at the very start, before another rule takes the sentence for a film, a web search or a trip.
+function wantsToEat(text) {
+  var s = String(text || '').trim();
+  if (s.length > 60 || !EATING.test(s) && !CUISINES.some(function (c) { return c[0].test(s); })) return null;
+  if (/提(?:醒)?我|記低|記住|清單|叫我|鬧鐘|電話|打俾|打畀|\bcall\b|remind|list|天氣|weather|youtube|google|地圖|\bmaps?\b|上網|影片|視頻|睇片|食譜|點煮|點整|點樣|怎麼|怎樣|how to|recipe|\bcook|材料|英文|english|翻譯|translate|藥|medicine|買咗|食咗|食完|吃了|唔食|唔想|bus|巴士|\btrain\b|地鐵|uber/i.test(s)) return null;
+  if (/附近|(?:離我|離呢度)最近|最近[嘅的]|呢頭|呢區|周圍|near ?by|near me|near here|around here|close by|closest|nearest/i.test(s)) return eatTalk(s);
+  if (/^(?:請問|唔該|幫我|幫手|我|想|要|你|可唔可以|可以|搵|找|推薦|推介|介紹|有咩|有什麼|有冇|邊[間度]有?|哪裡有?|去|出去|食|吃|個|間|家|啲|好|嘅|的|下|俾我|給我|呀|啊|呢|嗎|今晚|今日|而家|餐廳|餐館|飯店|食飯|吃飯|嘢食|美食|好食|好吃| )+$/.test(s) && /餐廳|餐館|飯店|食肆|出去食飯|出去吃飯|美食|去邊.*(?:食飯|吃飯)/.test(s) && !/做|煮/.test(s)) return eatTalk(s);
+  if (/^(?:(?:can|could) you |please )*(?:(?:find|recommend|suggest|show|get)(?: me| us)? |i (?:want|need) (?:to find |to go to )?|looking for |any |where(?:'s| is| are) )?(?:(?:an?|the|some|any|good|great|nice|best|cheap|\w+ese|korean|thai|indian|italian|mexican) )*(?:restaurants?|places? to eat|diners?)(?: please)?[.?!]*$/i.test(s)) return eatTalk(s);
+  return null;
+}
+
+// Opening an app by its name. Names stay in English, the way she says them.
+var APPS = [
+  [/\btransit\b/i, 'Transit', 'transit://'], [/youtube/i, 'YouTube', 'https://www.youtube.com'], [/we ?chat|微信/i, 'WeChat', 'weixin://'],
+  [/google ?maps?|地圖/i, 'Google Maps', 'https://www.google.com/maps'], [/chrome|google/i, 'Google', 'https://www.google.com']
+];
+function appNamed(s) {
+  if (!/^(?:唔該|幫我|我想|我要)*(?:打開|開|open|睇下|睇|去)(?:個|返)? ?[A-Za-z 微信地圖]+(?:呀|啦|喇)?$/i.test(s)) return null;
+  return APPS.filter(function (a) { return a[0].test(s); })[0] || null;
+}
+function openApp(s) {
+  var a = appNamed(s);
+  return reply('好,開 ' + a[1] + '。', 'Opening ' + a[1] + '.', { action: { type: 'open', url: a[2] } });
+}
+
+function webSearch(s) {
+  if (/^(?:都都|你|幫我|唔該|請|请|上網|上网|\s)*(?:找|搵|叫)?\s*(?:個|个|啲|些)?救兵(?:嚟|來|来|啦|喇|呀|啊|吧)*$/.test(s)) return reply('好!我叫救兵嚟幫手。你慢慢講,我哋一齊諗。', 'Okay! He calls for backup. The AI helps for her next few sentences. She can take her time.', { action: { type: 'assist' }, buttons: [{ label: '🎤 再講一次', text: '#listen' }, { label: '❓ 你識做咩', text: '你識做咩' }] });
+  var q = s.replace(/^(?:幫我|唔該|你|我想|上網| )*(?:搜尋|搜索|搜|查)(?:一下|下)?/, '').replace(/搵一下|查一下|幫我|唔該|我想|上網|[上喺]?\s*(?:google|谷歌)\s*(?:上面|度|下(?![晝午]))?|搵下|搵|查下|查|睇下|呀$|呢$/gi, '').replace(/(?:需)?要咩材料|用咩材料|有咩材料|咩材料|嘅材料/, ' 材料').replace(/\s+/g, ' ').trim();
+  q = searchQuery(q);
+  if (!q) return reply('你想搵啲咩呢?', 'What are you looking for?', { pending: { kind: 'web' } });
+  return reply('好,幫你上 Google 搵' + q + '。', 'Searching Google for: ' + q + '.', { action: { type: 'open', url: 'https://www.google.com/search?q=' + encodeURIComponent(q), recent: 'Google: ' + q } });
+}
