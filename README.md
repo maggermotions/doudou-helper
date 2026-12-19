@@ -1,89 +1,68 @@
-# 咩都得 (Mom Helper)
+# 咩都得 (Mie Dou Duc)
 
-One button. Mom presses it, speaks Cantonese, and 都都 (DouDou) the goat does the task and answers aloud.
+One button. Mom presses it and speaks Cantonese; 都都 (DouDou) the goat does the task and answers aloud.
 
-**Status:** the language rules pass 411 test phrases. The iPhone code has not been compiled yet, so the first build in Xcode may show a few errors. Send them to Claude to fix.
+## How one request travels
 
-## 1. Put it on an iPhone
+```
+She speaks  ->  Listener  ->  Assistant  ->  Rules (what did she mean?)  ->  Actions (do it)  ->  Speaker + Screens
+```
 
-You need a Mac with Xcode 26.1 or later, and an iPhone on iOS 26.1 or later (iPhone 11 or newer).
+The rules only decide. They never touch the iPhone, so every sentence can be tested without a phone.
 
-1. Open `MomHelper.xcodeproj`.
-2. Click **MomHelper** in the left column, then **Signing & Capabilities**. Choose your Apple Account as the Team, and change the bundle identifier to something of your own, such as `com.yourname.momhelper`.
-3. Plug in the iPhone, pick it at the top of the window and press **Run**. The phone will walk you through turning on Developer Mode and trusting your account.
-4. The family settings open the first time. Allow the permissions and add her home address.
+## Where things are
 
-**A free Apple Account only keeps the app working for 7 days**, then you have to run it from Xcode again. Use the free account while testing. Before she relies on it, join the Apple Developer Program, where a build lasts up to a year.
+| Folder | What is in it | Open it to change |
+|---|---|---|
+| `Rules` | Everything about language, in JavaScript | What he understands and what he says |
+| `Conversation` | Listening, speaking, and running one conversation from start to end | When he listens, how he answers |
+| `Features` | What happens for each topic: to-dos, medicine, alarms, people, travel, translating | One feature |
+| `Services` | The iPhone and the internet: Reminders, alarms, Contacts, maps, weather, buses | How a thing is really done |
+| `Models` | What is remembered: settings, saved places, medicines | What is stored |
+| `Screens` | What she sees. `Screens/Parts` has shared pieces: buttons, bubbles, colors | Looks |
+| `App` | Starting up, and the Talk shortcut | Rarely |
+| `TimerOnLockScreen` (next to the app) | The countdown on the lock screen, with pause and cancel. A small add-on that Xcode installs with the app | How it looks when the phone is locked |
+| `server` (next to the app) | The Cloudflare helper for bus times, trips (Transit) and Gemini | Bus and online help |
+| `tests`, `evals` (next to the app) | Sentences with the right answer | Add one for every new phrase |
 
-To reach the family settings later, press and hold the small gear for one second.
+### The rule files
 
-## 2. Set up the physical button
+They load in the order of their numbers. `rules-99-decide.js` is the starting point: it passes her words to each topic in turn.
 
-- **Action button** (iPhone 15 Pro, and iPhone 16 or later): Settings > Action Button > Shortcut > 咩都得 > Talk.
-- **Any other supported iPhone:** Shortcuts app > + > add the 咩都得 "Talk" action > save as "Talk". Then Settings > Accessibility > Touch > Back Tap > Double Tap > Talk. She taps the back of the phone twice.
-
-If the phone is locked, it still has to unlock before the app opens.
-
-To see English under the Chinese, tap **EN** at the top left. It stays on until you tap it again, and DouDou still speaks Cantonese.
-
-## 3. Test before she uses it
-
-1. Family settings > **Try a sentence without speaking**. This also works in the Mac's iPhone simulator.
-2. Speak to it on a real iPhone.
-3. Set alarms a few hours ahead and overnight, with the phone locked. Some developers report AlarmKit alarms ringing late, so the app also sends a normal notification at the same time. Do not make this her only medication reminder until it has proved itself.
-
-## 4. Optional: use Apple's Clock app for alarms
-
-Only Apple's Shortcuts app can add alarms to Clock, so this takes one shortcut:
-
-1. Shortcuts app > + > name it exactly `Mom Alarm`.
-2. Add **Get Dates from Input**, with Shortcut Input as its input.
-3. Add **Create Alarm** and set its time to the Dates from step 2.
-4. Run it once and allow everything it asks.
-5. Turn on **Use Apple's Clock app** in the family settings and test it.
-
-This covers one-time alarms in the next 24 hours. Repeating alarms and timers stay in 咩都得. She cannot change or cancel Clock alarms by voice.
-
-## What she can say
-
-| Cantonese | Meaning |
+| File | Topic |
 |---|---|
-| 听朝七点叫我起身 | Wake me at 7 tomorrow |
-| 每日朝早八点同夜晚八点提我食药 | Medicine at 8 AM and 8 PM every day |
-| 十分钟后叫我 | Call me in ten minutes |
-| 将七点嘅闹钟改做八点 | Move the 7:00 alarm to 8:00 |
-| 取消闹钟 | Cancel an alarm |
-| 我有咩闹钟 | What alarms do I have? |
-| 记低买牛奶 | Write down: buy milk |
-| 今日有咩要做 | What do I have to do? |
-| 买咗牛奶 | I bought the milk (checks it off) |
-| 搭 bus 去唐人街 | Transit to Chinatown |
-| 揸车去 Costco | Drive to Costco |
-| 返屋企 | Go home |
-| 附近有咩药房 | Pharmacies nearby |
-| 入 gas | Find the nearest gas station |
-| 开 WeChat | Open WeChat (or YouTube, Google, Google Maps) |
-| 番茄炒蛋要咩材料 | Google the ingredients for a dish |
-| 再嚟一次 | Pick a recent place or search to do again |
-| 点样用吸尘机 | How do I use the vacuum? (your steps, or YouTube) |
+| `10-words`, `20-time` | Tidying up what was heard; times, days and the shape of an answer |
+| `30-alarms`, `31-todos`, `80-medicine` | Alarms, to-dos, medicine |
+| `40-places`, `41-people`, `42-buses`, `43-trips` | Directions, Contacts and calls, buses and subway, trips said step by step |
+| `50-lunar`, `52-almanac` | Lunar calendar; good and bad days |
+| `51-weather`, `81-sums` | Weather, sums and money |
+| `60-search`, `70-english`, `71-translate`, `72-photos` | YouTube and Google, typed English, translating, pictures |
+| `90-answers`, `99-decide` | Her answers to his questions; deciding what she wants |
 
-The screen always shows standard written Chinese (simplified). DouDou says the same thing out loud in Cantonese, or in Mandarin if you choose that under **Language**. Uber opens with the trip filled in; she presses the button there herself.
+### What he can do
 
-She can speak Cantonese, Mandarin or a mix, with English words dropped in (bus, gas, alarm, list). DouDou keeps names like Google and YouTube in English. DouDou listens in the language set under **Language** first, and if that makes no sense he tries the same sound again in the other one. Switching language halfway through a sentence is the hardest case, so test it with her.
+His full list is in `Screens/AbilitiesCard.swift`. She sees it when she asks 「你识做咩」 or "how can you help". Add every new feature there, with one sentence she can say.
 
-She presses once to start and once more to finish, on screen or with the physical button. If she forgets, DouDou reminds her after 5 quiet seconds, then goes ahead with what he heard. To make it stop by itself instead, change **Listening** in the family settings.
+## House rules
 
-She answers questions with 啱 / 唔啱, or with the big on-screen buttons.
+1. A new phrase goes in one rule file, with a line in `tests/run.js`.
+2. A new feature gets its own files: one in `Rules`, one in `Features`, and one in `Services` if it needs the iPhone.
+3. `Screens` only show things. They ask `Assistant` to do the work.
+4. Text on screen is standard written Chinese. Cantonese is only spoken. The one exception is his greeting on the home page, which is a pun.
+5. Contacts and addresses never go to the online helper.
+6. Passwords and keys live in Cloudflare, never in these files.
 
-## Improving it
+Checking the rules (needs Node): `node tests/run.js`, then `node evals/run.js phrases.js`.
 
-Family settings has a list called **Things DouDou didn't understand**. Tap **Send this list** and share it with Claude to teach him those sentences. It stays on the iPhone, clears after 30 days, and can be deleted. Let her know it is there.
+## Putting it on an iPhone
 
-## How it fits together
+You need a Mac with Xcode 26.1 or later, and an iPhone on iOS 26.1 or later.
 
-- `brain.js`: everything about language. To teach it a new phrase, edit this file and add a line to `tests/run.js`. Check with `node tests/run.js`.
-- `Listener.swift`, `Speaker.swift`: Cantonese speech in and out, using Apple's built-in services. Speech may be sent to Apple to be turned into text.
-- `Actions.swift`: alarms, Reminders and permissions.
-- `Assistant.swift`: runs the conversation.
-- `Assets.xcassets`: the goat pictures and app icon. To change his look, replace the PNG inside `GoatOnCloud` or `GoatFace` and keep the file name.
-- `HomeView.swift`: her screen. `FamilyView.swift`: yours.
+1. Open `MieDouDuc.xcodeproj`, choose the iPhone at the top, and press **Run** (⌘R).
+2. With a free Apple Account the app stops opening after 7 days. Run it from Xcode again to renew it; her saved things stay.
+
+**A physical button.** Action button: Settings > Action Button > Shortcut > 咩都得 > Talk. Other iPhones: make a shortcut with the 咩都得 "Talk" action, then Settings > Accessibility > Touch > Back Tap.
+
+## When he gets something wrong
+
+Family settings > **7. Things DouDou got wrong** > send the list to Claude. It stays on the iPhone and clears after 30 days.

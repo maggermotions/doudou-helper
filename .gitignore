@@ -18,3 +18,8 @@ build/
 
 # Node (tests)
 node_modules/
+
+# Local-only folders on the Mac (screenshots, old update backups, design images)
+_shots/
+_to_delete/
+Mie Dou Duc Images/

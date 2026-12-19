@@ -1,0 +1,122 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import Translation
+import UIKit
+import WebKit
+
+/// Apple's camera with one big button and no questions afterwards.
+@MainActor
+final class CameraEye: NSObject, ObservableObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    @Published var busy = false
+    var taken: ((UIImage) -> Void)?
+
+    lazy var picker: UIImagePickerController = {
+        let camera = UIImagePickerController()
+        camera.sourceType = .camera
+        camera.cameraCaptureMode = .photo
+        camera.showsCameraControls = false
+        camera.cameraFlashMode = .auto
+        camera.delegate = self
+        return camera
+    }()
+
+    func take() {
+        guard !busy else { return }
+        busy = true
+        picker.takePicture()
+        Task {                          // never stuck
+            try? await Task.sleep(for: .seconds(6))
+            busy = false
+        }
+    }
+
+    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        guard let picture = info[.originalImage] as? UIImage else { busy = false; return }
+        taken?(picture)
+    }
+}
+
+struct CameraPicture: UIViewControllerRepresentable {
+    let eye: CameraEye
+    func makeUIViewController(context: Context) -> UIImagePickerController { eye.picker }
+    func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
+}
+
+struct CameraScreen: View {
+    let done: (UIImage?) -> Void
+    @EnvironmentObject private var store: Store
+    @StateObject private var eye = CameraEye()
+    @State private var chosen: PhotosPickerItem?
+    @State private var allowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+
+    private var ready: Bool { allowed && UIImagePickerController.isSourceTypeAvailable(.camera) }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Button { done(nil) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").sized(17, .bold)
+                        Text("Back").sized(17, .bold)
+                    }
+                    .frame(minWidth: 72, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                Spacer()
+                PhotosPicker(selection: $chosen, matching: .images) {
+                    Text("从相册选").sized(20, .bold).foregroundStyle(Color.ring).frame(minHeight: 44).contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(.plain)
+            VStack(spacing: 0) {
+                Text("把字拍清楚").sized(28, .heavy)
+                Text("菜单、成分、招牌都可以").sized(20)
+                if store.showEnglish { Text("Menus, ingredients, signs").sized(15) }
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: 24).fill(Color.ink)
+                if ready {
+                    CameraPicture(eye: eye)
+                } else {
+                    Text("现在开不了镜头。请再试一次，或者从相册选。").sized(20, .bold).foregroundStyle(.white).multilineTextAlignment(.center).padding(24)
+                }
+            }
+            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            Spacer(minLength: 0)
+            Button { eye.take() } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 28, weight: .medium))
+                    VStack(spacing: 0) {
+                        Text(eye.busy ? "等一等…" : "拍照").sized(28, .heavy)
+                        if store.showEnglish { Text("Take the picture").sized(15) }
+                    }
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 92)
+                .background { Lacquer(dark: false) }
+                .contentShape(Capsule())
+                .opacity(ready ? 1 : 0.45)
+            }
+            .buttonStyle(.plain)
+            .disabled(!ready)
+            .padding(.bottom, 12)
+        }
+        .padding(.horizontal, 20)
+        .foregroundStyle(Color.ink)
+        .background { CloudSky() }
+        .task {
+            eye.taken = { done($0) }
+            if !allowed { allowed = await AVCaptureDevice.requestAccess(for: .video) }
+        }
+        .onChange(of: chosen) { _, item in
+            guard let item else { return }
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                if let picture = data.flatMap({ UIImage(data: $0) }) { done(picture) } else { chosen = nil }
+            }
+        }
+    }
+}
