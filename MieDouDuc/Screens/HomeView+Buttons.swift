@@ -1,0 +1,104 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import Translation
+import UIKit
+import WebKit
+
+extension HomeView {
+    /// What she can press now. While he listens or thinks about something new, nothing.
+    var choices: [ReplyButton] {
+        if assistant.typing || editing || browsing { return [] }
+        if !chatting && (assistant.phase == .listening || (assistant.phase == .thinking && !assistant.replied)) { return [] }
+        return assistant.buttons
+    }
+
+    /// Right under his words, away from the red button. Two by two only when every name fits at full size.
+    var answerButtons: some View {
+        let quick = assistant.timerOpen && choices.count > 1 && choices.allSatisfy { $0.label.range(of: "^\\d+ ?(分鐘|分钟|小時|小时|秒)$", options: .regularExpression) != nil }
+        let rows = quick ? [ButtonRow(id: choices[0].id, buttons: choices)] : buttonRows(choices)     // timer presets: one small row under the wheels
+        let alone = choices.count == 1 && choices[0].label.contains("Google") && assistant.say.count <= 40
+        return VStack(spacing: D.Space.buttons) {
+            ForEach(rows) { row in
+                HStack(spacing: D.Space.buttons) {
+                    ForEach(row.buttons) { button in answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: quick || (assistant.wifiStep != nil && button.text == "下一步")) }
+                }
+            }
+        }
+        .padding(.leading, alone ? 120 : 0)          // level with his bubble
+        .padding(.bottom, rows.isEmpty ? 0 : D.Space.tight)
+    }
+
+    struct ButtonRow: Identifiable {
+        let id: UUID
+        let buttons: [ReplyButton]
+    }
+
+    func buttonRows(_ all: [ReplyButton]) -> [ButtonRow] {
+        let single = all.map { ButtonRow(id: $0.id, buttons: [$0]) }
+        guard all.count > 1, !all.contains(where: { !$0.card.isEmpty }) else { return single }
+        let font = UIFont.systemFont(ofSize: TextSizes.points(20, store.textSize), weight: .bold)
+        let room = (buttonWidth - 12) / 2
+        for button in all {
+            let face = ButtonFace(button.label.simplified)
+            let words = (face.words as NSString).size(withAttributes: [.font: font]).width
+            let icon: CGFloat = face.icon.isEmpty && !face.google ? 0 : iconSize + 10
+            if words + icon + 28 > room { return single }
+        }
+        return stride(from: 0, to: all.count, by: 2).map { start in
+            ButtonRow(id: all[start].id, buttons: Array(all[start..<min(start + 2, all.count)]))
+        }
+    }
+
+    var iconSize: CGFloat { [36, 40, 44][min(2, max(0, store.textSize))] }
+
+    func answerButton(_ button: ReplyButton, stacked: Bool, small: Bool = false) -> some View {
+        let face = ButtonFace(button.label.simplified)
+        let name = button.card == "person" ? button.label : face.words
+        let left = stacked && face.rank != .emergency
+        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : D.Tap.answer
+        return Button { assistant.run(button.text, shown: name) } label: {
+            HStack(spacing: left ? 14 : 10) {
+                buttonIcon(button, face, name)
+                VStack(alignment: left ? .leading : .center, spacing: 0) {
+                    Text(name).sized(small ? 17 : face.rank == .emergency ? 28 : 20, face.rank == .emergency ? .heavy : .bold)
+                        .lineLimit(left && button.card.isEmpty ? 2 : 1)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(left ? .leading : .center)
+                    if !button.note.isEmpty { Text(button.note).sized(17).lineLimit(1).minimumScaleFactor(0.8).opacity(0.8) }
+                    if store.showEnglish && !button.english.isEmpty { Text(button.english).sized(15).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
+                }
+            }
+            .foregroundStyle(face.filled ? Color.white : Color.ink)
+            .padding(.horizontal, small ? 4 : left ? 16 : 10)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: tall + CGFloat(min(2, max(0, store.textSize))) * 4, alignment: left ? .leading : .center)
+            .background { ButtonPaper(rank: face.rank) }
+            .contentShape(RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(SoftPress())
+    }
+
+    @ViewBuilder func buttonIcon(_ button: ReplyButton, _ face: ButtonFace, _ name: String) -> some View {
+        if button.card == "person" {
+            if let data = assistant.actions.faces[button.label], let picture = UIImage(data: data) {
+                Image(uiImage: picture).resizable().scaledToFill().frame(width: 48, height: 48).clipShape(Circle()).accessibilityHidden(true)
+            } else {
+                Text(String(name.prefix(1))).sized(20, .bold).foregroundStyle(Color(hex: 0x2F6B4F))
+                    .frame(width: 48, height: 48).background(Color(hex: 0xD5E9DD), in: Circle()).accessibilityHidden(true)
+            }
+        } else if button.card == "place" {
+            Image(systemName: "mappin.and.ellipse").font(.system(size: iconSize * 0.53, weight: .bold)).foregroundStyle(Color(hex: 0x24527E))
+                .frame(width: 44, height: 44).background(Color(hex: 0xD3E3F1), in: Circle())
+        } else if face.google {
+            Image("GoogleG").resizable().scaledToFit().frame(width: 24, height: 24)
+                .frame(width: 36, height: 36)
+                .background(Color.white, in: Circle())
+                .accessibilityHidden(true)
+        } else if !face.icon.isEmpty {
+            let size = face.rank == .emergency ? 44 : iconSize
+            Image(systemName: face.icon).font(.system(size: size * 0.53, weight: .bold)).foregroundStyle(face.mark)
+                .frame(width: size, height: size).background(face.circle, in: Circle())
+        }
+    }
+}

@@ -1,0 +1,362 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import Translation
+import UIKit
+import WebKit
+
+/// The only screen Mom uses, in simplified characters. 都都 the goat waits, listens and answers.
+struct HomeView: View {
+    @EnvironmentObject var assistant: Assistant
+    @EnvironmentObject var store: Store
+    @Environment(\.scenePhase) var scenePhase
+    @State var showFamily = false
+    @State var showSetup = false
+    @State var removing: String?       // the to-do whose bin she pressed
+    @State var changing: UUID?         // the alarm she pressed
+    @State var dropping = false        // sure about deleting it?
+    @State var addingAlarm = false     // the wheels for a new alarm, opened from the list
+    @State var newTime = Date()
+    @State var pageHeight: CGFloat = 400      // how tall his answer is, so the buttons sit right under it
+    @State var buttonWidth: CGFloat = 350
+    @State var evening = false         // after sunset: the purple sky
+    @State var sleepy = false          // 11 PM to 6 AM: 都都 asleep on his cloud, unless a medicine waits
+    @State var opening = true          // the picture shown for a moment when the app starts
+
+    var waiting: Bool { !assistant.typing && assistant.medScreen == nil && assistant.phase != .listening && assistant.say.isEmpty && (assistant.phase == .idle || assistant.heard.isEmpty) }
+
+    /// She is answering his question: the conversation stays on screen while he listens and thinks.
+    var chatting: Bool { assistant.followUp && !assistant.typing && !assistant.hearingEnglish && (assistant.phase == .listening || assistant.phase == .thinking) }
+    var editing: Bool { assistant.listOpen && assistant.taskForm != nil && assistant.phase != .thinking && assistant.phase != .listening }
+
+    /// Rain or snow, only while the weather is on screen.
+    var falling: String {
+        let elsewhere = waiting || assistant.typing || assistant.listOpen || assistant.medScreen != nil || assistant.phase == .listening || assistant.phase == .thinking
+        return elsewhere ? "" : assistant.weather?.falling ?? ""
+    }
+
+    @ViewBuilder var screen: some View {
+        if chatting {
+            answer
+        } else if assistant.phase == .listening {
+            listening
+        } else if assistant.typing {
+            if assistant.say.isEmpty && assistant.turns.isEmpty { typingTop } else { answer }          // what was on screen stays; the writing bar is at the bottom
+        } else if assistant.medScreen != nil && assistant.phase != .thinking {
+            MedicineView()
+        } else if waiting {
+            welcome
+        } else if assistant.listOpen && assistant.phase != .thinking {
+            if assistant.taskForm != nil { TaskEditor() } else { todoList }
+        } else {
+            answer
+        }
+    }
+
+    /// A short answer with buttons: the page is only as tall as the answer, so the buttons sit right under it.
+    /// Not on home or while listening: those size their pictures to the room, which would go round in circles.
+    var hugAnswer: Bool { !choices.isEmpty && !waiting && (assistant.phase != .listening || chatting) && assistant.tourStep == nil && pageHeight > 0 }          // chatting: he asked, the mic opened, his answer is still on screen
+
+    var browsing: Bool { assistant.web != nil && assistant.phase != .listening && assistant.phase != .thinking && !assistant.typing }
+
+    var pageArea: some View {
+        ScrollViewReader { page in
+        ScrollView {
+            screen
+            .frame(maxWidth: .infinity)
+            .padding(.top, D.Space.tight)
+            .padding(.bottom, choices.isEmpty ? D.Space.tight : D.Space.cards)
+            .padding(.horizontal, D.Space.side)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
+        }
+        .padding(.horizontal, -D.Space.side)          // full width, so outlines and glows aren't trimmed at the sides
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        // The newest answer comes into view; what was said before is just above it.
+        .onChange(of: assistant.say) { if !assistant.turns.isEmpty { withAnimation { page.scrollTo("now", anchor: .top) } } }
+        // The calculator opens low on the page: bring all of its keys, the bottom row with the minus and the point included, into view.
+        .onChange(of: assistant.calculatorOpen) {
+            guard assistant.calculatorOpen else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("calculator", anchor: .bottom) } }
+        }
+        // The alarm and timer open low on the page: bring their big button into view.
+        .onChange(of: assistant.alarmAsked) {
+            guard assistant.alarmAsked != nil else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("picker", anchor: .bottom) } }
+        }
+        .onChange(of: assistant.timerOpen) {
+            guard assistant.timerOpen else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("picker", anchor: .bottom) } }
+        }
+        // Back from the typing screen: the guide says where it was.
+        .onChange(of: assistant.typing) { if !assistant.typing, assistant.tourStep != nil, assistant.phase == .idle { assistant.sayTourStep() } }
+        // The guide moves the page so the thing it is talking about is in view.
+        .onChange(of: assistant.tourStep) {
+            guard let id = assistant.tourScrollTarget else { return }
+            Task { try? await Task.sleep(for: .seconds(0.5)); withAnimation(.easeInOut(duration: 0.6)) { page.scrollTo(id, anchor: .center) } }
+        }
+        }
+    }
+
+    /// What he shows and says, with the answers she can press right under it.
+    var middle: some View {
+        VStack(spacing: 0) {
+            if let web = assistant.web, browsing {
+                WebScreen(page: web, english: store.showEnglish)
+            } else {
+                if let i = assistant.tourStep, Tour.steps.indices.contains(i) {          // the guide stays while she types
+                    TourCard(step: Tour.steps[i], index: i, english: store.showEnglish,
+                             next: {
+                                 if assistant.tourStep == Tour.listStep { assistant.openListForTour() }          // same as pressing the glowing button
+                                 else { assistant.nextTourStep() }
+                             },
+                             skip: { assistant.skipTour() }, again: { assistant.sayTourStep() }, back: { assistant.previousTourStep() }, decline: { assistant.finishTour() })
+                        .padding(.bottom, D.Space.tight)
+                        .layoutPriority(2)          // the card takes the height its words need first; the page below gives way
+                }
+                pageArea.frame(maxHeight: hugAnswer ? pageHeight + 1 : .infinity)          // his words and cards scroll here; a short answer takes only its own height, so the buttons sit right under it
+                if assistant.aiNote {
+                    VStack(spacing: 2) {
+                        Text("AI 正在帮忙。现在请不要说个人或敏感的资料。").sized(15, .semibold)
+                        if store.showEnglish { Text("AI is helping now. Please don't share personal or sensitive information.").sized(15) }
+                    }
+                    .foregroundStyle(D.quietInk)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            answerButtons                                     // right under his answer; under a long one, right above the red button
+            if chatting && !assistant.heard.isEmpty {
+                herWords.lineLimit(2).truncationMode(.head).frame(maxWidth: .infinity, alignment: .trailing)          // the newest words stay in view.padding(.top, 4)
+            }
+            Spacer(minLength: 0)          // what's left over goes under the buttons, not between his answer and them
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { buttonWidth = $0 }
+    }
+
+    /// The guide points at the red button while it is the thing to press (also to stop talking), and for the keyboard step until she is listening.
+    var talkPointed: Bool {
+        let phase = assistant.phase
+        switch assistant.tourTarget {
+        case .talk?: return phase != .thinking
+        case .keyboard?: return false          // the keyboard icon is the thing shown, and it is always beside the red button during this step
+        default: return false
+        }
+    }
+
+    var redButton: some View {
+        HStack(spacing: D.Space.buttons) {
+            TalkButton(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
+                .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
+                .modifier(TourGlow(on: talkPointed, arrow: .above))
+            if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking
+                Button { assistant.startTyping() } label: {
+                    Image(systemName: "keyboard").sized(22)
+                    .foregroundStyle(Color.ink)
+                    .frame(width: 56, height: 56)
+                    .background(Color.white, in: Circle())
+                    .overlay(Circle().strokeBorder(.edge, lineWidth: 1))
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(assistant.phase == .thinking)
+                .opacity(assistant.phase == .thinking ? 0.45 : 1)
+                .accessibilityLabel("打字")
+                .accessibilityIdentifier("keyboard")
+                .modifier(TourGlow(on: assistant.tourTarget == .keyboard, arrow: .above))
+            }
+        }
+        .padding(.top, 6)
+        .padding(.bottom, D.Space.tight)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            titleBar
+                .background { TranslationWorker(translator: assistant.translator) }
+                .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(done: { assistant.tookPicture($0) }) }
+            TimerStrip(english: store.showEnglish)
+            if assistant.torchOn {
+                Button { assistant.torch(false) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "flashlight.on.fill").sized(20, .bold)
+                        Text("手电筒开着 · 按这里关").sized(20, .bold)
+                        if store.showEnglish { Text("Flashlight on, tap to turn off").sized(15) }
+                    }
+                    .foregroundStyle(Color.ink)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.button))
+                }
+                .buttonStyle(SoftPress())
+                .padding(.top, 8)
+            }
+            middle
+            if let offer = assistant.undoOffer {
+                UndoBar(offer: offer, english: store.showEnglish) { assistant.undoDelete() }.padding(.bottom, 8)
+            }
+            if editing { taskButtons }
+            if assistant.medScreen == .edit && assistant.phase != .listening && assistant.phase != .thinking { saveButton }
+            if assistant.typing { TypingView() } else if !editing { redButton }
+        }
+        .padding(.horizontal, D.Space.side)
+        .background { CloudSky(home: waiting, falling: falling) }
+        .overlayPreferenceValue(TourPointKey.self) { TourHand(points: $0) }          // the guide's hand sits above every layer
+        .overlay {
+            if opening {
+                OpeningScreen(english: store.showEnglish)
+                    .onTapGesture { opening = false }
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            if store.waitingDose == nil { try? await Task.sleep(for: .seconds(0.7)) }
+            withAnimation(.easeOut(duration: 0.25)) { opening = false }
+        }
+        // While the home screen is open, its numbers stay fresh.
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                let down = Sun.isDown(Date())
+                if down != evening { withAnimation(.easeInOut(duration: 1.5)) { evening = down } }
+                if SleepingGoat.asleep() != sleepy { withAnimation(.easeInOut(duration: 1.5)) { sleepy = SleepingGoat.asleep() } }
+                if waiting && scenePhase == .active { assistant.refreshHome() }
+            }
+        }
+        // Started from the side button: straight to listening, no picture.
+        .onChange(of: assistant.phase) { _, phase in if phase != .idle { opening = false } }
+        .foregroundStyle(Color.ink)
+        .typesettingLanguage(Locale.Language(identifier: "zh-Hans"))
+        .sheet(isPresented: $showFamily) { FamilyView() }
+        .background { Color.clear.fullScreenCover(isPresented: $showSetup) { SetupView { showSetup = false; assistant.startTourIfNeeded() } } }
+        .background {
+            Color.clear.fullScreenCover(item: $assistant.tool) { which in
+                switch which {
+                case .magnifier: MagnifierScreen { assistant.tool = nil }
+                case .qr: QRScreen(close: { assistant.tool = nil }) { words in assistant.scanned(words) }
+                case .photos: PhotosScreen { assistant.tool = nil }
+                }
+            }
+        }
+        .background {
+            Color.clear.sheet(item: $assistant.messageDraft) { draft in
+                MessageComposer(draft: draft) { assistant.textFinished($0) }.ignoresSafeArea()
+            }
+        }
+        .environment(\.evening, evening)
+        .onAppear {
+            evening = Sun.isDown(Date())
+            sleepy = SleepingGoat.asleep()
+            if !store.setupDone { showSetup = true } else { assistant.startTourIfNeeded() }
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active {
+                evening = Sun.isDown(Date())
+                sleepy = SleepingGoat.asleep()
+                assistant.appBecameActive()
+            }
+            if phase == .background { assistant.appLeft() }
+        }
+        .onOpenURL { assistant.opened($0) }
+    }
+
+    /// His name takes her home too.
+    var titleBar: some View {
+        Button { if assistant.abilitiesOpen { assistant.goHome() } else { assistant.run("你識做咩", shown: "都都会做什么？") } } label: {          // once: what he can do. Twice: home.
+            Text("咩都得")
+                .font(.system(size: 34, weight: .heavy))
+                .foregroundStyle(evening ? Color.deepRed : Color.ring)          // the bright red is hard to read on purple
+                .frame(minHeight: D.Tap.min)          // the whole title is a button: at least 44 tall
+                .contentShape(Rectangle())
+        }
+            .buttonStyle(.plain)
+            .accessibilityLabel(assistant.abilitiesOpen ? "咩都得，回到主页" : "咩都得，看都都会做什么")
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .overlay(alignment: .leading) { if !waiting { backButton } }      // Family settings are at the end of the list now
+            .overlay(alignment: .trailing) {
+                HStack(spacing: 0) {
+                    englishButton          // the same place on every screen
+                    muteButton
+                }
+            }
+            .padding(.top, 4)
+    }
+
+    /// Always top right, on every screen. Plain like the others; white on a red circle while he is silent.
+    var muteButton: some View {
+        Button { assistant.toggleMute() } label: {
+            Image(systemName: store.muted ? "speaker.slash.fill" : "speaker.wave.2")
+                .sized(20)
+                .foregroundStyle(store.muted ? Color.white : D.quietInk)
+                .frame(width: 38, height: 38)
+                .background(store.muted ? Color.ring : Color.clear, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(store.muted ? "都都静音了，按一下让他说话" : "让都都静音")
+    }
+
+    /// Always top left, on every screen except home.
+    var backButton: some View {
+        Button { assistant.goBack() } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "chevron.left").sized(17, .bold)
+                Text("Back").sized(17, .bold)
+            }
+            .foregroundStyle(Color.ink)
+            .frame(minWidth: 72, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
+    }
+
+    /// Small and plain: it's for the family, not for her. Red and underlined while on. The area to press stays big.
+    var englishButton: some View {
+        Button { store.showEnglish.toggle() } label: {
+            Text("EN")
+                .sized(15, store.showEnglish ? .bold : .medium)
+                .underline(store.showEnglish)
+                .foregroundStyle(store.showEnglish ? Color.ring : D.quietInk)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Show English")
+        .accessibilityAddTraits(store.showEnglish ? .isSelected : [])
+    }
+
+    /// The small English line shown under the Chinese while EN is on.
+    @ViewBuilder func english(_ words: String) -> some View {
+        if store.showEnglish && !words.isEmpty {
+            Text(words).sized(15).foregroundStyle(Color.ink.opacity(0.8))
+        }
+    }
+
+    /// Always in view while the medicine form is open.
+    var saveButton: some View {
+        Button { assistant.saveMedicine() } label: {
+            VStack(spacing: 0) {
+                Text("保存").sized(20, .bold)
+                if store.showEnglish { Text("Save").sized(15) }
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .background(Color.jade, in: RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 8)
+    }
+
+    func goat(_ picture: String = "GoatOnCloud", height: CGFloat) -> some View {
+        Image(picture)
+            .resizable()
+            .scaledToFit()
+            .frame(height: height)
+            .accessibilityHidden(true)
+    }
+
+}
