@@ -1,0 +1,263 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import Translation
+import UIKit
+import WebKit
+
+extension HomeView {
+    var closingWords: String {
+        store.closing.isEmpty ? "" : (store.mandarin ? "谢谢" : "多谢」或「唔该")
+    }
+
+    /// One earlier exchange, small.
+    func earlier(_ turn: ChatTurn) -> some View {
+        VStack(spacing: 8) {
+            if !turn.hers.isEmpty {
+                Text(turn.hers.simplified).sized(17)
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    .background(Color.parchment, in: RoundedRectangle(cornerRadius: 14))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            Text(turn.his.simplified).sized(17).lineLimit(4)
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.gold.opacity(0.6), lineWidth: 1))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(Color.ink.opacity(0.85))
+    }
+
+    /// While she writes: he waits above, and the writing bar is at the bottom of the same screen.
+    var typingTop: some View {
+        VStack(spacing: D.Space.card) {
+            SpeechBubble(tail: .bottom) {
+                VStack(spacing: 6) {
+                    Text(assistant.typingEnglish ? "Please type in English" : "写给都都看").sized(22, .bold)
+                    if assistant.typingEnglish { Text("请对方打英文").sized(17) } else { Text("中文或 English 都可以").sized(17) }
+                }
+                .frame(minWidth: 220)
+            }
+            goat("GoatListening", height: 220)
+        }
+    }
+
+    /// The bubble says what he is doing; the red button says what she does. (See STYLE.md.)
+    var listening: some View {
+        let closing = closingWords.components(separatedBy: "」或「").first ?? ""          // one word shown; the others still work
+        return VStack(spacing: D.Space.card) {
+            SpeechBubble(tail: .bottom) {
+                VStack(spacing: 6) {
+                    if assistant.hearingEnglish {
+                        Text("Please speak now").sized(28, .bold)
+                        Text("请对方说英文").sized(20)
+                    } else if assistant.reminding {
+                        Text("说完了吗？").sized(24, .bold)
+                        english("Finished?")
+                        Text("说完就按红色按钮").sized(20)
+                    } else {
+                        Text("都都在听，请说").sized(24, .bold)
+                        english("DouDou is listening. Speak now.")
+                        if assistant.needsTap && !closing.isEmpty {
+                            Text("说完可以说「\(closing)」").sized(20)
+                            english("Done? You can say 「\(closing)」")
+                        }
+                    }
+                }
+                .frame(minWidth: 220)
+            }
+            .zIndex(1)                    // the rings pass behind it
+            if !assistant.heard.isEmpty { herBubble(assistant.heard, size: 22).id("heard") }
+            goat(assistant.aiNote ? "GoatAI" : "GoatListening", height: 270)          // big DouDou in his glowing rings; one size, so the page doesn't jump when she starts talking
+                .background { VoiceGlow(level: assistant.micLevel) }
+        }
+    }
+
+    var answer: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(assistant.turns) { turn in earlier(turn) }
+            Color.clear.frame(height: 0).id("now")
+            if chatting {
+                if !assistant.saidBefore.isEmpty { herBubble(assistant.saidBefore) }
+            } else if !assistant.heard.isEmpty && (!assistant.tapped || !assistant.turns.isEmpty) {
+                herWords
+            }
+            if assistant.phase == .thinking && !chatting && !assistant.replied {
+                VStack(spacing: 12) {
+                    goat(assistant.aiNote ? "GoatAI" : "GoatThinking", height: 250)
+                    if assistant.openingMicrophone {
+                        Text("等一下，就可以说").sized(20, .bold)
+                        english("One moment, then speak")
+                    } else {
+                        WaitLine(english: store.showEnglish)
+                    }
+                    WaitingDots()
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, assistant.tapped ? 24 : 0)
+            } else if let line = assistant.interpreted {
+                answering
+                interpreter(line)
+            } else {
+                if assistant.moon != nil {
+                    gooGoo("咕咕通胜", "Goo Goo's Almanac", picture: evening ? "GooGooCompassNight" : "GooGooCompass")
+                } else if let wifi = assistant.wifiStep {
+                    wifiSteps(wifi)
+                } else if assistant.pose == "GooGooScrolls" {
+                    gooGoo("咕咕教你", "Goo Goo shows you how", picture: evening ? "GooGooNight" : "GooGooReading")
+                } else if assistant.weather != nil {
+                    // the weather card below carries his face and words
+                } else if assistant.say.count > [80, 60, 40][min(2, max(0, store.textSize))] {          // a long answer gets the whole width
+                    answering
+                    SpeechBubble(tail: .top) { answerWords(20) }
+                } else {
+                    HStack(alignment: .top, spacing: 24) {
+                        answering
+                        SpeechBubble(tail: nil) { answerWords(20) }
+                            .frame(minHeight: 110, alignment: .center)
+                    }
+                }
+                if let weather = assistant.weather { weatherCard(weather) }
+                if !assistant.cityWeather.isEmpty { cityCard }
+                if let steps = assistant.steps { StepsView(card: steps).id(steps.asked) }
+                if assistant.recipesOpen { recipeCard }
+                if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }
+                if let asked = assistant.alarmAsked { alarmWheels(asked).id("picker") }
+                if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }
+                if assistant.timerOpen { TimerPicker(english: store.showEnglish) { assistant.startTimer($0) }.id("picker") }
+                if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { assistant.run(item.start, shown: item.name) } } }
+                if let moon = assistant.moon { MoonCard(month: moon, english: store.showEnglish, turn: { assistant.turnMoon(by: $0) }, find: { assistant.showGoodDays($0) }) }
+                if let weather = assistant.weather {
+                    VStack(spacing: D.Space.tight) {          // the day buttons sit right on the hours they switch
+                        weatherDays(weather)
+                        if !weather.hours.isEmpty { hourList(weather.hours) }
+                    }
+                }
+                if !assistant.buses.isEmpty { busCard(assistant.buses) }
+                ForEach(assistant.nearStops) { stop in nearStop(stop) }
+                if let photo = assistant.photo { photoWords(photo) }
+                if !assistant.subway.isEmpty { subwayCard }
+                if !assistant.shopping.isEmpty { shoppingCard }
+            }
+            if assistant.phase == .thinking && !chatting && assistant.replied { WaitingDots().frame(maxWidth: .infinity) }
+        }
+    }
+
+    func alarmWheels(_ asked: String) -> some View {
+        AlarmPicker(asked: asked, english: store.showEnglish, start: assistant.alarmEditing) { alarm in
+            let when = assistant.alarmWords(alarm)
+            return when.day + " " + when.time
+        } save: { alarm in
+            assistant.pickAlarm(alarm, asked: asked)
+        }
+    }
+
+    /// Joining a Wi-Fi: one step per screen, its drawing under the words. Swipe left for the next, right for the one before.
+    func wifiSteps(_ step: Int) -> some View {
+        let words = assistant.say.simplified.replacingOccurrences(of: "^第.{1,2}步[:：]", with: "", options: .regularExpression)
+        return VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                Image("GooGooFace").resizable().scaledToFit().frame(width: 64, height: 64).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("连 Wi-Fi").sized(24, .heavy).foregroundStyle(Color.deepRed)
+                    Text("第 \(step + 1) 步，共 \(WifiPicture.stepCount) 步").sized(17, .semibold)
+                }
+                Spacer(minLength: 0)
+            }
+            Text(words).sized(22, .bold).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }
+            WifiPicture(step: step, english: store.showEnglish)
+            HStack(spacing: 8) {
+                ForEach(0..<WifiPicture.stepCount, id: \.self) { Circle().fill($0 == step ? Color.ring : Color.gold.opacity(0.5)).frame(width: 10, height: 10) }
+            }
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+            guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
+            if drag.translation.width < -40, step < WifiPicture.stepCount - 1 { assistant.run("下一步", shown: "下一步") }
+            else if drag.translation.width > 40, step > 0 { assistant.run("上一步", shown: "上一步") }
+        })
+    }
+
+    /// 咕咕, who keeps the almanac and the family's how-tos. Only on those pages; 都都 still does the talking out loud.
+    func gooGoo(_ title: String, _ inEnglish: String, picture: String) -> some View {
+        VStack(spacing: 8) {
+            VStack(spacing: 0) {
+                Text(title).sized(28, .heavy).foregroundStyle(Color.deepRed)
+                    .accessibilityAddTraits(.isHeader)
+                english(inEnglish)
+            }
+            HStack(alignment: .top, spacing: 20) {
+                goat(picture, height: 156).modifier(Hop(when: assistant.cheered))
+                SpeechBubble(tail: nil) { answerWords(assistant.say.count > 50 ? 17 : 20) }
+                    .frame(minHeight: 110, alignment: .center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// 都都 in the picture that goes with this answer.
+    @ViewBuilder var answering: some View {
+        if assistant.aiNote {
+            goat("GoatAI", height: 142).frame(width: 98)          // the AI is helping: he wears his AI armour
+        } else if assistant.abilitiesOpen && assistant.pose.isEmpty {
+            Image("DouDouFrame")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 104, height: 104)
+                .padding(.top, 8)
+                .accessibilityHidden(true)
+        } else if assistant.pose.isEmpty {
+            Image("GoatFace")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 88, height: 88)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.gold, lineWidth: 1.5))
+                .padding(.top, 8)
+                .accessibilityHidden(true)
+        } else {
+            goat(assistant.pose, height: 142).frame(width: 98).modifier(Hop(when: assistant.cheered))
+        }
+    }
+
+    func answerWords(_ size: CGFloat) -> some View {
+        // The question, and the bus after this one, get their own line.
+        let words = assistant.say.simplified.replacingOccurrences(of: "，对不对？", with: "。\n对不对？").replacingOccurrences(of: "。下一班", with: "。\n下一班")
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(words).sized(size, .bold).lineSpacing(5)
+                .contentShape(Rectangle())
+                .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }          // press his words to hear them again
+                .accessibilityHint("按一下再听一次")
+            english(assistant.english)
+            if store.showEnglish && !assistant.heard.isEmpty && !assistant.tapped && assistant.interpreted == nil {
+                Button { assistant.markWrong() } label: {
+                    Text(assistant.marked ? "Saved for fixing" : "Not what I meant").sized(15, .semibold).underline(!assistant.marked)
+                        .foregroundStyle(assistant.marked ? Color.jade : Color.ring)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var herWords: some View { herBubble(assistant.heard) }
+
+    func herBubble(_ said: String, size: CGFloat = 20) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(said.simplified).sized(size)
+            if store.showEnglish && assistant.phase != .listening && !said.isEnglish {
+                LiveEnglish(chinese: assistant.plainChinese(said)).id(said)
+            }
+        }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color.parchment, in: RoundedRectangle(cornerRadius: 20))
+            .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}

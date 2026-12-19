@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// The whole way as a list, with the step she is on lit up. Pressing a step says it.
+struct TripCard: View {
+    let trip: Trip
+    let now: Int
+    let english: Bool
+    let press: (TripStep) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(trip.to, systemImage: "mappin.and.ellipse").sized(17, .semibold).lineLimit(2)
+                .accessibilityLabel("目的地：" + trip.to)
+            VStack(spacing: 0) {
+                ForEach(trip.steps) { step in
+                    Button { press(step) } label: { row(step) }.buttonStyle(RowPress())
+                        .accessibilityAddTraits(step.id == now ? .isSelected : [])
+                    if step.id != trip.steps.last?.id { Rectangle().fill(EdgeStyle()).frame(height: 1).padding(.leading, 74) }
+                }
+            }
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.edge, lineWidth: 1))
+        }
+    }
+
+    private func row(_ step: TripStep) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            sign(step)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(step.show.simplified).sized(17, step.id == now ? .bold : .regular).lineSpacing(3)
+                if !step.time.isEmpty && !step.line.isEmpty { Text("大约 " + step.time.simplified + " 开").sized(15).opacity(0.8) }
+                if english { Text(step.english).sized(15).opacity(0.8) }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .opacity(step.id < now ? 0.55 : 1)          // already done
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .frame(minHeight: 64)
+        .background(step.id == now ? Color(hex: 0xFDEBD0) : Color.clear)
+        .contentShape(Rectangle())
+    }
+
+    /// A subway line looks like its sign in the station: a colored circle with the number or letter.
+    @ViewBuilder private func sign(_ step: TripStep) -> some View {
+        if step.line.isEmpty {
+            Image(systemName: step.icon).sized(20, .medium).foregroundStyle(Color(hex: 0xB5342B))
+                .frame(width: 48, height: 44)
+        } else {
+            let number = UInt32(step.color, radix: 16) ?? 0x24527E
+            let bright = Double((number >> 16) & 255) * 0.30 + Double((number >> 8) & 255) * 0.59 + Double(number & 255) * 0.11
+            Text(step.line).sized(step.line.count > 2 ? 15 : 20, .heavy).lineLimit(1).minimumScaleFactor(0.6)
+                .foregroundStyle(bright > 165 ? Color.black : Color.white)
+                .padding(.horizontal, 4)
+                .frame(width: step.line.count > 2 ? 48 : 44, height: step.line.count > 2 ? 32 : 44)
+                .background(Color(hex: number), in: RoundedRectangle(cornerRadius: step.line.count > 2 ? 10 : 22))
+                .frame(width: 48)
+        }
+    }
+}

@@ -1,0 +1,62 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import Translation
+import UIKit
+import WebKit
+
+/// Writing to him instead of talking: a bar at the bottom of the same screen, in place of the red button.
+struct TypingView: View {
+    @EnvironmentObject private var assistant: Assistant
+    @EnvironmentObject private var store: Store
+    @State private var words = ""
+    @FocusState private var writing: Bool
+
+    private var foreign: Bool { assistant.typingEnglish }
+    private var ready: Bool { !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        HStack(spacing: D.Space.buttons) {
+            TextField(foreign ? "Type here" : "写给都都看", text: $words)
+                .sized(20)
+                .focused($writing)
+                .textContentType(.none)
+                .accessibilityIdentifier("typeField")          // no AutoFill chip over the bar
+                .submitLabel(.send)
+                .onSubmit { send() }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 46)
+                .background(Color.white, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.line, lineWidth: 1.5))
+            if ready {          // the send arrow comes only once there are words, so it never looks broken
+            Button { send() } label: {
+                Image(systemName: "arrow.up").sized(17, .bold)
+                    .foregroundStyle(.white)
+                    .frame(width: 46, height: 46)
+                    .background(Color.ring, in: Circle())
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel(foreign ? "Send" : "告诉都都")
+            .accessibilityIdentifier("send")
+            }
+            Button { assistant.talkInstead() } label: {
+                Image(systemName: "mic.fill").sized(18)
+                    .foregroundStyle(Color.ring)
+                    .frame(width: 46, height: 46)
+                    .background(Color.white, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.line, lineWidth: 1.5))
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel(foreign ? "Speak instead" : "改用说话")
+            .accessibilityIdentifier("talkInstead")
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, D.Space.cards)
+        .onAppear { writing = true }
+    }
+
+    private func send() {
+        writing = false
+        assistant.sendTyped(words)
+    }
+}

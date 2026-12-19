@@ -1,0 +1,15 @@
+// Typed in English, the way a family member would. Written before the fix for "Add eggs".
+module.exports = [
+['Add eggs', 'todo'], ['add milk and bread', 'todo'], ['buy milk', 'todo'], ['get eggs', 'todo'], ['I need eggs', 'todo'], ['eggs', 'todo'], ['pick up dry cleaning', 'todo'], ['we need toilet paper', 'todo'],
+['remind me to water the plants', 'todo'], ['remind me to call Auntie', 'todo'], ['remind me about the dentist', 'todo'], ['I need to pay the rent on Friday', 'todo'], ['pay rent every month', 'todo'], ['add a dentist appointment tomorrow at 3pm', 'todo'], ['dentist on Monday at 10', 'todo'], ['add eggs to my list', 'todo'], ['put rice on the shopping list', 'todo'], ['write down pick up grandson', 'todo'], ["don't forget the umbrella", 'todo'],
+['my list', 'todo'], ['show my list', 'todo'], ['what do I need to buy', 'todo'], ['delete milk', 'todo'], ['remove eggs from my list', 'todo'], ['I bought milk', 'todo'], ['done with milk', 'todo'],
+['wake me up at 7', 'alarm'], ['set alarm', 'alarm'], ['set an alarm for 6:30 am', 'alarm'], ['cancel my alarm', 'alarm'], ['timer 10 minutes', 'alarm'], ['remind me to take out the trash at 8pm', 'todo'], ['what alarms do I have', 'alarm'],
+['Where is the nearest pharmacy', 'near'], ['nearest supermarket', 'near'], ['find a bank near me', 'near'], ['coffee near me', 'near'], ['is there a bathroom nearby', 'near'], ['closest gas station', 'near'], ['restaurants nearby', 'near'],
+['bus', 'bus'], ['next bus', 'bus'], ['when is the bus coming', 'bus'], ['bus stop near me', 'bus'], ['weather', 'weather'], ['is it going to rain', 'weather'], ['will it snow tomorrow', 'weather'], ['how cold is it', 'weather'], ['weather in Boston', 'weather'],
+['take me home', 'go'], ['how do I get to Chinatown', 'go'], ['go to Elmhurst hospital', 'go'], ['directions to the library', 'go'], ['I want to go to Flushing', 'go'], ['drive to Costco', 'go'],
+['how to unclog a toilet', 'search'], ['i want to watch a cooking video', 'search'], ['play some music', 'search'], ['play Cantonese opera', 'search'], ['how do I make dumplings', 'search'], ['search for winter coats', 'search'], ['who is Andy Lau', 'search'], ['what is a good soup for a cold', 'search'], ['when does Costco close', 'search'],
+['medicine', 'med'], ['did I take my medicine', 'med'], ['I took my medicine', 'med'], ['what can you do', 'help'], ['help', 'help'], ['what time is it', 'time'], ['what day is it today', 'time'], ['5 kg to pounds', 'sum'], ['18 times 4', 'sum'],
+['chest hurts', 'sos'], ['I fell down', 'sos'], ['take a picture', 'other'], ['hello', 'other'], ['thank you', 'other'], ['thanks', 'other'], ['text bigger', 'other'], ['open wechat', 'other'], ['subway', 'other'], ['is the 7 train running', 'other'],
+// what Apple's translator might hand him, and things said in Chinese that he missed
+['添加鸡蛋', 'todo'], ['加鸡蛋', 'todo'], ['购买牛奶', 'todo'], ['我需要鸡蛋', 'todo'], ['我需要在星期五付房租', 'todo'], ['医生预约明天下午3点', 'todo'], ['如何疏通马桶', 'search'], ['我想看一个烹饪视频', 'search'], ['多謝', 'other'], ['你好', 'other'], ['早晨', 'other'], ['加油站', 'near'], ['聽日九點', 'alarm|todo']
+];
