@@ -263,7 +263,8 @@ final class Store: ObservableObject {
         muted = UserDefaults.standard.bool(forKey: "muted")
         textSize = min(2, max(0, UserDefaults.standard.integer(forKey: "textSetting")))
         celsius = UserDefaults.standard.bool(forKey: "celsius")
-        busServer = UserDefaults.standard.string(forKey: "busServer") ?? WorkerConfig.url
+        let savedServer = UserDefaults.standard.string(forKey: "busServer")
+        busServer = savedServer.map { $0.hasPrefix(WorkerConfig.oldURL) ? WorkerConfig.url : $0 } ?? WorkerConfig.url
         busStop = UserDefaults.standard.string(forKey: "busStop") ?? ""
         useTransit = UserDefaults.standard.bool(forKey: "transitTrips")
         sayTrips = UserDefaults.standard.object(forKey: "sayTrips") as? Bool ?? true
