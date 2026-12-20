@@ -161,10 +161,11 @@ struct AbilitiesCard: View {
             }
         }
         .clipped()
+        .contentShape(Rectangle())          // the whole page answers to a swipe, even the gaps between rows
         // Swiping sideways turns the page; only a clearly sideways swipe, so scrolling up and down never flips it.
-        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+        .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded { drag in
             let x = drag.translation.width, y = drag.translation.height
-            guard abs(x) > 70, abs(x) > abs(y) * 2 else { return }
+            guard abs(x) > 50, abs(x) > abs(y) * 1.5 else { return }
             go(tab + (x < 0 ? 1 : -1))
         })
     }
@@ -176,9 +177,9 @@ struct AbilitiesCard: View {
         withAnimation(.easeInOut(duration: 0.3)) { tab = next }
     }
 
-    /// Five big tabs, all on screen: an icon over two characters, the one she is on filled red.
+    /// Five tabs, all on screen, like the tabs on an iPhone: an icon over two characters. The one she is on is jade with a bar under it.
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: D.Space.gap) {
+        HStack(spacing: 0) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
                 Button { go(i) } label: {
@@ -186,17 +187,17 @@ struct AbilitiesCard: View {
                         Image(systemName: page.icon).sized(17, .semibold)
                         Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(on ? Color.white : Color.ink)
+                    .foregroundStyle(on ? Color.jade : D.quietInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
-                    .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
+                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.jade : Color.clear).frame(height: 4).clipShape(Capsule()) }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
                 .accessibilityLabel(page.name + (english ? " " + page.english : "") + "，第\(i + 1)组，共\(pages.count)组")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.jadeEdge.opacity(0.5)).frame(height: 1) }
     }
 
     /// Just words, small, at the top: she presses them to see what he did lately.
