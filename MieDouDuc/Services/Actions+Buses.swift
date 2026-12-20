@@ -16,7 +16,9 @@ import Vision
 /// WorkerURL: the server address, used until the family types another in Settings. Empty means the built-in default.
 /// WorkerToken: the shared secret the server asks for in the header X-App-Token (the Worker secret APP_TOKEN). Empty means send nothing.
 enum WorkerConfig {
-    static let fallbackURL = "https://mta-bustime.maggiehychen.workers.dev"
+    static let fallbackURL = "https://doudou-helper.maggiehychen.workers.dev"
+    /// The address before the server was renamed. A phone that saved it is moved to fallbackURL when the app starts.
+    static let oldURL = "https://mta-bustime.maggiehychen.workers.dev"
     static var url: String { setting("WorkerURL") ?? fallbackURL }
     static var token: String { setting("WorkerToken") ?? "" }
 
