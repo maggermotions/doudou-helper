@@ -115,76 +115,31 @@ struct BubbleText: View {
     }
 }
 
-// MARK: - 3. Glanceable Home Tiles & Row
+// MARK: - 3. Glanceable Home Tile (with the hills and clouds of DouDou's world)
 
+/// The three home colour sets: bus (blue), weather (gold, with clouds), to-dos (green).
 enum GlanceableTileKind {
-    case bus
-    case weather
-    case todo
+    case bus, weather, todo
 
-    var gradient: LinearGradient {
+    var colors: TileColors {
         switch self {
-        case .bus:
-            return LinearGradient(colors: [DouDouTheme.busTop, DouDouTheme.busBottom], startPoint: .top, endPoint: .bottom)
-        case .weather:
-            return LinearGradient(colors: [DouDouTheme.weatherTop, DouDouTheme.weatherBottom], startPoint: .top, endPoint: .bottom)
-        case .todo:
-            return LinearGradient(colors: [DouDouTheme.todoTop, DouDouTheme.todoBottom], startPoint: .top, endPoint: .bottom)
-        }
-    }
-
-    var borderColor: Color {
-        switch self {
-        case .bus: return DouDouTheme.busBorder
-        case .weather: return DouDouTheme.weatherBorder
-        case .todo: return DouDouTheme.todoBorder
-        }
-    }
-
-    var foregroundColor: Color {
-        switch self {
-        case .bus: return DouDouTheme.busInk
-        case .weather: return DouDouTheme.weatherInk
-        case .todo: return DouDouTheme.todoInk
+        case .bus: return .bus
+        case .weather: return .weather
+        case .todo: return .list
         }
     }
 }
 
-struct GlanceableTileData: Identifiable {
-    let id = UUID()
-    let kind: GlanceableTileKind
-    let label: String
-    let value: String
-    let detail: String
-    var onTap: (() -> Void)? = nil
-}
-
-struct GlanceableTileRow: View {
-    let tiles: [GlanceableTileData]
-    var spacing: CGFloat = 8
-
-    var body: some View {
-        HStack(spacing: spacing) {
-            ForEach(tiles) { tile in
-                GlanceableTile(
-                    kind: tile.kind,
-                    label: tile.label,
-                    value: tile.value,
-                    detail: tile.detail,
-                    onTap: tile.onTap
-                )
-            }
-        }
-    }
-}
-
+/// Soft porcelain button: icon and name on top, the number big, its unit small, a detail underneath, faint hills or clouds at the bottom.
 struct GlanceableTile: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory
     let kind: GlanceableTileKind
-    let label: String
+    let icon: String
+    let name: String
     let value: String
     let detail: String
+    var wide = false                          // two lines for the detail
     var onTap: (() -> Void)? = nil
 
     private var scale: CGFloat {
@@ -192,28 +147,78 @@ struct GlanceableTile: View {
     }
 
     var body: some View {
+        let colors = kind.colors
+        let number = String(value.prefix { $0.isNumber || $0 == "-" })
+        let unit = String(value.dropFirst(number.count)).trimmingCharacters(in: .whitespaces)
         Button(action: { onTap?() }) {
-            VStack(spacing: 1) {
-                Text(label)
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
-                Text(value)
-                    .font(.system(size: 19 * scale, weight: .bold))
+            VStack(spacing: 2) {
+                HStack(spacing: 8) {
+                    glyph(colors)
+                        .frame(width: 31 * scale, height: 31 * scale)
+                        .background(Color.white, in: Circle())
+                        .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
+                    Text(name)
+                        .font(.system(size: 17 * scale, weight: .bold))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(colors.name)
+                }
+                Spacer(minLength: 2)
+                if number.isEmpty {
+                    Text(value).font(.system(size: 20 * scale, weight: .heavy)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(number).font(.system(size: 34 * scale, weight: .heavy))
+                        Text(unit).font(.system(size: 20 * scale, weight: .bold))
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                }
                 Text(detail)
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
+                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .multilineTextAlignment(.center).lineLimit(wide ? 2 : 1).minimumScaleFactor(0.7)
+                    .foregroundStyle(colors.detail)
             }
-            .foregroundStyle(kind.foregroundColor)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 78 * scale)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 8)
-            .background(kind.gradient)
-            .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius))
-            .overlay(
-                RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius)
-                    .stroke(kind.borderColor, lineWidth: 1)
-            )
+            .foregroundStyle(colors.value)
+            .padding(.horizontal, 8)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, minHeight: 132)
+            .background { porcelain(colors) }
+            .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius))
         }
         .buttonStyle(.plain)
+    }
+
+    private func porcelain(_ colors: TileColors) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius)
+        return shape
+            .fill(LinearGradient(colors: [colors.top, colors.bottom], startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .bottom) { scenery(colors).frame(height: 46) }
+            .clipShape(shape)
+            .overlay(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius - 2).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(2))
+            .overlay(shape.strokeBorder(colors.edge, lineWidth: 1))
+            .background(shape.fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
+    }
+
+    @ViewBuilder private func scenery(_ colors: TileColors) -> some View {
+        if colors.clouds {
+            SoftClouds().fill(Color.white.opacity(0.7))
+        } else {
+            ZStack {
+                Hills(heights: [0.45, 0.95, 0.60, 0.80, 0.55]).fill(colors.edge.opacity(0.32))
+                Hills(heights: [0.20, 0.50, 0.35, 0.22, 0.45]).fill(colors.edge.opacity(0.38))
+            }
+        }
+    }
+
+    /// The weather has two colors: a blue cloud with a golden sun, or blue rain.
+    @ViewBuilder private func glyph(_ colors: TileColors) -> some View {
+        let blue = Color(hex: 0x6C92B0), gold = Color(hex: 0xE39A14), rain = Color(hex: 0x2B6CB0)
+        if icon.hasPrefix("cloud") {
+            Image(systemName: icon).symbolRenderingMode(.palette).foregroundStyle(blue, icon.contains("sun") ? gold : rain).font(.system(size: 17 * scale))
+        } else {
+            Image(systemName: icon).foregroundStyle(icon.hasPrefix("sun") ? gold : colors.name).font(.system(size: 17 * scale))
+        }
     }
 }
 
@@ -291,6 +296,7 @@ struct ListRow<Trailing: View>: View {
     var showChevron: Bool = false
     var showDivider: Bool = true
     var onTap: (() -> Void)? = nil
+    var spokenLabel: String? = nil          // what VoiceOver reads; the title and subtitle if left out
     @ViewBuilder var trailing: () -> Trailing
 
     private var scale: CGFloat {
@@ -307,8 +313,10 @@ struct ListRow<Trailing: View>: View {
         showChevron: Bool = false,
         showDivider: Bool = true,
         onTap: (() -> Void)? = nil,
-        @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
+        spokenLabel: String? = nil,
+        @ViewBuilder trailing: @escaping () -> Trailing
     ) {
+        self.spokenLabel = spokenLabel
         self.glyph = glyph
         self.title = title
         self.subtitle = subtitle
@@ -367,6 +375,7 @@ struct ListRow<Trailing: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(DouDouRowPressStyle())
+        .accessibilityLabel(spokenLabel ?? (title + (subtitle.map { "，" + $0 } ?? "")))
         .overlay(alignment: .bottom) {
             if showDivider {
                 Rectangle()
@@ -379,20 +388,44 @@ struct ListRow<Trailing: View>: View {
     }
 }
 
-struct DouDouRowPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? DouDouTheme.press : Color.white)
+extension ListRow where Trailing == EmptyView {
+    /// A row with nothing on its right. (Spelled out so the compiler never has to guess the `Trailing` type.)
+    init(glyph: DouDouGlyph? = nil, title: String, subtitle: String? = nil, titleFontSize: CGFloat = 17, titleWeight: Font.Weight = .semibold,
+         showChevron: Bool = false, showDivider: Bool = true, onTap: (() -> Void)? = nil, spokenLabel: String? = nil) {
+        self.init(glyph: glyph, title: title, subtitle: subtitle, titleFontSize: titleFontSize, titleWeight: titleWeight, showChevron: showChevron,
+                  showDivider: showDivider, onTap: onTap, spokenLabel: spokenLabel, trailing: { EmptyView() })
     }
 }
 
-// MARK: - 7. Tabbed Card Strip
+/// Pressed = a slightly darker fill. No shrinking.
+struct DouDouFillPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.overlay { if configuration.isPressed { Color.black.opacity(0.12).clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)) } }
+    }
+}
+
+struct DouDouRowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? DouDouTheme.press : Color.clear)          // the card behind supplies the white
+    }
+}
+
+// MARK: - 7. Tabbed Card (tabs with icons; the screen handles swiping)
+
+struct TabItem: Identifiable {
+    let name: String
+    let icon: String
+    var spokenLabel: String? = nil
+    var id: String { name }
+}
 
 struct TabbedCard<Content: View>: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory
-    let tabs: [String]
+    let tabs: [TabItem]
     @Binding var selectedIndex: Int
+    var onSelect: ((Int) -> Void)? = nil          // lets the screen animate the change (a swipe uses the same path)
     @ViewBuilder var content: () -> Content
 
     private var scale: CGFloat {
@@ -401,28 +434,42 @@ struct TabbedCard<Content: View>: View {
 
     var body: some View {
         ListCard {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
-                        let isSelected = index == selectedIndex
-                        Button(action: { selectedIndex = index }) {
-                            Text(tab)
-                                .font(.system(size: 15 * scale, weight: isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? DouDouTheme.jade : DouDouTheme.quietInk)
-                                .padding(.horizontal, 10)
-                                .frame(minWidth: 68, minHeight: DouDouTheme.minTapTarget * scale)
-                                .background(Color.white)
-                                .overlay(alignment: .bottom) {
-                                    Rectangle()
-                                        .fill(isSelected ? DouDouTheme.jade : DouDouTheme.celadon)
-                                        .frame(height: isSelected ? 2.5 : 1)
-                                }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+            // Five tabs share the width; if they ever don't fit (the largest text), the strip scrolls sideways instead.
+            ViewThatFits(in: .horizontal) {
+                strip(fill: true)
+                ScrollView(.horizontal, showsIndicators: false) { strip(fill: false) }
             }
             content()
+        }
+    }
+
+    private func strip(fill: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+                let isSelected = index == selectedIndex
+                Button(action: { if let onSelect { onSelect(index) } else { selectedIndex = index } }) {
+                    VStack(spacing: 2) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 17 * scale, weight: .semibold))
+                        Text(tab.name)
+                            .font(.system(size: 17 * scale, weight: isSelected ? .bold : .regular))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(isSelected ? DouDouTheme.jade : DouDouTheme.quietInk)
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: fill ? .infinity : nil, minHeight: DouDouTheme.minTapTarget * scale + 12)
+                    .frame(minWidth: 68)
+                    .contentShape(Rectangle())
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(isSelected ? DouDouTheme.jade : DouDouTheme.celadon)
+                            .frame(height: isSelected ? 2.5 : 1)
+                    }
+                }
+                .buttonStyle(DouDouRowPressStyle())
+                .accessibilityLabel(tab.spokenLabel ?? tab.name)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
         }
     }
 }
@@ -528,6 +575,9 @@ struct DouDouButton: View {
     let variant: DouDouButtonVariant
     let title: String
     var glyph: DouDouGlyph? = nil
+    var meaning: String? = nil               // the small English line under the words (EN toggle on)
+    var minHeight: CGFloat = DouDouTheme.minTapTarget
+    var titleSize: CGFloat = 17
     let action: () -> Void
 
     private var scale: CGFloat {
@@ -536,15 +586,22 @@ struct DouDouButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                if let glyph {
-                    glyph.image(size: 18 * scale, weight: .semibold)
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    if let glyph {
+                        glyph.image(size: 18 * scale, weight: .semibold)
+                    }
+                    Text(title)
+                        .font(.system(size: titleSize * scale, weight: variant == .emergencyCall ? .bold : .semibold))
                 }
-                Text(title)
-                    .font(.system(size: 17 * scale, weight: variant == .emergencyCall ? .bold : .semibold))
+                if let meaning, !meaning.isEmpty {
+                    Text(meaning)
+                        .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
+                }
             }
+            .multilineTextAlignment(.center)
             .foregroundStyle(foregroundColor)
-            .frame(maxWidth: .infinity, minHeight: DouDouTheme.minTapTarget * scale)
+            .frame(maxWidth: .infinity, minHeight: minHeight * scale)
             .padding(.horizontal, 14)
             .background(backgroundColor)
             .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
@@ -552,8 +609,9 @@ struct DouDouButton: View {
                 RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
                     .stroke(borderColor, lineWidth: 1)
             )
+            .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DouDouFillPressStyle())
     }
 
     private var backgroundColor: Color {
@@ -585,31 +643,58 @@ struct DouDouChip: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory
     let title: String
-    @Binding var isChosen: Bool
-    var onToggle: ((Bool) -> Void)? = nil
+    var meaning: String? = nil               // small English line under the words
+    let isChosen: Bool
+    var fillsWidth = false
+    let action: () -> Void
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
     }
 
+    /// A chip that is a plain on/off switch, like the EN chip.
+    init(title: String, isChosen: Binding<Bool>, onToggle: ((Bool) -> Void)? = nil) {
+        self.title = title
+        self.isChosen = isChosen.wrappedValue
+        self.action = { isChosen.wrappedValue.toggle(); onToggle?(isChosen.wrappedValue) }
+    }
+
+    /// A chip in a row of choices: the screen decides which one is chosen.
+    init(title: String, meaning: String? = nil, isChosen: Bool, fillsWidth: Bool = true, action: @escaping () -> Void) {
+        self.title = title
+        self.meaning = meaning
+        self.isChosen = isChosen
+        self.fillsWidth = fillsWidth
+        self.action = action
+    }
+
     var body: some View {
-        Button(action: {
-            isChosen.toggle()
-            onToggle?(isChosen)
-        }) {
-            Text(title)
-                .font(.system(size: 15 * scale, weight: isChosen ? .semibold : .regular))
-                .foregroundStyle(isChosen ? .white : DouDouTheme.ink)
-                .padding(.horizontal, 11)
-                .frame(minHeight: DouDouTheme.minTapTarget * scale)
-                .background(isChosen ? DouDouTheme.jade : .white)
-                .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
-                        .stroke(isChosen ? DouDouTheme.jade : DouDouTheme.jadeEdge, lineWidth: 1)
-                )
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(title)
+                    .font(.system(size: 17 * scale, weight: isChosen ? .bold : .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let meaning, !meaning.isEmpty {
+                    Text(meaning)
+                        .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .foregroundStyle(isChosen ? .white : DouDouTheme.ink)
+            .padding(.horizontal, 11)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: DouDouTheme.minTapTarget * scale)
+            .background(isChosen ? DouDouTheme.jade : .white)
+            .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
+                    .stroke(isChosen ? DouDouTheme.jade : DouDouTheme.jadeEdge, lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DouDouFillPressStyle())
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
 
@@ -658,87 +743,5 @@ struct UndoAlertBar: View {
     }
 }
 
-// MARK: - 11. Primary Voice Talk Bar
-
-struct TalkBar: View {
-    @Environment(\.douDouScale) private var userScale
-    @Environment(\.sizeCategory) private var sizeCategory
-    @Binding var isListening: Bool
-    var showHelper: Bool = true
-    var helperText: String = "点一下，然后讲 · Tap once to speak"
-    var onListeningChange: ((Bool) -> Void)? = nil
-    var onKeyboardTap: (() -> Void)? = nil
-
-    private var scale: CGFloat {
-        DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                Button(action: {
-                    isListening.toggle()
-                    onListeningChange?(isListening)
-                }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "mic.fill")
-                            .font(.system(size: 20 * scale, weight: .bold))
-                        Text(isListening ? "听紧…" : "讲嘢")
-                            .font(.system(size: 21 * scale, weight: .bold))
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: DouDouTheme.talkButtonHeight * scale)
-                    .background(talkGradient)
-                    .clipShape(Capsule())
-                    .overlay(
-                        Capsule()
-                            .stroke(Color(hex: 0xB5342B), lineWidth: 1)
-                    )
-                    .shadow(color: DouDouTheme.talkShadow, radius: 4, x: 0, y: 4)
-                }
-                .buttonStyle(.plain)
-
-                if let onKeyboardTap {
-                    let kbSize = DouDouTheme.minTapTarget * scale
-                    Button(action: onKeyboardTap) {
-                        Image(systemName: "keyboard.fill")
-                            .font(.system(size: 18 * scale, weight: .semibold))
-                            .foregroundStyle(DouDouTheme.jade)
-                            .frame(width: kbSize, height: kbSize)
-                            .background(Color.white)
-                            .clipShape(Circle())
-                            .overlay(
-                                Circle()
-                                    .stroke(DouDouTheme.jadeEdge, lineWidth: 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("打字")
-                }
-            }
-
-            if showHelper {
-                Text(helperText)
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
-                    .foregroundStyle(DouDouTheme.quietInk)
-                    .multilineTextAlignment(.center)
-            }
-        }
-    }
-
-    private var talkGradient: LinearGradient {
-        if isListening {
-            return LinearGradient(
-                colors: [Color(hex: 0xA43029), Color(hex: 0x8F211C), Color(hex: 0x701512)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        } else {
-            return LinearGradient(
-                colors: [Color(hex: 0xEA6354), Color(hex: 0xD8443A), Color(hex: 0xC2322A)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-    }
-}
+// MARK: - 11. Talk Bar
+// The talk bar is `TalkBar` in Parts/Buttons.swift: the app's own capsule with voice bars, breathing and phase captions, 88 pt tall.

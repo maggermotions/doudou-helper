@@ -153,17 +153,6 @@ struct AlarmPicker: View {
     }
 
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                if english && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .foregroundStyle(on ? Color.white : Color.ink)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPress())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        DouDouChip(title: words, meaning: english ? meaning : nil, isChosen: on, action: action)
     }
 }

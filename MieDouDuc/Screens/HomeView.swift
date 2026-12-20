@@ -149,7 +149,7 @@ struct HomeView: View {
 
     var redButton: some View {
         HStack(spacing: D.Space.gap) {
-            TalkButton(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
+            TalkBar(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
                 .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
                 .modifier(TourGlow(on: talkPointed, arrow: .above))
             if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking
@@ -314,19 +314,11 @@ struct HomeView: View {
         .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
     }
 
-    /// Small and plain: it's for the family, not for her. Red and underlined while on. The area to press stays big.
+    /// The v9 chip: jade while on. It's for the family, not for her.
     var englishButton: some View {
-        Button { store.showEnglish.toggle() } label: {
-            Text("EN")
-                .sized(15, store.showEnglish ? .bold : .medium)
-                .underline(store.showEnglish)
-                .foregroundStyle(store.showEnglish ? Color.ring : D.quietInk)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Show English")
-        .accessibilityAddTraits(store.showEnglish ? .isSelected : [])
+        DouDouChip(title: "EN", isChosen: $store.showEnglish)
+            .fixedSize()
+            .accessibilityLabel("Show English")
     }
 
     /// The small English line shown under the Chinese while EN is on.

@@ -123,18 +123,15 @@ struct AbilitiesCard: View {
             if !done.isEmpty { latelyLink }
             let page = pages[min(tab, pages.count - 1)]
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                // One container: the tab strip is its top, the chosen tab is white like the list under it, one outline around all.
-                VStack(spacing: 0) {
-                    tabBar(pages)
-                    card(page.items, bare: true) { row($0) }
+                // One box: the v9 TabbedCard (tabs on top, the list under them, one soft shadow). The page slides like turning a page.
+                TabbedCard(tabs: pages.enumerated().map { i, p in TabItem(name: p.name, icon: p.icon, spokenLabel: p.name + (english ? " " + p.english : "") + "，第\(i + 1)组，共\(pages.count)组") },
+                           selectedIndex: $tab, onSelect: { go($0) }) {
+                    card(page.items, bare: true) { row($0, last: $1) }
                         .id(tab)
                         // The list slides in from the side she swiped toward, like turning a page; the tabs stay put.
                         .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                                                 removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
                 }
-                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // tabs and a pressed row follow the box's corners
-                .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -180,30 +177,6 @@ struct AbilitiesCard: View {
         withAnimation(.easeInOut(duration: 0.3)) { tab = next }
     }
 
-    /// The top of the list card: five tabs side by side. The one she is on is white like the list under it; the others are soft green, with a line under them.
-    private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
-                let on = i == tab
-                Button { go(i) } label: {
-                    VStack(spacing: D.Space.line) {
-                        Image(systemName: page.icon).sized(17, .semibold)
-                        Text(page.name).sized(17, .bold).lineLimit(1)
-                    }
-                    .foregroundStyle(on ? Color.jade : Color.jadeInk)
-                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background { Rectangle().fill(on ? Color.white : Color.celadon) }          // a plain rectangle: the box clips the outer corners, nothing else is round
-                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }          // the chosen tab opens into the list
-                    .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(TabPress(chosen: on))
-                .accessibilityLabel(page.name + (english ? " " + page.english : "") + "，第\(i + 1)组，共\(pages.count)组")
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-    }
-
     /// Just words, small, at the top: she presses them to see what he did lately.
     private var latelyLink: some View {
         Button { showLately = true } label: {
@@ -239,71 +212,35 @@ struct AbilitiesCard: View {
                 Text("最近帮你做了").sized(20, .heavy)
                 if english { Text("Lately").sized(15) }
             }
-            card(done, see: 0.75) { item in      // a quarter see-through: this page is for finding her way back, not for reading hard
-                Button { again(item) } label: {
-                    HStack(spacing: D.Space.inset) {
-                        picture(item.icon, small: true)
-                        Text(item.words).sized(17).lineLimit(2).multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        Text(item.when).sized(15).lineLimit(1).fixedSize().foregroundStyle(D.quietInk)
-                    }
-                    .padding(.horizontal, D.Space.inset)
-                    .padding(.vertical, D.Space.gap)
-                    .frame(minHeight: D.Tap.button)
-                    .contentShape(Rectangle())
+            card(done) { item, last in
+                ListRow(glyph: .system(item.icon), title: item.words, showDivider: !last, onTap: { again(item) }, spokenLabel: item.words + "，" + item.when) {
+                    Text(item.when).sized(15).lineLimit(1).fixedSize().foregroundStyle(D.quietInk)
                 }
-                .buttonStyle(RowPress())
-                .accessibilityLabel(item.words + "，" + item.when)
             }
         }
     }
 
-    /// `bare`: just the rows, because the tabs above supply the card's outline.
-    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, bare: Bool = false, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+    /// `bare`: just the rows, because the tabs above supply the card's outline. Each row is told whether it is the last, so it draws no divider under it.
+    private func card<Item: Identifiable, Row: View>(_ items: [Item], bare: Bool = false, @ViewBuilder row: @escaping (Item, Bool) -> Row) -> some View {
         let list = VStack(spacing: 0) {
-            ForEach(items) { item in
-                row(item)
-                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.horizontal, D.Space.inset) }      // the same margin as the rows on both sides: from the icon's edge to the same distance from the other edge
-            }
+            ForEach(items) { item in row(item, item.id == items.last?.id) }
         }
         return Group {
             if bare {
                 list
             } else {
                 list
-                    .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
                     .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
             }
         }
     }
 
-    private func picture(_ icon: String, small: Bool = false) -> some View {
-        Image(systemName: icon).sized(small ? 17 : 20, .medium).foregroundStyle(Family.green.mark)
-            .frame(width: small ? 36 : 44, height: small ? 36 : 44)
-            .frame(width: 44)
-            .background(Family.green.disc, in: Circle())
-    }
-
-    private func row(_ item: Ability) -> some View {
-        Button { start(item) } label: {
-            HStack(spacing: D.Space.inset) {
-                picture(item.icon)
-                VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text(item.name).sized(20, .bold)
-                    if english { Text(item.english).sized(15) }
-                    Text("「\(item.example)」").sized(15).foregroundStyle(D.quietInk)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, D.Space.inset)
-            .padding(.vertical, D.Space.gap)
-            .frame(minHeight: D.Tap.row)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityLabel(item.name + "，例如：" + item.example)
+    private func row(_ item: Ability, last: Bool) -> some View {
+        let lines = (english ? [item.english] : []) + ["「\(item.example)」"]
+        return ListRow(glyph: .system(item.icon), title: item.name, subtitle: lines.joined(separator: "\n"),
+                       titleFontSize: 20, titleWeight: .bold, showDivider: !last, onTap: { start(item) }, spokenLabel: item.name + "，例如：" + item.example)
     }
 }
 

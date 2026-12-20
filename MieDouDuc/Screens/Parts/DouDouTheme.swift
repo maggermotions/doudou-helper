@@ -66,8 +66,8 @@ enum DouDouTheme {
     static let todoInk = Color(hex: 0x075C4E)
 
     // MARK: - Radii, Spacing & Tap Targets
-    static let cornerRadius: CGFloat = 12
-    static let tileCornerRadius: CGFloat = 24
+    static let cornerRadius: CGFloat = 8
+    static let tileCornerRadius: CGFloat = 22
     static let rowHorizontalPadding: CGFloat = 12
     static let rowVerticalPadding: CGFloat = 7
     static let rowSpacing: CGFloat = 10
