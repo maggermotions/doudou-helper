@@ -110,12 +110,18 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["天气"].exists, "天气 is not on the 去哪里 tab")
         checkLayout("feature list tab")
         // Swiping sideways turns the page, like pressing the next tab.
-        app.swipeLeft()
+        // A slow swipe from the middle of a row: many touch points, like a finger, so the CI simulator cannot miss it.
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "天气")).firstMatch
+        XCTAssertTrue(row.exists, "no 天气 row on the 去哪里 tab")
+        row.swipeLeft(velocity: .slow)
         sleep(1)
         shot("04c-feature-list-swiped")
         // The 提醒 page has 闹钟 and 吃药提醒; the 去哪里 page has neither.
         let alarms = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "闹钟")).firstMatch
-        XCTAssertTrue(alarms.waitForExistence(timeout: 3), "swiping left on 去哪里 did not open the next tab, 提醒")
+        // If it fails, say in one line what was on screen, so the CI log shows whether the page turned at all.
+        let turned = alarms.waitForExistence(timeout: 3)
+        let seen = turned ? "" : app.buttons.allElementsBoundByIndex.prefix(30).map { String($0.label.prefix(12)) }.joined(separator: " | ")
+        XCTAssertTrue(turned, "swiping left on 去哪里 did not open the next tab, 提醒. Buttons on screen: \(seen)")
     }
 
     func testCalculator() {
