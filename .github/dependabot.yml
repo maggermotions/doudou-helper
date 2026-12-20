@@ -1,0 +1,11 @@
+# Keeps the GitHub Actions in .github/workflows up to date. The app itself has no Swift packages yet;
+# add a "swift" entry here if it ever gets one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

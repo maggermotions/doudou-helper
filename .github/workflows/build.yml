@@ -4,6 +4,8 @@
 #                            and the evals that are expected to be 100% right.
 #   app    (macOS)         : builds the Xcode project for the iPhone simulator, then runs the screen tests.
 #                            Screenshots (_shots) and the full test report are attached to the run.
+#   lint   (Linux)         : SwiftLint with .swiftlint.yml. Shows warnings on the PR but never fails.
+#   secrets (Linux)        : gitleaks looks through the whole history for passwords and API keys. Fails if it finds one.
 #
 # macOS minutes cost about 10x Linux minutes on a private repo, so the app job skips changes that only
 # touch docs, the server or the Node tests, and a newer push to the same branch cancels the older run.
@@ -77,6 +79,45 @@ jobs:
         continue-on-error: true
         run: |
           for f in phrases8.js phrases10.js; do echo "== $f"; node evals/run.js "$f"; done
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A lenient start: lint findings show as warnings on the pull request and never block a merge.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: SwiftLint (warnings only)
+        run: |
+          # The SwiftLint image includes SourceKit, which the custom rules in .swiftlint.yml need.
+          docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
+            ghcr.io/realm/swiftlint:0.65.0 swiftlint lint --quiet --reporter github-actions-logging > lint.txt || true
+          cat lint.txt
+          {
+            echo "### SwiftLint: $(grep -c '^::' lint.txt || true) warnings"
+            echo
+            echo "| Count | Rule |"
+            echo "|---:|---|"
+            grep -oE '\(([a-z_]+)\)$' lint.txt | sort | uniq -c | sort -rn | awk '{print "| " $1 " | " $2 " |"}'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Look for passwords and API keys (gitleaks)
+        run: |
+          f=gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          curl -sSL -o "$RUNNER_TEMP/$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose .
 
   app:
     needs: changes

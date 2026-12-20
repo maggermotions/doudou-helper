@@ -1,0 +1,49 @@
+# SwiftLint settings for 咩都得. Run in CI by .github/workflows/build.yml (job "lint").
+#
+# This is a lenient start: lint reports warnings on the pull request but never fails the build.
+# Rules that mostly flag normal SwiftUI style (long lines of modifiers, short names like D or x)
+# are off. Tighten this file once the warning count is small.
+
+included:
+  - MieDouDuc
+  - MieDouDucUITests
+  - TimerOnLockScreen
+
+disabled_rules:
+  - line_length              # SwiftUI modifier chains and Cantonese strings run long
+  - identifier_name          # D, x, id and other short names are fine here
+  - large_tuple
+  - multiple_closures_with_trailing_closure   # Button("...") { } label: { } is normal SwiftUI
+  - todo
+
+# Size limits. The warning levels flag the few biggest functions today; the error levels sit far
+# above the code so lint has nothing it calls an error.
+file_length:
+  warning: 1500
+  error: 3000
+type_body_length:
+  warning: 800
+  error: 1500
+function_body_length:
+  warning: 150
+  error: 500
+cyclomatic_complexity:
+  warning: 25
+  error: 200
+force_cast: warning
+function_parameter_count:
+  warning: 8
+  error: 12
+
+# STYLE.md: spacing comes from D.Space in Screens/Parts/Theme.swift, never a bare number.
+custom_rules:
+  bare_padding:
+    name: "Bare padding number"
+    regex: '\.padding\((\.[A-Za-z]+,\s*)?-?[1-9][0-9.]*\)'
+    message: "Use a D.Space name instead of a bare number (see STYLE.md)."
+    severity: warning
+  bare_spacing:
+    name: "Bare spacing number"
+    regex: 'spacing:\s*[1-9][0-9.]*'
+    message: "Use a D.Space name instead of a bare number (see STYLE.md)."
+    severity: warning
