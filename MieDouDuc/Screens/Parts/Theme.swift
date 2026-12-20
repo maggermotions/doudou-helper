@@ -17,8 +17,8 @@ extension Color {
     static let jadeEdge = Color(hex: 0x4A8B78)                          // the thin outline of every button and tab
     static let celadon = Color(hex: 0xD5E9DD)                           // soft jade fill for add and secondary buttons
     static let jadeInk = Color(hex: 0x05524A)                           // text on celadon (7.2 to 1)
-    init(hex: UInt32) {
-        self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
+    init(hex: UInt32, alpha: Double = 1.0) {
+        self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, opacity: alpha)
     }
 }
 

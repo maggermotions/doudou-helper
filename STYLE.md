@@ -8,6 +8,18 @@ Big text, big targets, no wasted space. When in doubt, check this file before ad
 
 The numbers live in code as `D.Space`, `D.Tap`, `D.Radius` and `D.Icon` in `Screens/Parts/Theme.swift`. Use those names, never a bare number (CI lint flags them). The design system artifact carries the same table.
 
+## v9 system (`DouDouTheme` + `Parts/Components.swift`), being adopted screen by screen
+
+v9 is the single source of truth for new and migrated screens. Tokens: `Parts/DouDouTheme.swift`. Components: `Parts/Components.swift` (NavTopBar, BubbleText inside `SpeechBubble(tail:)`, GlanceableTile, GroupSection, ListCard, IconDisc, ListRow, TabbedCard, StatusPill, DouDouButton, DouDouChip, UndoAlertBar, TalkBar). The old `D.` tokens are deleted once their last use moves over; there is no alias layer.
+
+Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
+- Text steps are Standard 1.0 / Large 1.18 / XL 1.35 (v9 said 1.1 / 1.25), so Mom does not step down. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
+- Smallest text is 15 pt (`DouDouTheme.smallText`), not 13.
+- Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48).
+- Corners 12 pt (v9: 8); tiles 24 (v9: 22). Revisit if 12 looks heavy.
+- Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
+- Tracked gap: night mode. v9 has no night colours; the existing `evening` environment still colours bubbles and chips until a night palette is agreed.
+
 ## Spacing (`D.Space`), a 4 pt grid
 
 | Name | Points | Use it for |
