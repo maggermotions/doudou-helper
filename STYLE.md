@@ -89,3 +89,14 @@ Only what a feature needs, on her phone only; never sent to the AI helper or the
 ## Guide pointer
 
 A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches the button's edge and bounces 20 pt.
+
+## Design check before any UI change (do this every time, don't wait to be told)
+
+1. **Mock first, in the real container.** Show a mockup of the whole component (all states, e.g. first/middle/last tab), get a yes, then code. Include every part: icons, example lines, dividers.
+2. **Think in containers.** One thing = one container: one outline, one corner radius, children clipped to it. No loose shapes sitting on top of other shapes. When unsure, copy the standard pattern (iOS segmented control, Material tabs, iOS grouped list).
+3. **Every tappable thing has a pressed state that fits it exactly.** A list row highlights edge to edge across the full row (it is clipped by the container's corners). A button highlights in its own shape. Never a highlight with its own random shape, inset or radius.
+4. **Chosen vs not chosen must be obvious without colour alone** and at arm's length: strong contrast between the two fills, and not a tint of the same colour.
+5. **Gestures work everywhere on the thing they act on**, including over buttons (swipe over a row, not just the gaps).
+6. **States:** normal, pressed, disabled (0.4), chosen, night. Check each one in the mockup.
+7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
+8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.
