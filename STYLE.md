@@ -77,7 +77,7 @@ On screen, English short forms (she reads them on her phone): Mon, Tue… in lis
 
 ## Feature list (都都的本领)
 
-Five tabs, all visible, in one row: 常用 · 查一查 · 去哪里 · 提醒 · 消遣, each a list of rows with an example. Always opens on 常用. Tap a tab, or swipe clearly sideways: the page slides across like turning a page. Each page ends with 「下一组：<next tab> →」; 常用 ends with 「找不到？直接问都都」.
+Five folder tabs on top of the list card, all visible, in one row (the chosen tab is white and joined to the card; the others are soft green behind it, all with the green `jadeEdge` outline): 常用 · 查一查 · 去哪里 · 提醒 · 消遣, each a list of rows with an example. Always opens on 常用. Tap a tab, or swipe clearly sideways: the page slides across like turning a page. Each page ends with 「下一组：<next tab> →」; 常用 ends with 「找不到？直接问都都」.
 
 ## Data we keep
 
