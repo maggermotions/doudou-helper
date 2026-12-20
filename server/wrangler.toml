@@ -1,0 +1,14 @@
+# The 咩都得 helper server on Cloudflare Workers: bus times (/bus, /near), trips (/way) and smarter understanding (/think).
+# GitHub deploys it by itself when server/ changes on main (see .github/workflows/server.yml). No more pasting by hand.
+name = "doudou-helper"            # address: https://doudou-helper.maggiehychen.workers.dev
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+keep_vars = true                   # don't wipe settings typed in the Cloudflare dashboard
+
+# Keys are secrets, never written here. GitHub sends them from its repository secrets on every deploy:
+#   MTA_KEY (needed), GEMINI_KEY, TRANSIT_KEY, APP_TOKEN (all optional).
+
+# Optional spare for /think when Google is busy: Cloudflare's own free AI. Remove the # on the next two lines to turn it on.
+# [ai]
+# binding = "AI"
