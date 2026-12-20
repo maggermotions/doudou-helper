@@ -192,8 +192,7 @@ struct AbilitiesCard: View {
                     }
                     .foregroundStyle(on ? Color.jade : Color.jadeInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background { Rectangle().fill(on ? Color.white : Color(hex: 0xB9D9C8)) }          // a plain rectangle: the box clips the outer corners, nothing else is round
-                    .overlay(alignment: .top) { if on { Rectangle().fill(Color.jade).frame(height: 4) } }          // chosen is not colour alone: a bar on its top edge
+                    .background { Rectangle().fill(on ? Color.white : Color.celadon) }          // a plain rectangle: the box clips the outer corners, nothing else is round
                     .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }          // the chosen tab opens into the list
                     .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
                     .contentShape(Rectangle())
