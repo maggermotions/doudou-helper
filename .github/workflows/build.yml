@@ -1,0 +1,146 @@
+# Builds and tests 咩都得 on every pull request.
+#
+# 1. "Rules tests" (Linux, about 1 minute): the Node tests and phrase evals in tests/ and evals/.
+# 2. "App build and screen tests" (Mac, about 15–25 minutes): builds the Xcode project for an
+#    iPhone simulator and runs the screen tests in MieDouDucUITests (the same as ⌘U in Xcode).
+#    The screen pictures (_shots) and the full test report are attached to the run as downloads.
+#
+# Mac minutes cost 10 times Linux minutes on a private repo, so the Mac job only runs when a
+# pull request touches the app (Swift, rules, assets or the Xcode project), or when started by hand
+# from the Actions tab ("Run workflow").
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Rules tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scenario tests (tests/run.js)
+        run: node tests/run.js
+      - name: Reply contract (tests/contract.js)
+        run: node tests/contract.js
+      - name: Question kinds match Swift (tests/pending.js)
+        run: node tests/pending.js
+      - name: Guide steps (tests/tour.js)
+        run: node tests/tour.js
+      - name: Bus-times server (tests/worker.js)
+        run: node tests/worker.js
+      - name: Phrase evals
+        # Every phrase list must be fully right, except phrases8.js and phrases10.js,
+        # which hold known gaps: those are printed for information only.
+        run: |
+          bad=0
+          for f in evals/phrases*.js; do
+            name=$(basename "$f")
+            line=$(node evals/run.js "$name" | head -1)
+            echo "$name: $line"
+            echo "- \`$name\`: $line" >> "$GITHUB_STEP_SUMMARY"
+            case "$name" in phrases8.js|phrases10.js) continue ;; esac
+            right=$(echo "$line" | sed -E 's#^([0-9]+)/([0-9]+) right.*#\1 \2#')
+            set -- $right
+            if [ "$1" != "$2" ]; then echo "::error::$name: $line"; bad=1; fi
+          done
+          exit $bad
+
+  changes:
+    name: Did the app change?
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.check.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ github.event_name }}" = "push" ]; then echo "app=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          base="${{ github.event.pull_request.base.sha }}"
+          if git diff --name-only "$base" HEAD | grep -qE '^(MieDouDuc/|MieDouDucUITests/|TimerOnLockScreen/|MieDouDuc\.xcodeproj/|\.github/workflows/build\.yml$)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  app:
+    name: App build and screen tests
+    needs: [rules, changes]
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=26.5
+      # Simulator builds need no Apple account: sign "to run locally", like Xcode does.
+      SIGNING: CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build
+        run: |
+          set +e
+          xcodebuild build-for-testing \
+            -project MieDouDuc.xcodeproj -scheme MieDouDuc \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            $SIGNING > build.log 2>&1
+          status=$?
+          grep -E "error:|\*\* BUILD" build.log | sort -u | head -200
+          exit $status
+      - name: List compile errors
+        if: failure()
+        run: grep -E "error:" build.log | sort -u | head -100 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Screen tests
+        run: |
+          set +e
+          xcodebuild test-without-building \
+            -project MieDouDuc.xcodeproj -scheme MieDouDuc \
+            -destination "$DESTINATION" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath TestResults.xcresult \
+            $SIGNING > test.log 2>&1
+          status=$?
+          grep -E "Test Case .*(passed|failed)|error:|\*\* TEST" test.log | head -300
+          exit $status
+      - name: List failed checks
+        if: failure()
+        run: grep -E "error:|failed \(" test.log | head -100 | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Save screen pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: _shots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            TestResults.xcresult
+            build.log
+            test.log
+          if-no-files-found: ignore
+          retention-days: 14
