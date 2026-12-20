@@ -69,7 +69,7 @@ enum D {
     enum Space {
         static let line: CGFloat = 2      // between lines of text in one label
         static let inline: CGFloat = 4    // inside one thing: icon to word
-        static let gap: CGFloat = 8       // between siblings: cards, buttons, chips, rows
+        static let gap: CGFloat = 10      // between siblings: cards, buttons, chips, rows
         static let inset: CGFloat = 12    // inside a card or bubble; between groups
         static let edge: CGFloat = 16     // screen side margin; side padding of bubbles and fields
         static let section: CGFloat = 24  // full-page screens only (setup, camera, opening)
