@@ -169,8 +169,15 @@ struct AbilitiesCard: View {
         }
         .clipped()
         .contentShape(Rectangle())          // the whole page answers to a swipe, even the gaps between rows
-        // Swiping sideways turns the page, wherever on the list she swipes (rows are buttons, so a plain drag gesture misses them).
-        .background(SideSwipe { left in go(tab + (left ? 1 : -1)) })
+        // Swiping sideways turns the page, wherever on the list she swipes. "simultaneous" lets the rows (buttons) and the
+        // up-and-down scrolling keep working; only a clearly sideways drag counts.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 30).onEnded { drag in
+                let x = drag.translation.width, y = drag.translation.height
+                guard abs(x) > 50, abs(x) > abs(y) * 1.5 else { return }
+                go(tab + (x < 0 ? 1 : -1))
+            }
+        )
     }
 
     private func go(_ next: Int) {
@@ -306,51 +313,3 @@ struct AbilitiesCard: View {
         .accessibilityLabel(item.name + "，例如：" + item.example)
     }
 }
-
-
-/// A sideways swipe anywhere over this view. It listens at the window next to the touches, so buttons and scrolling keep working.
-/// Only a clearly sideways swipe counts, so scrolling up and down never turns the page.
-private struct SideSwipe: UIViewRepresentable {
-    let onSwipe: (_ left: Bool) -> Void
-
-    func makeUIView(context: Context) -> Catcher { Catcher() }
-    func updateUIView(_ view: Catcher, context: Context) { view.onSwipe = onSwipe }
-    /// A bare UIView would report size zero, and then no touch is ever "over" it: take the whole space offered.
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Catcher, context: Context) -> CGSize? {
-        proposal.replacingUnspecifiedDimensions(by: CGSize(width: 1, height: 1))
-    }
-
-    final class Catcher: UIView, UIGestureRecognizerDelegate {
-        var onSwipe: ((Bool) -> Void)?
-        private var pan: UIPanGestureRecognizer?
-
-        override init(frame: CGRect) { super.init(frame: frame); isUserInteractionEnabled = false }
-        required init?(coder: NSCoder) { fatalError() }
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            if let pan { pan.view?.removeGestureRecognizer(pan); self.pan = nil }
-            guard let window else { return }
-            let new = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
-            new.delegate = self
-            new.cancelsTouchesInView = false
-            window.addGestureRecognizer(new)
-            pan = new
-        }
-
-        @objc private func panned(_ pan: UIPanGestureRecognizer) {
-            guard pan.state == .ended else { return }
-            let x = pan.translation(in: self).x, y = pan.translation(in: self).y
-            guard abs(x) > 50, abs(x) > abs(y) * 1.5 else { return }
-            onSwipe?(x < 0)
-        }
-
-        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            guard let pan = gesture as? UIPanGestureRecognizer else { return false }
-            return bounds.contains(pan.location(in: self))
-        }
-
-        func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool { true }
-    }
-}
-
