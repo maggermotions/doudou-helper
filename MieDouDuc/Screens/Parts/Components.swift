@@ -684,7 +684,7 @@ struct DouDouChip: View {
             }
             .foregroundStyle(isChosen ? .white : DouDouTheme.ink)
             .padding(.horizontal, 11)
-            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: DouDouTheme.minTapTarget * scale)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: DouDouTheme.chipHeight * scale)
             .background(isChosen ? DouDouTheme.jade : .white)
             .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
             .overlay(

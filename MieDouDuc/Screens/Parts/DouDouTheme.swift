@@ -73,6 +73,7 @@ enum DouDouTheme {
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
     static let minRowHeight: CGFloat = 56
+    static let chipHeight: CGFloat = 42          // choice chips (Maggie 2026-12-20)
     static let minTapTarget: CGFloat = 48
     /// Smallest text anywhere (Chinese example lines, helper lines, captions). Never 13 or 14.
     static let smallText: CGFloat = 15

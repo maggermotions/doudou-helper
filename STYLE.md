@@ -15,7 +15,7 @@ v9 is the single source of truth for new and migrated screens. Tokens: `Parts/Do
 Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 - Text steps are Standard 1.0 / Large 1.18 / XL 1.35 (v9 said 1.1 / 1.25), so Mom does not step down. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
 - Smallest text is 15 pt (`DouDouTheme.smallText`), not 13.
-- Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48).
+- Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48). Choice chips 42 pt tall. Standard gap 10 pt.
 - Corners 8 pt, tiles 22, as in v9. The talk bar stays a capsule.
 - Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
 - White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line; buttons and chips keep their jade outline.
@@ -27,7 +27,7 @@ Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 |---|---|---|
 | `line` | 2 | Between lines of text in one label (a Chinese line and the line under it). |
 | `inline` | 4 | Inside one thing: icon to word, chip contents. Never between two blocks. |
-| `gap` | 8 | Between siblings: cards, buttons, chips, rows. |
+| `gap` | 10 | Between siblings: cards, buttons, chips, rows. |
 | `inset` | 12 | Padding inside a card or bubble; between groups. |
 | `edge` | 16 | Screen side margin, set once on the main screen. Side padding of bubbles, pills and fields. |
 | `section` | 24 | Full-page screens only (setup, camera, opening). Never on the answer page. |

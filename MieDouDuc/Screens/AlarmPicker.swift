@@ -128,7 +128,7 @@ struct AlarmPicker: View {
 
     private struct Wheel: ViewModifier {
         func body(content: Content) -> some View {
-            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 120).clipped()
+            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 180).clipped()          // the wheel's own row height needs about this much; squeezed shorter it blurs
         }
     }
 
