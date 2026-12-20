@@ -71,7 +71,7 @@ struct WebScreen: View {
                     WaitingDots()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.white)
+                .background { Rectangle().fill(Color.white) }
             }
             if page.failed {
                 VStack(spacing: D.Space.edge) {

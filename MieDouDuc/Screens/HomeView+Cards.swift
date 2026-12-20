@@ -157,7 +157,7 @@ extension HomeView {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, D.Space.edge)
         .padding(.vertical, D.Space.gap)
-        .background(Color.parchment)
+        .background { Rectangle().fill(Color.parchment) }
     }
 
     /// Pressing the words reads them to her; pressing EN says them to the waiter.

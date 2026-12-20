@@ -188,16 +188,17 @@ struct AbilitiesCard: View {
                 Button { go(i) } label: {
                     VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
-                        Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(page.name).sized(17, .bold).lineLimit(1)
                     }
                     .foregroundStyle(on ? Color.jade : Color.jadeInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background { Rectangle().fill(on ? Color.white : Color(hex: 0xCBE4D7)) }          // a plain rectangle: the box clips the outer corners, nothing else is round
+                    .background { Rectangle().fill(on ? Color.white : Color(hex: 0xB9D9C8)) }          // a plain rectangle: the box clips the outer corners, nothing else is round
+                    .overlay(alignment: .top) { if on { Rectangle().fill(Color.jade).frame(height: 4) } }          // chosen is not colour alone: a bar on its top edge
                     .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }          // the chosen tab opens into the list
                     .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(SoftPress())
+                .buttonStyle(TabPress(chosen: on))
                 .accessibilityLabel(page.name + (english ? " " + page.english : "") + "，第\(i + 1)组，共\(pages.count)组")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }

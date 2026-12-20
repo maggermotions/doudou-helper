@@ -280,6 +280,6 @@ extension HomeView {
             withAnimation { assistant.delete(item) }
         } keep: { withAnimation { removing = nil } }
         .padding(D.Space.inset)
-        .background(Color.parchment)
+        .background { Rectangle().fill(Color.parchment) }
     }
 }
