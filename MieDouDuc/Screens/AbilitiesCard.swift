@@ -315,10 +315,6 @@ private struct SideSwipe: UIViewRepresentable {
 
     func makeUIView(context: Context) -> Catcher { Catcher() }
     func updateUIView(_ view: Catcher, context: Context) { view.onSwipe = onSwipe }
-    /// A bare UIView would report size zero, and then no touch is ever "over" it: take the whole space offered.
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Catcher, context: Context) -> CGSize? {
-        proposal.replacingUnspecifiedDimensions(by: CGSize(width: 1, height: 1))
-    }
 
     final class Catcher: UIView, UIGestureRecognizerDelegate {
         var onSwipe: ((Bool) -> Void)?
