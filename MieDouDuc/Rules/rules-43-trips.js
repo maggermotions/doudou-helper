@@ -1,5 +1,5 @@
 // The way somewhere new by bus and subway, one step at a time
-// The server asks Transit for the routes (server/bus-times.js, /way); this picks the easiest one and puts it into his words.
+// The server asks Transit for the routes (server/worker.js, /way); this picks the easiest one and puts it into his words.
 // q: { ways, title, label, choice, rail, mandarin }   a way: { min, legs: [{ walk, meters } | { kind, line, name, color, to, from, at, stops, leave, lat, lon, alert }] }
 
 var EXPRESS_7 = /main st|willets|junction|woodside|queensboro plaza|court sq|hunters point|vernon|grand central|5 av|times sq|bryant|hudson yards/i;

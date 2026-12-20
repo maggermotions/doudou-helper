@@ -23,12 +23,7 @@ extension Actions {
     func understand(_ heard: [String], recent: [String] = []) async throws -> String? {
         let words = heard.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard !words.isEmpty, !words.contains(where: Actions.isPrivate) else { return nil }
-        var address = store.busServer.trimmingCharacters(in: .whitespaces)
-        if !address.lowercased().hasPrefix("http") { address = "https://" + address }
-        guard var link = URLComponents(string: address) else { throw ActionProblem.notFound }
-        link.path = "/think"
-        link.query = nil
-        guard let url = link.url else { throw ActionProblem.notFound }
+        guard let url = WorkerConfig.serverURL("/think") else { throw ActionProblem.notFound }
         var ask = WorkerConfig.request(url, timeout: 9)
         ask.httpMethod = "POST"
         ask.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -38,7 +33,7 @@ extension Actions {
         let (data, _) = try await URLSession.shared.data(for: ask)
         let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         if let reason = root["error"] as? String { throw ActionProblem.server(reason) }
-        guard let say = root["say"] as? String else { throw ActionProblem.server("The server has no smarter understanding yet. Paste the newest bus-times.js into Cloudflare and deploy it.") }
+        guard let say = root["say"] as? String else { throw ActionProblem.server(ActionProblem.outdatedServer) }
         return say.isEmpty ? nil : say
     }
 }
