@@ -263,7 +263,7 @@ struct AbilitiesCard: View {
         let list = VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
-                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, D.Icon.disc + D.Space.inset * 2) }      // like iOS lists: from where the words start to the edge
+                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.horizontal, D.Space.inset) }      // the same margin as the rows on both sides: from the icon's edge to the same distance from the other edge
             }
         }
         return Group {
