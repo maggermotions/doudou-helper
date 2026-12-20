@@ -12,17 +12,17 @@ extension HomeView {
 
     /// One earlier exchange, small.
     func earlier(_ turn: ChatTurn) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             if !turn.hers.isEmpty {
                 Text(turn.hers.simplified).sized(17)
-                    .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Color.parchment, in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal, D.Space.edge).padding(.vertical, D.Space.gap)
+                    .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             Text(turn.his.simplified).sized(17).lineLimit(4)
-                .padding(.horizontal, 16).padding(.vertical, 8)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.gold.opacity(0.6), lineWidth: 1))
+                .padding(.horizontal, D.Space.edge).padding(.vertical, D.Space.gap)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.gold.opacity(0.6), lineWidth: 1))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(Color.ink.opacity(0.85))
@@ -30,10 +30,10 @@ extension HomeView {
 
     /// While she writes: he waits above, and the writing bar is at the bottom of the same screen.
     var typingTop: some View {
-        VStack(spacing: D.Space.card) {
+        VStack(spacing: D.Space.inset) {
             SpeechBubble(tail: .bottom) {
-                VStack(spacing: 6) {
-                    Text(assistant.typingEnglish ? "Please type in English" : "写给都都看").sized(22, .bold)
+                VStack(spacing: D.Space.inline) {
+                    Text(assistant.typingEnglish ? "Please type in English" : "写给都都看").sized(20, .bold)
                     if assistant.typingEnglish { Text("请对方打英文").sized(17) } else { Text("中文或 English 都可以").sized(17) }
                 }
                 .frame(minWidth: 220)
@@ -45,18 +45,18 @@ extension HomeView {
     /// The bubble says what he is doing; the red button says what she does. (See STYLE.md.)
     var listening: some View {
         let closing = closingWords.components(separatedBy: "」或「").first ?? ""          // one word shown; the others still work
-        return VStack(spacing: D.Space.card) {
+        return VStack(spacing: D.Space.inset) {
             SpeechBubble(tail: .bottom) {
-                VStack(spacing: 6) {
+                VStack(spacing: D.Space.inline) {
                     if assistant.hearingEnglish {
                         Text("Please speak now").sized(28, .bold)
                         Text("请对方说英文").sized(20)
                     } else if assistant.reminding {
-                        Text("说完了吗？").sized(24, .bold)
+                        Text("说完了吗？").sized(20, .bold)
                         english("Finished?")
                         Text("说完就按红色按钮").sized(20)
                     } else {
-                        Text("都都在听，请说").sized(24, .bold)
+                        Text("都都在听，请说").sized(20, .bold)
                         english("DouDou is listening. Speak now.")
                         if assistant.needsTap && !closing.isEmpty {
                             Text("说完可以说「\(closing)」").sized(20)
@@ -74,7 +74,7 @@ extension HomeView {
     }
 
     var answer: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: D.Space.inset) {
             ForEach(assistant.turns) { turn in earlier(turn) }
             Color.clear.frame(height: 0).id("now")
             if chatting {
@@ -83,7 +83,7 @@ extension HomeView {
                 herWords
             }
             if assistant.phase == .thinking && !chatting && !assistant.replied {
-                VStack(spacing: 12) {
+                VStack(spacing: D.Space.inset) {
                     goat(assistant.aiNote ? "GoatAI" : "GoatThinking", height: 250)
                     if assistant.openingMicrophone {
                         Text("等一下，就可以说").sized(20, .bold)
@@ -111,10 +111,9 @@ extension HomeView {
                     answering
                     SpeechBubble(tail: .top) { answerWords(20) }
                 } else {
-                    HStack(alignment: .top, spacing: 24) {
+                    HStack(alignment: .center, spacing: D.Space.section) {
                         answering
                         SpeechBubble(tail: nil) { answerWords(20) }
-                            .frame(minHeight: 110, alignment: .center)
                     }
                 }
                 if let weather = assistant.weather { weatherCard(weather) }
@@ -128,7 +127,7 @@ extension HomeView {
                 if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { assistant.run(item.start, shown: item.name) } } }
                 if let moon = assistant.moon { MoonCard(month: moon, english: store.showEnglish, turn: { assistant.turnMoon(by: $0) }, find: { assistant.showGoodDays($0) }) }
                 if let weather = assistant.weather {
-                    VStack(spacing: D.Space.tight) {          // the day buttons sit right on the hours they switch
+                    VStack(spacing: D.Space.inline) {          // the day buttons sit right on the hours they switch
                         weatherDays(weather)
                         if !weather.hours.isEmpty { hourList(weather.hours) }
                     }
@@ -155,23 +154,23 @@ extension HomeView {
     /// Joining a Wi-Fi: one step per screen, its drawing under the words. Swipe left for the next, right for the one before.
     func wifiSteps(_ step: Int) -> some View {
         let words = assistant.say.simplified.replacingOccurrences(of: "^第.{1,2}步[:：]", with: "", options: .regularExpression)
-        return VStack(spacing: 8) {
-            HStack(spacing: 12) {
+        return VStack(spacing: D.Space.gap) {
+            HStack(spacing: D.Space.inset) {
                 Image("GooGooFace").resizable().scaledToFit().frame(width: 64, height: 64).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("连 Wi-Fi").sized(24, .heavy).foregroundStyle(Color.deepRed)
+                    Text("连 Wi-Fi").sized(28, .heavy).foregroundStyle(Color.deepRed)
                     Text("第 \(step + 1) 步，共 \(WifiPicture.stepCount) 步").sized(17, .semibold)
                 }
                 Spacer(minLength: 0)
             }
-            Text(words).sized(22, .bold).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+            Text(words).sized(20, .bold).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }
             WifiPicture(step: step, english: store.showEnglish)
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 ForEach(0..<WifiPicture.stepCount, id: \.self) { Circle().fill($0 == step ? Color.ring : Color.gold.opacity(0.5)).frame(width: 10, height: 10) }
             }
-            .padding(.top, 2)
+            .padding(.top, D.Space.line)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
@@ -184,16 +183,15 @@ extension HomeView {
 
     /// 咕咕, who keeps the almanac and the family's how-tos. Only on those pages; 都都 still does the talking out loud.
     func gooGoo(_ title: String, _ inEnglish: String, picture: String) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             VStack(spacing: 0) {
                 Text(title).sized(28, .heavy).foregroundStyle(Color.deepRed)
                     .accessibilityAddTraits(.isHeader)
                 english(inEnglish)
             }
-            HStack(alignment: .top, spacing: 20) {
+            HStack(alignment: .center, spacing: D.Space.section) {
                 goat(picture, height: 156).modifier(Hop(when: assistant.cheered))
-                SpeechBubble(tail: nil) { answerWords(assistant.say.count > 50 ? 17 : 20) }
-                    .frame(minHeight: 110, alignment: .center)
+                SpeechBubble(tail: nil) { answerWords(20) }
             }
         }
         .frame(maxWidth: .infinity)
@@ -207,8 +205,7 @@ extension HomeView {
             Image("DouDouFrame")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 104, height: 104)
-                .padding(.top, 8)
+                .frame(width: 98, height: 98)
                 .accessibilityHidden(true)
         } else if assistant.pose.isEmpty {
             Image("GoatFace")
@@ -217,7 +214,7 @@ extension HomeView {
                 .frame(width: 88, height: 88)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Color.gold, lineWidth: 1.5))
-                .padding(.top, 8)
+                .frame(width: 98)          // the same slot as the full-body goat, so the bubble always starts at the same place
                 .accessibilityHidden(true)
         } else {
             goat(assistant.pose, height: 142).frame(width: 98).modifier(Hop(when: assistant.cheered))
@@ -227,7 +224,7 @@ extension HomeView {
     func answerWords(_ size: CGFloat) -> some View {
         // The question, and the bus after this one, get their own line.
         let words = assistant.say.simplified.replacingOccurrences(of: "，对不对？", with: "。\n对不对？").replacingOccurrences(of: "。下一班", with: "。\n下一班")
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(words).sized(size, .bold).lineSpacing(5)
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }          // press his words to hear them again
@@ -237,7 +234,7 @@ extension HomeView {
                 Button { assistant.markWrong() } label: {
                     Text(assistant.marked ? "Saved for fixing" : "Not what I meant").sized(15, .semibold).underline(!assistant.marked)
                         .foregroundStyle(assistant.marked ? Color.jade : Color.ring)
-                        .frame(minHeight: 44)
+                        .frame(minHeight: D.Tap.min)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -249,15 +246,15 @@ extension HomeView {
     var herWords: some View { herBubble(assistant.heard) }
 
     func herBubble(_ said: String, size: CGFloat = 20) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: D.Space.line) {
             Text(said.simplified).sized(size)
             if store.showEnglish && assistant.phase != .listening && !said.isEnglish {
                 LiveEnglish(chinese: assistant.plainChinese(said)).id(said)
             }
         }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Color.parchment, in: RoundedRectangle(cornerRadius: 20))
+            .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.inset)
+            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
             .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

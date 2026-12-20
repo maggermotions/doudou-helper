@@ -33,8 +33,8 @@ struct PlacesList: View {
 
     var body: some View {
         ForEach($store.places) { $place in
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: D.Space.gap) {
+                VStack(alignment: .leading, spacing: D.Space.inline) {
                     TextField("Name", text: $place.name).font(.body.weight(.semibold))
                     TextField("Street, city, state", text: $place.address).textContentType(.fullStreetAddress).font(.subheadline)
                     TextField("Phone", text: Binding(get: { place.phone ?? "" }, set: { place.phone = $0.isEmpty ? nil : $0 })).keyboardType(.phonePad).font(.subheadline)

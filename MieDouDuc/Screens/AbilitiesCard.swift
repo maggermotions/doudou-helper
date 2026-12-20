@@ -107,7 +107,7 @@ struct AbilitiesCard: View {
     @State private var forward = true          // which way the page slides in
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: D.Space.edge) {
             if showLately { lately } else { everything }
         }
     }
@@ -118,18 +118,18 @@ struct AbilitiesCard: View {
 
     private var everything: some View {
         let pages = tabs
-        return VStack(alignment: .leading, spacing: D.Space.cards) {
+        return VStack(alignment: .leading, spacing: D.Space.gap) {
             if !done.isEmpty { latelyLink }
             tabBar(pages)
             let page = pages[min(tab, pages.count - 1)]
-            VStack(alignment: .leading, spacing: D.Space.cards) {
+            VStack(alignment: .leading, spacing: D.Space.gap) {
                 card(page.items) { row($0) }
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
                 if tab < pages.count - 1 {
                     Button { go(tab + 1) } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: D.Space.inline) {
                             Text("下一组：" + pages[tab + 1].name).sized(17, .semibold)
                             Image(systemName: "arrow.right").sized(15, .semibold)
                         }
@@ -138,7 +138,7 @@ struct AbilitiesCard: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(SoftPress())
-                    .padding(.top, D.Space.tight)
+                    .padding(.top, D.Space.inline)
                 }
             }
             .id(tab)
@@ -147,13 +147,13 @@ struct AbilitiesCard: View {
                                     removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
             if let settings {
                 Button(action: settings) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: D.Space.inline) {
                         Image(systemName: "gearshape")
                         Text("Settings")
                     }
                     .sized(15)
                     .foregroundStyle(D.quietInk)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
@@ -178,17 +178,17 @@ struct AbilitiesCard: View {
 
     /// Five big tabs, all on screen: an icon over two characters, the one she is on filled red.
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: D.Space.buttons) {
+        HStack(spacing: D.Space.gap) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
                 Button { go(i) } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
                         Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(on ? Color.white : Color.ink)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(on ? Color.ring : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                    .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                     .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.clear : Color.line, lineWidth: 1))
                     .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
                 }
@@ -202,14 +202,14 @@ struct AbilitiesCard: View {
     /// Just words, small, at the top: she presses them to see what he did lately.
     private var latelyLink: some View {
         Button { showLately = true } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 Text("最近帮你做了").sized(17, .semibold)
                 if english { Text("Lately").sized(15) }
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(D.quietInk)
-            .frame(minHeight: 44)
+            .frame(minHeight: D.Tap.min)
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())
@@ -217,34 +217,34 @@ struct AbilitiesCard: View {
     }
 
     private var lately: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             Button { showLately = false } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
                     Text("都都的本领").sized(17, .semibold)
                     if english { Text("What he can do").sized(15) }
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(D.quietInk)
-                .frame(minHeight: 44)
+                .frame(minHeight: D.Tap.min)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
                 Text("最近帮你做了").sized(20, .heavy)
                 if english { Text("Lately").sized(15) }
             }
             card(done, see: 0.75) { item in      // a quarter see-through: this page is for finding her way back, not for reading hard
                 Button { again(item) } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: D.Space.inset) {
                         picture(item.icon, small: true)
                         Text(item.words).sized(17).lineLimit(2).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Text(item.when).sized(15).lineLimit(1).fixedSize().foregroundStyle(D.quietInk)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .frame(minHeight: 52)
+                    .padding(.horizontal, D.Space.inset)
+                    .padding(.vertical, D.Space.gap)
+                    .frame(minHeight: D.Tap.button)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
@@ -257,12 +257,12 @@ struct AbilitiesCard: View {
         VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
-                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, 68) }      // like iOS lists: from where the words start to the edge
+                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, D.Icon.disc + D.Space.inset * 2) }      // like iOS lists: from where the words start to the edge
             }
         }
-        .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.card))
-        .clipShape(RoundedRectangle(cornerRadius: D.Radius.card))          // a pressed row follows the card's corners
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.card).strokeBorder(.edge, lineWidth: 1))
+        .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
+        .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
+        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
     }
 
     private func picture(_ icon: String, small: Bool = false) -> some View {
@@ -274,9 +274,9 @@ struct AbilitiesCard: View {
 
     private func row(_ item: Ability) -> some View {
         Button { start(item) } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: D.Space.inset) {
                 picture(item.icon)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: D.Space.line) {
                     Text(item.name).sized(20, .bold)
                     if english { Text(item.english).sized(15) }
                     Text("「\(item.example)」").sized(15).foregroundStyle(D.quietInk)
@@ -284,9 +284,9 @@ struct AbilitiesCard: View {
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minHeight: 64)
+            .padding(.horizontal, D.Space.inset)
+            .padding(.vertical, D.Space.gap)
+            .frame(minHeight: D.Tap.row)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

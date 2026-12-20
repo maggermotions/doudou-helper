@@ -14,16 +14,16 @@ extension HomeView {
     var subwayCard: some View {
         whiteCard {
             ForEach(assistant.subway) { alert in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: D.Space.inset) {
                     Text(alert.line).sized(20, .heavy).foregroundStyle(.white).frame(width: 46, height: 46).background(lineColor(alert.line), in: Circle())
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: D.Space.inline) {
                         Text(alert.kind).sized(20, .bold)
                         Text(alert.chinese.isEmpty ? alert.english : alert.chinese).sized(17)
                         if !alert.chinese.isEmpty { english(alert.english) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(16)
+                .padding(D.Space.edge)
                 if alert.id != assistant.subway.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
             }
         }
@@ -45,18 +45,18 @@ extension HomeView {
     }
 
     var shoppingCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             whiteCard {
                 ForEach(assistant.shopping) { item in
                     Button { assistant.toggleShopping(item) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: D.Space.inset) {
                             Image(systemName: item.buy ? "checkmark.circle.fill" : "circle").sized(28).foregroundStyle(item.buy ? Color.jade : Color.line)
                             Text(item.name).sized(20, .bold).strikethrough(!item.buy).opacity(item.buy ? 1 : 0.7)
                             Spacer(minLength: 0)
                             if !item.buy { Text("家里有").sized(17) }
                         }
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 60)
+                        .padding(.horizontal, D.Space.edge)
+                        .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -70,9 +70,9 @@ extension HomeView {
     var cityCard: some View {
         whiteCard {
             ForEach(assistant.cityWeather) { row in
-                HStack(spacing: 4) {
+                HStack(spacing: D.Space.inline) {
                     Button { assistant.openCity(row.city) } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: D.Space.gap) {
                             Image(systemName: row.icon).sized(20).foregroundStyle(Color.ring).frame(width: 36)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(row.city.name.simplified).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.7)
@@ -81,7 +81,7 @@ extension HomeView {
                             Spacer(minLength: 4)
                             Text(row.temp).sized(20, .heavy)
                         }
-                        .frame(minHeight: 60)
+                        .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
                     Button { assistant.removeCity(row.city) } label: {
@@ -90,7 +90,7 @@ extension HomeView {
                     .accessibilityLabel("不看" + row.city.name.simplified)
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, 16)
+                .padding(.leading, D.Space.edge)
                 if row.id != assistant.cityWeather.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
             }
         }
@@ -100,14 +100,14 @@ extension HomeView {
     var recipeCard: some View {
         whiteCard {
             ForEach(store.recipes) { recipe in
-                HStack(spacing: 4) {
+                HStack(spacing: D.Space.inline) {
                     Button { assistant.openRecipe(recipe) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: D.Space.inset) {
                             Image(systemName: recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill").sized(20).foregroundStyle(Color.ring).frame(width: 36)
                             Text(recipe.title.simplified).sized(20, .bold).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 4)
                         }
-                        .frame(minHeight: 60)
+                        .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
                     Button { store.recipes.removeAll { $0.id == recipe.id } } label: {
@@ -116,7 +116,7 @@ extension HomeView {
                     .accessibilityLabel("删除" + recipe.title.simplified)
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, 16)
+                .padding(.leading, D.Space.edge)
                 if recipe.id != store.recipes.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
             }
         }
@@ -137,15 +137,15 @@ extension HomeView {
 
     @ViewBuilder func allergy(_ page: PhotoPage) -> some View {
         if !page.contains.isEmpty || !page.mayContain.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: D.Space.inline) {
                 if !page.contains.isEmpty { Text("含有：" + page.contains.joined(separator: "、")).sized(20, .heavy) }
                 if !page.mayContain.isEmpty { Text("可能含有：" + page.mayContain.joined(separator: "、")).sized(20, .bold) }
                 if store.showEnglish { Text("Allergy line on the label").sized(15) }
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color.ring, in: RoundedRectangle(cornerRadius: 24))
+            .padding(D.Space.edge)
+            .background(Color.ring, in: RoundedRectangle(cornerRadius: D.Radius.box))
         }
     }
 
@@ -155,54 +155,54 @@ extension HomeView {
             Text(item.en).sized(15).foregroundStyle(Color.ink.opacity(0.75))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, D.Space.edge)
+        .padding(.vertical, D.Space.gap)
         .background(Color.parchment)
     }
 
     /// Pressing the words reads them to her; pressing EN says them to the waiter.
     func photoRow(_ item: PhotoItem, ordering: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: D.Space.gap) {
             Button { assistant.readAloud(item) } label: {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: D.Space.line) {
                     Text(item.zh.isEmpty ? item.en : item.zh).sized(20, .bold).multilineTextAlignment(.leading)
                     if !item.zh.isEmpty && item.zh != item.en { Text(item.en).sized(17).foregroundStyle(Color.ink.opacity(0.75)).multilineTextAlignment(.leading) }
                     if !item.note.isEmpty { Text(item.note).sized(17).multilineTextAlignment(.leading) }
                     if !item.price.isEmpty { Text(item.price).sized(20, .heavy).foregroundStyle(Color.ring) }
                 }
-                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: D.Tap.button, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if ordering {
                 Button { assistant.sayToThem(item, ordering: true) } label: {
-                    VStack(spacing: 1) {
+                    VStack(spacing: D.Space.line) {
                         Image(systemName: "speaker.wave.2.fill").sized(20)
                         Text("说英文").sized(15, .semibold)
                     }
-                    .foregroundStyle(Color.ring)
-                    .frame(width: 60, height: 56)
+                    .foregroundStyle(Color.jade)
+                    .frame(width: 60, height: D.Tap.button)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, D.Space.edge)
+        .padding(.vertical, D.Space.gap)
     }
 
     func interpreter(_ line: Interpreted) -> some View {
         let big = line.hers ? line.english : line.chinese, small = line.hers ? line.chinese : line.english
-        return VStack(spacing: 12) {
+        return VStack(spacing: D.Space.inset) {
             SpeechBubble(tail: .top) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: D.Space.gap) {
                     if !line.hers { Text("对方说：").sized(17).foregroundStyle(Color.ink.opacity(0.75)) }
                     Text(big).sized(28, .bold).lineSpacing(4)
                     Text(small).sized(20).foregroundStyle(Color.ink.opacity(0.8))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack(spacing: 12) {
+            HStack(spacing: D.Space.inset) {
                 // The red button is for her own next sentence.
                 smallButton(line.hers ? "再说一次" : "再听一次", "Again", nil) { assistant.sayAgain() }
                 smallButton(line.hers ? "听对方说" : "请对方再说", line.hers ? "Their turn" : "Ask them again", Color.jade) { assistant.hearThem() }
@@ -213,8 +213,8 @@ extension HomeView {
     /// One stop near her. The star makes it the stop on the home screen.
     func nearStop(_ stop: BusStop) -> some View {
         let mine = stop.id == store.busStop.trimmingCharacters(in: .whitespaces)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: D.Space.gap) {
+            HStack(spacing: D.Space.gap) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(stop.name.capitalized).sized(17, .semibold).lineLimit(2)
                     Text("走路 \(stop.walk) min").sized(17)
@@ -222,7 +222,7 @@ extension HomeView {
                 }
                 Spacer(minLength: 4)
                 Button { assistant.keepStop(stop) } label: {
-                    VStack(spacing: 1) {
+                    VStack(spacing: D.Space.line) {
                         Image(systemName: mine ? "star.fill" : "star").sized(20)
                         Text(mine ? "常用" : "设常用").sized(15, .semibold)
                     }
@@ -239,24 +239,24 @@ extension HomeView {
     func busCard(_ buses: [BusTime]) -> some View {
         VStack(spacing: 0) {
             ForEach(buses) { bus in
-                HStack(spacing: 12) {
+                HStack(spacing: D.Space.inset) {
                     Text(bus.line).sized(20, .heavy)
                     Text("往 " + bus.heading).sized(17).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20, .heavy).foregroundStyle(Color.ring)
                 }
-                .frame(minHeight: 52)
+                .frame(minHeight: D.Tap.button)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Color.parchment, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.edge, lineWidth: 1))
+        .padding(.horizontal, D.Space.edge)
+        .padding(.vertical, D.Space.gap)
+        .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
     }
 
     /// 今天 | 明天 above the hours: two small buttons, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
     func weatherDays(_ weather: WeatherCard) -> some View {
-        HStack(spacing: D.Space.buttons) {
+        HStack(spacing: D.Space.gap) {
             dayButton("今天", "Today", on: weather.day == 0) { assistant.run(weather.asked + "今日天氣", shown: "") }
             dayButton("明天", "Tomorrow", on: weather.day == 1) { assistant.run(weather.asked + "聽日天氣", shown: "") }
             Spacer(minLength: 0)
@@ -265,13 +265,15 @@ extension HomeView {
 
     private func dayButton(_ words: String, _ meaning: String, on: Bool, go: @escaping () -> Void) -> some View {
         Button { if !on { go() } } label: {
-            Text(words).sized(17, .semibold)
-                .foregroundStyle(on ? Color.white : Color.ring)
-                .padding(.horizontal, 18)
+            HStack(spacing: D.Space.inline) {
+                if on { Image(systemName: "checkmark").sized(15, .bold) }
+                Text(words).sized(17, .semibold)
+            }
+                .foregroundStyle(on ? Color.white : Color.ink)
+                .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
-                .background(on ? Color.ring : Color.white, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.ring.opacity(on ? 0 : 0.5), lineWidth: 1.5))
-                .contentShape(Capsule())
+                .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
         }
         .buttonStyle(SoftPress())
         .accessibilityLabel(words + "的天气")
@@ -281,7 +283,7 @@ extension HomeView {
     func hourList(_ hours: [HourRow]) -> some View {
         VStack(spacing: 0) {
             ForEach(hours) { hour in
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(hour.time.simplified).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.7)
                         english(hour.timeEn)
@@ -296,12 +298,12 @@ extension HomeView {
                     Text(hour.temp).sized(20, .heavy).foregroundStyle(Color.ink)
                 }
                 .foregroundStyle(hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink)      // rain in blue
-                .frame(minHeight: 52)
+                .frame(minHeight: D.Tap.button)
                 if hour.id != hours.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
+        .padding(.horizontal, D.Space.edge)
+        .padding(.vertical, D.Space.inline)
         .card()
     }
 
@@ -313,12 +315,12 @@ extension HomeView {
 
     /// His face beside the numbers, what to bring under them, and the Weather app in the corner. No speech bubble: this is his answer.
     func weatherFacts(_ weather: WeatherCard) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
+            HStack(alignment: .center, spacing: D.Space.inset) {
                 answering
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Image(systemName: weather.icon).sized(30).foregroundStyle(Color.ring)
+                VStack(alignment: .leading, spacing: D.Space.line) {
+                    HStack(spacing: D.Space.gap) {
+                        Image(systemName: weather.icon).sized(28).foregroundStyle(Color.ring)
                         Text(weather.now).sized(34, .heavy)
                     }
                     Text(weather.range).sized(20, .semibold)
@@ -334,19 +336,19 @@ extension HomeView {
             english(assistant.english)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(D.Space.card)
+        .padding(D.Space.inset)
         .overlay(alignment: .topTrailing) {
-            HStack(spacing: 4) {
+            HStack(spacing: D.Space.inline) {
                 Text("天气").sized(15, .bold)
                 Image(systemName: "arrow.up.right").sized(13, .bold)
             }
-            .foregroundStyle(Color.ring)
+            .foregroundStyle(Color.jade)
             .frame(minWidth: 44, minHeight: D.Tap.min)
-            .padding(.trailing, D.Space.card)
+            .padding(.trailing, D.Space.inset)
             .accessibilityLabel("打开 Weather app")
         }
-        .background(Color.parchment, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.edge, lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: 24))
+        .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 }

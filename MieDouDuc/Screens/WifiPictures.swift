@@ -11,10 +11,10 @@ struct WifiPicture: View {
     private let screen = Color(hex: 0xF2F2F7)
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             VStack(spacing: 0) {
                 bar
-                content.padding(12).frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+                content.padding(D.Space.inset).frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             }
             .background(screen, in: RoundedRectangle(cornerRadius: 22))
             .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
@@ -22,7 +22,7 @@ struct WifiPicture: View {
             if shot == 5 { openSettings }
             Text("图画，只作参考").sized(15).foregroundStyle(Color.ink.opacity(0.7))
         }
-        .padding(.top, 6)
+        .padding(.top, D.Space.gap)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("第 \(step + 1) 步的图画")
     }
@@ -38,32 +38,32 @@ struct WifiPicture: View {
             Spacer()
             Text("Enter Password").sized(17, .bold)
             Spacer()
-            Text("Join").sized(17, .bold).foregroundStyle(.blue).padding(.horizontal, 8).padding(.vertical, 4).modifier(Ring(on: true))
+            Text("Join").sized(17, .bold).foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: true))
         }
-        .padding(12).background(Color.white)
+        .padding(D.Space.inset).background(Color.white)
         case 5: HStack {
-            HStack(spacing: 4) { Image(systemName: "chevron.left").sized(15, .bold); Text("咩都得").sized(15, .bold) }
-                .foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
+            HStack(spacing: D.Space.inline) { Image(systemName: "chevron.left").sized(15, .bold); Text("咩都得").sized(15, .bold) }
+                .foregroundStyle(.white).padding(.horizontal, D.Space.inset).padding(.vertical, D.Space.inline)
                 .background(Color.blue, in: Capsule()).modifier(Ring(on: true))
             Spacer()
             Text("Wi-Fi").sized(17, .bold)
             Spacer()
         }
-        .padding(12).background(Color.white)
-        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(17, .bold); Spacer() }.padding(12).background(Color.white)
+        .padding(D.Space.inset).background(Color.white)
+        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(17, .bold); Spacer() }.padding(D.Space.inset).background(Color.white)
         }
     }
 
     private func nav(back: String, title: String, ring: Bool) -> some View {
         HStack {
-            HStack(spacing: 2) { Image(systemName: "chevron.left").sized(17, .bold); Text(back).sized(17) }
-                .foregroundStyle(.blue).padding(.horizontal, 8).padding(.vertical, 4).modifier(Ring(on: ring))
+            HStack(spacing: D.Space.line) { Image(systemName: "chevron.left").sized(17, .bold); Text(back).sized(17) }
+                .foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: ring))
             Spacer()
             Text(title).sized(17, .bold)
             Spacer()
             Color.clear.frame(width: 70, height: 1)
         }
-        .padding(12).background(Color.white)
+        .padding(D.Space.inset).background(Color.white)
     }
 
     // MARK: the middle
@@ -75,20 +75,20 @@ struct WifiPicture: View {
         case 2:
             list([("Wi-Fi", true), ("Bluetooth", false), ("Cellular", false)], first: "wifi")
         case 3:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: D.Space.gap) {
                 row("Wi-Fi", trailing: AnyView(Capsule().fill(Color.green).frame(width: 46, height: 28)), icon: nil, ring: false)
                 Text("Networks").sized(15).foregroundStyle(Color.ink.opacity(0.7))
                 row("Home-5G", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: nil, ring: false)
                 row("Cafe_Guest", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: nil, ring: true)
             }
         case 4:
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: D.Space.gap) {
                 Text("Password for “Cafe_Guest”").sized(17, .semibold)
                 HStack { Image(systemName: "lock.fill").sized(17); Text("• • • • • • • •").sized(20, .bold); Spacer() }
-                    .padding(12).background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(D.Space.inset).background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
             }
         default:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: D.Space.gap) {
                 row("Cafe_Guest", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: "checkmark", ring: true)
                 row("Home-5G", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: nil, ring: false)
             }
@@ -97,19 +97,19 @@ struct WifiPicture: View {
 
     /// The same button as the real one under his answer: porcelain paper, red gear in a pink circle, "Open Settings" in bold.
     private var openSettings: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: D.Space.gap) {
             Image(systemName: "gearshape.fill").font(.system(size: 20 * 0.53 + 9, weight: .bold)).foregroundStyle(Color(hex: 0xB5342B))
                 .frame(width: 44, height: 44).background(Color(hex: 0xF9D5CB), in: Circle())
             Text("Open Settings").sized(20, .bold).foregroundStyle(Color.ink)
         }
-        .frame(maxWidth: .infinity, minHeight: 60)
+        .frame(maxWidth: .infinity, minHeight: D.Tap.button)
         .background { ButtonPaper(rank: .normal) }
         .modifier(Ring(on: true))
-        .padding(.horizontal, 4)
+        .padding(.horizontal, D.Space.inline)
     }
 
     private func list(_ rows: [(String, Bool)], first: String = "") -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             ForEach(rows.indices, id: \.self) { i in
                 row(rows[i].0, trailing: AnyView(Image(systemName: "chevron.right").sized(15).foregroundStyle(Color.ink.opacity(0.4))), icon: first == "wifi" && i == 0 ? "wifi" : nil, ring: rows[i].1)
             }
@@ -117,14 +117,14 @@ struct WifiPicture: View {
     }
 
     private func row(_ words: String, trailing: AnyView, icon: String?, ring: Bool) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: D.Space.gap) {
             if let icon { Image(systemName: icon).sized(17, .bold).foregroundStyle(.blue) }
             Text(words).sized(17, .semibold)
             Spacer()
             trailing
         }
-        .padding(.horizontal, 12).frame(minHeight: 44)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, D.Space.inset).frame(minHeight: D.Tap.min)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
         .modifier(Ring(on: ring))
     }
 
@@ -132,7 +132,7 @@ struct WifiPicture: View {
     private struct Ring: ViewModifier {
         let on: Bool
         func body(content: Content) -> some View {
-            content.overlay { if on { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.ring, lineWidth: 4).padding(-3) } }
+            content.overlay { if on { RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.ring, lineWidth: 4).padding(-3) } }
         }
     }
 }

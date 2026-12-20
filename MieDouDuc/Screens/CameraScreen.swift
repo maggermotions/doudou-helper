@@ -53,19 +53,19 @@ struct CameraScreen: View {
     private var ready: Bool { allowed && UIImagePickerController.isSourceTypeAvailable(.camera) }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             HStack {
                 Button { done(nil) } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: D.Space.inline) {
                         Image(systemName: "chevron.left").sized(17, .bold)
                         Text("Back").sized(17, .bold)
                     }
-                    .frame(minWidth: 72, minHeight: 44, alignment: .leading)
+                    .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 Spacer()
                 PhotosPicker(selection: $chosen, matching: .images) {
-                    Text("从相册选").sized(20, .bold).foregroundStyle(Color.ring).frame(minHeight: 44).contentShape(Rectangle())
+                    Text("从相册选").sized(20, .bold).foregroundStyle(Color.ring).frame(minHeight: D.Tap.min).contentShape(Rectangle())
                 }
             }
             .buttonStyle(.plain)
@@ -75,18 +75,18 @@ struct CameraScreen: View {
                 if store.showEnglish { Text("Menus, ingredients, signs").sized(15) }
             }
             ZStack {
-                RoundedRectangle(cornerRadius: 24).fill(Color.ink)
+                RoundedRectangle(cornerRadius: D.Radius.box).fill(Color.ink)
                 if ready {
                     CameraPicture(eye: eye)
                 } else {
-                    Text("现在开不了镜头。请再试一次，或者从相册选。").sized(20, .bold).foregroundStyle(.white).multilineTextAlignment(.center).padding(24)
+                    Text("现在开不了镜头。请再试一次，或者从相册选。").sized(20, .bold).foregroundStyle(.white).multilineTextAlignment(.center).padding(D.Space.section)
                 }
             }
             .aspectRatio(3.0 / 4.0, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
             Spacer(minLength: 0)
             Button { eye.take() } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: D.Space.inset) {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 28, weight: .medium))
                     VStack(spacing: 0) {
@@ -102,9 +102,9 @@ struct CameraScreen: View {
             }
             .buttonStyle(.plain)
             .disabled(!ready)
-            .padding(.bottom, 12)
+            .padding(.bottom, D.Space.inset)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, D.Space.edge)
         .foregroundStyle(Color.ink)
         .background { CloudSky() }
         .task {

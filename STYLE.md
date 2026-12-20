@@ -6,46 +6,66 @@ Surface the smartphone's common, useful features to an elderly lady who isn't te
 
 Big text, big targets, no wasted space. When in doubt, check this file before adding padding.
 
-The numbers live in code as `D.Space`, `D.Tap` and `D.Radius` in `Screens/Parts/Theme.swift`. Use those names, never a bare number.
+The numbers live in code as `D.Space`, `D.Tap`, `D.Radius` and `D.Icon` in `Screens/Parts/Theme.swift`. Use those names, never a bare number (CI lint flags them). The design system artifact carries the same table.
 
-## Spacing (`D.Space`)
+## Spacing (`D.Space`), a 4 pt grid
 
 | Name | Points | Use it for |
 |---|---|---|
-| `side` | 16 | Left/right screen margin. Set once on the main screen; children add none. |
-| `card` | 12 | Inside padding of a card or bubble. |
-| `cards` | 8 | Gap between two cards, and the typing bar's top/bottom. |
-| `buttons` | 8 | Gap between two buttons, side by side or stacked. |
-| `tight` | 4 | Gap between a block and the thing right after it (page top, guide card bottom, red row bottom). |
+| `line` | 2 | Between lines of text in one label (a Chinese line and the line under it). |
+| `inline` | 4 | Inside one thing: icon to word, chip contents. Never between two blocks. |
+| `gap` | 8 | Between siblings: cards, buttons, chips, rows. |
+| `inset` | 12 | Padding inside a card or bubble; between groups. |
+| `edge` | 16 | Screen side margin, set once on the main screen. Side padding of bubbles, pills and fields. |
+| `section` | 24 | Full-page screens only (setup, camera, opening). Never on the answer page. |
 
 Rules:
-- **Pad once.** A container and its child never both pad the same side. No `+20` then `-20` tricks; a negative padding is a sign something above is padding twice.
-- **Groups 12, items 8.** Inside a group (buttons, chips, tiles) use 8. Between groups use 12 at most.
-- **No empty space above the red button.** The last answer button sits about 10 pt above it.
+- **Pad once.** A container and its child never both pad the same side. A negative padding means something above pads twice.
+- **Bubbles hug their words.** No minimum heights: a one-line answer is a one-line bubble.
+- **One gap above the red button.** The last row of content sits `edge` (16) above the talk row; on home the tiles do too.
 - **No status text over the red button.** The button's own caption says what to do.
-- **Side by side beats stacked.** Two answer buttons in one row take half the height of two stacked; only stack when the words don't fit.
+- **Side by side beats stacked.** Only stack when the words don't fit.
+- Not spacing, so they stay numbers with a comment: drawing offsets, stroke insets, the sleeping "z"s, mascot art sizes.
 
-## Tap targets (`D.Tap`)
+## Tap targets and sizes (`D.Tap`, `D.Icon`)
 
 | Name | Points | Use it for |
 |---|---|---|
-| `min` | 44 | The smallest anything she can press (Back, 跳过, EN, mute). Never smaller. |
-| `secondary` | 52 | Guide card buttons, small secondary buttons. |
-| `answer` | 56 | Answer buttons under DouDou's words. |
-| `emergency` | 72 | 911 / emergency buttons. |
-| `talk` | 88 | The red talk button. Always the biggest thing on screen. |
+| `Tap.min` | 44 | The smallest anything she can press (Back, 跳过, EN, mute, chips, text fields, links). Never smaller. |
+| `Tap.button` | 56 | Every button: answers, save, start, feature tabs, list rows. |
+| `Tap.row` | 64 | Rows with a title and an example line. |
+| `Tap.emergency` | 72 | 911 / emergency buttons. |
+| `Tap.talk` | 88 | The red talk button. Always the biggest thing on screen. |
+| `Icon.disc` / `discSmall` | 44 / 32 | Round icon discs: feature list / list columns and tiles. |
+| `Icon.small` / `regular` / `large` | 15 / 22 / 28 | Chevrons / keyboard and mic / check circles and weather. |
 
-The keyboard button is a plain 56 × 56 circle with the keyboard icon only, right of the red button. The red button takes the rest of the row, so its width never changes.
-
-Inside cards (alarm, timer, to-do forms): choice chips and text fields are 44 tall, the main save button 52, wheels 120 tall, card padding 12, gaps 8.
+The keyboard button is a 56 × 56 circle right of the red button; the red button takes the rest of the row.
 
 ## Corners (`D.Radius`)
 
-Chip 14, button 20, card 24.
+`box` 12 for every box: cards, bubbles, buttons, fields. `chip` 14 for choice chips and tabs. `tile` 24 for the three home tiles only. The talk button and add buttons are capsules; icon discs are round.
+
+## Colour roles
+
+- **Jade** (`Color.jade`) is the one "do this / chosen" colour: start and save buttons (solid), the chosen chip or tab (solid, with a ✓), links and 改. Add buttons (加闹钟, 看都都的本领) are soft: `Color.celadon` fill, `Color.jadeInk` text, thin jade outline.
+- **Red** (`Color.ring`) only for the 咩都得 title, the talk button, and delete / cancel. Red also means "wrong", so no other buttons.
+- Chosen is never shown by colour alone: a chip also gets a ✓.
+- Pressed buttons drop to `D.pressed` (0.85) opacity, unusable ones to `D.disabled` (0.4).
+- Ink on white never fainter than `D.quietInk` (7.7 : 1). Text on celadon is `jadeInk` (7.2 : 1); plain jade on celadon is only 5.1 and is not used.
 
 ## Text
 
-- Main words 20 pt bold. Notes 17. English lines 15 (13 in the status line). Never smaller than 13.
+All sizes go through `.sized(points, weight)`, so her text-size setting grows them. Six steps:
+
+| Step | Size | Weight | Use |
+|---|---|---|---|
+| title | 34 | heavy | 咩都得 and the big numbers (37°F, 2 项) |
+| talk | 28 | heavy | The red button's words, screen titles |
+| answer / body | 20 | bold / regular | DouDou's words, button labels, row titles; her own words |
+| note | 17 | semibold | Second lines: dates, 跳过, tile details, warnings |
+| small | 15 | regular | Example sentences in 「」, English helper lines, small links (13 only in the step chart) |
+
+- Anything she has to tap has a 44 pt press area, even when its words are small. A long answer stays 20 and scrolls; it never shrinks.
 - Screen text is simplified standard written Chinese. Speech is Cantonese. Her own quoted words in 「」 may stay Cantonese.
 - English words she knows stay English: Back, Google, YouTube, bus, min, To-Dos, Settings, Subway.
 
@@ -67,7 +87,3 @@ Only what a feature needs, on her phone only; never sent to the AI helper or the
 ## Guide pointer
 
 A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches the button's edge and bounces 20 pt.
-
-## Colours
-
-Red button `Color.ring`, guide jade `Color.jade`, warning yellow `D.alert`. Ink on white never fainter than `D.quietInk` (7.7 : 1).

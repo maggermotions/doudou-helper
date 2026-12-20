@@ -20,17 +20,17 @@ struct TaskEditor: View {
     @State private var sure = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(28, .heavy)
             TextField("例如：买牛奶", text: form.title)
                 .sized(20, .semibold)
                 .focused($writing)
                 .submitLabel(.done)
-                .padding(.horizontal, 16)
-                .frame(minHeight: D.Tap.secondary)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.line, lineWidth: 1.5))
-            HStack(spacing: 8) {
+                .padding(.horizontal, D.Space.edge)
+                .frame(minHeight: D.Tap.button)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.line, lineWidth: 1.5))
+            HStack(spacing: D.Space.gap) {
                 choice("要提醒", "Remind me", on: form.wrappedValue.remind) { form.wrappedValue.remind = true }
                 choice("不用提醒", "No reminder", on: !form.wrappedValue.remind) { form.wrappedValue.remind = false }
             }
@@ -55,9 +55,9 @@ struct TaskEditor: View {
     }
 
     private var timing: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             label("哪一天？", "Which day?")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 4), spacing: D.Space.gap) {
                 ForEach(days, id: \.1) { day in
                     choice(day.0, "", on: Calendar.current.isDate(form.wrappedValue.when, inSameDayAs: onDay(day.1))) { form.wrappedValue.when = onDay(day.1) }
                 }
@@ -67,7 +67,7 @@ struct TaskEditor: View {
                 .environment(\.locale, chinese)
             Divider().overlay(Color.gold.opacity(0.5))
             label("几点？", "What time?")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
                 ForEach(times, id: \.1) { time in
                     choice(time.0, "", on: at(time.1) == form.wrappedValue.when) { form.wrappedValue.when = at(time.1) }
                 }
@@ -77,7 +77,7 @@ struct TaskEditor: View {
                 .environment(\.locale, chinese)
             Divider().overlay(Color.gold.opacity(0.5))
             label("要重复吗？", "Repeat?")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
                 ForEach(repeats, id: \.1) { choices in
                     choice(choices.0, choices.2, on: form.wrappedValue.repeats.every == choices.1) {
                         if form.wrappedValue.repeats.every != choices.1 { form.wrappedValue.repeats = TaskRepeat(every: choices.1) }
@@ -85,12 +85,12 @@ struct TaskEditor: View {
                 }
             }
         }
-        .padding(12)
+        .padding(D.Space.inset)
         .card()
     }
 
     private func label(_ words: String, _ meaning: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
             Text(words).sized(20, .bold)
             if store.showEnglish { Text(meaning).sized(15) }
         }
@@ -99,13 +99,16 @@ struct TaskEditor: View {
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button { writing = false; action() } label: {
             VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: D.Space.inline) {
+                    if on { Image(systemName: "checkmark").sized(15, .bold) }
+                    Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                }
                 if store.showEnglish && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? Color.ring : Color.parchment, in: RoundedRectangle(cornerRadius: 14))
-            .contentShape(RoundedRectangle(cornerRadius: 14))
+            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
         }
         .buttonStyle(SoftPress())
         .accessibilityAddTraits(on ? .isSelected : [])

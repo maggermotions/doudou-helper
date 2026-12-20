@@ -12,10 +12,10 @@ struct TimerStrip: View {
 
     var body: some View {
         if !running.isEmpty {
-            VStack(spacing: 8) {
+            VStack(spacing: D.Space.gap) {
                 ForEach(running.prefix(3)) { alarm in row(alarm) }
             }
-            .padding(.top, 8)
+            .padding(.top, D.Space.gap)
         }
     }
 
@@ -23,7 +23,7 @@ struct TimerStrip: View {
         TimelineView(.periodic(from: .now, by: 1)) { moment in
             let paused = alarm.pausedLeft != nil
             let left = max(0, (alarm.pausedLeft ?? (alarm.at ?? .now).timeIntervalSince(moment.date)).rounded(.up))
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 ZStack {
                     Circle().stroke(Color.jade.opacity(0.2), lineWidth: 5)
                     Circle().trim(from: 0, to: min(1, left / max(1, alarm.timer ?? 1)))
@@ -41,10 +41,10 @@ struct TimerStrip: View {
                 button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", paused ? Color.jade : Color.line) { assistant.toggleTimer(alarm) }
                 button("取消", "Cancel", Color.ring) { assistant.stopTimer(alarm) }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.jade, lineWidth: 1.5))
+            .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.gap)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1.5))
             .onChange(of: left) { if left == 0 { store.dropPastAlarms() } }
         }
     }
@@ -57,8 +57,8 @@ struct TimerStrip: View {
             }
             .foregroundStyle(.white)
             .frame(width: 66)
-            .frame(minHeight: 52)
-            .background(color, in: RoundedRectangle(cornerRadius: 14))
+            .frame(minHeight: D.Tap.button)
+            .background(color, in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())

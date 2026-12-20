@@ -8,9 +8,9 @@ struct AskToDelete: View {
     let keep: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             Text("删掉" + what + "？").sized(20, .bold).multilineTextAlignment(.leading)
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 pill("删掉", "Delete", fill: Color.ring, text: .white, action: delete)
                 pill("不删", "Keep it", fill: Color.jade, text: .white, action: keep)
             }
@@ -25,9 +25,9 @@ struct AskToDelete: View {
                 if english { Text(meaning).sized(15) }
             }
             .foregroundStyle(text)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(fill, in: RoundedRectangle(cornerRadius: D.Radius.button))
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.button))
+            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+            .background(fill, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
     }
@@ -40,7 +40,7 @@ struct UndoBar: View {
     let undo: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: D.Space.inset) {
             Text(offer.words).sized(17, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             Button(action: undo) {
@@ -49,17 +49,17 @@ struct UndoBar: View {
                     if english { Text("Undo").sized(15) }
                 }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .frame(minHeight: 52)
-                .background(Color.ring, in: RoundedRectangle(cornerRadius: D.Radius.button))
-                .contentShape(RoundedRectangle(cornerRadius: D.Radius.button))
+                .padding(.horizontal, D.Space.edge)
+                .frame(minHeight: D.Tap.button)
+                .background(Color.ring, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
             }
             .buttonStyle(SoftPress())
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, D.Space.edge)
+        .padding(.vertical, D.Space.gap)
         .frame(maxWidth: .infinity)
-        .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.button))
+        .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.box))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
