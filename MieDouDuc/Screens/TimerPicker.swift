@@ -54,13 +54,8 @@ struct TimerPicker: View {
         VStack(spacing: 0) {
             Text(name).sized(17, .bold)
             if english { Text(meaning).sized(15) }
-            Picker(name, selection: value) {
-                ForEach(range, id: \.self) { Text("\($0)").sized(28, .bold).tag($0) }
-            }
-            .pickerStyle(.wheel)
-            .labelsHidden()
-            .frame(height: 120)
-            .clipped()
+            BigWheel(labels: range.map(String.init), selection: Binding(get: { value.wrappedValue - range.lowerBound }, set: { value.wrappedValue = $0 + range.lowerBound }))
+                .frame(height: 160)
         }
         .frame(maxWidth: .infinity)
     }

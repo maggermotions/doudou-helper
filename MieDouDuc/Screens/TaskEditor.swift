@@ -72,9 +72,7 @@ struct TaskEditor: View {
                     choice(time.0, "", on: at(time.1) == form.wrappedValue.when) { form.wrappedValue.when = at(time.1) }
                 }
             }
-            DatePicker("其他时间", selection: form.when, displayedComponents: .hourAndMinute)
-                .sized(17)
-                .environment(\.locale, Locale(identifier: "en_US"))          // AM / PM, not 24-hour (the Chinese locale shows 14:00)
+            TimeOfDayWheels(date: form.when)          // the same sharp wheels as the alarm: AM / PM, not 24-hour
             Divider().overlay(Color.gold.opacity(0.5))
             label("要重复吗？", "Repeat?")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
