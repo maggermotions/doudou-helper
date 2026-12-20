@@ -33,7 +33,7 @@ function phoneTalk(text, ctx) {
   return sendTalk(x, ctx);
 }
 var WIFI_STEPS = { id: 'wifi', title: '連新 Wi-Fi', keywords: ['連wifi', '新wifi', 'wifi點連', '點樣上wifi'], steps: [
-  '開咗 Settings 之後,如果見到「咩都得」,撳左上角嘅「‹ Settings」',
+  '去主畫面,撳灰色齒輪「Settings」',
   '撳最上面嘅「Wi-Fi」',
   '喺「Networks」下面揀 Wi-Fi 個名。個名通常寫喺張卡、牆上或者部機底',
   '打密碼,大楷細楷要一樣。打完撳右上角「Join」',
