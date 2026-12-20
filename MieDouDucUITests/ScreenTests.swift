@@ -113,8 +113,9 @@ final class ScreenTests: XCTestCase {
         app.swipeLeft()
         sleep(1)
         shot("04c-feature-list-swiped")
-        let reminders = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "提醒")).firstMatch
-        XCTAssertTrue(reminders.isSelected, "swiping left on 去哪里 did not open the next tab, 提醒")
+        // The 提醒 page has 闹钟 and 吃药提醒; the 去哪里 page has neither.
+        let alarms = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "闹钟")).firstMatch
+        XCTAssertTrue(alarms.waitForExistence(timeout: 3), "swiping left on 去哪里 did not open the next tab, 提醒")
     }
 
     func testCalculator() {
