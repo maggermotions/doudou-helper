@@ -10,9 +10,24 @@ var PHOTOS = /^(?:俾我|畀我|我想|想|幫我)?(?:睇|看|開)(?:下|吓|返
 var SEND_WORDS = /^(?:幫我|唔該|請)?(?:同|話俾|話畀|講俾|講畀|話給|告訴|send (?:a )?(?:message|text) to|text|message|發(?:個)?(?:短訊|訊息|message)?(?:俾|畀|給)|傳(?:個)?(?:短訊|訊息|message)?(?:俾|畀|給))\s*/i;
 var WHERE_AM_I = /(?:知|看|睇)?(?:我)?(?:而家|現在|依家)?(?:喺|在)(?:邊|邊度|哪裡|哪里|這裡|呢度)|我嘅?(?:位置|地址)|my location|where i am/i;
 
+// "加新聯絡人", "新增电话簿", "add a new contact": the iPhone's own New Contact screen, filled in with any name or number she said. She presses Done.
+var NEW_CONTACT = /(?:(?:加|新增|增加|添加|新建|建立|整|開|开|存|儲|储|記|记|add|create|save|make|start)(?:返|咗|多|個|个|一個|一个|一下|新|嘅|的|a|an|the|my|new|\s)*(?:聯絡人|联络人|聯繫人|联系人|電話簿|电话簿|通訊錄|通讯录|contacts?\b)|(?:新|new)(?:嘅|的|\s)*(?:聯絡人|联络人|聯繫人|联系人|contact)|(?:存|儲|储|記|记|save)(?:低|下|咗|返)?(?:個|个|一個|一个|this|a|the|\s)*(?:電話號碼|电话号码|號碼|号码|電話|电话|phone number|number))/i;
+function contactName(x) {
+  var m = x.match(/(?:叫|名叫|名係|名是|名字係|名字是|named|called|name is)\s*([A-Za-z][A-Za-z .'-]{0,24}|[^\d,，。\s]{1,12})/i);
+  return m ? m[1].replace(/\s+(?:and|number|phone).*$/i, '').trim() : '';
+}
+function contactNumber(x) {
+  var digits = x.replace(/[零〇一二三四五六七八九]/g, function (c) { return c === '〇' ? 0 : '零一二三四五六七八九'.indexOf(c); }), m = digits.match(/\+?\d[\d\s()-]{5,18}\d/);
+  return m ? m[0].replace(/[^\d+]/g, '') : '';
+}
+
 function phoneTalk(text, ctx) {
   var x = String(text || '').trim().replace(/[。，,.!?！？]+$/g, '');
   if (!x || x.length > 50 || /提我|提醒|記低|記住|寫低|remind|note/i.test(x)) return null;
+  if (NEW_CONTACT.test(x) && !/(?:呢個|這個|这个|佢|他|她)(?:電話|电话|號碼|号码)(?:係|是)?$/.test(x)) {
+    var who = contactName(x), num = contactNumber(x);
+    return said(reply('好,開新聯絡人。填好名同電話號碼,撳右上角「完成」就儲起。', 'Opening a new contact' + (who ? ' for ' + who : '') + '. She fills it in and presses Done.', { action: { type: 'newContact', name: who, phone: num } }), '好,打開新聯絡人。填好名字和電話號碼,按右上角「完成」就存好了。');
+  }
   if (TORCH_OFF.test(x)) return said(reply('熄咗喇。', 'Flashlight off.', { action: { type: 'torch', on: false } }), '關了。');
   if (TORCH_ON.test(x)) return said(reply('好,開咗電筒。用完撳「熄電筒」。', 'Flashlight on.', { action: { type: 'torch', on: true }, buttons: [{ label: '🔦 熄電筒', text: '熄電筒', en: 'Turn it off' }] }), '好,開了手電筒。用完按「關手電筒」。');
   if (MAGNIFY.test(x) && !/相|photo|地圖|map/i.test(x)) return said(reply('好,放大鏡。對住啲字,撳「大一點」就放大。', 'The magnifier: point the camera at the words.', { action: { type: 'magnifier' } }), '好,放大鏡。對著字,按「大一點」就放大。');

@@ -48,5 +48,6 @@ final class Actions {
     var withoutAddress: [[String]] = []      // in Contacts, but with no address written there
     var phones: [[String: Any]] = []         // everybody with a number, for calling
     let chooser = ContactChooser()
+    let newContactCloser = NewContactCloser()
 
 }

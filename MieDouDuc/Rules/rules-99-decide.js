@@ -475,7 +475,7 @@ function thinkJSON(text, ctxJSON) {
   r.buttons = (r.buttons || []).map(function (b) {
     var own = b.id && !findTimes(b.label).length;                 // her own to-do title: leave as is
     if (r.pending && r.pending.kind === 'again') return { label: toMandarin(b.label), text: b.text, en: '' };
-    return { label: own ? b.label : toMandarin(b.label), text: b.text, en: uk ? british(buttonEnglish(b)) : buttonEnglish(b), note: b.note || '', card: b.id === 'person' || b.id === 'place' ? b.id : '' };
+    return { label: own ? b.label : toMandarin(b.label), text: b.text, en: uk ? british(buttonEnglish(b)) : buttonEnglish(b), note: b.note || '', card: b.id === 'person' || b.id === 'place' ? b.id : '', row: !!b.row, soft: !!b.soft };
   });
   // On screen: always standard written Chinese. Out loud: Cantonese, unless the family picked Mandarin.
   r.show = r.written || toMandarin(r.say);

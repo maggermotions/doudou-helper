@@ -99,6 +99,16 @@ function callName(x) {
   if (/^[爸巴吧]{2}$|^[亞啊呀阿][爸巴吧]$/.test(x)) return '爸爸';
   return x;
 }
+// ctx.recentCalls: newest first. Only people still in her phone book; none is fine.
+function recentRow(recent, book) {
+  var out = [];
+  (recent || []).forEach(function (r) {
+    var d = String(r.phone || '').replace(/\D/g, '');
+    var hit = d && book.filter(function (c) { return String(c.phone).replace(/\D/g, '') === d; })[0];
+    if (hit && out.length < 3 && !out.some(function (o) { return o === hit; })) out.push(hit);
+  });
+  return out;
+}
 function dial(c, video) {
   var n = String(c.phone || c.address).replace(/[^\d+]/g, '');
   return reply('好,打俾' + spokenName(c.names[0]) + '。撳一下確認就打。', (video ? 'FaceTime with ' : 'Calling ') + c.names[0] + '. iPhone asks to confirm.', { action: { type: 'open', url: (video ? 'facetime://' : 'tel://') + n } });
@@ -116,8 +126,9 @@ function callTalk(text, ctx) {
   if (/^\+?\d+$/.test(digits)) return null;                  // 911 and the like are handled elsewhere
   var next = { kind: 'who', then: 'call', video: video, loose: true };
   if (!name || /^(?:人|邊個|someone|somebody|個朋友|朋友)$/i.test(name)) {
-    var known = book.filter(function (c) { return c.names.some(function (n) { return cardGroup(n) >= 0; }); }).slice(0, 3);
-    return reply('你想打俾邊個呢?', 'Who should he call?', { pending: Object.assign({ people: known }, next), buttons: cards(known).concat([PICK]) });
+    // The last 3 she called through DouDou (the iPhone does not let any app read the Phone app's history): side by side, names only.
+    var known = recentRow(ctx.recentCalls, book);
+    return reply('你想打俾邊個呢?', 'Who should he call?', { pending: Object.assign({ people: known }, next), buttons: cards(known).map(function (b) { b.row = true; b.note = ''; return b; }).concat([Object.assign({ soft: true }, PICK)]) });
   }
   var who = personOf(name, { people: book });
   if (who.all.length === 1) return dial(who.all[0], video);

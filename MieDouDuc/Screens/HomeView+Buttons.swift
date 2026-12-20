@@ -22,17 +22,41 @@ extension HomeView {
     /// Right under his words, away from the red button. Two by two only when every name fits at full size.
     var answerButtons: some View {
         let quick = !timerPresets.isEmpty
-        let rows = quick ? [] : buttonRows(choices)     // timer presets live inside the timer card, so no row here
+        let faces = quick ? [] : choices.filter { $0.row }          // the last people she called, side by side
+        let rows = quick ? [] : buttonRows(choices.filter { !$0.row })     // timer presets live inside the timer card, so no row here
         let alone = choices.count == 1 && choices[0].label.contains("Google") && assistant.say.count <= 40
         return VStack(spacing: D.Space.gap) {
+            if !faces.isEmpty { recentRow(faces) }
             ForEach(rows) { row in
                 HStack(spacing: D.Space.gap) {
-                    ForEach(row.buttons) { button in answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: (assistant.wifiStep != nil && button.text == "下一步")) }
+                    ForEach(row.buttons) { button in if button.soft { softButton(button, ButtonFace(button.label.simplified)) } else { answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: (assistant.wifiStep != nil && button.text == "下一步")) } }
                 }
             }
         }
         .padding(.leading, alone ? 120 : 0)          // level with his bubble
-        .padding(.bottom, rows.isEmpty ? 0 : D.Space.inline)
+        .padding(.bottom, rows.isEmpty && faces.isEmpty ? 0 : D.Space.inline)
+    }
+
+    /// Up to 3 people side by side: a face or an initial, and the name. No numbers.
+    func recentRow(_ people: [ReplyButton]) -> some View {
+        HStack(spacing: D.Space.gap) {
+            ForEach(people) { person in
+                Button { assistant.run(person.text, shown: person.label) } label: {
+                    VStack(spacing: 8) {
+                        buttonIcon(person, ButtonFace(person.label), person.label)
+                        Text(person.label.simplified).sized(20, .bold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, D.Space.gap)
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+                    .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                }
+                .buttonStyle(SoftPress())
+                .accessibilityLabel(person.label)
+            }
+        }
     }
 
     struct ButtonRow: Identifiable {
@@ -57,6 +81,22 @@ extension HomeView {
     }
 
     var iconSize: CGFloat { [36, 40, 44][min(2, max(0, store.textSize))] }
+
+    /// White with a soft shadow and jade words: the quiet "see others" button under the people.
+    func softButton(_ button: ReplyButton, _ face: ButtonFace) -> some View {
+        Button { assistant.run(button.text, shown: face.words) } label: {
+            HStack(spacing: 10) {
+                if !face.icon.isEmpty { Image(systemName: face.icon).font(.system(size: 20, weight: .bold)) }
+                Text(face.words).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(DouDouTheme.jade)
+            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
+        }
+        .buttonStyle(SoftPress())
+    }
 
     func answerButton(_ button: ReplyButton, stacked: Bool, small: Bool = false) -> some View {
         let face = ButtonFace(button.label.simplified)
