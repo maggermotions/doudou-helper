@@ -74,7 +74,7 @@ struct TaskEditor: View {
             }
             DatePicker("其他时间", selection: form.when, displayedComponents: .hourAndMinute)
                 .sized(17)
-                .environment(\.locale, chinese)
+                .environment(\.locale, Locale(identifier: "en_US"))          // AM / PM, not 24-hour (the Chinese locale shows 14:00)
             Divider().overlay(Color.gold.opacity(0.5))
             label("要重复吗？", "Repeat?")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
