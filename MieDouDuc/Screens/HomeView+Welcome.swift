@@ -20,7 +20,7 @@ extension HomeView {
                     tile("bus.fill", "Bus", "附近车站", "Nearby stops", colors: .bus) { assistant.run("附近巴士站", shown: "附近的 bus 站") }
                 }
                 tile(assistant.homeWeather?.icon ?? "cloud.sun.fill", "天气", assistant.homeWeather?.now ?? "看一看", "Weather", colors: .weather, place: assistant.homeWeather?.place) { assistant.run("今日天氣", shown: "今天的天气") }
-                tile("checklist", "To-Dos", assistant.taskCount == 0 ? "看一看" : "\(assistant.taskCount) 项", "To-do list", colors: .list) { assistant.run("睇清單", shown: "看清单") }
+                tile("checklist", "To-Dos", assistant.taskCount == 0 ? "看一看" : "\(assistant.taskCount) 项", "To-do list", colors: .todo) { assistant.run("睇清單", shown: "看清单") }
             }
             .id("tourTiles")
             .modifier(TourGlow(on: assistant.tourTarget == .tiles, arrow: .above))
@@ -166,73 +166,9 @@ extension HomeView {
         return today.isEmpty ? "今天没有" : "\(today.filter { $0.left.isEmpty }.count)/\(today.count)"
     }
 
-    /// Soft porcelain buttons: name on top, the number big, its unit small, a detail underneath.
-    func tile(_ icon: String, _ name: String, _ value: String, _ meaning: String, colors: TileColors, place: String? = nil, wide: Bool = false, action: @escaping () -> Void) -> some View {
-        let number = String(value.prefix { $0.isNumber || $0 == "-" })
-        let unit = String(value.dropFirst(number.count)).trimmingCharacters(in: .whitespaces)
+    /// A home tile: the v9 `GlanceableTile`, with the number and unit split out of `value`.
+    func tile(_ icon: String, _ name: String, _ value: String, _ meaning: String, colors: GlanceableTileKind, place: String? = nil, wide: Bool = false, action: @escaping () -> Void) -> some View {
         let detail: String = place.flatMap { $0.isEmpty ? nil : $0.components(separatedBy: ",").first } ?? (store.showEnglish ? meaning : " ")
-        return Button(action: { if assistant.tourStep == nil { action() } }) {          // while the guide runs, these only get shown
-            VStack(spacing: D.Space.line) {
-                HStack(spacing: D.Space.gap) {
-                    tileIcon(icon, colors)
-                        .frame(width: 31, height: 31)
-                        .background(Color.white, in: Circle())
-                        .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
-                    Text(name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(colors.name)
-                }
-                Spacer(minLength: 2)
-                if number.isEmpty {
-                    Text(value).sized(20, .heavy).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
-                        Text(number).sized(34, .heavy)
-                        Text(unit).sized(20, .bold)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                }
-                Text(detail).sized(15, .semibold).multilineTextAlignment(.center).lineLimit(wide ? 2 : 1).minimumScaleFactor(0.7).foregroundStyle(colors.detail)
-            }
-            .foregroundStyle(colors.value)
-            .padding(.horizontal, D.Space.gap)
-            .padding(.top, D.Space.edge)
-            .padding(.bottom, D.Space.inset)
-            .frame(maxWidth: .infinity, minHeight: 132)
-            .background { porcelain(colors) }
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.tile))
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Pale at the top, a little color at the bottom, with faint hills or clouds from DouDou's world.
-    func porcelain(_ colors: TileColors) -> some View {
-        RoundedRectangle(cornerRadius: D.Radius.tile)
-            .fill(LinearGradient(colors: [colors.top, colors.bottom], startPoint: .top, endPoint: .bottom))
-            .overlay(alignment: .bottom) { scenery(colors).frame(height: 46) }
-            .clipShape(RoundedRectangle(cornerRadius: D.Radius.tile))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.tile - 2).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(D.Space.line))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.tile).strokeBorder(colors.edge, lineWidth: 1))
-            .background(RoundedRectangle(cornerRadius: D.Radius.tile).fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
-    }
-
-    @ViewBuilder func scenery(_ colors: TileColors) -> some View {
-        if colors.clouds {
-            SoftClouds().fill(Color.white.opacity(0.7))
-        } else {
-            ZStack {
-                Hills(heights: [0.45, 0.95, 0.60, 0.80, 0.55]).fill(colors.edge.opacity(0.32))
-                Hills(heights: [0.20, 0.50, 0.35, 0.22, 0.45]).fill(colors.edge.opacity(0.38))
-            }
-        }
-    }
-
-    /// The weather has two colors: a blue cloud with a golden sun, or blue rain.
-    @ViewBuilder func tileIcon(_ icon: String, _ colors: TileColors) -> some View {
-        let blue = Color(hex: 0x6C92B0), gold = Color(hex: 0xE39A14), rain = Color(hex: 0x2B6CB0)
-        if icon.hasPrefix("cloud") {
-            Image(systemName: icon).symbolRenderingMode(.palette).foregroundStyle(blue, icon.contains("sun") ? gold : rain).sized(17)
-        } else {
-            Image(systemName: icon).foregroundStyle(icon.hasPrefix("sun") ? gold : colors.name).sized(17)
-        }
+        return GlanceableTile(kind: colors, icon: icon, name: name, value: value, detail: detail, wide: wide) { if assistant.tourStep == nil { action() } }          // while the guide runs, these only get shown
     }
 }

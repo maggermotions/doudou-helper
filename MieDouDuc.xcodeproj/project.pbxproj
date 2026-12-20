@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA11BB22CC33DD44EE550004 /* DouDouTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE550003 /* DouDouTheme.swift */; };
+		AA11BB22CC33DD44EE550002 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE550001 /* Components.swift */; };
 		7B7B7B7B7B7B7B7B7B7B0001 /* ScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7B7B7B7B7B7B7B7B7B0002 /* ScreenTests.swift */; };
 		92BD27EEFD8E8B17905318D6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 60FA72A05281DB7609019B18 /* Assets.xcassets */; };
 		CE1315AFD7E4BAE2ECAF1A96 /* MieDouDucApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6FD0554E7C6D4D6A51D7A7C /* MieDouDucApp.swift */; };
@@ -142,6 +144,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AA11BB22CC33DD44EE550003 /* DouDouTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouDouTheme.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE550001 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		7B7B7B7B7B7B7B7B7B7B0002 /* ScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenTests.swift; sourceTree = "<group>"; };
 		7B7B7B7B7B7B7B7B7B7B0004 /* MieDouDucUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MieDouDucUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		60FA72A05281DB7609019B18 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -437,6 +441,8 @@
 			isa = PBXGroup;
 			children = (
 				3CBD5FFBE5BC0CEEE3C85341 /* Bubbles.swift */,
+				AA11BB22CC33DD44EE550003 /* DouDouTheme.swift */,
+				AA11BB22CC33DD44EE550001 /* Components.swift */,
 				BF3F581F22CB149649938214 /* Buttons.swift */,
 				F8EEF38C3071B921FD58048F /* DouDou.swift */,
 				84DAA85D8251EB6AF3982433 /* Scenery.swift */,
@@ -653,6 +659,8 @@
 				8E6171759C41D5F6997CFD42 /* MedicineView.swift in Sources */,
 				93ACFC13FF45DEC9CF6097C6 /* MoonCard.swift in Sources */,
 				440C2BFCE2FA5E18D3CC79F4 /* Bubbles.swift in Sources */,
+				AA11BB22CC33DD44EE550004 /* DouDouTheme.swift in Sources */,
+				AA11BB22CC33DD44EE550002 /* Components.swift in Sources */,
 				CB0607D5360651F9FD9A56C6 /* Buttons.swift in Sources */,
 				B2C735A6F11AC2C84CDD7A2B /* DouDou.swift in Sources */,
 				8C04F41778D3F82E8CB7929E /* Scenery.swift in Sources */,

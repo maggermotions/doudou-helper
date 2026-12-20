@@ -62,7 +62,7 @@ extension HomeView {
         let face = ButtonFace(button.label.simplified)
         let name = button.card == "person" ? button.label : face.words
         let left = stacked && face.rank != .emergency
-        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : D.Tap.button
+        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : !button.card.isEmpty ? D.Tap.min : D.Tap.button          // contact and place cards stay slim
         return Button { assistant.run(button.text, shown: name) } label: {
             HStack(spacing: left ? 14 : 10) {
                 buttonIcon(button, face, name)
@@ -77,7 +77,7 @@ extension HomeView {
             }
             .foregroundStyle(face.filled ? Color.white : Color.ink)
             .padding(.horizontal, small ? 4 : left ? 16 : 10)
-            .padding(.vertical, D.Space.gap)
+            .padding(.vertical, button.card.isEmpty ? D.Space.gap : D.Space.inline)
             .frame(maxWidth: .infinity, minHeight: tall + CGFloat(min(2, max(0, store.textSize))) * 4, alignment: left ? .leading : .center)
             .background { ButtonPaper(rank: face.rank) }
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
@@ -88,14 +88,14 @@ extension HomeView {
     @ViewBuilder func buttonIcon(_ button: ReplyButton, _ face: ButtonFace, _ name: String) -> some View {
         if button.card == "person" {
             if let data = assistant.actions.faces[button.label], let picture = UIImage(data: data) {
-                Image(uiImage: picture).resizable().scaledToFill().frame(width: 48, height: 48).clipShape(Circle()).accessibilityHidden(true)
+                Image(uiImage: picture).resizable().scaledToFill().frame(width: 36, height: 36).clipShape(Circle()).accessibilityHidden(true)
             } else {
-                Text(String(name.prefix(1))).sized(20, .bold).foregroundStyle(Color(hex: 0x2F6B4F))
-                    .frame(width: 48, height: 48).background(Color(hex: 0xD5E9DD), in: Circle()).accessibilityHidden(true)
+                Text(String(name.prefix(1))).sized(17, .bold).foregroundStyle(DouDouTheme.jade)
+                    .frame(width: 36, height: 36).background(Color.white, in: Circle()).accessibilityHidden(true)
             }
         } else if button.card == "place" {
-            Image(systemName: "mappin.and.ellipse").font(.system(size: iconSize * 0.53, weight: .bold)).foregroundStyle(Color(hex: 0x24527E))
-                .frame(width: 44, height: 44).background(Color(hex: 0xD3E3F1), in: Circle())
+            Image(systemName: "mappin.and.ellipse").font(.system(size: iconSize * 0.45, weight: .bold)).foregroundStyle(DouDouTheme.jade)
+                .frame(width: 36, height: 36).background(Color.white, in: Circle())
         } else if face.google {
             Image("GoogleG").resizable().scaledToFit().frame(width: 24, height: 24)
                 .frame(width: 36, height: 36)

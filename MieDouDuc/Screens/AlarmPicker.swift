@@ -40,14 +40,14 @@ struct AlarmPicker: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
-                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").sized(28, .bold).tag($0) } }
+                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").font(.system(size: 26, weight: .bold)).tag($0) } }
                     .modifier(Wheel())
                 Text(":").sized(28, .bold)
-                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).sized(28, .bold).tag($0) } }
+                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.system(size: 26, weight: .bold)).tag($0) } }
                     .modifier(Wheel())
                 Picker("AM or PM", selection: $late) {
-                    Text("AM").sized(24, .bold).tag(false)
-                    Text("PM").sized(24, .bold).tag(true)
+                    Text("AM").font(.system(size: 22, weight: .bold)).tag(false)
+                    Text("PM").font(.system(size: 22, weight: .bold)).tag(true)
                 }
                 .modifier(Wheel())
             }
@@ -128,7 +128,7 @@ struct AlarmPicker: View {
 
     private struct Wheel: ViewModifier {
         func body(content: Content) -> some View {
-            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 120).clipped()
+            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 200).clipped()          // the wheel's own row height needs about this much; squeezed shorter it blurs
         }
     }
 
@@ -153,17 +153,6 @@ struct AlarmPicker: View {
     }
 
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                if english && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .foregroundStyle(on ? Color.white : Color.ink)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPress())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        DouDouChip(title: words, meaning: english ? meaning : nil, isChosen: on, action: action)
     }
 }

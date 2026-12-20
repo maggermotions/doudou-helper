@@ -6,19 +6,19 @@ import UIKit
 import WebKit
 
 extension Color {
-    static let cream = Color(red: 1.00, green: 0.995, blue: 0.955)
-    static let parchment = Color(red: 1.00, green: 0.94, blue: 0.84)
-    static let gold = Color(red: 0.89, green: 0.73, blue: 0.47)
-    static let line = Color(red: 0.69, green: 0.48, blue: 0.16)    // darker gold, for what must be seen: empty circles and the edges of text boxes
-    static let ring = Color(red: 0.78, green: 0.23, blue: 0.20)     // the red of the title and button
+    static let cream = DouDouTheme.cream
+    static let parchment = DouDouTheme.parchment
+    static let gold = DouDouTheme.gold
+    static let line = DouDouTheme.goldLine    // darker gold, for what must be seen: empty circles and the edges of text boxes
+    static let ring = DouDouTheme.ring     // the red of the title and button
     static let deepRed = Color(red: 0.56, green: 0.13, blue: 0.11)  // the button while listening
-    static let ink = Color(red: 0.26, green: 0.13, blue: 0.08)
-    static let jade = Color(red: 0.02, green: 0.42, blue: 0.36)         // the one "do this / chosen" colour
-    static let jadeEdge = Color(hex: 0x4A8B78)                          // the thin outline of every button and tab
-    static let celadon = Color(hex: 0xD5E9DD)                           // soft jade fill for add and secondary buttons
-    static let jadeInk = Color(hex: 0x05524A)                           // text on celadon (7.2 to 1)
-    init(hex: UInt32) {
-        self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
+    static let ink = DouDouTheme.ink
+    static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
+    static let jadeEdge = DouDouTheme.jadeEdge                          // the thin outline of every button and tab
+    static let celadon = DouDouTheme.celadon                           // soft jade fill for add and secondary buttons
+    static let jadeInk = DouDouTheme.jadeInk                           // text on celadon (7.2 to 1)
+    init(hex: UInt32, alpha: Double = 1.0) {
+        self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, opacity: alpha)
     }
 }
 
@@ -27,11 +27,11 @@ struct TileColors {
     let top: Color, bottom: Color, edge: Color, name: Color, value: Color, detail: Color, shadow: Color
     var clouds = false
 
-    static let bus = TileColors(top: Color(hex: 0xF6FAFD), bottom: Color(hex: 0xD3E3F1), edge: Color(hex: 0xA9C4DC), name: Color(hex: 0x24527E),
+    static let bus = TileColors(top: DouDouTheme.busTop, bottom: DouDouTheme.busBottom, edge: DouDouTheme.busBorder, name: DouDouTheme.busInk,
                                 value: Color(hex: 0x173A5C), detail: Color(hex: 0x3D5A75), shadow: Color(hex: 0x24527E))
-    static let weather = TileColors(top: Color(hex: 0xFFFAEC), bottom: Color(hex: 0xFBE0A9), edge: Color(hex: 0xE3BA78), name: Color(hex: 0x7A4A00),
+    static let weather = TileColors(top: DouDouTheme.weatherTop, bottom: DouDouTheme.weatherBottom, edge: DouDouTheme.weatherBorder, name: DouDouTheme.weatherInk,
                                     value: Color(hex: 0x543300), detail: Color(hex: 0x6F5226), shadow: Color(hex: 0xA8731F), clouds: true)
-    static let list = TileColors(top: Color(hex: 0xF4FBF8), bottom: Color(hex: 0xC9E5DA), edge: Color(hex: 0x9CCABB), name: Color(hex: 0x075C4E),
+    static let list = TileColors(top: DouDouTheme.todoTop, bottom: DouDouTheme.todoBottom, edge: DouDouTheme.todoBorder, name: DouDouTheme.todoInk,
                                  value: Color(hex: 0x06453B), detail: Color(hex: 0x2B5F53), shadow: Color(hex: 0x056B5C))
 }
 
@@ -60,16 +60,16 @@ struct EdgeStyle: ShapeStyle {
 /// The design values in one place (see STYLE.md). New screens use these names, never a fresh number.
 enum D {
     /// One corner for every box. Chips are `chip`; the home tiles keep their own softer `tile`; the talk button is a capsule.
-    enum Radius { static let box: CGFloat = 12, chip: CGFloat = 14, tile: CGFloat = 24 }
+    enum Radius { static let box = DouDouTheme.cornerRadius, chip: CGFloat = 14, tile = DouDouTheme.tileCornerRadius }
     /// Smallest sizes she can press. Nothing she taps is under `min`.
     enum Tap {
-        static let min: CGFloat = 44, button: CGFloat = 56, row: CGFloat = 64, emergency: CGFloat = 72, talk: CGFloat = 88
+        static let min = DouDouTheme.minTapTarget, button: CGFloat = 56, row: CGFloat = 64, emergency: CGFloat = 72, talk = DouDouTheme.talkButtonHeight
     }
     /// Spacing on a 4 pt grid. Nothing is padded twice.
     enum Space {
         static let line: CGFloat = 2      // between lines of text in one label
         static let inline: CGFloat = 4    // inside one thing: icon to word
-        static let gap: CGFloat = 8       // between siblings: cards, buttons, chips, rows
+        static let gap: CGFloat = 10      // between siblings: cards, buttons, chips, rows
         static let inset: CGFloat = 12    // inside a card or bubble; between groups
         static let edge: CGFloat = 16     // screen side margin; side padding of bubbles and fields
         static let section: CGFloat = 24  // full-page screens only (setup, camera, opening)
@@ -77,7 +77,7 @@ enum D {
     /// Round icon discs and the little icons beside words.
     enum Icon { static let disc: CGFloat = 44, discSmall: CGFloat = 32, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
     static let alert = Color(hex: 0xFFE7A3)          // the yellow of the undo bar and the flashlight bar
-    static let quietInk = Color.ink.opacity(0.8)     // never fainter than this: 7.7 to 1 on white
+    static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a button that can't be used
 }
 
@@ -89,10 +89,10 @@ enum Family {
 }
 
 extension View {
-    /// White card, 24 round, with the thin gold (or night purple) line.
+    /// White card, 12 round, with the v9 soft shadow and no outline.
     func card() -> some View {
         background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
     }
 }
 

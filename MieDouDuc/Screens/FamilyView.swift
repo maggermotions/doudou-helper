@@ -152,9 +152,9 @@ struct FamilyView: View {
                 VoiceSection(voices: voices)
                 Section {
                     Picker("Text size", selection: $store.textSize) {
-                        Text("Normal").tag(0)
+                        Text("Standard").tag(0)
                         Text("Large").tag(1)
-                        Text("Extra large").tag(2)
+                        Text("XL").tag(2)
                     }
                     .pickerStyle(.segmented)
                     Text("今天想让都都做什么呢？").font(.system(size: TextSizes.points(20, store.textSize), weight: .semibold))

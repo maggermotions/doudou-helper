@@ -8,13 +8,27 @@ Big text, big targets, no wasted space. When in doubt, check this file before ad
 
 The numbers live in code as `D.Space`, `D.Tap`, `D.Radius` and `D.Icon` in `Screens/Parts/Theme.swift`. Use those names, never a bare number (CI lint flags them). The design system artifact carries the same table.
 
+## v9 system (`DouDouTheme` + `Parts/Components.swift`), being adopted screen by screen
+
+v9 is the single source of truth for new and migrated screens. Tokens: `Parts/DouDouTheme.swift`. Components: `Parts/Components.swift` (NavTopBar, BubbleText inside `SpeechBubble(tail:)`, GlanceableTile, GroupSection, ListCard, IconDisc, ListRow, TabbedCard, StatusPill, DouDouButton, DouDouChip, UndoAlertBar, TalkBar). `D.Radius.box`, `D.Radius.tile`, `D.Tap.min`, `D.Tap.talk`, `D.quietInk`, `TileColors` and the `Color.ink/jade/ring/...` names now read their values from `DouDouTheme`, so there is one set of numbers; the other `D.` names (spacing, 56/64/72 targets, icon sizes) have no v9 equivalent yet and stay. `TextSizes.points` is size x the step scale (no table). The settings steps are labelled Standard / Large / XL.
+
+Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
+- Text steps are Standard 1.0 / Large 1.18 / XL 1.35 (v9 said 1.1 / 1.25), so Mom does not step down. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
+- Smallest text is 15 pt (`DouDouTheme.smallText`), not 13.
+- Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48). Choice chips 42 pt tall. Standard gap 10 pt.
+- Corners 8 pt, tiles 22, as in v9. The talk bar stays a capsule.
+- Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
+- White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line; buttons and chips keep their jade outline.
+- Alarm wheels use fixed 26 pt (hour, minute) and 22 pt (AM/PM) text: scaled text is taller than the wheel's rows and the picker shrinks it, which blurs it. Time pickers use a US locale so they show AM/PM.
+- Tracked gap: night mode. v9 has no night colours; the existing `evening` environment still colours bubbles and chips until a night palette is agreed.
+
 ## Spacing (`D.Space`), a 4 pt grid
 
 | Name | Points | Use it for |
 |---|---|---|
 | `line` | 2 | Between lines of text in one label (a Chinese line and the line under it). |
 | `inline` | 4 | Inside one thing: icon to word, chip contents. Never between two blocks. |
-| `gap` | 8 | Between siblings: cards, buttons, chips, rows. |
+| `gap` | 10 | Between siblings: cards, buttons, chips, rows. |
 | `inset` | 12 | Padding inside a card or bubble; between groups. |
 | `edge` | 16 | Screen side margin, set once on the main screen. Side padding of bubbles, pills and fields. |
 | `section` | 24 | Full-page screens only (setup, camera, opening). Never on the answer page. |
@@ -43,7 +57,7 @@ The keyboard button is a 56 × 56 circle right of the red button; the red button
 
 ## Corners (`D.Radius`)
 
-`box` 12 for every box: cards, bubbles, buttons, fields. `chip` 14 for choice chips and tabs. `tile` 24 for the three home tiles only. The talk button and add buttons are capsules; icon discs are round.
+`box` 8 (`DouDouTheme.cornerRadius`) for every box: cards, buttons, fields. `chip` 14 for the older choice chips. `tile` 22 for the three home tiles only. Bubbles keep their own 24 pt shape. The talk button and add buttons are capsules; icon discs are round.
 
 ## Colour roles
 
@@ -100,3 +114,6 @@ A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches t
 6. **States:** normal, pressed, disabled (0.4), chosen, night. Check each one in the mockup.
 7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
 8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.
+
+## v9 components on screens (2026-12-20)
+In use: `TabbedCard` (feature list; v9 look plus icons and swipe, the screen animates the page), `GlanceableTile` (home tiles, with hills and clouds), `TalkBar` (our capsule, 88 pt), `ListRow` + `IconDisc` (feature list, Lately), `DouDouButton` (medicine and Setup buttons), `DouDouChip` (EN, alarm and task choices), `StatusPill`, `UndoAlertBar`. Not used yet: `NavTopBar`, `GroupSection`.
