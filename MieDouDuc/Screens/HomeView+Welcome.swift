@@ -39,8 +39,8 @@ extension HomeView {
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle().inset(by: -11))          // the line is thin, but the press area is 44 tall
+                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+                .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
             .accessibilityHint("按一下看农历")
@@ -74,7 +74,7 @@ extension HomeView {
     /// What the date, the bubble, the tiles and the spaces between them need.
     var heroTaken: CGFloat {
         let warned = !assistant.off.isEmpty || store.damaged
-        return 362 + CGFloat(store.textSize) * 31 + (warned ? 76 : 0)
+        return 390 + CGFloat(store.textSize) * 31 + (warned ? 76 : 0)
     }
 
     @ViewBuilder var heroBubble: some View {
