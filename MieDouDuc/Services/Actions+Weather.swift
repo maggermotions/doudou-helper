@@ -38,7 +38,7 @@ extension Actions {
             URLQueryItem(name: "timezone", value: "auto"),
             URLQueryItem(name: "forecast_days", value: "8")
         ]
-        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: link.url!, timeoutInterval: 12))
+        let data = try await Web.get(link.url!)
         func numbers(_ value: Any?) -> [Double] { (value as? [Any] ?? []).map { ($0 as? NSNumber)?.doubleValue ?? 0 } }
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let current = root["current"] as? [String: Any],
@@ -75,7 +75,7 @@ extension Actions {
     func exchangeRate(from: String, to: String) async throws -> Double {
         if let known = rates[from + to], Date().timeIntervalSince(known.at) < 3600 { return known.rate }
         guard let link = URL(string: "https://api.frankfurter.dev/v2/rates?base=\(from)&quotes=\(to)") else { throw ActionProblem.notFound }
-        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: link, timeoutInterval: 8))
+        let data = try await Web.get(link, wait: .quick)
         guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
               let rate = (rows.first { $0["quote"] as? String == to }?["rate"] as? NSNumber)?.doubleValue, rate > 0 else { throw ActionProblem.notFound }
         rates[from + to] = (rate: rate, at: Date())

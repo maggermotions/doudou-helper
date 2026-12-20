@@ -12,7 +12,7 @@ import UIKit
 import UserNotifications
 import Vision
 
-/// Settings for the family's own server (server/bus-times.js), read from Info.plist so they are not scattered in the code.
+/// Settings for the family's own server (server/worker.js), read from Info.plist so they are not scattered in the code.
 /// WorkerURL: the server address, used until the family types another in Settings. Empty means the built-in default.
 /// WorkerToken: the shared secret the server asks for in the header X-App-Token (the Worker secret APP_TOKEN). Empty means send nothing.
 enum WorkerConfig {
@@ -36,17 +36,39 @@ enum WorkerConfig {
     }
 }
 
+/// The one way the app fetches a web address. Timeouts have names, so nobody picks a number each time.
+enum Web {
+    enum Wait: TimeInterval { case quick = 8, normal = 12, page = 20 }
+
+    static func get(_ url: URL, wait: Wait = .normal) async throws -> Data {
+        try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: wait.rawValue)).0
+    }
+}
+
+extension WorkerConfig {
+    /// Our own server's address for one path, from the family's setting. Nil if the setting isn't an address.
+    @MainActor
+    static func serverURL(_ path: String, query: [URLQueryItem]? = nil) -> URL? {
+        var address = Store.shared.busServer.trimmingCharacters(in: .whitespaces)
+        if !address.lowercased().hasPrefix("http") { address = "https://" + address }
+        guard var link = URLComponents(string: address) else { return nil }
+        link.path = path
+        link.queryItems = query
+        return link.url
+    }
+}
+
 extension Actions {
     func subwayAlerts() async throws -> String {
         if let subwayFeed, Date().timeIntervalSince(subwayFeed.at) < 180 { return subwayFeed.text }
         let link = URL(string: "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json")!
-        let (data, _) = try await URLSession.shared.data(for: URLRequest(url: link, timeoutInterval: 8))
+        let data = try await Web.get(link, wait: .quick)
         guard let text = String(data: data, encoding: .utf8), text.contains("\"entity\"") else { throw ActionProblem.notFound }
         subwayFeed = (text, Date())
         return text
     }
 
-    /// Asks our own small server (server/bus-times.js), which holds the MTA key.
+    /// Asks our own small server (server/worker.js), which holds the MTA key.
     func buses() async throws -> [BusTime] {
         let root = try await askServer("/bus", [URLQueryItem(name: "stop", value: store.busStop.trimmingCharacters(in: .whitespaces))], expecting: "buses")
         return (root["buses"] as? [[String: Any]] ?? []).map(Actions.busTime)
@@ -76,18 +98,13 @@ extension Actions {
     }
 
     func askServer(_ path: String, _ query: [URLQueryItem], expecting: String) async throws -> [String: Any] {
-        var address = store.busServer.trimmingCharacters(in: .whitespaces)
-        if !address.lowercased().hasPrefix("http") { address = "https://" + address }
-        guard var link = URLComponents(string: address) else { throw ActionProblem.notFound }
-        link.path = path
-        link.queryItems = query
-        guard let url = link.url else { throw ActionProblem.notFound }
-        let (data, answer) = try await URLSession.shared.data(for: WorkerConfig.request(url, timeout: 12))
+        guard let url = WorkerConfig.serverURL(path, query: query) else { throw ActionProblem.notFound }
+        let (data, answer) = try await URLSession.shared.data(for: WorkerConfig.request(url, timeout: Web.Wait.normal.rawValue))
         let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         if let reason = root["error"] as? String { throw ActionProblem.server(reason) }
         guard root[expecting] != nil else {
             let code = (answer as? HTTPURLResponse)?.statusCode ?? 0
-            throw ActionProblem.server("The address answered (\(code)), but not with bus times. Paste the newest bus-times.js into Cloudflare and deploy it.")
+            throw ActionProblem.server(code == 200 ? ActionProblem.outdatedServer : "The address answered (\(code)), but not with bus times.")
         }
         return root
     }
