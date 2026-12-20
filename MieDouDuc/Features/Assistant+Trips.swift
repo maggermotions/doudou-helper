@@ -38,7 +38,7 @@ extension Assistant {
         } catch {
             // No key yet, or used up: go straight to the map for a while instead of making her wait each time.
             if case ActionProblem.server(let reason) = error {
-                tripsRest = Date().addingTimeInterval(reason.contains("used up") ? 21600 : reason.contains("key") || reason.contains("newest bus-times") ? 3600 : 0)
+                tripsRest = Date().addingTimeInterval(reason.contains("used up") ? 21600 : reason.contains("key") || reason == ActionProblem.outdatedServer ? 3600 : 0)
             }
             return visit != thisVisit
         }

@@ -12,7 +12,12 @@ import UIKit
 import UserNotifications
 import Vision
 
-enum ActionProblem: Error { case alarmsNotAllowed, remindersNotAllowed, notFound, server(String) }
+enum ActionProblem: Error {
+    case alarmsNotAllowed, remindersNotAllowed, notFound, server(String)
+
+    /// What the server answers when it runs an older version than the app. Code compares against this, never against the sentence.
+    static let outdatedServer = "The server is older than the app. Check the Server deploy on GitHub (Actions)."
+}
 
 /// Does things on the iPhone: alarms, Reminders, opening other apps.
 @MainActor
