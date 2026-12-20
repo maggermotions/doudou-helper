@@ -894,7 +894,18 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     t(q, /Calling Mama/, r => r.action.url === 'tel://+17185551234', C1);
   t('打電話俾Amy', /Calling Amy/, null, C1); t('打電話俾陳醫生', /Calling 陳醫生/, null, C1); t(['打電話俾Jenny', '第二個'], /Calling Jenny B/, null, C1); t('打電話俾718 555 1234', /Calling 7185551234/, null, C1); t('打電話俾七一八五五五一二三四', /Calling 7185551234/, null, C1);
   t('同阿媽視像', /FaceTime/, r => /^facetime:/.test(r.action.url), C1); t('facetime my mom', /FaceTime/, null, C1);
-  t(['打電話', '阿媽'], /Calling Mama/, null, C1); t('打電話', /Who should he call/, r => r.buttons.length === 2, C1); t(['打電話俾爸爸', '開電話簿'], /choose a person/, r => r.action.call === true && r.action.name === '爸爸', C1);
+  t(['打電話', '阿媽'], /Calling Mama/, null, C1); t('打電話', /Who should he call/, r => r.buttons.length === 1 && r.buttons[0].soft, C1);          // nobody called yet: just the Contacts button, no pulling from her phone book
+  { const R = { ...C1, recentCalls: [{ names: ['Amy Chan'], phone: '212-555-0000' }, { names: ['x'], phone: '9999999' }, { names: ['陳醫生'], phone: '7185550100' }] };
+    t('打電話', /Who should he call/, r => r.buttons.length === 3 && r.buttons.slice(0, 2).every(b => b.row && b.id === 'person' && !b.note) && r.buttons[2].soft && r.pending.people.length === 2 && r.pending.people[0].names[0] === 'Amy Chan', R);   // 2 recent, the one not in her phone book dropped
+    t(['打電話', '第二個'], /Calling 陳醫生/, null, R);
+    const four = { ...C1, recentCalls: C1.phones.slice(0, 4).map(c => ({ names: c.names, phone: c.phone })) };
+    t('打電話', /Who should he call/, r => r.buttons.filter(b => b.row).length === 3, four); }
+  // add a contact
+  for (const q of ['加新聯絡人', '新增聯絡人', '加個新嘅聯絡人', '我想加聯絡人', '幫我新增電話簿', '加新联系人', '新增联系人', '我想存个电话号码', '儲個電話號碼', 'add a new contact', 'add contact', 'I want to create a new contact', 'save a phone number'])
+    t(q, /Opening a new contact/, r => r.action.type === 'newContact' && r.action.name === '' && r.action.phone === '', C1);
+  t('加新聯絡人叫陳大文 電話 718 555 0199', /new contact for 陳大文/, r => r.action.name === '陳大文' && r.action.phone === '7185550199', C1);
+  t('add a new contact named Amy Wong 212-555-0123', /for Amy Wong/, r => r.action.name === 'Amy Wong' && r.action.phone === '2125550123', C1);
+t(['打電話俾爸爸', '開電話簿'], /choose a person/, r => r.action.call === true && r.action.name === '爸爸', C1);
   for (const q of ['提我聽日打電話俾阿媽', '記低打電話俾阿媽', 'remind me to call mom', 'call the landlord', '聽日打電話俾阿媽']) t(q, /./, r => !/^tel/.test(url(r) || ''), C1);
   t('打俾911', /Calling 911/, null, C1); t('call an ambulance', /./, r => /911/.test(r.en), C1); t('幫我 call 架 taxi 返屋企', /./, r => !/^tel/.test(url(r) || ''), C1); t('有人打電話俾我話我欠稅', /scam/, null, C1); t('打開YouTube', /Opening YouTube/, null, C1); t('附近打太極', /./, r => !/^tel/.test(url(r) || ''), C1);
   // video or Google: he asks, unless she said

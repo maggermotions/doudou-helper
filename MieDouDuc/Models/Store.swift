@@ -134,6 +134,14 @@ struct City: Codable, Identifiable {
 }
 
 /// A place or search she opened, so she can do it again.
+/// Somebody she called through DouDou (the iPhone lets no app read the Phone app's own history). Newest first.
+struct Called: Codable, Identifiable {
+    var id: String { phone }
+    var name: String
+    var phone: String
+    var date = Date()
+}
+
 struct Recent: Codable, Identifiable {
     var id = UUID()
     var title: String
@@ -193,6 +201,7 @@ final class Store: ObservableObject {
     @Published var doseLog: [String: DoseRecord] { didSet { save(doseLog, "doseLog") } }     // by Dose.key
     @Published var recipes: [Recent] { didSet { save(recipes, "recipes") } }       // the ones she kept
     @Published var recents: [Recent] { didSet { save(recents, "recents") } }
+    @Published var called: [Called] { didSet { save(called, "called") } }        // the last people she called, for the row of faces
     @Published var done: [Done] { didSet { save(done, "done") } }
     var uses: [String: FeatureUse] { didSet { save(uses, "uses") } }          // 常用: how much she uses each feature (names and counts only)
     var usual: [String] { didSet { save(usual, "usual") } }                   // 常用 as shown today: changes at most once a day
@@ -232,6 +241,7 @@ final class Store: ObservableObject {
         sharedHowTos = Store.load("sharedHowTos") ?? []
         medicines = Store.load("medicines") ?? []
         doseLog = Store.load("doseLog") ?? [:]
+        called = Store.load("called") ?? []
         let opened: [Recent] = Store.load("recents") ?? []
         recents = opened.map { old in
             var fixed = old
@@ -338,6 +348,13 @@ final class Store: ObservableObject {
         recents = Array(([Recent(title: title, url: url, count: before + 1)] + recents.filter { $0.title != title }).prefix(10))
         // "YouTube: 蒸水蛋" and "去 唐人街 (bus / subway)": the picture beside it already says which.
         noteDone(.opened, title.replacingOccurrences(of: "^(?:YouTube|Google): | \\([^)]*\\)$", with: "", options: .regularExpression), ref: url)
+    }
+
+    /// She started a call to somebody in her phone book: they come first next time.
+    func keepCalled(_ name: String, _ phone: String) {
+        guard !name.isEmpty, !phone.isEmpty else { return }
+        let digits = phone.filter(\.isNumber)
+        called = Array(([Called(name: name, phone: phone)] + called.filter { $0.phone.filter(\.isNumber) != digits }).prefix(10))
     }
 
     /// One address for each name.

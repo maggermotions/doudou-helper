@@ -8,6 +8,8 @@ struct ReplyButton: Identifiable {
     let english: String
     var note = ""          // under a name: the street, how far
     var card = ""          // "person" or "place"
+    var row = false        // one of the recent people, shown side by side, name only
+    var soft = false       // white with a soft shadow and jade words, like the people beside it
 }
 
 /// One day of the lunar calendar, as it's printed in a square.
@@ -67,6 +69,7 @@ enum Action {
     case contacts                         // ask to see Contacts, then try the same words again
     case saveRecipe(dish: String)         // empty: the one she looked at last
     case keepPlace(name: String, address: String)       // "mom" lives here: he knows it from now on
+    case newContact(name: String, phone: String)                     // the iPhone's own New Contact screen, filled in; she presses Done
     case pickContact(name: String, mode: String?, call: Bool)       // she chooses somebody in the iPhone's own Contacts
     case moon(year: Int, month: Int, day: Int?, want: String)      // the lunar calendar, at that month
     case recipes                          // the ones she kept
@@ -244,7 +247,7 @@ final class Brain {
             return Reply(say: spoken("唔好意思，出咗問題。再試多次。", "不好意思，出了問題。請再試一次。"), show: "不好意思，出了问题。请再试一次。", en: "The brain failed. See the Xcode console.", action: nil, pending: nil, buttons: [])
         }
         let buttons = (root["buttons"] as? [[String: Any]] ?? []).map {
-            ReplyButton(label: $0["label"] as? String ?? "", text: $0["text"] as? String ?? "", english: $0["en"] as? String ?? "", note: $0["note"] as? String ?? "", card: $0["card"] as? String ?? "")
+            ReplyButton(label: $0["label"] as? String ?? "", text: $0["text"] as? String ?? "", english: $0["en"] as? String ?? "", note: $0["note"] as? String ?? "", card: $0["card"] as? String ?? "", row: $0["row"] as? Bool ?? false, soft: $0["soft"] as? Bool ?? false)
         }
         return Reply(
             say: root["say"] as? String ?? "",
@@ -525,6 +528,8 @@ final class Brain {
             return .saveRecipe(dish: a["dish"] as? String ?? "")
         case "keepPlace":
             return .keepPlace(name: a["name"] as? String ?? "", address: a["address"] as? String ?? "")
+        case "newContact":
+            return .newContact(name: a["name"] as? String ?? "", phone: a["phone"] as? String ?? "")
         case "pickContact":
             return .pickContact(name: a["name"] as? String ?? "", mode: a["mode"] as? String, call: a["call"] as? Bool ?? false)
         case "moon":
