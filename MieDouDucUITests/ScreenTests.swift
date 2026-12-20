@@ -58,8 +58,10 @@ final class ScreenTests: XCTestCase {
     func checkLayout(_ screen: String) {
         let window = app.windows.firstMatch.frame
         var small: [String] = [], outside: [String] = []
-        for button in app.buttons.allElementsBoundByIndex where button.exists && button.isHittable {
+        for button in app.buttons.allElementsBoundByIndex where button.exists {
             let f = button.frame
+            // A button that is gone or still sliding in has no frame; asking if it is hittable then fails the test.
+            guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0, button.isHittable else { continue }
             let name = button.label.isEmpty ? button.identifier : button.label
             if f.height < 43.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
             if f.minX < window.minX - 1 || f.maxX > window.maxX + 1 { outside.append(name) }
