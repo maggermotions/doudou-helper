@@ -121,10 +121,19 @@ struct AbilitiesCard: View {
         return VStack(alignment: .leading, spacing: D.Space.gap) {
             if !done.isEmpty { latelyLink }
             let page = pages[min(tab, pages.count - 1)]
-            VStack(alignment: .leading, spacing: 0) {          // the tabs and the card under them touch
-            tabBar(pages)
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                card(page.items, tabbed: (tab == 0, tab == pages.count - 1)) { row($0) }
+                // The tab row and the list are one rounded card: the tabs are its top, the chosen one is white like the list.
+                VStack(spacing: 0) {
+                    tabBar(pages)
+                    card(page.items, bare: true) { row($0) }
+                        .id(tab)
+                        // The list slides in from the side she swiped toward, like turning a page; the tabs stay put.
+                        .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                                                removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+                }
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -141,11 +150,6 @@ struct AbilitiesCard: View {
                     .buttonStyle(SoftPress())
                     .padding(.top, D.Space.inline)
                 }
-            }
-            .id(tab)
-            // The page slides in from the side she swiped toward, like turning a page.
-            .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-                                    removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
             }
             if let settings {
                 Button(action: settings) {
@@ -179,25 +183,21 @@ struct AbilitiesCard: View {
         withAnimation(.easeInOut(duration: 0.3)) { tab = next }
     }
 
-    /// Five folder tabs on top of the list card. The one she is on is white and joined to the card; the others sit behind it, soft green.
+    /// The top of the list card: five tabs side by side. The one she is on is white like the list under it; the others are soft green, with a line under them.
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(alignment: .bottom, spacing: D.Space.inline) {
+        HStack(spacing: 0) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
-                let shape = UnevenRoundedRectangle(topLeadingRadius: D.Radius.chip, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: D.Radius.chip)
                 Button { go(i) } label: {
                     VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
                         Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(on ? Color.jade : Color.jadeInk)
-                    .frame(maxWidth: .infinity, minHeight: on ? D.Tap.button : D.Tap.min + D.Space.inline)
-                    .background(on ? Color.white : Color.celadon, in: shape)
-                    .overlay(shape.strokeBorder(Color.jadeEdge, lineWidth: 1.5))
-                    .overlay(alignment: .bottom) {
-                        // hides the tab's own bottom line and the card's top line under it, so the two are one piece
-                        if on { Rectangle().fill(Color.white).frame(height: 4).padding(.horizontal, 1.5).offset(y: 2) }
-                    }
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                    .background(on ? Color.white : Color.celadon)
+                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }
+                    .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
@@ -205,7 +205,6 @@ struct AbilitiesCard: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .zIndex(1)
     }
 
     /// Just words, small, at the top: she presses them to see what he did lately.
@@ -262,20 +261,24 @@ struct AbilitiesCard: View {
         }
     }
 
-    /// `tabbed`: the card hangs under the tabs, so its top corner is square under the first or last tab, and its outline is green like theirs.
-    @ViewBuilder
-    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, tabbed: (first: Bool, last: Bool)? = nil, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        let r = D.Radius.box
-        let shape = UnevenRoundedRectangle(topLeadingRadius: tabbed?.first == true ? 0 : r, bottomLeadingRadius: r, bottomTrailingRadius: r, topTrailingRadius: tabbed?.last == true ? 0 : r)
-        VStack(spacing: 0) {
+    /// `bare`: just the rows, because the tabs above supply the card's outline.
+    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, bare: Bool = false, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        let list = VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
                 if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, D.Icon.disc + D.Space.inset * 2) }      // like iOS lists: from where the words start to the edge
             }
         }
-        .background(Color.white.opacity(see), in: shape)
-        .clipShape(shape)          // a pressed row follows the card's corners
-        .overlay(shape.strokeBorder(tabbed == nil ? AnyShapeStyle(EdgeStyle()) : AnyShapeStyle(Color.jadeEdge), lineWidth: tabbed == nil ? 1 : 1.5))
+        return Group {
+            if bare {
+                list
+            } else {
+                list
+                    .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            }
+        }
     }
 
     private func picture(_ icon: String, small: Bool = false) -> some View {
