@@ -335,7 +335,7 @@ struct MedicineView: View {
                             Spacer()
                             DatePicker("", selection: time(index), displayedComponents: .hourAndMinute)
                                 .labelsHidden()
-                                .environment(\.locale, Locale(identifier: "zh-Hans"))
+                                .environment(\.locale, Locale(identifier: "en_US"))          // AM / PM, not 24-hour
                                 .scaleEffect(1.25, anchor: .trailing)
                         }
                         .frame(minHeight: D.Tap.button)
