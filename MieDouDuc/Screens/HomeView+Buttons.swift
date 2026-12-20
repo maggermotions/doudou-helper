@@ -83,6 +83,7 @@ extension HomeView {
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
+        .modifier(TourGlow(on: button.text == "開wifi設定" && assistant.wifiStep != nil, arrow: .above))          // the guide's arrow points at Open Settings on the last Wi-Fi step
     }
 
     @ViewBuilder func buttonIcon(_ button: ReplyButton, _ face: ButtonFace, _ name: String) -> some View {

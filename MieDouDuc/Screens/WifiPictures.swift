@@ -19,7 +19,6 @@ struct WifiPicture: View {
             .background(screen, in: RoundedRectangle(cornerRadius: 22))
             .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
             .clipShape(RoundedRectangle(cornerRadius: 22))
-            if shot == 5 { openSettings }
             Text("图画，只作参考").sized(15).foregroundStyle(Color.ink.opacity(0.7))
         }
         .padding(.top, D.Space.gap)
@@ -31,7 +30,7 @@ struct WifiPicture: View {
 
     @ViewBuilder private var bar: some View {
         switch shot {
-        case 1: nav(back: "Settings", title: "咩都得", ring: true)
+        case 1: HStack { Text("主画面").sized(17, .bold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         case 3: nav(back: "Settings", title: "Wi-Fi", ring: false)
         case 4: HStack {
             Text("Cancel").sized(17).foregroundStyle(.blue)
@@ -71,7 +70,7 @@ struct WifiPicture: View {
     @ViewBuilder private var content: some View {
         switch shot {
         case 1:
-            list([("Notifications", false), ("Camera", false), ("Microphone", false)])
+            homeScreen
         case 2:
             list([("Wi-Fi", true), ("Bluetooth", false), ("Cellular", false)], first: "wifi")
         case 3:
@@ -95,17 +94,25 @@ struct WifiPicture: View {
         }
     }
 
-    /// The same button as the real one under his answer: porcelain paper, red gear in a pink circle, "Open Settings" in bold.
-    private var openSettings: some View {
-        HStack(spacing: D.Space.gap) {
-            Image(systemName: "gearshape.fill").font(.system(size: 20 * 0.53 + 9, weight: .bold)).foregroundStyle(Color(hex: 0xB5342B))
-                .frame(width: 44, height: 44).background(Color(hex: 0xF9D5CB), in: Circle())
-            Text("Open Settings").sized(20, .bold).foregroundStyle(Color.ink)
+    /// Step 1: the iPhone's home screen. Only the grey gear is sharp and ringed; the other apps are soft blurs so nothing else competes.
+    private var homeScreen: some View {
+        HStack(spacing: D.Space.inset) {
+            ForEach(0..<2, id: \.self) { _ in blurredApp }
+            VStack(spacing: D.Space.line) {
+                Image(systemName: "gearshape.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 60, height: 60)
+                    .background(LinearGradient(colors: [Color(hex: 0xA9ADB4), Color(hex: 0x7D818A)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 14))
+                    .modifier(Ring(on: true))
+                Text("Settings").sized(15, .semibold)
+            }
+            blurredApp
         }
-        .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-        .background { ButtonPaper(rank: .normal) }
-        .modifier(Ring(on: true))
-        .padding(.horizontal, D.Space.inline)
+        .frame(maxWidth: .infinity)
+        .padding(.top, D.Space.gap)
+    }
+
+    private var blurredApp: some View {
+        RoundedRectangle(cornerRadius: 14).fill(Color.ink.opacity(0.25)).frame(width: 60, height: 60).blur(radius: 6).padding(.bottom, 22)
     }
 
     private func list(_ rows: [(String, Bool)], first: String = "") -> some View {
