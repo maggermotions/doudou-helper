@@ -299,6 +299,7 @@ extension Assistant {
                 if let title, plansTrip(url), await tellWay(url, title: title, visit: thisVisit) { break }      // he says the way himself
                 if let title { store.remember(title: title, url: url.absoluteString) }
                 guard visit == thisVisit else { return }
+                noteCall(url)
                 if let back = wayBack(from: url) {
                     voice += back.said
                     say += back.shown
@@ -358,6 +359,8 @@ extension Assistant {
                 moon = page
             case .keepPlace(name: let name, address: let address)?:
                 store.keepPlace(name, address)
+            case .newContact(name: let name, phone: let phone)?:
+                speak(voice) { self.phase = .idle; AudioSession.release(); self.actions.addContact(name: name, phone: phone) }
             case .pickContact(name: let name, mode: let mode, call: let call)?:
                 speak(voice) { if call { self.pickPhone(for: name) } else { self.pickContact(for: name, mode: mode) } }
                 return
@@ -405,6 +408,7 @@ extension Assistant {
             "people": knownPeople,
             "noAddress": actions.withoutAddress,
             "phones": knownPhones,
+            "recentCalls": store.called.prefix(3).map { ["names": [$0.name], "phone": $0.phone] as [String: Any] },
             "canFind": true,
             "askWhere": false,          // no more "a video, or Google?": a plain Google search, and YouTube only when she asks for a video or how-to
             "contacts": seesContacts == .yes ? "yes" : seesContacts == .notAsked ? "ask" : "no",

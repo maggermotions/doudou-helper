@@ -32,6 +32,19 @@ extension Assistant {
         return own + actions.phones
     }
 
+    /// A call or FaceTime to somebody in her phone book goes on the row of recent people. Numbers that are not in it (911) do not.
+    func noteCall(_ url: URL) {
+        guard ["tel", "facetime"].contains(url.scheme ?? "") else { return }
+        let digits = url.absoluteString.replacingOccurrences(of: "^[a-z]+:(//)?", with: "", options: .regularExpression).filter(\.isNumber)
+        guard !digits.isEmpty else { return }
+        for person in knownPhones {
+            if let phone = person["phone"] as? String, phone.filter(\.isNumber) == digits, let name = (person["names"] as? [String])?.first {
+                store.keepCalled(name, phone)
+                return
+            }
+        }
+    }
+
     /// The iPhone's own list. `who` is what she calls the person, so he knows next time.
     func pickContact(for who: String, mode: String?) {
         phase = .idle

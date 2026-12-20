@@ -51,6 +51,26 @@ extension Actions {
         top.present(list, animated: true)
     }
 
+    /// The iPhone's own New Contact screen. She fills in the rest and presses Done; he never saves anything himself.
+    func addContact(name: String, phone: String) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard var top = scenes.flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController else { return }
+        while let next = top.presentedViewController { top = next }
+        let card = CNMutableContact()
+        let parts = name.split(separator: " ", maxSplits: 1).map(String.init)
+        if let first = parts.first, first.range(of: "\\p{Han}", options: .regularExpression) == nil, parts.count == 2 {
+            card.givenName = first
+            card.familyName = parts[1]
+        } else {
+            card.givenName = name
+        }
+        if !phone.isEmpty { card.phoneNumbers = [CNLabeledValue(label: CNLabelPhoneNumberMobile, value: CNPhoneNumber(stringValue: phone))] }
+        let screen = CNContactViewController(forNewContact: card)
+        screen.delegate = newContactCloser
+        let nav = UINavigationController(rootViewController: screen)
+        top.present(nav, animated: true)
+    }
+
     struct FoundPeople: @unchecked Sendable {
         let people: [[String: Any]]
         let faces: [String: Data]
@@ -132,5 +152,12 @@ final class ContactChooser: NSObject, CNContactPickerDelegate {
             try? await Task.sleep(for: .seconds(0.4))        // let the list close first
             tell?(name, address, phone)
         }
+    }
+}
+
+/// Closes the New Contact screen after Done or Cancel.
+final class NewContactCloser: NSObject, CNContactViewControllerDelegate {
+    func contactViewController(_ viewController: CNContactViewController, didCompleteWith contact: CNContact?) {
+        viewController.presentingViewController?.dismiss(animated: true)
     }
 }
