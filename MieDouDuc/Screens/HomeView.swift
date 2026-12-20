@@ -64,12 +64,12 @@ struct HomeView: View {
         ScrollView {
             screen
             .frame(maxWidth: .infinity)
-            .padding(.top, D.Space.tight)
-            .padding(.bottom, choices.isEmpty ? D.Space.tight : D.Space.cards)
-            .padding(.horizontal, D.Space.side)
+            .padding(.top, D.Space.inline)
+            .padding(.bottom, choices.isEmpty ? D.Space.inline : D.Space.gap)
+            .padding(.horizontal, D.Space.edge)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         }
-        .padding(.horizontal, -D.Space.side)          // full width, so outlines and glows aren't trimmed at the sides
+        .padding(.horizontal, -D.Space.edge)          // full width, so outlines and glows aren't trimmed at the sides
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         // The newest answer comes into view; what was said before is just above it.
@@ -111,25 +111,25 @@ struct HomeView: View {
                                  else { assistant.nextTourStep() }
                              },
                              skip: { assistant.skipTour() }, again: { assistant.sayTourStep() }, back: { assistant.previousTourStep() }, decline: { assistant.finishTour() })
-                        .padding(.bottom, D.Space.tight)
+                        .padding(.bottom, D.Space.inline)
                         .layoutPriority(2)          // the card takes the height its words need first; the page below gives way
                 }
                 pageArea.frame(maxHeight: hugAnswer ? pageHeight + 1 : .infinity)          // his words and cards scroll here; a short answer takes only its own height, so the buttons sit right under it
                 if assistant.aiNote {
-                    VStack(spacing: 2) {
+                    VStack(spacing: D.Space.line) {
                         Text("AI 正在帮忙。现在请不要说个人或敏感的资料。").sized(15, .semibold)
                         if store.showEnglish { Text("AI is helping now. Please don't share personal or sensitive information.").sized(15) }
                     }
                     .foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, D.Space.inline)
                     .accessibilityElement(children: .combine)
                 }
             }
             answerButtons                                     // right under his answer; under a long one, right above the red button
             if chatting && !assistant.heard.isEmpty {
-                herWords.lineLimit(2).truncationMode(.head).frame(maxWidth: .infinity, alignment: .trailing)          // the newest words stay in view.padding(.top, 4)
+                herWords.lineLimit(2).truncationMode(.head).frame(maxWidth: .infinity, alignment: .trailing)          // the newest words stay in view.padding(.top, D.Space.inline)
             }
             Spacer(minLength: 0)          // what's left over goes under the buttons, not between his answer and them
         }
@@ -148,7 +148,7 @@ struct HomeView: View {
     }
 
     var redButton: some View {
-        HStack(spacing: D.Space.buttons) {
+        HStack(spacing: D.Space.gap) {
             TalkButton(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
                 .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
                 .modifier(TourGlow(on: talkPointed, arrow: .above))
@@ -169,8 +169,8 @@ struct HomeView: View {
                 .modifier(TourGlow(on: assistant.tourTarget == .keyboard, arrow: .above))
             }
         }
-        .padding(.top, 6)
-        .padding(.bottom, D.Space.tight)
+        .padding(.top, D.Space.edge)
+        .padding(.bottom, D.Space.inline)
     }
 
     var body: some View {
@@ -181,27 +181,27 @@ struct HomeView: View {
             TimerStrip(english: store.showEnglish)
             if assistant.torchOn {
                 Button { assistant.torch(false) } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: D.Space.gap) {
                         Image(systemName: "flashlight.on.fill").sized(20, .bold)
                         Text("手电筒开着 · 按这里关").sized(20, .bold)
                         if store.showEnglish { Text("Flashlight on, tap to turn off").sized(15) }
                     }
                     .foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.button))
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                    .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.box))
                 }
                 .buttonStyle(SoftPress())
-                .padding(.top, 8)
+                .padding(.top, D.Space.gap)
             }
             middle
             if let offer = assistant.undoOffer {
-                UndoBar(offer: offer, english: store.showEnglish) { assistant.undoDelete() }.padding(.bottom, 8)
+                UndoBar(offer: offer, english: store.showEnglish) { assistant.undoDelete() }.padding(.bottom, D.Space.gap)
             }
             if editing { taskButtons }
             if assistant.medScreen == .edit && assistant.phase != .listening && assistant.phase != .thinking { saveButton }
             if assistant.typing { TypingView() } else if !editing { redButton }
         }
-        .padding(.horizontal, D.Space.side)
+        .padding(.horizontal, D.Space.edge)
         .background { CloudSky(home: waiting, falling: falling) }
         .overlayPreferenceValue(TourPointKey.self) { TourHand(points: $0) }          // the guide's hand sits above every layer
         .overlay {
@@ -273,7 +273,7 @@ struct HomeView: View {
         }
             .buttonStyle(.plain)
             .accessibilityLabel(assistant.abilitiesOpen ? "咩都得，回到主页" : "咩都得，看都都会做什么")
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
             .overlay(alignment: .leading) { if !waiting { backButton } }      // Family settings are at the end of the list now
             .overlay(alignment: .trailing) {
                 HStack(spacing: 0) {
@@ -281,7 +281,7 @@ struct HomeView: View {
                     muteButton
                 }
             }
-            .padding(.top, 4)
+            .padding(.top, D.Space.inline)
     }
 
     /// Always top right, on every screen. Plain like the others; white on a red circle while he is silent.
@@ -291,7 +291,7 @@ struct HomeView: View {
                 .sized(20)
                 .foregroundStyle(store.muted ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
-                .background(store.muted ? Color.ring : Color.clear, in: Circle())
+                .background(store.muted ? Color.jade : Color.clear, in: Circle())
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -302,12 +302,12 @@ struct HomeView: View {
     /// Always top left, on every screen except home.
     var backButton: some View {
         Button { assistant.goBack() } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: D.Space.inline) {
                 Image(systemName: "chevron.left").sized(17, .bold)
                 Text("Back").sized(17, .bold)
             }
             .foregroundStyle(Color.ink)
-            .frame(minWidth: 72, minHeight: 44, alignment: .leading)
+            .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -344,11 +344,11 @@ struct HomeView: View {
                 if store.showEnglish { Text("Save").sized(15) }
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(Color.jade, in: RoundedRectangle(cornerRadius: 20))
+            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+            .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(.plain)
-        .padding(.top, 8)
+        .padding(.top, D.Space.gap)
     }
 
     func goat(_ picture: String = "GoatOnCloud", height: CGFloat) -> some View {

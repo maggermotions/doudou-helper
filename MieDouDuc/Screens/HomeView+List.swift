@@ -9,7 +9,7 @@ extension HomeView {
     /// Save and cancel of the reminder form, always in view.
     var taskButtons: some View {
         let form = assistant.taskForm ?? TaskDraft()
-        return HStack(spacing: 8) {
+        return HStack(spacing: D.Space.gap) {
             smallButton(form.id == nil ? "取消" : "不改", form.id == nil ? "Cancel" : "Keep as it was", nil) { assistant.taskForm = nil }
             smallButton(assistant.savingTask ? "等一等…" : "保存", "Save", Color.jade) {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -18,24 +18,24 @@ extension HomeView {
             .disabled(!form.ready || assistant.savingTask)
             .opacity(form.ready ? 1 : 0.45)
         }
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.top, D.Space.gap)
+        .padding(.bottom, D.Space.inset)
     }
 
     var todoList: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .bottom, spacing: 8) {
+        VStack(spacing: D.Space.gap) {
+            HStack(alignment: .bottom, spacing: D.Space.gap) {
                 goat("GoatNotes", height: 112).modifier(Hop(when: assistant.cheered))
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: D.Space.line) {
                     Text("清单").sized(28, .heavy)
                     Text("\(alarms.count) 个闹钟，\(todosLeft) 件事").sized(20)
                     english("\(alarms.count) alarms, \(todosLeft) to do")
                 }
-                .padding(.bottom, 12)
+                .padding(.bottom, D.Space.inset)
                 Spacer(minLength: 0)
             }
             Button { assistant.showMedicine(.list) } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     Image(systemName: "pills.fill").sized(20).foregroundStyle(Color.ring).frame(width: 32)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("我的药").sized(20, .bold)
@@ -45,11 +45,11 @@ extension HomeView {
                     Text(medicineCount).sized(20, .heavy).foregroundStyle(Color.ring)
                     Image(systemName: "chevron.right").sized(17, .bold).foregroundStyle(Color.gold)
                 }
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Color.parchment, in: RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.edge, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: 24))
+                .padding(.horizontal, D.Space.edge)
+                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
             }
             .buttonStyle(.plain)
             alarmSection
@@ -78,20 +78,20 @@ extension HomeView {
     }
 
     func heading(_ words: String, _ meaning: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
             Text(words).sized(20, .bold)
             english(meaning)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
+        .padding(.top, D.Space.inline)
     }
 
     func appLink(_ words: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: D.Space.gap) {
             Text(words).sized(17, .bold)
             Image(systemName: "arrow.up.right").sized(15, .bold)
         }
-        .foregroundStyle(Color.ring)
+        .foregroundStyle(Color.jade)
         .frame(minHeight: D.Tap.min)
         .contentShape(Rectangle())
     }
@@ -123,16 +123,16 @@ extension HomeView {
 
     func addButton(_ words: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(words, systemImage: "plus").sized(17, .bold).foregroundStyle(Color.ring)
-                .padding(.horizontal, 16).frame(minHeight: 44)
-                .background(Color.white, in: Capsule()).overlay(Capsule().strokeBorder(Color.gold, lineWidth: 1.5)).contentShape(Capsule())
+            Label(words, systemImage: "plus").sized(17, .bold).foregroundStyle(Color.jadeInk)
+                .padding(.horizontal, D.Space.edge).frame(minHeight: D.Tap.min)
+                .background(Color.celadon, in: Capsule()).overlay(Capsule().strokeBorder(Color.jade.opacity(0.7), lineWidth: 1.5)).contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
 
     /// The same wheels as changing an alarm, for a new one.
     var alarmAdder: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             AlarmPicker(asked: "", english: store.showEnglish) { picked in
                 let when = assistant.alarmWords(picked)
                 return when.day + " " + when.time
@@ -156,24 +156,24 @@ extension HomeView {
             changing = alarm.id
             dropping = false
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 Image(systemName: "alarm").sized(20).foregroundStyle(Color.ring).frame(width: 32)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: D.Space.line) {
                     Text(words.time).sized(20, .heavy)
                     Text(words.day).sized(17).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Text("改").sized(20, .bold).foregroundStyle(Color.ring)
+                Text("改").sized(20, .bold).foregroundStyle(Color.jade)
             }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
+            .padding(.horizontal, D.Space.edge)
+            .frame(minHeight: D.Tap.button)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
     func alarmEditor(_ alarm: SavedAlarm) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             // The same wheels as when she set it: time, AM/PM, and which days.
             AlarmPicker(asked: "", english: store.showEnglish, start: alarm) { picked in
                 let when = assistant.alarmWords(picked)
@@ -196,16 +196,16 @@ extension HomeView {
                     dropping = false
                     assistant.delete(alarm)
                 } keep: { dropping = false }
-                .padding(.top, 8)
+                .padding(.top, D.Space.gap)
             } else {
                 Button { dropping = true } label: {
                     Text("删掉这个闹钟").sized(17, .bold).foregroundStyle(Color.ring).frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 8)
+                .padding(.top, D.Space.gap)
             }
         }
-        .padding(12)
+        .padding(D.Space.inset)
     }
 
     func smallButton(_ words: String, _ meaning: String, _ color: Color?, action: @escaping () -> Void) -> some View {
@@ -216,8 +216,8 @@ extension HomeView {
             }
             .foregroundStyle(color == nil ? Color.ink : Color.white)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(color ?? Color.parchment, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(color ?? Color.gold, lineWidth: 1.5))
+            .background(color ?? Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(color ?? Color.gold, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }
@@ -230,13 +230,13 @@ extension HomeView {
     }
 
     func todoRow(_ item: TodoItem) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: D.Space.inline) {
             Button { assistant.toggleDone(item) } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                         .sized(28)
                         .foregroundStyle(item.done ? Color.jade : Color.line)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(item.title.simplified)
                             .sized(20, .bold)
                             .strikethrough(item.done)
@@ -249,29 +249,28 @@ extension HomeView {
                     .opacity(item.done ? 0.7 : 1)
                     Spacer(minLength: 0)
                 }
-                .frame(minHeight: D.Tap.secondary)
+                .frame(minHeight: D.Tap.button)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(item.title.simplified + (item.done ? "，完成了" : "，按一下就完成"))
             Button { assistant.editTask(item) } label: {
-                Text("改").sized(20, .bold).foregroundStyle(Color.ring)
-                    .frame(width: 46, height: 62)
+                Text("改").sized(20, .bold).foregroundStyle(Color.jade)
+                    .frame(width: D.Tap.min, height: D.Tap.button)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("改「" + item.title.simplified + "」，或者设提醒时间")
             Button { withAnimation { removing = item.id } } label: {
                 Image(systemName: "trash").sized(20).foregroundStyle(Color.ink.opacity(0.7))
-                    .frame(width: 48, height: 62)
+                    .frame(width: D.Tap.min, height: D.Tap.button)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("删除「" + item.title.simplified + "」")
         }
-        .padding(.vertical, 8)
-        .padding(.leading, 16)
-        .padding(.trailing, 4)
+        .padding(.leading, D.Space.edge)
+        .padding(.trailing, D.Space.inline)
     }
 
     /// Pressing the bin asks first, right there in the row.
@@ -280,7 +279,7 @@ extension HomeView {
             removing = nil
             withAnimation { assistant.delete(item) }
         } keep: { withAnimation { removing = nil } }
-        .padding(12)
+        .padding(D.Space.inset)
         .background(Color.parchment)
     }
 }

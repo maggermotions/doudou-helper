@@ -124,8 +124,8 @@ struct OpeningScreen: View {
                 Image(systemName: "heart.fill").sized(17).foregroundStyle(Color.gold)
             }
             .frame(width: 40, height: 40)
-            .padding(.top, 14)
-            .padding(.bottom, 20)
+            .padding(.top, D.Space.inset)
+            .padding(.bottom, D.Space.edge)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Color.ink)

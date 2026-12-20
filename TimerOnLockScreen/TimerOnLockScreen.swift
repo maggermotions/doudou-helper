@@ -20,7 +20,7 @@ struct TimerOnLockScreen: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Face(size: 52).padding(.leading, 4)
+                    Face(size: 52).padding(.leading, D.Space.inline)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     TimeLeft(mode: context.state.mode)
@@ -28,7 +28,7 @@ struct TimerOnLockScreen: Widget {
                         .multilineTextAlignment(.center)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TimerButtons(state: context.state, dark: true).padding(.trailing, 4)
+                    TimerButtons(state: context.state, dark: true).padding(.trailing, D.Space.inline)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     TimeBar(mode: context.state.mode).padding(.horizontal, 6)
@@ -63,7 +63,7 @@ struct LockScreenCard: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 12) {
+            HStack(spacing: D.Space.inset) {
                 Face(size: 62)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
@@ -78,9 +78,9 @@ struct LockScreenCard: View {
             TimeBar(mode: state.mode)
         }
         .foregroundStyle(Paint.ink)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, D.Space.edge)
         .padding(.top, 14)
-        .padding(.bottom, 16)
+        .padding(.bottom, D.Space.edge)
         .background {
             ZStack(alignment: .bottom) {
                 LinearGradient(colors: [Color(red: 1.00, green: 0.98, blue: 0.93), Color(red: 0.99, green: 0.90, blue: 0.80)], startPoint: .topLeading, endPoint: .bottomTrailing)
