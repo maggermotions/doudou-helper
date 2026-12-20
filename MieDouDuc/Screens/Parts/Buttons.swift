@@ -91,7 +91,7 @@ struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             // Like iPhone's own lists: the whole row, edge to edge, fills while pressed; the card's rounded corners clip it.
-            .background(Color(hex: 0xEFE6DA).opacity(configuration.isPressed ? 1 : 0))          // warm grey, so the pink icon discs still stand out
+            .background(Color(hex: 0xE4F1EA).opacity(configuration.isPressed ? 1 : 0))          // pale jade, a shade lighter than the icon discs so they still stand out
             .animation(configuration.isPressed ? nil : .easeOut(duration: 0.25), value: configuration.isPressed)          // on at once, fades out like iOS
     }
 }

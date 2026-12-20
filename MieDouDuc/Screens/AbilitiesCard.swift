@@ -123,8 +123,7 @@ struct AbilitiesCard: View {
             if !done.isEmpty { latelyLink }
             let page = pages[min(tab, pages.count - 1)]
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                // Folder tabs: each tab is rounded on top, and the chosen one is the same pale green as the list under it.
-                // One outline runs around the tab and the list; the chosen tab is open to the list.
+                // One container: the tab strip is its top, the chosen tab is white like the list under it, one outline around all.
                 VStack(spacing: 0) {
                     tabBar(pages)
                     card(page.items, bare: true) { row($0) }
@@ -132,12 +131,10 @@ struct AbilitiesCard: View {
                         // The list slides in from the side she swiped toward, like turning a page; the tabs stay put.
                         .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                                                 removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
-                        .background(Color.white)
-                        .clipShape(listShape(count: pages.count))
-                        .overlay(listShape(count: pages.count).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
-                        // The seam under the chosen tab: hides the list's top line so tab and list are one shape.
-                        .overlay(alignment: .topLeading) { seam(count: pages.count) }
                 }
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // tabs and a pressed row follow the box's corners
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -184,27 +181,10 @@ struct AbilitiesCard: View {
     }
 
     /// The top of the list card: five tabs side by side. The one she is on is white like the list under it; the others are soft green, with a line under them.
-    /// The list's corners: round, except where the chosen tab sits on the very edge.
-    private func listShape(count: Int) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: tab == 0 ? 0 : D.Radius.box, bottomLeadingRadius: D.Radius.box,
-                               bottomTrailingRadius: D.Radius.box, topTrailingRadius: tab == count - 1 ? 0 : D.Radius.box)
-    }
-
-    private func seam(count: Int) -> some View {
-        GeometryReader { geo in
-            let w = (geo.size.width - D.Space.inline * CGFloat(count - 1)) / CGFloat(count)
-            Rectangle().fill(Color.white)
-                .frame(width: w - 3, height: 3)
-                .offset(x: CGFloat(tab) * (w + D.Space.inline) + 1.5, y: -1.5)
-        }
-        .allowsHitTesting(false)
-    }
-
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: D.Space.inline) {
+        HStack(spacing: 0) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
-                let shape = UnevenRoundedRectangle(topLeadingRadius: D.Radius.box, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: D.Radius.box)
                 Button { go(i) } label: {
                     VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
@@ -212,8 +192,9 @@ struct AbilitiesCard: View {
                     }
                     .foregroundStyle(on ? Color.jade : Color.jadeInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(on ? Color.white : Color(hex: 0xCBE4D7), in: shape)
-                    .overlay(TabEdge(radius: D.Radius.box).stroke(Color.jadeEdge, lineWidth: 1.5))          // no line along the bottom: the list's top line is it, and the chosen tab opens into the list
+                    .background(on ? Color.white : Color(hex: 0xCBE4D7))
+                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }          // the chosen tab opens into the list
+                    .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
@@ -221,8 +202,6 @@ struct AbilitiesCard: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(.bottom, -1.5)
-        .zIndex(1)
     }
 
     /// Just words, small, at the top: she presses them to see what he did lately.
@@ -371,19 +350,3 @@ private struct SideSwipe: UIViewRepresentable {
     }
 }
 
-
-/// The outline of a folder tab: up the left side, round the top corners, down the right side. Open at the bottom.
-private struct TabEdge: Shape {
-    let radius: CGFloat
-    func path(in rect: CGRect) -> Path {
-        let r = rect.insetBy(dx: 0.75, dy: 0.75)
-        var path = Path()
-        path.move(to: CGPoint(x: r.minX, y: r.maxY))
-        path.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
-        path.addArc(center: CGPoint(x: r.minX + radius, y: r.minY + radius), radius: radius, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
-        path.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
-        path.addArc(center: CGPoint(x: r.maxX - radius, y: r.minY + radius), radius: radius, startAngle: .degrees(270), endAngle: .degrees(360), clockwise: false)
-        path.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-        return path
-    }
-}
