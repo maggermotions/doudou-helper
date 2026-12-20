@@ -40,27 +40,8 @@ struct UndoBar: View {
     let undo: () -> Void
 
     var body: some View {
-        HStack(spacing: D.Space.inset) {
-            Text(offer.words).sized(17, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            Button(action: undo) {
-                VStack(spacing: 0) {
-                    Text("撤销").sized(20, .heavy)
-                    if english { Text("Undo").sized(15) }
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .background(Color.ring, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-            }
-            .buttonStyle(SoftPress())
-        }
-        .padding(.horizontal, D.Space.edge)
-        .padding(.vertical, D.Space.gap)
-        .frame(maxWidth: .infinity)
-        .background(D.alert, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        UndoAlertBar(message: offer.words, actionTitle: english ? "撤销 Undo" : "撤销", onUndo: undo)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
 
