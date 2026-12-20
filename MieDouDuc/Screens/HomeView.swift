@@ -314,11 +314,19 @@ struct HomeView: View {
         .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
     }
 
-    /// The v9 chip: jade while on. It's for the family, not for her.
+    /// Small and plain: it's for the family, not for her. Red and underlined while on. The area to press stays big.
     var englishButton: some View {
-        DouDouChip(title: "EN", isChosen: $store.showEnglish)
-            .fixedSize()
-            .accessibilityLabel("Show English")
+        Button { store.showEnglish.toggle() } label: {
+            Text("EN")
+                .sized(15, store.showEnglish ? .bold : .medium)
+                .underline(store.showEnglish)
+                .foregroundStyle(store.showEnglish ? Color.ring : D.quietInk)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Show English")
+        .accessibilityAddTraits(store.showEnglish ? .isSelected : [])
     }
 
     /// The small English line shown under the Chinese while EN is on.
