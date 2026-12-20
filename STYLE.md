@@ -47,15 +47,15 @@ The keyboard button is a 56 × 56 circle right of the red button; the red button
 
 ## Colour roles
 
-- **Jade** (`Color.jade`) is the one "do this / chosen" colour: start and save buttons (solid), the chosen chip or tab (solid, with a ✓), links and 改. Add buttons (加闹钟, 看都都的本领) are soft: `Color.celadon` fill, `Color.jadeInk` text, thin jade outline.
+- **Jade** (`Color.jade`) is the one "do this / chosen" colour: start and save buttons (solid), the chosen chip or tab (solid), links and 改. Add buttons (加闹钟, 看都都的本领) are soft: `Color.celadon` fill, `Color.jadeInk` text, `jadeEdge` outline. Feature list icons are green too.
 - **Red** (`Color.ring`) only for the 咩都得 title, the talk button, and delete / cancel. Red also means "wrong", so no other buttons.
-- Chosen is never shown by colour alone: a chip also gets a ✓.
-- Pressed buttons drop to `D.pressed` (0.85) opacity, unusable ones to `D.disabled` (0.4).
+- Buttons and tabs share one thin outline, `Color.jadeEdge`. A chosen chip or tab is solid jade with white words; the others are soft (`.chip` fill: parchment by day, lavender after sunset).
+- States: pressed buttons dim and shrink slightly (`SoftPress`); a button that can't be used yet fades to `D.disabled` (0.4).
 - Ink on white never fainter than `D.quietInk` (7.7 : 1). Text on celadon is `jadeInk` (7.2 : 1); plain jade on celadon is only 5.1 and is not used.
 
 ## Text
 
-All sizes go through `.sized(points, weight)`, so her text-size setting grows them. Six steps:
+All sizes go through `.sized(points, weight)`, so her text-size setting grows them. Five steps:
 
 | Step | Size | Weight | Use |
 |---|---|---|---|
@@ -64,6 +64,8 @@ All sizes go through `.sized(points, weight)`, so her text-size setting grows th
 | answer / body | 20 | bold / regular | DouDou's words, button labels, row titles; her own words |
 | note | 17 | semibold | Second lines: dates, 跳过, tile details, warnings |
 | small | 15 | regular | Example sentences in 「」, English helper lines, small links (13 only in the step chart) |
+
+Every size, including the time wheels and calculator digits, goes through `.sized`, so the text-size setting grows it.
 
 - Anything she has to tap has a 44 pt press area, even when its words are small. A long answer stays 20 and scrolls; it never shrinks.
 - Screen text is simplified standard written Chinese. Speech is Cantonese. Her own quoted words in 「」 may stay Cantonese.

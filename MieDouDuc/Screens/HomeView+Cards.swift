@@ -265,14 +265,11 @@ extension HomeView {
 
     private func dayButton(_ words: String, _ meaning: String, on: Bool, go: @escaping () -> Void) -> some View {
         Button { if !on { go() } } label: {
-            HStack(spacing: D.Space.inline) {
-                if on { Image(systemName: "checkmark").sized(15, .bold) }
-                Text(words).sized(17, .semibold)
-            }
+            Text(words).sized(17, .semibold)
                 .foregroundStyle(on ? Color.white : Color.ink)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
-                .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
                 .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
         }
         .buttonStyle(SoftPress())
