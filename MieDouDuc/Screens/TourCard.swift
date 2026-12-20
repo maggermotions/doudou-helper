@@ -106,7 +106,7 @@ struct TourGlow: ViewModifier {
     }
 }
 
-/// A plain green triangle, point up.
+/// A plain jade triangle, point up.
 struct TourTriangle: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
@@ -118,7 +118,7 @@ struct TourTriangle: Shape {
     }
 }
 
-/// The guide's pointer: a green triangle, bobbing. It glides from one button to the next as the guide moves on.
+/// The guide's pointer: a jade triangle with a green glow, bobbing. It glides from one button to the next as the guide moves on.
 struct TourHand: View {
     let points: [TourPoint]
     @Environment(\.accessibilityReduceMotion) private var still
@@ -139,11 +139,11 @@ struct TourHand: View {
                 let x = tipX + d * sin(phi) - sin(phi) * gap
                 let y = tipY - d * cos(phi) + cos(phi) * gap
                 TourTriangle()
-                    .fill(Color(red: 0.12, green: 0.72, blue: 0.33))
-                    .overlay(TourTriangle().stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineJoin: .round)))
+                    .fill(Color.jade)          // the guide card's own dark green, no white edge
                     .frame(width: width, height: height)
                     .rotationEffect(.degrees(turn))
-                    .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+                    .shadow(color: Color.jade.opacity(0.6), radius: 10)          // a soft green glow all round
+                    .shadow(color: Color.jade.opacity(0.45), radius: 4, y: 3)          // and a green shadow beneath
                     .position(x: min(max(x, 30), proxy.size.width - 30), y: y)
                     .animation(.easeInOut(duration: 0.6), value: r)
                     .animation(still ? nil : .easeInOut(duration: 0.45).repeatForever(autoreverses: true), value: bob)
