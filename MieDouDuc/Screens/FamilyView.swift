@@ -77,7 +77,7 @@ struct FamilyView: View {
                     if !store.aiUses.isEmpty {
                         DisclosureGroup("AI was used \(store.aiUses.count) time\(store.aiUses.count == 1 ? "" : "s")") {
                             ForEach(store.aiUses) { use in
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: D.Space.line) {
                                     Text(use.date.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
                                     Text("She said: " + use.heard)
                                     Text("AI suggested: " + use.suggested)
@@ -89,7 +89,7 @@ struct FamilyView: View {
                         .font(.footnote)
                     }
                 } footer: {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: D.Space.gap) {
                         Text("When DouDou doesn't understand a sentence, it is sent to Google's free Gemini AI, and he asks her if he got it right. Off unless you turn it on.")
                         Text("⚠️ This is the free version. Google can keep those sentences, use them to improve its products, and people may read them. Don't use it for anything personal.").bold()
                         Text("He never sends anything about health, medicine, money or passwords, or photos, her address or recordings of her voice. Let her know this is on.")
@@ -241,7 +241,7 @@ struct FamilyView: View {
                 }
                 Section {
                     ForEach(store.sharedHowTos) { item in
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: D.Space.line) {
                             Text(item.title)
                             Text("\(item.stepList.count) steps").font(.footnote).foregroundStyle(.secondary)
                         }
@@ -313,7 +313,7 @@ struct FamilyView: View {
                 }
                 Section {
                     ForEach(store.missed) { item in
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: D.Space.line) {
                             Text(item.heard.simplified)
                             if !item.otherLanguage.isEmpty {
                                 Text("Second try: \(item.otherLanguage.simplified)").font(.footnote)

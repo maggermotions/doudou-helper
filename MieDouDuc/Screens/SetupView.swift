@@ -31,15 +31,15 @@ struct SetupView: View {
             }
             .font(.body)
             .tint(Color.ring)
-            .frame(minHeight: 44)
-            HStack(spacing: 8) {
+            .frame(minHeight: D.Tap.min)
+            HStack(spacing: D.Space.gap) {
                 ForEach(0..<pages, id: \.self) { index in
                     Capsule().fill(index <= page ? Color.ring : Color.gold.opacity(0.4)).frame(height: 5)
                 }
             }
             .accessibilityHidden(true)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: D.Space.edge) {
                     switch page {
                     case 0: permissionsPage
                     case 1: downloadsPage
@@ -49,20 +49,20 @@ struct SetupView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 24)
+                .padding(.vertical, D.Space.section)
             }
             .scrollDismissesKeyboard(.interactively)
             Button { if page == pages - 1 { finish() } else { page += 1 } } label: {
                 Text(page == pages - 1 ? "Done. Hand it to her" : "Next")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 60)
-                    .background(Color.ring, in: RoundedRectangle(cornerRadius: 20))
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                    .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
             }
             .buttonStyle(.plain)
-            .padding(.bottom, 12)
+            .padding(.bottom, D.Space.inset)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, D.Space.section)
         .foregroundStyle(Color.ink)
         .background(Color.cream.ignoresSafeArea())
         .task { await check() }
@@ -106,10 +106,10 @@ struct SetupView: View {
     }
 
     private func line(_ icon: String, _ name: String, _ detail: String, ready: Bool?, bad: String = "Off") -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: D.Space.inset) {
             Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Color.ring)
                 .frame(width: 40, height: 40).background(Color.parchment, in: Circle())
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: D.Space.line) {
                 Text(name).font(.body.weight(.semibold))
                 Text(detail).font(.subheadline)
             }
@@ -120,24 +120,24 @@ struct SetupView: View {
                 Text(bad).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ring)
             }
         }
-        .frame(minHeight: 52)
+        .frame(minHeight: D.Tap.button)
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) { content() }
+        VStack(alignment: .leading, spacing: D.Space.inline) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.gold, lineWidth: 1))
+            .padding(D.Space.edge)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 1))
     }
 
     private func action(_ words: String, _ press: @escaping () -> Void) -> some View {
         Button(action: press) {
             Text(words).font(.body.weight(.semibold)).foregroundStyle(Color.ring)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.ring, lineWidth: 1.5))
-                .contentShape(RoundedRectangle(cornerRadius: 20))
+                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.ring, lineWidth: 1.5))
+                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(.plain)
     }
@@ -214,7 +214,7 @@ struct SetupView: View {
                 Text("Mandarin").tag(true)
             }
             .pickerStyle(.segmented)
-            .padding(.bottom, 12)
+            .padding(.bottom, D.Space.inset)
             action("Hear him") { assistant.sayHello() }
         }
         card {
@@ -227,7 +227,7 @@ struct SetupView: View {
             .pickerStyle(.segmented)
             Text("今天想让都都做什么呢？")
                 .font(.system(size: TextSizes.points(20, store.textSize), weight: .semibold))
-                .frame(maxWidth: .infinity, minHeight: 64)
+                .frame(maxWidth: .infinity, minHeight: D.Tap.row)
         }
         card {
             Text("Temperature").font(.body.weight(.semibold))
@@ -261,14 +261,14 @@ struct SetupView: View {
         }
         card {
             Text("Her bus stop").font(.body.weight(.semibold))
-            TextField("6-digit code on the sign", text: $store.busStop).keyboardType(.numberPad).frame(minHeight: 44)
+            TextField("6-digit code on the sign", text: $store.busStop).keyboardType(.numberPad).frame(minHeight: D.Tap.min)
             ForEach(stops) { stop in stopRow(stop) }
             if !stopsNote.isEmpty { Text(stopsNote).font(.subheadline) }
             action("Find stops near here") { Task { await findStops() } }
         }
         card {
             Text("Subway lines she takes").font(.body.weight(.semibold))
-            TextField("For example: 7 E", text: $store.subway).textInputAutocapitalization(.characters).autocorrectionDisabled().frame(minHeight: 44)
+            TextField("For example: 7 E", text: $store.subway).textInputAutocapitalization(.characters).autocorrectionDisabled().frame(minHeight: D.Tap.min)
         }
     }
 
@@ -276,14 +276,14 @@ struct SetupView: View {
         let lines = Array(Set(stop.buses.map { $0.line })).sorted().joined(separator: ", ")
         return Button { store.busStop = stop.id } label: {
             HStack {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: D.Space.line) {
                     Text(stop.name.capitalized).font(.body)
                     Text((lines.isEmpty ? "No bus right now" : lines) + " · \(stop.walk) min walk").font(.subheadline)
                 }
                 Spacer(minLength: 4)
                 if store.busStop == stop.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.jade) }
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: D.Tap.button)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -313,7 +313,7 @@ struct SetupView: View {
         }
         card {
             Text("Try these with her").font(.body.weight(.semibold))
-            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.system(size: 20, weight: .semibold)).lineSpacing(6).padding(.vertical, 4)
+            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.system(size: 20, weight: .semibold)).lineSpacing(6).padding(.vertical, D.Space.inline)
             Text("Press the red button once to talk, and once more when finished. The gear at the top left opens these settings again.").font(.subheadline)
         }
     }

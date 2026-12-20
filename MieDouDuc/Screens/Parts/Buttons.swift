@@ -10,7 +10,7 @@ struct ButtonPaper: View {
     let rank: ButtonFace.Rank
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20)
+        let shape = RoundedRectangle(cornerRadius: D.Radius.box)
         let look = colors
         shape
             .fill(LinearGradient(colors: [Color(hex: look.top), Color(hex: look.bottom)], startPoint: .top, endPoint: .bottom))
@@ -127,7 +127,7 @@ struct TalkButton: View {
 
     var body: some View {
         Button(action: press) {
-            HStack(spacing: 16) {
+            HStack(spacing: D.Space.edge) {
                 if listening, let level {
                     VoiceBars(level: level, white: true).scaleEffect(0.42).frame(width: 72, height: 40)
                 } else {
@@ -141,7 +141,7 @@ struct TalkButton: View {
                 }
                 .layoutPriority(1)
             }
-            .padding(.horizontal, 20)          // the words always stay inside the button
+            .padding(.horizontal, D.Space.edge)          // the words always stay inside the button
             .foregroundStyle(busy ? Color.deepRed : .white)
             .frame(maxWidth: .infinity, minHeight: D.Tap.talk)
             .background { if busy { Capsule().fill(Color(hex: 0xF3DDD6)) } else { Lacquer(dark: listening) } }

@@ -38,7 +38,7 @@ struct AlarmPicker: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
                 Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").font(.system(size: 28, weight: .bold)).tag($0) } }
                     .modifier(Wheel())
@@ -51,13 +51,13 @@ struct AlarmPicker: View {
                 }
                 .modifier(Wheel())
             }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) { ForEach(Self.quick, id: \.0) { quick in choice(quick.0, quick.1, on: days == quick.2) { withAnimation(.easeInOut(duration: 0.2)) { days = quick.2 } } } }
+            VStack(alignment: .leading, spacing: D.Space.gap) {
+                HStack(spacing: D.Space.gap) { ForEach(Self.quick, id: \.0) { quick in choice(quick.0, quick.1, on: days == quick.2) { withAnimation(.easeInOut(duration: 0.2)) { days = quick.2 } } } }
                 if days.isEmpty {
                     once
                 } else {
                     // Letter circles, Sunday first, like Apple's Clock: only once it repeats.
-                    HStack(spacing: 4) {
+                    HStack(spacing: D.Space.inline) {
                         ForEach(Self.weekOrder, id: \.self) { day in letter(day) }
                     }
                     .transition(.opacity)
@@ -66,7 +66,7 @@ struct AlarmPicker: View {
             TextField("名字，例如：起床（可以不写）", text: $name)
                 .sized(20, .semibold)
                 .submitLabel(.done)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                 .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.line, lineWidth: 1.5))
@@ -77,13 +77,13 @@ struct AlarmPicker: View {
                     if english { Text(start == nil ? "Set alarm" : "Change alarm").sized(15) }
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.secondary)
-                .background(Color.jade, in: RoundedRectangle(cornerRadius: 20))
+                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
         }
-        .padding(12)
+        .padding(D.Space.inset)
         .card()
         .onAppear {
             if let old = start {
@@ -108,8 +108,8 @@ struct AlarmPicker: View {
         let rings = alarm.at ?? onceDay          // the day it will really ring: today's time already gone means tomorrow
         // One row: today, tomorrow, or another day from the calendar.
         let other = !clock.isDateInToday(rings) && !clock.isDateInTomorrow(rings)
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
+        return VStack(spacing: D.Space.gap) {
+            HStack(spacing: D.Space.gap) {
                 choice("今天", "Today", on: clock.isDateInToday(rings)) { onceDay = Date(); calendar = false }
                 choice("明天", "Tomorrow", on: clock.isDateInTomorrow(rings)) { onceDay = clock.date(byAdding: .day, value: 1, to: Date()) ?? Date(); calendar = false }
                 // Our own 44-pt button: the iPhone's small date box is too small to press.
@@ -142,7 +142,7 @@ struct AlarmPicker: View {
             Text(Self.letters[day]).sized(17, .bold)
                 .foregroundStyle(on ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
-                .background(on ? Color.ring : Color.parchment, in: Circle())
+                .background(on ? Color.jade : Color.parchment, in: Circle())
                 .overlay(Circle().strokeBorder(on ? Color.clear : Color.line, lineWidth: 1.5))
                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                 .contentShape(Rectangle())
@@ -155,12 +155,15 @@ struct AlarmPicker: View {
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: D.Space.inline) {
+                    if on { Image(systemName: "checkmark").sized(15, .bold) }
+                    Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                }
                 if english && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? Color.ring : Color.parchment, in: RoundedRectangle(cornerRadius: 14))
+            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())

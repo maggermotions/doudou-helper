@@ -41,7 +41,7 @@ struct AddressField: View {
                 .textContentType(.fullStreetAddress)
                 .autocorrectionDisabled()
                 .focused($focused)
-                .frame(minHeight: 44)
+                .frame(minHeight: D.Tap.min)
                 .onChange(of: address) { _, now in if typing { helper.look(now) } }
                 .onChange(of: focused) { _, now in typing = now; if !now { helper.found = [] } }
             ForEach(helper.found, id: \.self) { place in
@@ -51,11 +51,11 @@ struct AddressField: View {
                     helper.found = []
                     focused = false
                 } label: {
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(place.title).font(.body)
                         if !place.subtitle.isEmpty { Text(place.subtitle).font(.footnote).foregroundStyle(.secondary) }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.min, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

@@ -26,13 +26,12 @@ struct SpeechBubble<Content: View>: View {
     var body: some View {
         content
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, tail == nil ? 16 : 20)
-            .padding(.vertical, 14)
-            .frame(minHeight: tail == nil ? 100 : nil)
+            .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.inset)
             .background {
                 if let tail { GoldenGlow(shape: BubbleShape(tail: tail)) } else { GoldenGlow(shape: SideBubble()) }
             }
-            .padding(tail == .bottom ? .bottom : .top, tail == nil ? 4 : 12)
+            .padding(tail == .bottom ? .bottom : .top, tail == nil ? D.Space.inline : D.Space.inset)
     }
 }
 

@@ -13,24 +13,24 @@ struct CalculatorCard: View {
     private let keys: [[String]] = [["C", "⌫", "%", "÷"], ["7", "8", "9", "×"], ["4", "5", "6", "−"], ["1", "2", "3", "+"], ["±", "0", ".", "="]]
 
     var body: some View {
-        VStack(spacing: 6) {
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(line.isEmpty ? " " : line).sized(18).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
+        VStack(spacing: D.Space.gap) {
+            VStack(alignment: .trailing, spacing: D.Space.line) {
+                Text(line.isEmpty ? " " : line).sized(17).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
                 Text(shown).font(.system(size: 40, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.4)
                     .accessibilityLabel(english ? "Shows \(shown)" : "显示 \(shown)")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 4)
-            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.button))
+            .padding(.horizontal, D.Space.inset)
+            .padding(.vertical, D.Space.inline)
+            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
             ForEach(keys, id: \.self) { row in
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     ForEach(row, id: \.self) { key in
                         Button { press(key) } label: {
                             Text(key).font(.system(size: 30, weight: .bold, design: .rounded))
                                 .foregroundStyle(color(key).text)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .background(color(key).back, in: RoundedRectangle(cornerRadius: D.Radius.button))
+                                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+                                .background(color(key).back, in: RoundedRectangle(cornerRadius: D.Radius.box))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(SoftPress())
@@ -40,7 +40,7 @@ struct CalculatorCard: View {
                 }
             }
         }
-        .padding(12)
+        .padding(D.Space.inset)
         .card()
     }
 

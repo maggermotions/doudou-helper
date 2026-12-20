@@ -11,21 +11,21 @@ private struct ToolBar: View {
     var body: some View {
         HStack {
             Button(action: close) {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     Image(systemName: "chevron.left").sized(20, .bold)
                     Text("返回").sized(20, .bold)
                 }
                 .foregroundStyle(Color.ink)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 52)
+                .padding(.horizontal, D.Space.edge)
+                .frame(minHeight: D.Tap.button)
                 .background(Color.parchment, in: Capsule())
             }
             .buttonStyle(SoftPress())
             Spacer()
-            Text(title).sized(22, .heavy).foregroundStyle(Color.ink)
+            Text(title).sized(20, .heavy).foregroundStyle(Color.ink)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.horizontal, D.Space.edge)
+        .padding(.top, D.Space.gap)
     }
 }
 
@@ -37,13 +37,13 @@ private struct ToolButton: View {
     let press: () -> Void
     var body: some View {
         Button(action: press) {
-            VStack(spacing: 4) {
-                Image(systemName: icon).sized(26, .bold)
+            VStack(spacing: D.Space.inline) {
+                Image(systemName: icon).sized(28, .bold)
                 Text(words).sized(17, .bold)
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: 76)
-            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: 20))
+            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
     }
@@ -124,12 +124,12 @@ struct MagnifierScreen: View {
     @State private var pinchStart: CGFloat?
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             ToolBar(title: "放大镜", close: close)
             CameraPreview(session: camera.session)
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.gold, lineWidth: 2))
-                .padding(.horizontal, 12)
+                .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 2))
+                .padding(.horizontal, D.Space.inset)
                 .gesture(MagnificationGesture()
                     .onChanged { scale in
                         if pinchStart == nil { pinchStart = camera.zoom }
@@ -138,13 +138,13 @@ struct MagnifierScreen: View {
                     .onEnded { _ in pinchStart = nil })
                 .accessibilityLabel("放大的画面")
             Text("放大 \(Int(camera.zoom.rounded())) 倍").sized(20, .bold).foregroundStyle(Color.ink)
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 ToolButton(icon: "minus.magnifyingglass", words: "小一点") { camera.set(zoom: camera.zoom - 1) }
                 ToolButton(icon: "plus.magnifyingglass", words: "大一点") { camera.set(zoom: camera.zoom + 1) }
                 ToolButton(icon: camera.light ? "flashlight.on.fill" : "flashlight.off.fill", words: camera.light ? "关灯" : "开灯", on: camera.light) { camera.toggleLight() }
             }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 12)
+            .padding(.horizontal, D.Space.inset)
+            .padding(.bottom, D.Space.inset)
         }
         .background(Color.cream.ignoresSafeArea())
         .onAppear { camera.start() }
@@ -196,14 +196,14 @@ struct QRScreen: View {
     let found: (String) -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             ToolBar(title: "扫 QR code", close: close)
             if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
                 QRScanner(found: found)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.gold, lineWidth: 2))
-                    .padding(.horizontal, 12)
-                Text("把 QR code 放在框里，拿稳一点").sized(20, .bold).foregroundStyle(Color.ink).padding(.bottom, 16)
+                    .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 2))
+                    .padding(.horizontal, D.Space.inset)
+                Text("把 QR code 放在框里，拿稳一点").sized(20, .bold).foregroundStyle(Color.ink).padding(.bottom, D.Space.edge)
             } else {
                 Spacer()
                 Text("相机用不了。请在设置里允许相机。").sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
@@ -306,7 +306,7 @@ struct PhotosScreen: View {
     @State private var busy = false
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             ToolBar(title: "我的照片", close: close)
             if !photos.allowed {
                 Spacer()
@@ -324,17 +324,17 @@ struct PhotosScreen: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 24))
-                .padding(.horizontal, 12)
+                .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .padding(.horizontal, D.Space.inset)
                 if shown < photos.pictures.count, let date = photos.pictures[shown].creationDate {
                     Text(date.dayWords + "  ·  第 \(shown + 1) 张").sized(20, .bold).foregroundStyle(Color.ink)
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     ToolButton(icon: "chevron.left", words: "上一张") { withAnimation { shown = max(0, shown - 1) } }
                     ToolButton(icon: "chevron.right", words: "下一张") { withAnimation { shown = min(photos.pictures.count - 1, shown + 1) } }
                 }
-                .padding(.horizontal, 12)
-                HStack(spacing: 8) {
+                .padding(.horizontal, D.Space.inset)
+                HStack(spacing: D.Space.gap) {
                     ToolButton(icon: "square.and.arrow.up", words: "分享 (微信等)") {
                         guard !busy, shown < photos.pictures.count else { return }
                         busy = true
@@ -352,8 +352,8 @@ struct PhotosScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
+                .padding(.horizontal, D.Space.inset)
+                .padding(.bottom, D.Space.inset)
             }
         }
         .background(Color.cream.ignoresSafeArea())

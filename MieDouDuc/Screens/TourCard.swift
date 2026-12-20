@@ -12,18 +12,18 @@ struct TourCard: View {
     let decline: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: D.Space.inline) {
+            HStack(spacing: D.Space.gap) {
+                HStack(spacing: D.Space.inline) {
                     Image(systemName: "graduationcap.fill").sized(15, .bold)
                     Text(english ? "新手指南 · Guide" : "新手指南").sized(15, .bold)
                 }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, D.Space.inset)
                 .frame(minHeight: 28)
                 .background(Color.jade, in: Capsule())
                 .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 3) {
+                HStack(spacing: D.Space.inline) {
                     ForEach(0..<Tour.steps.count, id: \.self) { Circle().fill($0 == index ? Color.jade : Color.jade.opacity(0.25)).frame(width: 7, height: 7) }
                 }
                 .accessibilityHidden(true)
@@ -35,9 +35,9 @@ struct TourCard: View {
                 .accessibilityIdentifier("tourSkip")
             }
             .frame(minHeight: D.Tap.min)
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: D.Space.inset) {
                 Image("GoatScholar").resizable().scaledToFit().frame(width: 64, height: 80).accessibilityHidden(true)          // DouDou in his scholar robes: this is the guide
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: D.Space.inline) {
                     Text(step.show).sized(20, .bold).lineSpacing(3).multilineTextAlignment(.leading).lineLimit(nil).minimumScaleFactor(1).fixedSize(horizontal: false, vertical: true)          // as tall as the words need
                     if english { Text(step.english).sized(15).foregroundStyle(D.quietInk).lineLimit(nil).fixedSize(horizontal: false, vertical: true) }
                 }
@@ -46,33 +46,33 @@ struct TourCard: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: again)
-            HStack(spacing: 8) {
+            HStack(spacing: D.Space.gap) {
                 if step.choice {
                     Button(action: decline) {
                         Text("不要").sized(20, .bold).foregroundStyle(Color.ink)
-                            .frame(maxWidth: .infinity, minHeight: D.Tap.secondary)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.button))
-                            .contentShape(RoundedRectangle(cornerRadius: D.Radius.button))
+                            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                     }
                     .buttonStyle(SoftPress())
                     .accessibilityIdentifier("tourNo")
                 }
                 Button(action: next) {
                     Text(step.button).sized(20, .bold).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: D.Tap.secondary)
-                        .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.button))
-                        .contentShape(RoundedRectangle(cornerRadius: D.Radius.button))
+                        .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                        .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                        .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                 }
                 .buttonStyle(SoftPress())
                 .accessibilityIdentifier("tourNext")
             }
         }
-        .padding(.horizontal, D.Space.card)
-        .padding(.top, D.Space.tight)
-        .padding(.bottom, D.Space.card)
+        .padding(.horizontal, D.Space.inset)
+        .padding(.top, D.Space.inline)
+        .padding(.bottom, D.Space.inset)
         .frame(maxWidth: .infinity, alignment: .leading)          // exactly the screen's width, never wider
         .fixedSize(horizontal: false, vertical: true)
-        .background(Color(hex: 0xDDF3EC), in: RoundedRectangle(cornerRadius: D.Radius.card))
+        .background(Color(hex: 0xDDF3EC), in: RoundedRectangle(cornerRadius: D.Radius.box))
         .shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)          // its own colour, so it is plainly the guide
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }

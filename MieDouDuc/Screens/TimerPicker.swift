@@ -11,7 +11,7 @@ struct TimerPicker: View {
     private var total: Int { hours * 3600 + minutes * 60 + seconds }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
                 wheel($hours, 0..<24, "小时", "hours")
                 wheel($minutes, 0..<60, "分钟", "min")
@@ -19,18 +19,18 @@ struct TimerPicker: View {
             }
             Button { start(total) } label: {
                 VStack(spacing: 0) {
-                    Text("开始计时").sized(24, .heavy)
+                    Text("开始计时").sized(20, .heavy)
                     if english { Text("Start").sized(15) }
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.secondary)
-                .background(total == 0 ? Color.jade.opacity(0.4) : Color.jade, in: RoundedRectangle(cornerRadius: 20))
+                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+                .background(total == 0 ? Color.jade.opacity(0.4) : Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
             .disabled(total == 0)
         }
-        .padding(12)
+        .padding(D.Space.inset)
         .card()
     }
 
