@@ -1,7 +1,7 @@
-// Tests for server/bus-times.js with no network and no packages. Run:  node tests/worker.js
+// Tests for server/worker.js with no network and no packages. Run:  node tests/worker.js
 const fs = require('fs'), os = require('os'), path = require('path');
-const file = path.join(os.tmpdir(), `bus-times-test-${process.pid}.mjs`);
-fs.copyFileSync(path.join(__dirname, '../server/bus-times.js'), file);      // .mjs so Node reads it as a module
+const file = path.join(os.tmpdir(), `worker-test-${process.pid}.mjs`);
+fs.copyFileSync(path.join(__dirname, '../server/worker.js'), file);      // .mjs so Node reads it as a module
 let pass = 0, fail = 0;
 const is = (name, ok, extra) => { ok ? pass++ : (fail++, console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra))); };
 
