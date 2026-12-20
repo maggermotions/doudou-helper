@@ -363,7 +363,7 @@ private struct SideSwipe: UIViewRepresentable {
             onSwipe?(x < 0)
         }
 
-        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let pan = gesture as? UIPanGestureRecognizer else { return false }
             return bounds.contains(pan.location(in: self))
         }
