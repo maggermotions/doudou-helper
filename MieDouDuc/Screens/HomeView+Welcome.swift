@@ -113,7 +113,7 @@ extension HomeView {
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
                     .background(Color.celadon, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.jade.opacity(0.7), lineWidth: 1.5))
+                    .overlay(Capsule().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }

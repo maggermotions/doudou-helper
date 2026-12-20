@@ -189,7 +189,7 @@ struct AbilitiesCard: View {
                     .foregroundStyle(on ? Color.white : Color.ink)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                     .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.clear : Color.line, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
                     .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
                 }
                 .buttonStyle(SoftPress())
@@ -266,10 +266,10 @@ struct AbilitiesCard: View {
     }
 
     private func picture(_ icon: String, small: Bool = false) -> some View {
-        Image(systemName: icon).sized(small ? 17 : 20, .medium).foregroundStyle(Family.red.mark)
+        Image(systemName: icon).sized(small ? 17 : 20, .medium).foregroundStyle(Family.green.mark)
             .frame(width: small ? 36 : 44, height: small ? 36 : 44)
             .frame(width: 44)
-            .background(Family.red.disc, in: Circle())
+            .background(Family.green.disc, in: Circle())
     }
 
     private func row(_ item: Ability) -> some View {

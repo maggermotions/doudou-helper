@@ -99,15 +99,12 @@ struct TaskEditor: View {
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button { writing = false; action() } label: {
             VStack(spacing: 0) {
-                HStack(spacing: D.Space.inline) {
-                    if on { Image(systemName: "checkmark").sized(15, .bold) }
-                    Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                }
+                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
                 if store.showEnglish && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
         }
         .buttonStyle(SoftPress())

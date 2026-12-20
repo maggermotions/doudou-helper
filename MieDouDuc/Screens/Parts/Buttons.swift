@@ -23,8 +23,8 @@ struct ButtonPaper: View {
         switch rank {
         case .primary: (0x24806A, 0x056B5C, 0x04584B, 0x056B5C)
         case .emergency: (0xD8443A, 0xB5342B, 0xA02A22, 0xA8281F)
-        case .normal: (0xFFFDF8, 0xFBE8C9, 0xB98A45, 0xA8731F)
-        case .wayOut: (0xFFFFFF, 0xFFFFFF, 0xC9AE7A, 0x8A5A2B)
+        case .normal: (0xFFFDF8, 0xFBE8C9, 0x4A8B78, 0x056B5C)
+        case .wayOut: (0xFFFFFF, 0xFFFFFF, 0x4A8B78, 0x056B5C)
         }
     }
 }
@@ -75,8 +75,11 @@ struct ButtonFace {
 struct SoftPress: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var still
 
+    @Environment(\.isEnabled) private var enabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .opacity(enabled ? 1 : D.disabled)          // a button that can't be used yet looks faded
             .brightness(configuration.isPressed ? -0.07 : 0)
             .scaleEffect(configuration.isPressed && !still ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)

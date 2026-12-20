@@ -16,7 +16,7 @@ extension HomeView {
             if !turn.hers.isEmpty {
                 Text(turn.hers.simplified).sized(17)
                     .padding(.horizontal, D.Space.edge).padding(.vertical, D.Space.gap)
-                    .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                    .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             Text(turn.his.simplified).sized(17).lineLimit(4)
@@ -123,7 +123,7 @@ extension HomeView {
                 if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }
                 if let asked = assistant.alarmAsked { alarmWheels(asked).id("picker") }
                 if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }
-                if assistant.timerOpen { TimerPicker(english: store.showEnglish) { assistant.startTimer($0) }.id("picker") }
+                if assistant.timerOpen { TimerPicker(english: store.showEnglish, presets: timerPresets.map { ($0.label.simplified, $0.text) }, preset: { assistant.run($0.1, shown: $0.0) }) { assistant.startTimer($0) }.id("picker") }
                 if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { assistant.run(item.start, shown: item.name) } } }
                 if let moon = assistant.moon { MoonCard(month: moon, english: store.showEnglish, turn: { assistant.turnMoon(by: $0) }, find: { assistant.showGoodDays($0) }) }
                 if let weather = assistant.weather {
