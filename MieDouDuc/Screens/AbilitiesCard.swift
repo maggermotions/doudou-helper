@@ -120,10 +120,11 @@ struct AbilitiesCard: View {
         let pages = tabs
         return VStack(alignment: .leading, spacing: D.Space.gap) {
             if !done.isEmpty { latelyLink }
-            tabBar(pages)
             let page = pages[min(tab, pages.count - 1)]
+            VStack(alignment: .leading, spacing: 0) {          // the tabs and the card under them touch
+            tabBar(pages)
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                card(page.items) { row($0) }
+                card(page.items, tabbed: (tab == 0, tab == pages.count - 1)) { row($0) }
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -133,7 +134,7 @@ struct AbilitiesCard: View {
                             Text("下一组：" + pages[tab + 1].name).sized(17, .semibold)
                             Image(systemName: "arrow.right").sized(15, .semibold)
                         }
-                        .foregroundStyle(Color.ring)
+                        .foregroundStyle(Color.jade)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                         .contentShape(Rectangle())
                     }
@@ -145,6 +146,7 @@ struct AbilitiesCard: View {
             // The page slides in from the side she swiped toward, like turning a page.
             .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                                     removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+            }
             if let settings {
                 Button(action: settings) {
                     HStack(spacing: D.Space.inline) {
@@ -177,19 +179,25 @@ struct AbilitiesCard: View {
         withAnimation(.easeInOut(duration: 0.3)) { tab = next }
     }
 
-    /// Five tabs, all on screen, like the tabs on an iPhone: an icon over two characters. The one she is on is jade with a bar under it.
+    /// Five folder tabs on top of the list card. The one she is on is white and joined to the card; the others sit behind it, soft green.
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .bottom, spacing: D.Space.inline) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
+                let shape = UnevenRoundedRectangle(topLeadingRadius: D.Radius.chip, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: D.Radius.chip)
                 Button { go(i) } label: {
                     VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
                         Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(on ? Color.jade : D.quietInk)
-                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.jade : Color.clear).frame(height: 4).clipShape(Capsule()) }
+                    .foregroundStyle(on ? Color.jade : Color.jadeInk)
+                    .frame(maxWidth: .infinity, minHeight: on ? D.Tap.button : D.Tap.min + D.Space.inline)
+                    .background(on ? Color.white : Color.celadon, in: shape)
+                    .overlay(shape.strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                    .overlay(alignment: .bottom) {
+                        // hides the tab's own bottom line and the card's top line under it, so the two are one piece
+                        if on { Rectangle().fill(Color.white).frame(height: 4).padding(.horizontal, 1.5).offset(y: 2) }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
@@ -197,7 +205,7 @@ struct AbilitiesCard: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.jadeEdge.opacity(0.5)).frame(height: 1) }
+        .zIndex(1)
     }
 
     /// Just words, small, at the top: she presses them to see what he did lately.
@@ -254,16 +262,20 @@ struct AbilitiesCard: View {
         }
     }
 
-    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+    /// `tabbed`: the card hangs under the tabs, so its top corner is square under the first or last tab, and its outline is green like theirs.
+    @ViewBuilder
+    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, tabbed: (first: Bool, last: Bool)? = nil, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        let r = D.Radius.box
+        let shape = UnevenRoundedRectangle(topLeadingRadius: tabbed?.first == true ? 0 : r, bottomLeadingRadius: r, bottomTrailingRadius: r, topTrailingRadius: tabbed?.last == true ? 0 : r)
         VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
                 if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, D.Icon.disc + D.Space.inset * 2) }      // like iOS lists: from where the words start to the edge
             }
         }
-        .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        .background(Color.white.opacity(see), in: shape)
+        .clipShape(shape)          // a pressed row follows the card's corners
+        .overlay(shape.strokeBorder(tabbed == nil ? AnyShapeStyle(EdgeStyle()) : AnyShapeStyle(Color.jadeEdge), lineWidth: tabbed == nil ? 1 : 1.5))
     }
 
     private func picture(_ icon: String, small: Bool = false) -> some View {
