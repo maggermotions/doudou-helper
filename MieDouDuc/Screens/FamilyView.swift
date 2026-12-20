@@ -380,7 +380,7 @@ struct FamilyView: View {
             tripResult = words.map { "Connected. Flushing to Times Square: " + $0.steps.map { $0.english }.joined(separator: " ") } ?? "Connected, but no trip was found."
             assistant.tripsRest = .distantPast
         } catch ActionProblem.server(let reason) {
-            tripResult = reason.contains("newest bus-times") ? "Cloudflare still has the old file. Paste the newest bus-times.js there and deploy it." : reason
+            tripResult = reason
         } catch {
             tripResult = "Couldn't reach the server: \(error.localizedDescription)"
         }

@@ -213,7 +213,7 @@ final class Store: ObservableObject {
     @Published var muted: Bool { didSet { disk.set(muted, forKey: "muted") } }            // he answers in writing only
     @Published var textSize: Int { didSet { disk.set(textSize, forKey: "textSetting") } }      // 0 normal, 1 large, 2 extra large
     @Published var celsius: Bool { didSet { disk.set(celsius, forKey: "celsius") } }      // otherwise Fahrenheit
-    @Published var busServer: String { didSet { disk.set(busServer, forKey: "busServer") } }  // see server/bus-times.js
+    @Published var busServer: String { didSet { disk.set(busServer, forKey: "busServer") } }  // see server/worker.js
     @Published var busStop: String { didSet { disk.set(busStop, forKey: "busStop") } }        // 6-digit code on the sign
     @Published var cities: [City] { didSet { save(cities, "cities") } }
     @Published var places: [Place] { didSet { save(places, "places") } }

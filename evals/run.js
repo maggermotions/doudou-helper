@@ -1,6 +1,6 @@
 // TZ=America/New_York node evals/run.js      How often does he do the right kind of thing?
 process.env.TZ = process.env.TZ || 'America/New_York';
-try { const fs = require('fs'), w = {}; new Function('window', fs.readFileSync(require('path').resolve(__dirname, 'brain-web.js'), 'utf8'))(w); global.toSimplified = w.DouDouBrain.hans; global.trad = w.DouDouBrain.hant; } catch (e) { console.warn('evals/brain-web.js missing: no Chinese conversion'); global.toSimplified = x => x; }
+try { const w = require("./chinese-tables.js"); global.toSimplified = w.hans; global.trad = w.hant; } catch (e) { console.warn("evals/chinese-tables.js missing: no Chinese conversion"); global.toSimplified = x => x; }
 const { thinkJSON } = require('../tests/load.js'), list = require(require('path').resolve(__dirname, process.argv[2] || 'phrases.js'));
 const now = new Date(2026, 11, 15, 11, 30).getTime(), A = (id, label, h) => ({ id, label, at: new Date(2026, 11, 16, h, 0).getTime() });
 const ctx = { now, meds: true, busStop: true, busServer: true, home: '100 Main St, Flushing, NY', dialect: 'cantonese', english: 'us', pending: null, alarms: [A('A', '起身', 7)], tasks: [{ id: 't1', title: '買牛奶' }, { id: 't2', title: '交電費' }, { id: 't3', title: '買雞蛋' }], howtos: [], recents: [{ id: 'r', title: '去 唐人街', url: 'x' }], textSize: 0, translate: true, subwayLines: ['7'], doses: [{ min: 480, took: [], skipped: [], left: ['血压药'] }] };
