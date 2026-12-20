@@ -22,7 +22,7 @@ The rules only decide. They never touch the iPhone, so every sentence can be tes
 | `Screens` | What she sees. `Screens/Parts` has shared pieces: buttons, bubbles, colors | Looks |
 | `App` | Starting up, and the Talk shortcut | Rarely |
 | `TimerOnLockScreen` (next to the app) | The countdown on the lock screen, with pause and cancel. A small add-on that Xcode installs with the app | How it looks when the phone is locked |
-| `server` (next to the app) | The Cloudflare helper for bus times, trips (Transit) and Gemini | Bus and online help |
+| `server` (next to the app) | The Cloudflare helper for bus times, trips (Transit) and Gemini. See `server/README.md`: it deploys from GitHub by itself | Bus and online help |
 | `tests`, `evals` (next to the app) | Sentences with the right answer | Add one for every new phrase |
 
 ### The rule files
