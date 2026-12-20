@@ -40,16 +40,10 @@ struct AlarmPicker: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
-                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").font(.system(size: 26, weight: .bold)).tag($0) } }
-                    .modifier(Wheel())
+                BigWheel(labels: (1...12).map(String.init), selection: Binding(get: { hour - 1 }, set: { hour = $0 + 1 }))
                 Text(":").sized(28, .bold)
-                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.system(size: 26, weight: .bold)).tag($0) } }
-                    .modifier(Wheel())
-                Picker("AM or PM", selection: $late) {
-                    Text("AM").font(.system(size: 22, weight: .bold)).tag(false)
-                    Text("PM").font(.system(size: 22, weight: .bold)).tag(true)
-                }
-                .modifier(Wheel())
+                BigWheel(labels: (0..<60).map { String(format: "%02d", $0) }, selection: $minute)
+                BigWheel(labels: ["AM", "PM"], selection: Binding(get: { late ? 1 : 0 }, set: { late = $0 == 1 }), size: 22)
             }
             VStack(alignment: .leading, spacing: D.Space.gap) {
                 HStack(spacing: D.Space.gap) { ForEach(Self.quick, id: \.0) { quick in choice(quick.0, quick.1, on: days == quick.2) { withAnimation(.easeInOut(duration: 0.2)) { days = quick.2 } } } }
@@ -126,12 +120,6 @@ struct AlarmPicker: View {
         }
     }
 
-    private struct Wheel: ViewModifier {
-        func body(content: Content) -> some View {
-            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 200).clipped()          // the wheel's own row height needs about this much; squeezed shorter it blurs
-        }
-    }
-
     private static let letters = ["S", "M", "T", "W", "T", "F", "S"]
     private static let fullNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -154,5 +142,78 @@ struct AlarmPicker: View {
 
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
         DouDouChip(title: words, meaning: english ? meaning : nil, isChosen: on, action: action)
+    }
+}
+
+/// One wheel of words, such as hours or AM / PM, drawn by the iPhone's own UIPickerView.
+/// SwiftUI's Picker(.wheel) draws each row small and enlarges it, which looks blurry. Here every row is a real UILabel
+/// at its true size, in a row of its own height, so the numbers are sharp.
+struct BigWheel: UIViewRepresentable {
+    let labels: [String]
+    @Binding var selection: Int          // the number of the row in the middle
+    var size: CGFloat = 28
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIPickerView {
+        let wheel = UIPickerView()
+        wheel.dataSource = context.coordinator
+        wheel.delegate = context.coordinator
+        wheel.selectRow(min(max(0, selection), max(0, labels.count - 1)), inComponent: 0, animated: false)
+        return wheel
+    }
+
+    func updateUIView(_ wheel: UIPickerView, context: Context) {
+        context.coordinator.parent = self
+        if wheel.selectedRow(inComponent: 0) != selection, selection >= 0, selection < labels.count {
+            wheel.selectRow(selection, inComponent: 0, animated: false)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPickerView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 90, height: 200)
+    }
+
+    final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
+        var parent: BigWheel
+        init(_ parent: BigWheel) { self.parent = parent }
+
+        func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
+        func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int { parent.labels.count }
+        func pickerView(_ pickerView: UIPickerView, rowHeightForComponent component: Int) -> CGFloat { 48 }
+
+        func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
+            let label = (view as? UILabel) ?? UILabel()
+            label.text = row < parent.labels.count ? parent.labels[row] : ""
+            label.font = .systemFont(ofSize: parent.size, weight: .bold)
+            label.textColor = UIColor(Color.ink)
+            label.textAlignment = .center
+            return label
+        }
+
+        func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+            parent.selection = row
+        }
+    }
+}
+
+/// Hour, minute and AM / PM wheels that read and write the time of a Date, keeping its day.
+struct TimeOfDayWheels: View {
+    @Binding var date: Date
+    private var parts: (hour: Int, minute: Int) {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 0, c.minute ?? 0)
+    }
+    private func set(hour: Int? = nil, minute: Int? = nil) {
+        let now = parts
+        date = Calendar.current.date(bySettingHour: hour ?? now.hour, minute: minute ?? now.minute, second: 0, of: date) ?? date
+    }
+    var body: some View {
+        HStack(spacing: 0) {
+            BigWheel(labels: (1...12).map(String.init), selection: Binding(get: { (parts.hour + 11) % 12 }, set: { set(hour: ($0 + 1) % 12 + (parts.hour >= 12 ? 12 : 0)) }))
+            Text(":").sized(28, .bold)
+            BigWheel(labels: (0..<60).map { String(format: "%02d", $0) }, selection: Binding(get: { parts.minute }, set: { set(minute: $0) }))
+            BigWheel(labels: ["AM", "PM"], selection: Binding(get: { parts.hour >= 12 ? 1 : 0 }, set: { set(hour: parts.hour % 12 + ($0 == 1 ? 12 : 0)) }), size: 22)
+        }
     }
 }
