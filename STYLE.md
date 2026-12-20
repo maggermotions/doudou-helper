@@ -19,6 +19,7 @@ Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 - Corners 8 pt, tiles 22, as in v9. The talk bar stays a capsule.
 - Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
 - White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line; buttons and chips keep their jade outline.
+- Alarm wheels use fixed 26 pt (hour, minute) and 22 pt (AM/PM) text: scaled text is taller than the wheel's rows and the picker shrinks it, which blurs it. Time pickers use a US locale so they show AM/PM.
 - Tracked gap: night mode. v9 has no night colours; the existing `evening` environment still colours bubbles and chips until a night palette is agreed.
 
 ## Spacing (`D.Space`), a 4 pt grid
