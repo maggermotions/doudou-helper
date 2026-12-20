@@ -10,7 +10,7 @@ The numbers live in code as `D.Space`, `D.Tap`, `D.Radius` and `D.Icon` in `Scre
 
 ## v9 system (`DouDouTheme` + `Parts/Components.swift`), being adopted screen by screen
 
-v9 is the single source of truth for new and migrated screens. Tokens: `Parts/DouDouTheme.swift`. Components: `Parts/Components.swift` (NavTopBar, BubbleText inside `SpeechBubble(tail:)`, GlanceableTile, GroupSection, ListCard, IconDisc, ListRow, TabbedCard, StatusPill, DouDouButton, DouDouChip, UndoAlertBar, TalkBar). The old `D.` tokens are deleted once their last use moves over; there is no alias layer.
+v9 is the single source of truth for new and migrated screens. Tokens: `Parts/DouDouTheme.swift`. Components: `Parts/Components.swift` (NavTopBar, BubbleText inside `SpeechBubble(tail:)`, GlanceableTile, GroupSection, ListCard, IconDisc, ListRow, TabbedCard, StatusPill, DouDouButton, DouDouChip, UndoAlertBar, TalkBar). `D.Radius.box`, `D.Radius.tile`, `D.Tap.min`, `D.Tap.talk`, `D.quietInk`, `TileColors` and the `Color.ink/jade/ring/...` names now read their values from `DouDouTheme`, so there is one set of numbers; the other `D.` names (spacing, 56/64/72 targets, icon sizes) have no v9 equivalent yet and stay. `TextSizes.points` is size x the step scale (no table). The settings steps are labelled Standard / Large / XL.
 
 Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 - Text steps are Standard 1.0 / Large 1.18 / XL 1.35 (v9 said 1.1 / 1.25), so Mom does not step down. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
@@ -112,3 +112,6 @@ A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches t
 6. **States:** normal, pressed, disabled (0.4), chosen, night. Check each one in the mockup.
 7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
 8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.
+
+## v9 components not yet wired (2026-12-20)
+Wired: `UndoAlertBar` (undo bar), `StatusPill` (medicine). Built but not used yet, because the app's own versions do more than the v9 ones and replacing them needs a mockup and Maggie's yes: `TabbedCard` (v9 scrolls, no icons or swipe; ours has 5 icon tabs with swipe), `GlanceableTile` (ours has scenery and clouds), `TalkBar` (ours has voice bars, breathing and phase captions), `ListRow`/`GroupSection`/`DouDouButton`/`DouDouChip`/`NavTopBar`/`IconDisc`.
