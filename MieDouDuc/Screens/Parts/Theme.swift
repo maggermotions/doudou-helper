@@ -89,10 +89,10 @@ enum Family {
 }
 
 extension View {
-    /// White card, 24 round, with the thin gold (or night purple) line.
+    /// White card, 12 round, with the v9 soft shadow and no outline.
     func card() -> some View {
         background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
     }
 }
 
