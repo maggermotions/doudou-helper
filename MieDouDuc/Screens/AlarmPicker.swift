@@ -40,14 +40,14 @@ struct AlarmPicker: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
-                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").sized(28, .bold).tag($0) } }
+                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").font(.system(size: 26, weight: .bold)).tag($0) } }
                     .modifier(Wheel())
                 Text(":").sized(28, .bold)
-                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).sized(28, .bold).tag($0) } }
+                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.system(size: 26, weight: .bold)).tag($0) } }
                     .modifier(Wheel())
                 Picker("AM or PM", selection: $late) {
-                    Text("AM").sized(24, .bold).tag(false)
-                    Text("PM").sized(24, .bold).tag(true)
+                    Text("AM").font(.system(size: 22, weight: .bold)).tag(false)
+                    Text("PM").font(.system(size: 22, weight: .bold)).tag(true)
                 }
                 .modifier(Wheel())
             }
@@ -128,7 +128,7 @@ struct AlarmPicker: View {
 
     private struct Wheel: ViewModifier {
         func body(content: Content) -> some View {
-            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 180).clipped()          // the wheel's own row height needs about this much; squeezed shorter it blurs
+            content.pickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 200).clipped()          // the wheel's own row height needs about this much; squeezed shorter it blurs
         }
     }
 
