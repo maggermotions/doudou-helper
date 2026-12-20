@@ -110,7 +110,10 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["天气"].exists, "天气 is not on the 去哪里 tab")
         checkLayout("feature list tab")
         // Swiping sideways turns the page, like pressing the next tab.
-        app.swipeLeft()
+        // Swipe on a row of the list itself: a bare app.swipeLeft() starts mid-screen, which on a short list can be below it.
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "天气")).firstMatch
+        XCTAssertTrue(row.exists, "no 天气 row on the 去哪里 tab")
+        row.swipeLeft()
         sleep(1)
         shot("04c-feature-list-swiped")
         // The 提醒 page has 闹钟 and 吃药提醒; the 去哪里 page has neither.
