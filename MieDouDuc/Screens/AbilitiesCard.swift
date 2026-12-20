@@ -132,7 +132,7 @@ struct AbilitiesCard: View {
                         // The list slides in from the side she swiped toward, like turning a page; the tabs stay put.
                         .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                                                 removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
-                        .background(Color.celadon.opacity(0.55))
+                        .background(Color.white)
                         .clipShape(listShape(count: pages.count))
                         .overlay(listShape(count: pages.count).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                         // The seam under the chosen tab: hides the list's top line so tab and list are one shape.
@@ -193,7 +193,7 @@ struct AbilitiesCard: View {
     private func seam(count: Int) -> some View {
         GeometryReader { geo in
             let w = (geo.size.width - D.Space.inline * CGFloat(count - 1)) / CGFloat(count)
-            Rectangle().fill(Color.celadon.opacity(0.55)).background(Color.white)
+            Rectangle().fill(Color.white)
                 .frame(width: w - 3, height: 3)
                 .offset(x: CGFloat(tab) * (w + D.Space.inline) + 1.5, y: -1.5)
         }
@@ -212,9 +212,8 @@ struct AbilitiesCard: View {
                     }
                     .foregroundStyle(on ? Color.jade : Color.jadeInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(on ? Color.celadon.opacity(0.55) : Color.celadon, in: shape)
-                    .background(Color.white, in: shape)
-                    .overlay(shape.strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                    .background(on ? Color.white : Color(hex: 0xCBE4D7), in: shape)
+                    .overlay(TabEdge(radius: D.Radius.box).stroke(Color.jadeEdge, lineWidth: 1.5))          // no line along the bottom: the list's top line is it, and the chosen tab opens into the list
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
@@ -369,5 +368,22 @@ private struct SideSwipe: UIViewRepresentable {
         }
 
         func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool { true }
+    }
+}
+
+
+/// The outline of a folder tab: up the left side, round the top corners, down the right side. Open at the bottom.
+private struct TabEdge: Shape {
+    let radius: CGFloat
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: 0.75, dy: 0.75)
+        var path = Path()
+        path.move(to: CGPoint(x: r.minX, y: r.maxY))
+        path.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
+        path.addArc(center: CGPoint(x: r.minX + radius, y: r.minY + radius), radius: radius, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        path.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
+        path.addArc(center: CGPoint(x: r.maxX - radius, y: r.minY + radius), radius: radius, startAngle: .degrees(270), endAngle: .degrees(360), clockwise: false)
+        path.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        return path
     }
 }
