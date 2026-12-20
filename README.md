@@ -66,3 +66,12 @@ You need a Mac with Xcode 26.1 or later, and an iPhone on iOS 26.1 or later.
 ## When he gets something wrong
 
 Family settings > **7. Things DouDou got wrong** > send the list to Claude. It stays on the iPhone and clears after 30 days.
+
+## Automatic builds
+
+Every pull request and every push to `main` runs `.github/workflows/build.yml` on GitHub:
+
+- **rules** (Linux): `tests/run.js`, `contract.js`, `pending.js`, `tour.js`, `worker.js`, and the evals that should stay 100% right. `phrases8.js` and `phrases10.js` hold known gaps and are only reported.
+- **app** (macOS): builds the Xcode project for an iPhone simulator, then runs the screen tests. The log, the test report and the `_shots` pictures are attached to the run under **Artifacts**. It is skipped when a change touches only docs, the server or the Node tests, because macOS minutes cost about ten times as much.
+
+A change is done when both are green.
