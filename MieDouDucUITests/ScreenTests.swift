@@ -109,6 +109,13 @@ final class ScreenTests: XCTestCase {
         shot("04b-feature-list-go-out")
         XCTAssertTrue(app.staticTexts["天气"].exists, "天气 is not on the 去哪里 tab")
         checkLayout("feature list tab")
+        // Swiping sideways turns the page, like pressing the next tab.
+        app.swipeLeft()
+        sleep(1)
+        shot("04c-feature-list-swiped")
+        // The 提醒 page has 闹钟 and 吃药提醒; the 去哪里 page has neither.
+        let alarms = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "闹钟")).firstMatch
+        XCTAssertTrue(alarms.waitForExistence(timeout: 3), "swiping left on 去哪里 did not open the next tab, 提醒")
     }
 
     func testCalculator() {

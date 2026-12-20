@@ -23,8 +23,8 @@ struct ButtonPaper: View {
         switch rank {
         case .primary: (0x24806A, 0x056B5C, 0x04584B, 0x056B5C)
         case .emergency: (0xD8443A, 0xB5342B, 0xA02A22, 0xA8281F)
-        case .normal: (0xFFFDF8, 0xFBE8C9, 0xB98A45, 0xA8731F)
-        case .wayOut: (0xFFFFFF, 0xFFFFFF, 0xC9AE7A, 0x8A5A2B)
+        case .normal: (0xFFFDF8, 0xFBE8C9, 0x4A8B78, 0x056B5C)
+        case .wayOut: (0xFFFFFF, 0xFFFFFF, 0x4A8B78, 0x056B5C)
         }
     }
 }
@@ -75,11 +75,24 @@ struct ButtonFace {
 struct SoftPress: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var still
 
+    @Environment(\.isEnabled) private var enabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .opacity(enabled ? 1 : D.disabled)          // a button that can't be used yet looks faded
             .brightness(configuration.isPressed ? -0.07 : 0)
             .scaleEffect(configuration.isPressed && !still ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// A tab under her finger: its own square fills a little darker, no shrinking and no dimming, so it never leaves its place in the strip.
+struct TabPress: ButtonStyle {
+    let chosen: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .overlay { Rectangle().fill(Color.jadeInk.opacity(configuration.isPressed && !chosen ? 0.12 : 0)) }
+            .animation(configuration.isPressed ? nil : .easeOut(duration: 0.25), value: configuration.isPressed)
     }
 }
 
@@ -88,7 +101,7 @@ struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             // Like iPhone's own lists: the whole row, edge to edge, fills while pressed; the card's rounded corners clip it.
-            .background(Color(hex: 0xEFE6DA).opacity(configuration.isPressed ? 1 : 0))          // warm grey, so the pink icon discs still stand out
+            .background { Rectangle().fill(Color(hex: 0xE4F1EA)).opacity(configuration.isPressed ? 1 : 0) }          // an explicit rectangle: the row's full width and height, never a rounded shape; the box clips the corners
             .animation(configuration.isPressed ? nil : .easeOut(duration: 0.25), value: configuration.isPressed)          // on at once, fades out like iOS
     }
 }

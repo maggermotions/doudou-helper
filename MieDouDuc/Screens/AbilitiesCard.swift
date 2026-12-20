@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// One thing he can do. Pressing it starts it safely: anything that would be saved asks her first what to save.
 struct Ability: Identifiable {
@@ -120,10 +121,20 @@ struct AbilitiesCard: View {
         let pages = tabs
         return VStack(alignment: .leading, spacing: D.Space.gap) {
             if !done.isEmpty { latelyLink }
-            tabBar(pages)
             let page = pages[min(tab, pages.count - 1)]
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                card(page.items) { row($0) }
+                // One container: the tab strip is its top, the chosen tab is white like the list under it, one outline around all.
+                VStack(spacing: 0) {
+                    tabBar(pages)
+                    card(page.items, bare: true) { row($0) }
+                        .id(tab)
+                        // The list slides in from the side she swiped toward, like turning a page; the tabs stay put.
+                        .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                                                removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+                }
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // tabs and a pressed row follow the box's corners
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -133,7 +144,7 @@ struct AbilitiesCard: View {
                             Text("下一组：" + pages[tab + 1].name).sized(17, .semibold)
                             Image(systemName: "arrow.right").sized(15, .semibold)
                         }
-                        .foregroundStyle(Color.ring)
+                        .foregroundStyle(Color.jade)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                         .contentShape(Rectangle())
                     }
@@ -141,10 +152,6 @@ struct AbilitiesCard: View {
                     .padding(.top, D.Space.inline)
                 }
             }
-            .id(tab)
-            // The page slides in from the side she swiped toward, like turning a page.
-            .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-                                    removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
             if let settings {
                 Button(action: settings) {
                     HStack(spacing: D.Space.inline) {
@@ -161,12 +168,9 @@ struct AbilitiesCard: View {
             }
         }
         .clipped()
-        // Swiping sideways turns the page; only a clearly sideways swipe, so scrolling up and down never flips it.
-        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
-            let x = drag.translation.width, y = drag.translation.height
-            guard abs(x) > 70, abs(x) > abs(y) * 2 else { return }
-            go(tab + (x < 0 ? 1 : -1))
-        })
+        .contentShape(Rectangle())          // the whole page answers to a swipe, even the gaps between rows
+        // Swiping sideways turns the page, wherever on the list she swipes (rows are buttons, so a plain drag gesture misses them).
+        .background(SideSwipe { left in go(tab + (left ? 1 : -1)) })
     }
 
     private func go(_ next: Int) {
@@ -176,23 +180,24 @@ struct AbilitiesCard: View {
         withAnimation(.easeInOut(duration: 0.3)) { tab = next }
     }
 
-    /// Five big tabs, all on screen: an icon over two characters, the one she is on filled red.
+    /// The top of the list card: five tabs side by side. The one she is on is white like the list under it; the others are soft green, with a line under them.
     private func tabBar(_ pages: [(name: String, english: String, icon: String, items: [Ability])]) -> some View {
-        HStack(spacing: D.Space.gap) {
+        HStack(spacing: 0) {
             ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
                 let on = i == tab
                 Button { go(i) } label: {
                     VStack(spacing: D.Space.line) {
                         Image(systemName: page.icon).sized(17, .semibold)
-                        Text(page.name).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(page.name).sized(17, .bold).lineLimit(1)
                     }
-                    .foregroundStyle(on ? Color.white : Color.ink)
+                    .foregroundStyle(on ? Color.jade : Color.jadeInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.clear : Color.line, lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
+                    .background { Rectangle().fill(on ? Color.white : Color.celadon) }          // a plain rectangle: the box clips the outer corners, nothing else is round
+                    .overlay(alignment: .bottom) { Rectangle().fill(on ? Color.white : Color.jadeEdge).frame(height: 1.5) }          // the chosen tab opens into the list
+                    .overlay(alignment: .trailing) { if i < pages.count - 1 { Rectangle().fill(Color.jadeEdge).frame(width: 1) } }
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(SoftPress())
+                .buttonStyle(TabPress(chosen: on))
                 .accessibilityLabel(page.name + (english ? " " + page.english : "") + "，第\(i + 1)组，共\(pages.count)组")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
@@ -253,23 +258,31 @@ struct AbilitiesCard: View {
         }
     }
 
-    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        VStack(spacing: 0) {
+    /// `bare`: just the rows, because the tabs above supply the card's outline.
+    private func card<Item: Identifiable, Row: View>(_ items: [Item], see: Double = 1, bare: Bool = false, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        let list = VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
-                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.leading, D.Icon.disc + D.Space.inset * 2) }      // like iOS lists: from where the words start to the edge
+                if item.id != items.last?.id { Rectangle().fill(EdgeStyle()).opacity(0.5).frame(height: 0.5).padding(.horizontal, D.Space.inset) }      // the same margin as the rows on both sides: from the icon's edge to the same distance from the other edge
             }
         }
-        .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        return Group {
+            if bare {
+                list
+            } else {
+                list
+                    .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            }
+        }
     }
 
     private func picture(_ icon: String, small: Bool = false) -> some View {
-        Image(systemName: icon).sized(small ? 17 : 20, .medium).foregroundStyle(Family.red.mark)
+        Image(systemName: icon).sized(small ? 17 : 20, .medium).foregroundStyle(Family.green.mark)
             .frame(width: small ? 36 : 44, height: small ? 36 : 44)
             .frame(width: 44)
-            .background(Family.red.disc, in: Circle())
+            .background(Family.green.disc, in: Circle())
     }
 
     private func row(_ item: Ability) -> some View {
@@ -293,3 +306,47 @@ struct AbilitiesCard: View {
         .accessibilityLabel(item.name + "，例如：" + item.example)
     }
 }
+
+
+/// A sideways swipe anywhere over this view. It listens at the window next to the touches, so buttons and scrolling keep working.
+/// Only a clearly sideways swipe counts, so scrolling up and down never turns the page.
+private struct SideSwipe: UIViewRepresentable {
+    let onSwipe: (_ left: Bool) -> Void
+
+    func makeUIView(context: Context) -> Catcher { Catcher() }
+    func updateUIView(_ view: Catcher, context: Context) { view.onSwipe = onSwipe }
+
+    final class Catcher: UIView, UIGestureRecognizerDelegate {
+        var onSwipe: ((Bool) -> Void)?
+        private var pan: UIPanGestureRecognizer?
+
+        override init(frame: CGRect) { super.init(frame: frame); isUserInteractionEnabled = false }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if let pan { pan.view?.removeGestureRecognizer(pan); self.pan = nil }
+            guard let window else { return }
+            let new = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
+            new.delegate = self
+            new.cancelsTouchesInView = false
+            window.addGestureRecognizer(new)
+            pan = new
+        }
+
+        @objc private func panned(_ pan: UIPanGestureRecognizer) {
+            guard pan.state == .ended else { return }
+            let x = pan.translation(in: self).x, y = pan.translation(in: self).y
+            guard abs(x) > 50, abs(x) > abs(y) * 1.5 else { return }
+            onSwipe?(x < 0)
+        }
+
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return false }
+            return bounds.contains(pan.location(in: self))
+        }
+
+        func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool { true }
+    }
+}
+

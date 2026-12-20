@@ -39,7 +39,7 @@ struct TripCard: View {
         .padding(.horizontal, D.Space.inset)
         .padding(.vertical, D.Space.inset)
         .frame(minHeight: D.Tap.row)
-        .background(step.id == now ? Color(hex: 0xFDEBD0) : Color.clear)
+        .background { Rectangle().fill(step.id == now ? Color(hex: 0xFDEBD0) : Color.clear) }
         .contentShape(Rectangle())
     }
 

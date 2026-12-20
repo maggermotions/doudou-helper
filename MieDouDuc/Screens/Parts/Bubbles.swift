@@ -38,7 +38,11 @@ struct SpeechBubble<Content: View>: View {
 /// A rounded box with a curved tail on the left, level with his mouth. The tail reaches outside the box.
 struct SideBubble: Shape {
     func path(in box: CGRect) -> Path {
-        let r: CGFloat = 24, left = box.minX, high = box.minY + 38, low = box.minY + 62
+        let r: CGFloat = 24, left = box.minX
+        // The tail sits level with his mouth, but must stay on the straight part of the wall: between the two corner arcs.
+        // A short bubble (two lines of text) has less wall than a tall one, so the tail moves up with it and never crosses a corner.
+        let gap: CGFloat = box.height >= 2 * r + 30 ? 24 : 14
+        let high = max(box.minY + r, min(box.minY + 38, box.maxY - r - gap)), low = high + gap
         var p = Path()
         p.move(to: CGPoint(x: left, y: low))
         p.addQuadCurve(to: CGPoint(x: left - 17, y: high + 13), control: CGPoint(x: left - 5, y: low - 2))

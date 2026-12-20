@@ -40,7 +40,7 @@ struct WifiPicture: View {
             Spacer()
             Text("Join").sized(17, .bold).foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: true))
         }
-        .padding(D.Space.inset).background(Color.white)
+        .padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         case 5: HStack {
             HStack(spacing: D.Space.inline) { Image(systemName: "chevron.left").sized(15, .bold); Text("咩都得").sized(15, .bold) }
                 .foregroundStyle(.white).padding(.horizontal, D.Space.inset).padding(.vertical, D.Space.inline)
@@ -49,8 +49,8 @@ struct WifiPicture: View {
             Text("Wi-Fi").sized(17, .bold)
             Spacer()
         }
-        .padding(D.Space.inset).background(Color.white)
-        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(17, .bold); Spacer() }.padding(D.Space.inset).background(Color.white)
+        .padding(D.Space.inset).background { Rectangle().fill(Color.white) }
+        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(17, .bold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         }
     }
 
@@ -63,7 +63,7 @@ struct WifiPicture: View {
             Spacer()
             Color.clear.frame(width: 70, height: 1)
         }
-        .padding(D.Space.inset).background(Color.white)
+        .padding(D.Space.inset).background { Rectangle().fill(Color.white) }
     }
 
     // MARK: the middle

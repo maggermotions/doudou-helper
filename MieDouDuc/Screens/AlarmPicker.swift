@@ -40,14 +40,14 @@ struct AlarmPicker: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
-                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").font(.system(size: 28, weight: .bold)).tag($0) } }
+                Picker("几点", selection: $hour) { ForEach(1...12, id: \.self) { Text("\($0)").sized(28, .bold).tag($0) } }
                     .modifier(Wheel())
                 Text(":").sized(28, .bold)
-                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.system(size: 28, weight: .bold)).tag($0) } }
+                Picker("几分", selection: $minute) { ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).sized(28, .bold).tag($0) } }
                     .modifier(Wheel())
                 Picker("AM or PM", selection: $late) {
-                    Text("AM").font(.system(size: 24, weight: .bold)).tag(false)
-                    Text("PM").font(.system(size: 24, weight: .bold)).tag(true)
+                    Text("AM").sized(24, .bold).tag(false)
+                    Text("PM").sized(24, .bold).tag(true)
                 }
                 .modifier(Wheel())
             }
@@ -68,7 +68,7 @@ struct AlarmPicker: View {
                 .submitLabel(.done)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
-                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                 .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.line, lineWidth: 1.5))
             Text(words(alarm) + " 响").sized(20, .bold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             Button { save(alarm) } label: {
@@ -142,8 +142,8 @@ struct AlarmPicker: View {
             Text(Self.letters[day]).sized(17, .bold)
                 .foregroundStyle(on ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
-                .background(on ? Color.jade : Color.parchment, in: Circle())
-                .overlay(Circle().strokeBorder(on ? Color.clear : Color.line, lineWidth: 1.5))
+                .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
+                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                 .contentShape(Rectangle())
         }
@@ -155,15 +155,12 @@ struct AlarmPicker: View {
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                HStack(spacing: D.Space.inline) {
-                    if on { Image(systemName: "checkmark").sized(15, .bold) }
-                    Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                }
+                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
                 if english && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())
