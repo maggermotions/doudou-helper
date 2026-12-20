@@ -13,15 +13,21 @@ extension HomeView {
         return assistant.buttons
     }
 
+    /// 5 / 10 / 20 / 30 分钟: shown as chips inside the timer card, not as answer buttons.
+    var timerPresets: [ReplyButton] {
+        guard assistant.timerOpen, choices.count > 1, choices.allSatisfy({ $0.label.range(of: "^\\d+ ?(分鐘|分钟|小時|小时|秒)$", options: .regularExpression) != nil }) else { return [] }
+        return choices
+    }
+
     /// Right under his words, away from the red button. Two by two only when every name fits at full size.
     var answerButtons: some View {
-        let quick = assistant.timerOpen && choices.count > 1 && choices.allSatisfy { $0.label.range(of: "^\\d+ ?(分鐘|分钟|小時|小时|秒)$", options: .regularExpression) != nil }
-        let rows = quick ? [ButtonRow(id: choices[0].id, buttons: choices)] : buttonRows(choices)     // timer presets: one small row under the wheels
+        let quick = !timerPresets.isEmpty
+        let rows = quick ? [] : buttonRows(choices)     // timer presets live inside the timer card, so no row here
         let alone = choices.count == 1 && choices[0].label.contains("Google") && assistant.say.count <= 40
         return VStack(spacing: D.Space.gap) {
             ForEach(rows) { row in
                 HStack(spacing: D.Space.gap) {
-                    ForEach(row.buttons) { button in answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: quick || (assistant.wifiStep != nil && button.text == "下一步")) }
+                    ForEach(row.buttons) { button in answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: (assistant.wifiStep != nil && button.text == "下一步")) }
                 }
             }
         }

@@ -163,7 +163,7 @@ struct Missed: Codable, Identifiable {
 /// Five text sizes, from Apple's guidelines: big numbers 34, titles 28, his answers and buttons 20, normal text 17, details 15.
 /// The two larger settings grow like Apple's: small text grows more than big text.
 enum TextSizes {
-    private static let table: [Int: [CGFloat]] = [15: [15, 18, 20], 17: [17, 20, 23], 18: [18, 21, 24], 20: [20, 24, 27], 22: [22, 25, 28], 24: [24, 27, 30], 26: [26, 29, 32], 28: [28, 32, 34], 34: [34, 38, 40]]
+    private static let table: [Int: [CGFloat]] = [15: [15, 18, 20], 17: [17, 20, 23], 18: [18, 21, 24], 20: [20, 24, 27], 22: [22, 25, 28], 24: [24, 27, 30], 26: [26, 29, 32], 28: [28, 32, 34], 30: [30, 33, 36], 34: [34, 38, 40], 40: [40, 44, 48]]
 
     static func points(_ size: CGFloat, _ setting: Int) -> CGFloat {
         guard let row = table[Int(size)], row.indices.contains(setting) else { return size }

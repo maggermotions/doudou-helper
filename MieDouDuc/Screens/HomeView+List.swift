@@ -53,8 +53,8 @@ extension HomeView {
             }
             .buttonStyle(.plain)
             alarmSection
-            HStack(alignment: .bottom) {
-                heading("要做的事", "To do")
+            HStack(alignment: .center) {
+                heading("要做的事", "To do", top: false)
                 addButton("加一件") { assistant.newTask() }
             }
             if assistant.todos.isEmpty {
@@ -77,13 +77,13 @@ extension HomeView {
         }
     }
 
-    func heading(_ words: String, _ meaning: String) -> some View {
+    func heading(_ words: String, _ meaning: String, top: Bool = true) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
             Text(words).sized(20, .bold)
             english(meaning)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, D.Space.inline)
+        .padding(.top, top ? D.Space.inline : 0)
     }
 
     func appLink(_ words: String) -> some View {
@@ -103,8 +103,8 @@ extension HomeView {
     }
 
     @ViewBuilder var alarmSection: some View {
-        HStack(alignment: .bottom) {
-            heading("闹钟", "Alarms")
+        HStack(alignment: .center) {
+            heading("闹钟", "Alarms", top: false)
             addButton("加闹钟") { changing = nil; addingAlarm.toggle() }
         }
         if addingAlarm { alarmAdder }
@@ -125,7 +125,7 @@ extension HomeView {
         Button(action: action) {
             Label(words, systemImage: "plus").sized(17, .bold).foregroundStyle(Color.jadeInk)
                 .padding(.horizontal, D.Space.edge).frame(minHeight: D.Tap.min)
-                .background(Color.celadon, in: Capsule()).overlay(Capsule().strokeBorder(Color.jade.opacity(0.7), lineWidth: 1.5)).contentShape(Capsule())
+                .background(Color.celadon, in: Capsule()).overlay(Capsule().strokeBorder(Color.jadeEdge, lineWidth: 1.5)).contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -280,6 +280,6 @@ extension HomeView {
             withAnimation { assistant.delete(item) }
         } keep: { withAnimation { removing = nil } }
         .padding(D.Space.inset)
-        .background(Color.parchment)
+        .background { Rectangle().fill(Color.parchment) }
     }
 }

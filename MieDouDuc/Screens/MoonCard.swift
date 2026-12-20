@@ -51,7 +51,7 @@ struct MoonCard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, D.Space.gap)
                 .padding(.horizontal, D.Space.inset)
-                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                 .id("moonDetail")
                 goodDays
             }

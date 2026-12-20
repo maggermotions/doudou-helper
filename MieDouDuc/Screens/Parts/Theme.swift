@@ -14,6 +14,7 @@ extension Color {
     static let deepRed = Color(red: 0.56, green: 0.13, blue: 0.11)  // the button while listening
     static let ink = Color(red: 0.26, green: 0.13, blue: 0.08)
     static let jade = Color(red: 0.02, green: 0.42, blue: 0.36)         // the one "do this / chosen" colour
+    static let jadeEdge = Color(hex: 0x4A8B78)                          // the thin outline of every button and tab
     static let celadon = Color(hex: 0xD5E9DD)                           // soft jade fill for add and secondary buttons
     static let jadeInk = Color(hex: 0x05524A)                           // text on celadon (7.2 to 1)
     init(hex: UInt32) {
@@ -77,7 +78,6 @@ enum D {
     enum Icon { static let disc: CGFloat = 44, discSmall: CGFloat = 32, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
     static let alert = Color(hex: 0xFFE7A3)          // the yellow of the undo bar and the flashlight bar
     static let quietInk = Color.ink.opacity(0.8)     // never fainter than this: 7.7 to 1 on white
-    static let pressed = 0.85                        // opacity of a button while pressed
     static let disabled = 0.4                        // opacity of a button that can't be used
 }
 
@@ -96,6 +96,15 @@ extension View {
     }
 }
 
+/// The soft fill of a chip that is not chosen: warm parchment by day, pale lavender after sunset.
+struct ChipStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color { environment.evening ? Color(hex: 0xF3EEF8) : Color.parchment }
+}
+
+extension ShapeStyle where Self == ChipStyle {
+    static var chip: ChipStyle { ChipStyle() }
+}
+
 extension ShapeStyle where Self == EdgeStyle {
     static var edge: EdgeStyle { EdgeStyle() }
 }
@@ -103,10 +112,11 @@ extension ShapeStyle where Self == EdgeStyle {
 struct Sized: ViewModifier {
     let size: CGFloat
     let weight: Font.Weight
+    var design: Font.Design = .default
     @Environment(\.textSetting) private var setting
-    func body(content: Content) -> some View { content.font(.system(size: TextSizes.points(size, setting), weight: weight)) }
+    func body(content: Content) -> some View { content.font(.system(size: TextSizes.points(size, setting), weight: weight, design: design)) }
 }
 
 extension View {
-    func sized(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(Sized(size: size, weight: weight)) }
+    func sized(_ size: CGFloat, _ weight: Font.Weight = .regular, design: Font.Design = .default) -> some View { modifier(Sized(size: size, weight: weight, design: design)) }
 }

@@ -47,15 +47,15 @@ The keyboard button is a 56 × 56 circle right of the red button; the red button
 
 ## Colour roles
 
-- **Jade** (`Color.jade`) is the one "do this / chosen" colour: start and save buttons (solid), the chosen chip or tab (solid, with a ✓), links and 改. Add buttons (加闹钟, 看都都的本领) are soft: `Color.celadon` fill, `Color.jadeInk` text, thin jade outline.
+- **Jade** (`Color.jade`) is the one "do this / chosen" colour: start and save buttons (solid), the chosen chip or tab (solid), links and 改. Add buttons (加闹钟, 看都都的本领) are soft: `Color.celadon` fill, `Color.jadeInk` text, `jadeEdge` outline. Feature list icons are green too.
 - **Red** (`Color.ring`) only for the 咩都得 title, the talk button, and delete / cancel. Red also means "wrong", so no other buttons.
-- Chosen is never shown by colour alone: a chip also gets a ✓.
-- Pressed buttons drop to `D.pressed` (0.85) opacity, unusable ones to `D.disabled` (0.4).
+- Buttons and tabs share one thin outline, `Color.jadeEdge`. A chosen chip or tab is solid jade with white words; the others are soft (`.chip` fill: parchment by day, lavender after sunset).
+- States: pressed buttons dim and shrink slightly (`SoftPress`); a button that can't be used yet fades to `D.disabled` (0.4).
 - Ink on white never fainter than `D.quietInk` (7.7 : 1). Text on celadon is `jadeInk` (7.2 : 1); plain jade on celadon is only 5.1 and is not used.
 
 ## Text
 
-All sizes go through `.sized(points, weight)`, so her text-size setting grows them. Six steps:
+All sizes go through `.sized(points, weight)`, so her text-size setting grows them. Five steps:
 
 | Step | Size | Weight | Use |
 |---|---|---|---|
@@ -64,6 +64,8 @@ All sizes go through `.sized(points, weight)`, so her text-size setting grows th
 | answer / body | 20 | bold / regular | DouDou's words, button labels, row titles; her own words |
 | note | 17 | semibold | Second lines: dates, 跳过, tile details, warnings |
 | small | 15 | regular | Example sentences in 「」, English helper lines, small links (13 only in the step chart) |
+
+Every size, including the time wheels and calculator digits, goes through `.sized`, so the text-size setting grows it.
 
 - Anything she has to tap has a 44 pt press area, even when its words are small. A long answer stays 20 and scrolls; it never shrinks.
 - Screen text is simplified standard written Chinese. Speech is Cantonese. Her own quoted words in 「」 may stay Cantonese.
@@ -75,7 +77,7 @@ On screen, English short forms (she reads them on her phone): Mon, Tue… in lis
 
 ## Feature list (都都的本领)
 
-Five tabs, all visible, in one row: 常用 · 查一查 · 去哪里 · 提醒 · 消遣, each a list of rows with an example. Always opens on 常用. Tap a tab, or swipe clearly sideways: the page slides across like turning a page. Each page ends with 「下一组：<next tab> →」; 常用 ends with 「找不到？直接问都都」.
+The tab row and the list are one rounded card (12 pt, green outline). The five tabs are its top: the chosen one is white like the list, the others soft green with a line under them. Five tabs, all visible, in one row: 常用 · 查一查 · 去哪里 · 提醒 · 消遣, each a list of rows with an example. Always opens on 常用. Tap a tab, or swipe clearly sideways: the page slides across like turning a page. Each page ends with 「下一组：<next tab> →」; 常用 ends with 「找不到？直接问都都」.
 
 ## Data we keep
 
@@ -87,3 +89,14 @@ Only what a feature needs, on her phone only; never sent to the AI helper or the
 ## Guide pointer
 
 A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches the button's edge and bounces 20 pt.
+
+## Design check before any UI change (do this every time, don't wait to be told)
+
+1. **Mock first, in the real container.** Show a mockup of the whole component (all states, e.g. first/middle/last tab), get a yes, then code. Include every part: icons, example lines, dividers.
+2. **Think in containers.** One thing = one container: one outline, one corner radius, children clipped to it. No loose shapes sitting on top of other shapes. When unsure, copy the standard pattern (iOS segmented control, Material tabs, iOS grouped list).
+3. **Every tappable thing has a pressed state that fits it exactly.** A list row highlights edge to edge across the full row (it is clipped by the container's corners). A button highlights in its own shape. Never a highlight with its own random shape, inset or radius.
+4. **Chosen vs not chosen must be obvious without colour alone** and at arm's length: strong contrast between the two fills, and not a tint of the same colour.
+5. **Gestures work everywhere on the thing they act on**, including over buttons (swipe over a row, not just the gaps).
+6. **States:** normal, pressed, disabled (0.4), chosen, night. Check each one in the mockup.
+7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
+8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.

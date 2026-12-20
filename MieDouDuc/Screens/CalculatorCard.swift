@@ -16,7 +16,7 @@ struct CalculatorCard: View {
         VStack(spacing: D.Space.gap) {
             VStack(alignment: .trailing, spacing: D.Space.line) {
                 Text(line.isEmpty ? " " : line).sized(17).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
-                Text(shown).font(.system(size: 40, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.4)
+                Text(shown).sized(40, .bold, design: .rounded).lineLimit(1).minimumScaleFactor(0.4)
                     .accessibilityLabel(english ? "Shows \(shown)" : "显示 \(shown)")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -27,7 +27,7 @@ struct CalculatorCard: View {
                 HStack(spacing: D.Space.gap) {
                     ForEach(row, id: \.self) { key in
                         Button { press(key) } label: {
-                            Text(key).font(.system(size: 30, weight: .bold, design: .rounded))
+                            Text(key).sized(30, .bold, design: .rounded)
                                 .foregroundStyle(color(key).text)
                                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                 .background(color(key).back, in: RoundedRectangle(cornerRadius: D.Radius.box))

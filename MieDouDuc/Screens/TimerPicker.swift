@@ -3,6 +3,8 @@ import SwiftUI
 /// Wheels for hours, minutes and seconds, like the Clock app, and one big button.
 struct TimerPicker: View {
     let english: Bool
+    let presets: [(String, String)]          // what she sees, what is said when it is pressed
+    let preset: ((String, String)) -> Void
     let start: (Int) -> Void
     @State private var hours = 0
     @State private var minutes = 10
@@ -17,6 +19,20 @@ struct TimerPicker: View {
                 wheel($minutes, 0..<60, "分钟", "min")
                 wheel($seconds, 0..<60, "秒", "sec")
             }
+            if !presets.isEmpty {
+                HStack(spacing: D.Space.gap) {
+                    ForEach(presets.indices, id: \.self) { i in
+                        Button { preset(presets[i]) } label: {
+                            Text(presets[i].0).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                                .foregroundStyle(Color.ink)
+                                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+                                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+                                .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
+                        }
+                        .buttonStyle(SoftPress())
+                    }
+                }
+            }
             Button { start(total) } label: {
                 VStack(spacing: 0) {
                     Text("开始计时").sized(20, .heavy)
@@ -24,7 +40,7 @@ struct TimerPicker: View {
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background(total == 0 ? Color.jade.opacity(0.4) : Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
@@ -39,7 +55,7 @@ struct TimerPicker: View {
             Text(name).sized(17, .bold)
             if english { Text(meaning).sized(15) }
             Picker(name, selection: value) {
-                ForEach(range, id: \.self) { Text("\($0)").font(.system(size: 28, weight: .bold)).tag($0) }
+                ForEach(range, id: \.self) { Text("\($0)").sized(28, .bold).tag($0) }
             }
             .pickerStyle(.wheel)
             .labelsHidden()
