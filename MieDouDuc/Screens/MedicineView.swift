@@ -51,18 +51,8 @@ struct MedicineView: View {
     }
 
     private func big(_ words: String, _ meaning: String, fill: Color, text: Color = .white, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(20, .bold)
-                if store.showEnglish { Text(meaning).sized(15) }
-            }
-            .foregroundStyle(text)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.row)
-            .background(fill, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(fill == .white || fill == Color.parchment ? Color.gold : fill, lineWidth: 1.5))
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        }
-        .buttonStyle(.plain)
+        DouDouButton(variant: fill == Color.jade ? .solid : fill == .white ? .plain : .soft, title: words, meaning: store.showEnglish ? meaning : nil,
+                     minHeight: D.Tap.row, titleSize: 20, action: action)
     }
 
     // MARK: The list

@@ -123,7 +123,8 @@ struct Lacquer: View {
     }
 }
 
-struct TalkButton: View {
+/// The v9 talk bar: a red capsule, 88 pt tall (see STYLE.md). One tap to talk; it also shows listening, thinking and the voice bars.
+struct TalkBar: View {
     let phase: Assistant.Phase
     var opening = false         // the microphone isn't ready yet
     let needsTap: Bool

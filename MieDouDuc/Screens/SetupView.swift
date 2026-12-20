@@ -131,15 +131,8 @@ struct SetupView: View {
             .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 1))
     }
 
-    private func action(_ words: String, _ press: @escaping () -> Void) -> some View {
-        Button(action: press) {
-            Text(words).font(.body.weight(.semibold)).foregroundStyle(Color.ring)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.ring, lineWidth: 1.5))
-                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        }
-        .buttonStyle(.plain)
+    private func action(_ words: String, solid: Bool = false, _ press: @escaping () -> Void) -> some View {
+        DouDouButton(variant: solid ? .solid : .soft, title: words, minHeight: D.Tap.button, action: press)
     }
 
     private func openSettings() {
@@ -163,7 +156,7 @@ struct SetupView: View {
             Text("Something is off. Open Settings, turn it on, and come back here.").font(.subheadline)
             action("Open Settings") { openSettings() }
         } else if !allAllowed {
-            action(asking ? "Asking…" : "Allow everything") {
+            action(asking ? "Asking…" : "Allow everything", solid: true) {
                 guard !asking else { return }
                 asking = true
                 Task {

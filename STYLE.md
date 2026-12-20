@@ -16,7 +16,7 @@ Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 - Text steps are Standard 1.0 / Large 1.18 / XL 1.35 (v9 said 1.1 / 1.25), so Mom does not step down. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
 - Smallest text is 15 pt (`DouDouTheme.smallText`), not 13.
 - Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48).
-- Corners 12 pt (v9: 8); tiles 24 (v9: 22). Revisit if 12 looks heavy.
+- Corners 8 pt, tiles 22, as in v9. The talk bar stays a capsule.
 - Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
 - White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line; buttons and chips keep their jade outline.
 - Tracked gap: night mode. v9 has no night colours; the existing `evening` environment still colours bubbles and chips until a night palette is agreed.
@@ -56,7 +56,7 @@ The keyboard button is a 56 × 56 circle right of the red button; the red button
 
 ## Corners (`D.Radius`)
 
-`box` 12 for every box: cards, bubbles, buttons, fields. `chip` 14 for choice chips and tabs. `tile` 24 for the three home tiles only. The talk button and add buttons are capsules; icon discs are round.
+`box` 8 (`DouDouTheme.cornerRadius`) for every box: cards, buttons, fields. `chip` 14 for the older choice chips. `tile` 22 for the three home tiles only. Bubbles keep their own 24 pt shape. The talk button and add buttons are capsules; icon discs are round.
 
 ## Colour roles
 
@@ -114,5 +114,5 @@ A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches t
 7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
 8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.
 
-## v9 components not yet wired (2026-12-20)
-Wired: `UndoAlertBar` (undo bar), `StatusPill` (medicine). Built but not used yet, because the app's own versions do more than the v9 ones and replacing them needs a mockup and Maggie's yes: `TabbedCard` (v9 scrolls, no icons or swipe; ours has 5 icon tabs with swipe), `GlanceableTile` (ours has scenery and clouds), `TalkBar` (ours has voice bars, breathing and phase captions), `ListRow`/`GroupSection`/`DouDouButton`/`DouDouChip`/`NavTopBar`/`IconDisc`.
+## v9 components on screens (2026-12-20)
+In use: `TabbedCard` (feature list; v9 look plus icons and swipe, the screen animates the page), `GlanceableTile` (home tiles, with hills and clouds), `TalkBar` (our capsule, 88 pt), `ListRow` + `IconDisc` (feature list, Lately), `DouDouButton` (medicine and Setup buttons), `DouDouChip` (EN, alarm and task choices), `StatusPill`, `UndoAlertBar`. Not used yet: `NavTopBar`, `GroupSection`.
