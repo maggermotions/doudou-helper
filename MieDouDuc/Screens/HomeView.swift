@@ -149,7 +149,7 @@ struct HomeView: View {
 
     var redButton: some View {
         HStack(spacing: D.Space.gap) {
-            TalkButton(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
+            TalkBar(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
                 .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
                 .modifier(TourGlow(on: talkPointed, arrow: .above))
             if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking

@@ -38,10 +38,12 @@ struct SpeechBubble<Content: View>: View {
 /// A rounded box with a curved tail on the left, level with his mouth. The tail reaches outside the box.
 struct SideBubble: Shape {
     func path(in box: CGRect) -> Path {
-        let r: CGFloat = 24, left = box.minX
+        let left = box.minX
         // The tail sits level with his mouth, but must stay on the straight part of the wall: between the two corner arcs.
         // A short bubble (two lines of text) has less wall than a tall one, so the tail moves up with it and never crosses a corner.
-        let gap: CGFloat = box.height >= 2 * r + 30 ? 24 : 14
+        let gap: CGFloat = box.height >= 2 * 24 + 30 ? 24 : 14
+        // A one-line bubble is lower than two corners: shrink the corners so the wall still has room for the tail (otherwise the shape bends).
+        let r: CGFloat = min(24, max(8, (box.height - gap) / 2))
         let high = max(box.minY + r, min(box.minY + 38, box.maxY - r - gap)), low = high + gap
         var p = Path()
         p.move(to: CGPoint(x: left, y: low))
@@ -60,7 +62,7 @@ struct BubbleShape: Shape {
     let tail: VerticalEdge
 
     func path(in box: CGRect) -> Path {
-        let r: CGFloat = 24, up = tail == .top
+        let r: CGFloat = min(24, box.height / 2), up = tail == .top
         let x = up ? box.minX + 42 : box.midX        // middle of the tail
         var p = Path()
         p.move(to: CGPoint(x: box.minX + r, y: box.minY))

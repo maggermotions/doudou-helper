@@ -74,7 +74,7 @@ struct TaskEditor: View {
             }
             DatePicker("其他时间", selection: form.when, displayedComponents: .hourAndMinute)
                 .sized(17)
-                .environment(\.locale, chinese)
+                .environment(\.locale, Locale(identifier: "en_US"))          // AM / PM, not 24-hour (the Chinese locale shows 14:00)
             Divider().overlay(Color.gold.opacity(0.5))
             label("要重复吗？", "Repeat?")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
@@ -97,18 +97,7 @@ struct TaskEditor: View {
     }
 
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button { writing = false; action() } label: {
-            VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                if store.showEnglish && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .foregroundStyle(on ? Color.white : Color.ink)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
-        }
-        .buttonStyle(SoftPress())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        DouDouChip(title: words, meaning: store.showEnglish ? meaning : nil, isChosen: on) { writing = false; action() }
     }
 
     /// The same time on another day.

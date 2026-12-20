@@ -5,26 +5,30 @@ import Translation
 import UIKit
 import WebKit
 
-/// Yes is filled green and 911 filled red. His answers are warm porcelain. A way out, such as Google, is plain white.
+/// The v9 button look, flat: yes is solid jade, 📞 solid red, his answers soft celadon with a jade line, a way out (Google) white with the same line.
+/// No gradient and no inner white border.
 struct ButtonPaper: View {
     let rank: ButtonFace.Rank
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: D.Radius.box)
-        let look = colors
-        shape
-            .fill(LinearGradient(colors: [Color(hex: look.top), Color(hex: look.bottom)], startPoint: .top, endPoint: .bottom))
-            .shadow(color: Color(hex: look.shadow).opacity(rank == .wayOut ? 0.18 : 0.26), radius: rank == .wayOut ? 3 : 5, y: rank == .wayOut ? 2 : 4)
-            .overlay { if rank != .wayOut { shape.inset(by: 1).strokeBorder(Color.white.opacity(rank == .normal ? 0.8 : 0.25), lineWidth: 2) } }
-            .overlay { shape.strokeBorder(Color(hex: look.edge), lineWidth: 1) }
+        let shape = RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
+        shape.fill(fill).overlay { shape.strokeBorder(line, lineWidth: 1) }
     }
 
-    private var colors: (top: UInt32, bottom: UInt32, edge: UInt32, shadow: UInt32) {
+    private var fill: Color {
         switch rank {
-        case .primary: (0x24806A, 0x056B5C, 0x04584B, 0x056B5C)
-        case .emergency: (0xD8443A, 0xB5342B, 0xA02A22, 0xA8281F)
-        case .normal: (0xFFFDF8, 0xFBE8C9, 0x4A8B78, 0x056B5C)
-        case .wayOut: (0xFFFFFF, 0xFFFFFF, 0x4A8B78, 0x056B5C)
+        case .primary: DouDouTheme.jade
+        case .emergency: DouDouTheme.ring
+        case .normal: DouDouTheme.celadon
+        case .wayOut: .white
+        }
+    }
+
+    private var line: Color {
+        switch rank {
+        case .primary: DouDouTheme.jade
+        case .emergency: DouDouTheme.ring
+        case .normal, .wayOut: DouDouTheme.jadeEdge
         }
     }
 }
@@ -68,6 +72,8 @@ struct ButtonFace {
             }
             break
         }
+        // One icon disc: a jade mark on white (on the soft celadon button), whatever the sign.
+        if rank == .normal || rank == .wayOut { mark = DouDouTheme.jade; circle = .white }
     }
 }
 
@@ -123,7 +129,8 @@ struct Lacquer: View {
     }
 }
 
-struct TalkButton: View {
+/// The v9 talk bar: a red capsule, 88 pt tall (see STYLE.md). One tap to talk; it also shows listening, thinking and the voice bars.
+struct TalkBar: View {
     let phase: Assistant.Phase
     var opening = false         // the microphone isn't ready yet
     let needsTap: Bool
