@@ -86,6 +86,16 @@ struct SoftPress: ButtonStyle {
     }
 }
 
+/// A tab under her finger: its own square fills a little darker, no shrinking and no dimming, so it never leaves its place in the strip.
+struct TabPress: ButtonStyle {
+    let chosen: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .overlay { Rectangle().fill(Color.jadeInk.opacity(configuration.isPressed && !chosen ? 0.12 : 0)) }
+            .animation(configuration.isPressed ? nil : .easeOut(duration: 0.25), value: configuration.isPressed)
+    }
+}
+
 /// The row lights up under her finger.
 struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
