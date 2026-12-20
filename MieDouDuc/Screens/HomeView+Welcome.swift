@@ -7,11 +7,11 @@ import WebKit
 
 extension HomeView {
     var welcome: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: D.Space.inset) {
             if !assistant.off.isEmpty || store.damaged { warning }
             if assistant.tourStep == nil { dateLine }          // the guide card needs the room
             hero.id("tourList")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 3), spacing: D.Space.gap) {
                 if store.busServerReady && !store.busReady {
                     tile("bus.fill", "Bus", "附近的 bus", "Buses nearby", colors: .bus) { assistant.run("附近巴士站", shown: "附近的 bus") }
                 } else if store.busReady {
@@ -33,19 +33,17 @@ extension HomeView {
             let today = Calendar.current.dateComponents([.month, .day, .weekday], from: Date())
             let weekday = WeekName.short[((today.weekday ?? 1) - 1) % 7]
             Button { assistant.openMoon() } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.gap) {
                     Text(verbatim: "\(today.month ?? 1)月\(today.day ?? 1)日 \(weekday) · \(assistant.moonToday)").sized(17, .semibold)
                     Image(systemName: "chevron.right").sized(15, .bold).accessibilityHidden(true)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity, minHeight: 28)
-                .contentShape(Rectangle().inset(by: -8))          // easy to press, though the line is thin
+                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+                .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
             .accessibilityHint("按一下看农历")
-            .padding(.top, -6)
-            .padding(.bottom, -6)
         }
     }
 
@@ -55,14 +53,14 @@ extension HomeView {
     /// His question on top, and 都都 under it, as big as this iPhone has room for.
     var hero: some View {
         let taken = heroTaken
-        return VStack(spacing: 4) {
+        return VStack(spacing: D.Space.inline) {
             heroBubble
-                .padding(.bottom, 16)          // the tail hangs outside the bubble
+                .padding(.bottom, D.Space.edge)          // the tail hangs outside the bubble
                 .zIndex(1)
             Group {
                 if dozing { SleepingGoat() } else { LivelyGoat() }
             }
-                .containerRelativeFrame(.vertical) { room, _ in min(330, max(190, room - taken)) }          // fills the room down to the tiles
+                .containerRelativeFrame(.vertical) { room, _ in min(400, max(190, room - taken)) }          // fills the room down to the tiles
                 .background {
                     Ellipse()
                         .fill(RadialGradient(colors: evening ? [Color(hex: 0xECE4FF).opacity(0.9), Color(hex: 0xECE4FF).opacity(0)] : [Color(hex: 0xFBE3A5).opacity(0.5), Color(hex: 0xFBE3A5).opacity(0)], center: .center, startRadius: 10, endRadius: 165))
@@ -76,7 +74,7 @@ extension HomeView {
     /// What the date, the bubble, the tiles and the spaces between them need.
     var heroTaken: CGFloat {
         let warned = !assistant.off.isEmpty || store.damaged
-        return 352 + CGFloat(store.textSize) * 31 + (warned ? 76 : 0)
+        return 390 + CGFloat(store.textSize) * 31 + (warned ? 76 : 0)
     }
 
     @ViewBuilder var heroBubble: some View {
@@ -98,7 +96,7 @@ extension HomeView {
                     if store.muted {
                         Text("都都静音了，会写给你看").sized(20, .semibold)
                     } else {
-                        HStack(spacing: 4) {
+                        HStack(spacing: D.Space.inline) {
                             // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
                             Text("咩～").sized(20, .heavy).foregroundStyle(Color.deepRed)
                             Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(20, .semibold)
@@ -107,18 +105,17 @@ extension HomeView {
                         Text("有咩帮到你？").sized(20, .semibold)
                     }
                     // Looks like a button, so she knows the bubble can be pressed.
-                    HStack(spacing: 4) {
+                    HStack(spacing: D.Space.inline) {
                         Text(store.showEnglish ? "See the list" : "看都都的本领").sized(20, .bold)
                         Image(systemName: "chevron.right").sized(17, .heavy)
                     }
-                    .foregroundStyle(Color.deepRed)
-                    .padding(.horizontal, 24)
+                    .foregroundStyle(Color.jadeInk)
+                    .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
-                    .background(Color(hex: 0xF9D5CB), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color(hex: 0xE3A596), lineWidth: 1))
+                    .background(Color.celadon, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.jade.opacity(0.7), lineWidth: 1.5))
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
-                    .shadow(color: Color(hex: 0xA8281F).opacity(0.22), radius: 2, y: 2)
-                    .padding(.top, 2)
+                    .padding(.top, D.Space.line)
                 }
                 .foregroundStyle(Color.ink)
             }
@@ -129,12 +126,12 @@ extension HomeView {
 
     /// `red` while a medicine waits; otherwise golden.
     func talkBubble<Content: View>(red: Bool = false, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 8) { content() }
+        VStack(spacing: D.Space.gap) { content() }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(minWidth: 281, minHeight: 100)
+            .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.inset)
+            .frame(minWidth: 281)
             .background {
                 if red {
                     BubbleShape(tail: .bottom).fill(Color.ring).shadow(color: Color(hex: 0xA8281F).opacity(0.3), radius: 6, y: 4)
@@ -156,8 +153,8 @@ extension HomeView {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(Color.deepRed, in: RoundedRectangle(cornerRadius: 24))
+            .padding(.vertical, D.Space.gap)
+            .background(Color.deepRed, in: RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(.plain)
     }
@@ -175,8 +172,8 @@ extension HomeView {
         let unit = String(value.dropFirst(number.count)).trimmingCharacters(in: .whitespaces)
         let detail: String = place.flatMap { $0.isEmpty ? nil : $0.components(separatedBy: ",").first } ?? (store.showEnglish ? meaning : " ")
         return Button(action: { if assistant.tourStep == nil { action() } }) {          // while the guide runs, these only get shown
-            VStack(spacing: 2) {
-                HStack(spacing: 8) {
+            VStack(spacing: D.Space.line) {
+                HStack(spacing: D.Space.gap) {
                     tileIcon(icon, colors)
                         .frame(width: 31, height: 31)
                         .background(Color.white, in: Circle())
@@ -187,7 +184,7 @@ extension HomeView {
                 if number.isEmpty {
                     Text(value).sized(20, .heavy).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
                         Text(number).sized(34, .heavy)
                         Text(unit).sized(20, .bold)
                     }
@@ -197,25 +194,25 @@ extension HomeView {
                 Text(detail).sized(15, .semibold).multilineTextAlignment(.center).lineLimit(wide ? 2 : 1).minimumScaleFactor(0.7).foregroundStyle(colors.detail)
             }
             .foregroundStyle(colors.value)
-            .padding(.horizontal, 8)
-            .padding(.top, 16)
-            .padding(.bottom, 12)
+            .padding(.horizontal, D.Space.gap)
+            .padding(.top, D.Space.edge)
+            .padding(.bottom, D.Space.inset)
             .frame(maxWidth: .infinity, minHeight: 132)
             .background { porcelain(colors) }
-            .contentShape(RoundedRectangle(cornerRadius: 24))
+            .contentShape(RoundedRectangle(cornerRadius: D.Radius.tile))
         }
         .buttonStyle(.plain)
     }
 
     /// Pale at the top, a little color at the bottom, with faint hills or clouds from DouDou's world.
     func porcelain(_ colors: TileColors) -> some View {
-        RoundedRectangle(cornerRadius: 24)
+        RoundedRectangle(cornerRadius: D.Radius.tile)
             .fill(LinearGradient(colors: [colors.top, colors.bottom], startPoint: .top, endPoint: .bottom))
             .overlay(alignment: .bottom) { scenery(colors).frame(height: 46) }
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(2))
-            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(colors.edge, lineWidth: 1))
-            .background(RoundedRectangle(cornerRadius: 24).fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.tile))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.tile - 2).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(D.Space.line))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.tile).strokeBorder(colors.edge, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: D.Radius.tile).fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
     }
 
     @ViewBuilder func scenery(_ colors: TileColors) -> some View {

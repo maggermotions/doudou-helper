@@ -8,7 +8,7 @@ struct TripCard: View {
     let press: (TripStep) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
             Label(trip.to, systemImage: "mappin.and.ellipse").sized(17, .semibold).lineLimit(2)
                 .accessibilityLabel("目的地：" + trip.to)
             VStack(spacing: 0) {
@@ -18,16 +18,16 @@ struct TripCard: View {
                     if step.id != trip.steps.last?.id { Rectangle().fill(EdgeStyle()).frame(height: 1).padding(.leading, 74) }
                 }
             }
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.edge, lineWidth: 1))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
         }
     }
 
     private func row(_ step: TripStep) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: D.Space.inset) {
             sign(step)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: D.Space.line) {
                 Text(step.show.simplified).sized(17, step.id == now ? .bold : .regular).lineSpacing(3)
                 if !step.time.isEmpty && !step.line.isEmpty { Text("大约 " + step.time.simplified + " 开").sized(15).opacity(0.8) }
                 if english { Text(step.english).sized(15).opacity(0.8) }
@@ -36,9 +36,9 @@ struct TripCard: View {
             Spacer(minLength: 0)
         }
         .opacity(step.id < now ? 0.55 : 1)          // already done
-        .padding(.horizontal, 12)
-        .padding(.vertical, 12)
-        .frame(minHeight: 64)
+        .padding(.horizontal, D.Space.inset)
+        .padding(.vertical, D.Space.inset)
+        .frame(minHeight: D.Tap.row)
         .background(step.id == now ? Color(hex: 0xFDEBD0) : Color.clear)
         .contentShape(Rectangle())
     }
@@ -53,7 +53,7 @@ struct TripCard: View {
             let bright = Double((number >> 16) & 255) * 0.30 + Double((number >> 8) & 255) * 0.59 + Double(number & 255) * 0.11
             Text(step.line).sized(step.line.count > 2 ? 15 : 20, .heavy).lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(bright > 165 ? Color.black : Color.white)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, D.Space.inline)
                 .frame(width: step.line.count > 2 ? 48 : 44, height: step.line.count > 2 ? 32 : 44)
                 .background(Color(hex: number), in: RoundedRectangle(cornerRadius: step.line.count > 2 ? 10 : 22))
                 .frame(width: 48)

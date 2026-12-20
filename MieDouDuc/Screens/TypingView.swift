@@ -16,7 +16,7 @@ struct TypingView: View {
     private var ready: Bool { !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        HStack(spacing: D.Space.buttons) {
+        HStack(spacing: D.Space.gap) {
             TextField(foreign ? "Type here" : "写给都都看", text: $words)
                 .sized(20)
                 .focused($writing)
@@ -24,25 +24,25 @@ struct TypingView: View {
                 .accessibilityIdentifier("typeField")          // no AutoFill chip over the bar
                 .submitLabel(.send)
                 .onSubmit { send() }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 46)
+                .padding(.horizontal, D.Space.edge)
+                .frame(minHeight: D.Tap.min)
                 .background(Color.white, in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.line, lineWidth: 1.5))
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
                 Image(systemName: "arrow.up").sized(17, .bold)
                     .foregroundStyle(.white)
-                    .frame(width: 46, height: 46)
-                    .background(Color.ring, in: Circle())
+                    .frame(width: D.Tap.button, height: D.Tap.button)
+                    .background(Color.jade, in: Circle())
                     .contentShape(Circle())
             }
             .accessibilityLabel(foreign ? "Send" : "告诉都都")
             .accessibilityIdentifier("send")
             }
             Button { assistant.talkInstead() } label: {
-                Image(systemName: "mic.fill").sized(18)
-                    .foregroundStyle(Color.ring)
-                    .frame(width: 46, height: 46)
+                Image(systemName: "mic.fill").sized(17)
+                    .foregroundStyle(Color.jade)
+                    .frame(width: D.Tap.button, height: D.Tap.button)
                     .background(Color.white, in: Circle())
                     .overlay(Circle().strokeBorder(Color.line, lineWidth: 1.5))
                     .contentShape(Circle())
@@ -51,7 +51,7 @@ struct TypingView: View {
             .accessibilityIdentifier("talkInstead")
         }
         .buttonStyle(.plain)
-        .padding(.vertical, D.Space.cards)
+        .padding(.vertical, D.Space.gap)
         .onAppear { writing = true }
     }
 

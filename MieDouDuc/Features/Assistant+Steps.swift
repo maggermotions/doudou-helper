@@ -101,9 +101,9 @@ struct StepsView: View {
 
     var body: some View {
         let most = max(1, card.days.map(\.steps).max() ?? 1)
-        VStack(alignment: .leading, spacing: D.Space.cards) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "figure.walk").sized(26).foregroundStyle(Color.ring)
+        VStack(alignment: .leading, spacing: D.Space.gap) {
+            HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
+                Image(systemName: "figure.walk").sized(28).foregroundStyle(Color.ring)
                 Text((card.days.indices.contains(shown) ? card.days[shown].steps : 0).formatted(.number)).sized(34, .heavy)
                     .contentTransition(.numericText())
                 Text("步").sized(20, .semibold)
@@ -113,7 +113,7 @@ struct StepsView: View {
             // How this day compares with a usual day, and how far she walked.
             if card.days.indices.contains(shown) {
                 let n = card.days[shown].steps, avg = card.average
-                HStack(spacing: 12) {
+                HStack(spacing: D.Space.inset) {
                     if avg > 0 {
                         let diff = n - avg
                         Label(diff >= 0 ? "比平时多 \(diff.formatted(.number)) 步" : "比平时少 \((-diff).formatted(.number)) 步",
@@ -129,11 +129,11 @@ struct StepsView: View {
                 }
                 if avg > 0 { Text("平时一天走 \(avg.formatted(.number)) 步（30 天平均）").sized(15).foregroundStyle(D.quietInk) }
             }
-            HStack(alignment: .bottom, spacing: 4) {
+            HStack(alignment: .bottom, spacing: D.Space.inline) {
                 ForEach(Array(card.days.enumerated()), id: \.offset) { i, day in
                     let on = i == shown
                     Button { withAnimation(.easeInOut(duration: 0.2)) { picked = i } } label: {
-                        VStack(spacing: 4) {
+                        VStack(spacing: D.Space.inline) {
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(on ? Color.ring : Color.ring.opacity(0.3))
                                 .frame(height: max(4, 70 * CGFloat(day.steps) / CGFloat(most)))
@@ -149,7 +149,7 @@ struct StepsView: View {
                 }
             }
         }
-        .padding(D.Space.card)
+        .padding(D.Space.inset)
         .card()
     }
 }

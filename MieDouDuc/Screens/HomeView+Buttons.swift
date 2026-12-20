@@ -18,15 +18,15 @@ extension HomeView {
         let quick = assistant.timerOpen && choices.count > 1 && choices.allSatisfy { $0.label.range(of: "^\\d+ ?(分鐘|分钟|小時|小时|秒)$", options: .regularExpression) != nil }
         let rows = quick ? [ButtonRow(id: choices[0].id, buttons: choices)] : buttonRows(choices)     // timer presets: one small row under the wheels
         let alone = choices.count == 1 && choices[0].label.contains("Google") && assistant.say.count <= 40
-        return VStack(spacing: D.Space.buttons) {
+        return VStack(spacing: D.Space.gap) {
             ForEach(rows) { row in
-                HStack(spacing: D.Space.buttons) {
+                HStack(spacing: D.Space.gap) {
                     ForEach(row.buttons) { button in answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: quick || (assistant.wifiStep != nil && button.text == "下一步")) }
                 }
             }
         }
         .padding(.leading, alone ? 120 : 0)          // level with his bubble
-        .padding(.bottom, rows.isEmpty ? 0 : D.Space.tight)
+        .padding(.bottom, rows.isEmpty ? 0 : D.Space.inline)
     }
 
     struct ButtonRow: Identifiable {
@@ -56,7 +56,7 @@ extension HomeView {
         let face = ButtonFace(button.label.simplified)
         let name = button.card == "person" ? button.label : face.words
         let left = stacked && face.rank != .emergency
-        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : D.Tap.answer
+        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : D.Tap.button
         return Button { assistant.run(button.text, shown: name) } label: {
             HStack(spacing: left ? 14 : 10) {
                 buttonIcon(button, face, name)
@@ -71,10 +71,10 @@ extension HomeView {
             }
             .foregroundStyle(face.filled ? Color.white : Color.ink)
             .padding(.horizontal, small ? 4 : left ? 16 : 10)
-            .padding(.vertical, 8)
+            .padding(.vertical, D.Space.gap)
             .frame(maxWidth: .infinity, minHeight: tall + CGFloat(min(2, max(0, store.textSize))) * 4, alignment: left ? .leading : .center)
             .background { ButtonPaper(rank: face.rank) }
-            .contentShape(RoundedRectangle(cornerRadius: 20))
+            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
     }
