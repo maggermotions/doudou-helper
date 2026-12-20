@@ -433,12 +433,15 @@ enum DoseStatus {
     case taken
     case upcoming
     case missed
+    case skipped      // she chose to skip it, or only some of the pills were taken: neutral, not an alert
 }
 
 struct StatusPill: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory
     let status: DoseStatus
+    var text: String? = nil          // the words, when more than the standard label is needed (a time, 2/3)
+    var meaning: String? = nil       // the small English line under them (EN toggle on)
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
@@ -453,8 +456,16 @@ struct StatusPill: View {
                 Image(systemName: "exclamationmark.circle.fill")
                     .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
             }
-            Text(label)
-                .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+            VStack(spacing: 0) {
+                Text(text ?? label)
+                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .lineLimit(1)
+                if let meaning, !meaning.isEmpty {
+                    Text(meaning)
+                        .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
+                        .lineLimit(1)
+                }
+            }
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, 10)
@@ -472,6 +483,7 @@ struct StatusPill: View {
         case .taken: return "吃了"
         case .upcoming: return "还没到"
         case .missed: return "没记录"
+        case .skipped: return "跳过"
         }
     }
 
@@ -480,13 +492,14 @@ struct StatusPill: View {
         case .taken: return DouDouTheme.celadon
         case .upcoming: return .white
         case .missed: return DouDouTheme.softRed
+        case .skipped: return DouDouTheme.parchment
         }
     }
 
     private var foreground: Color {
         switch status {
         case .taken: return DouDouTheme.jadeInk
-        case .upcoming, .missed: return DouDouTheme.ink
+        case .upcoming, .missed, .skipped: return DouDouTheme.ink
         }
     }
 
@@ -495,6 +508,7 @@ struct StatusPill: View {
         case .taken: return .clear
         case .upcoming: return DouDouTheme.jadeEdge
         case .missed: return DouDouTheme.ring
+        case .skipped: return .clear
         }
     }
 }

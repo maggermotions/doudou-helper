@@ -130,32 +130,24 @@ struct MedicineView: View {
 
     // MARK: Answers as a small label
 
-    private func state(_ dose: Dose) -> (words: String, meaning: String, fill: Color, text: Color) {
+    private func state(_ dose: Dose) -> (words: String, meaning: String, status: DoseStatus) {
         let total = dose.reminder.meds.count, took = dose.record?.took.count ?? 0
-        if dose.left.isEmpty, took == 0 { return ("跳过", "Skipped", Color(red: 0.92, green: 0.90, blue: 0.86), Color.ink) }
+        if dose.left.isEmpty, took == 0 { return ("跳过", "Skipped", .skipped) }
         if dose.left.isEmpty, took == total {
             let at = dose.record?.at ?? Date()
             let hour = Calendar.current.component(.hour, from: at) % 12, minute = Calendar.current.component(.minute, from: at)
             let words = String(format: "✓ %d:%02d", hour == 0 ? 12 : hour, minute)
-            return (words, "Taken", Color(red: 0.86, green: 0.94, blue: 0.90), Color.jade)
+            return (words, "Taken", .taken)
         }
-        if took > 0 { return ("✓ \(took)/\(total)", "Some", Color.parchment, Color.ink) }
-        if !Calendar.current.isDateInToday(dose.day) { return ("没记录", "No record", .white, Color.ring) }
-        return dose.due > Date() ? ("还没到", "Not yet", .white, Color.ink.opacity(0.7)) : ("还没记录", "Waiting", .white, Color.ring)
+        if took > 0 { return ("✓ \(took)/\(total)", "Some", .skipped) }
+        if !Calendar.current.isDateInToday(dose.day) { return ("没记录", "No record", .missed) }
+        return dose.due > Date() ? ("还没到", "Not yet", .upcoming) : ("还没记录", "Waiting", .missed)
     }
 
     private func pill(_ dose: Dose, part: Bool = false) -> some View {
         let now = state(dose)
         let words: String = part ? String(Self.clock(dose.minutes).prefix(2)) + " " + now.words : now.words
-        return VStack(spacing: 0) {
-            Text(words).sized(17, .bold).lineLimit(1)
-            english(now.meaning)
-        }
-        .foregroundStyle(now.text)
-        .padding(.horizontal, D.Space.inset)
-        .padding(.vertical, D.Space.gap)
-        .background(now.fill, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(now.fill == .white ? now.text : .clear, lineWidth: 1.5))
+        return StatusPill(status: now.status, text: words, meaning: store.showEnglish ? now.meaning : nil)
     }
 
     // MARK: One dose
