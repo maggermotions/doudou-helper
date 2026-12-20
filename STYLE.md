@@ -18,6 +18,7 @@ Where this app differs from the raw v9 contract (decided by Maggie, 2026-12-20):
 - Talk button 88 pt, tap target 48 pt, row 56 pt (v9: 64 / 44 / 48).
 - Corners 12 pt (v9: 8); tiles 24 (v9: 22). Revisit if 12 looks heavy.
 - Red: wordmark, talk button, 打给女儿 call button, and alerts (missed pill, undo bar, soft red fill + red line).
+- White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line; buttons and chips keep their jade outline.
 - Tracked gap: night mode. v9 has no night colours; the existing `evening` environment still colours bubbles and chips until a night palette is agreed.
 
 ## Spacing (`D.Space`), a 4 pt grid

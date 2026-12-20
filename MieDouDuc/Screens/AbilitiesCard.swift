@@ -134,7 +134,7 @@ struct AbilitiesCard: View {
                 }
                 .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // tabs and a pressed row follow the box's corners
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
                 if tab == 0 {
                     Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
@@ -167,7 +167,7 @@ struct AbilitiesCard: View {
                 .accessibilityLabel("Family settings")
             }
         }
-        .clipped()
+        .padding(D.Space.inline).clipped().padding(-D.Space.inline)          // the page slide stays inside, but the card's soft shadow is not cut off
         .contentShape(Rectangle())          // the whole page answers to a swipe, even the gaps between rows
         // Swiping sideways turns the page, wherever on the list she swipes (rows are buttons, so a plain drag gesture misses them).
         .background(SideSwipe { left in go(tab + (left ? 1 : -1)) })
@@ -273,7 +273,7 @@ struct AbilitiesCard: View {
                 list
                     .background(Color.white.opacity(see), in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
             }
         }
     }

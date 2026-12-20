@@ -20,7 +20,7 @@ struct TripCard: View {
             }
             .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
             .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
         }
     }
 
