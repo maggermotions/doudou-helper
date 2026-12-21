@@ -4,7 +4,7 @@
 var TORCH_ON = /(?:開|着|著|打開|點|turn on)\s*(?:個|部|下)?\s*(?:手?電筒|電燈筒|閃光燈|flashlight|torch)|^(?:手?電筒|flashlight|torch)$|好黑.{0,4}(?:睇唔到|睇唔見)|(?:要|想)(?:啲)?光/i;
 var TORCH_OFF = /(?:熄|閂|關|收|turn off)\s*(?:咗|埋|返)?\s*(?:個|部)?\s*(?:手?電筒|電燈筒|閃光燈|燈|flashlight|torch)/i;
 var MAGNIFY = /放大鏡|magnif|幫我放大(?:睇|看)?|放大(?:啲|個)?(?:嚟)?(?:睇|看)/i;      // "啲字太細" makes the app's own words bigger instead
-var QR = /\bqr\b|二維碼|掃(?:個|下|一下)?碼|scan (?:the |a |this )?(?:code|menu)|掃\s*code/i;
+var QR = /\bqr\b|二[維维][碼码]|[掃扫](?:描)?(?:個|个|下|一下)?[碼码]|scan (?:the |a |this )?(?:code|menu)|掃\s*code/i;
 var WIFI = /wi-?fi|無線網|無線上網/i;
 var PHOTOS = /^(?:俾我|畀我|我想|想|幫我)?(?:睇|看|開)(?:下|吓|返)?(?:我|我嘅|我的)?(?:.{0,6}(?:啲|嘅|的))?(?:相|相片|照片|photos?|pictures?)(?:呀|啦|吖)?$|(?:show|see) (?:me )?(?:my |the )?(?:photos|pictures)/i;
 var SEND_WORDS = /^(?:幫我|唔該|請)?(?:同|話俾|話畀|講俾|講畀|話給|告訴|send (?:a )?(?:message|text) to|text|message|發(?:個)?(?:短訊|訊息|message)?(?:俾|畀|給)|傳(?:個)?(?:短訊|訊息|message)?(?:俾|畀|給))\s*/i;
