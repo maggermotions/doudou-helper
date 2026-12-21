@@ -840,6 +840,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     ok('price and cheapest', cheap, /WD?3At|3Atw/.test(cheap.url) && /&tfu=EgoIABAAGAAgAigB&/.test(cheap.url));
     const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\?q=/.test(odd.url));
     ok('find', L.flightFindJSON('曼'), JSON.parse(L.flightFindJSON('曼')).map(c => c.name).join() === '曼谷,曼徹斯特'); }
+  t('去邊度玩', /Where could we go/, r => r.buttons.length === 2, P); t('機票地圖', /map of places/, r => /travel\/explore/.test(r.action.url), P);
   t('YouTube 睇咩', /what to watch/, r => r.pending.kind === 'fill', P); t('粵劇', /YouTube/, r => /youtube\.com\/results/.test(r.action.url), { ...P, pending: { kind: 'fill', before: 'YouTube 睇', after: '' } }); t('開 YouTube', /./, r => r.action.url === 'https://www.youtube.com', P);
   { const B = { ...P, busServer: true, busStop: true, canFind: true }; t('Q17 bus time 網站', /MTA Bus Time for Q17/, r => r.action.url === 'https://bustime.mta.info/m/?q=Q17', B); t('Q17幾時到', /Checking the bus/, r => r.action.type === 'bus' && r.action.line === 'Q17', B);
     const n = JSON.parse(require('./load.js').nearBusJSON(JSON.stringify({ line: 'Q17', stops: [] }))), ok = n.buttons[0].text === 'Q17 bus time 網站'; if (ok) pass++; else { fail++; console.log('BUS SITE', n); } }

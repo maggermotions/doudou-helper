@@ -41,6 +41,7 @@ struct AbilityGroup: Identifiable {
             Ability(icon: "globe.asia.australia.fill", name: "外地几点", example: "广州现在几点？", english: "Time elsewhere", start: "外地幾點", kinds: ["time"]),
             Ability(icon: "wifi", name: "连 Wi-Fi", example: "连 Wi-Fi", english: "Join Wi-Fi", start: "連wifi", kinds: ["wifi"]),
             Ability(icon: "airplane", name: "机票", example: "三月去广州的机票", english: "Plane tickets", start: "搵機票", kinds: ["open:flights"]),
+            Ability(icon: "globe.americas.fill", name: "去哪里玩", example: "有什么地方好玩？", english: "Travel ideas", start: "去邊度玩"),
             Ability(icon: "flashlight.on.fill", name: "手电筒", example: "开手电筒", english: "Flashlight", start: "開電筒", kinds: ["torch"])
         ]),
         AbilityGroup(name: "提醒", english: "Reminders", icon: "alarm.fill", items: [

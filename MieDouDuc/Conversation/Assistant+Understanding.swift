@@ -260,6 +260,19 @@ extension Assistant {
                     AudioSession.release()
                     return
                 }
+            case .flightPicker(let plan, more: let more)?:
+                showFlight(plan, more: more)
+                speak(voice) { AudioSession.release() }
+                return
+            case .flightGo?:
+                if let kept = flightKept, brain.flight(kept)?.step == "confirm" {
+                    flight = kept
+                    searchFlights()
+                } else {
+                    showFlight(FlightPlan(), more: true)          // not all chosen yet: ask the next thing
+                    speak(voice) { AudioSession.release() }
+                }
+                return
             case .pauseTimers(let ids)?:
                 ids.forEach { actions.pauseTimer($0) }
             case .resumeTimers(let ids)?:
