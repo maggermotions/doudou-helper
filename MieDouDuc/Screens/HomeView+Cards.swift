@@ -226,7 +226,7 @@ extension HomeView {
                         Image(systemName: mine ? "star.fill" : "star").sized(20)
                         Text(mine ? "常用" : "设常用").sized(15, .semibold)
                     }
-                    .foregroundStyle(mine ? Color.ring : Color.ink.opacity(0.7))
+                    .foregroundStyle(mine ? Color.line : Color.ink.opacity(0.7))
                     .frame(width: 58, height: 52)
                     .contentShape(Rectangle())
                 }
@@ -243,15 +243,14 @@ extension HomeView {
                     Text(bus.line).sized(20, .heavy)
                     Text("往 " + bus.heading).sized(17).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
-                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20, .heavy).foregroundStyle(Color.ring)
+                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20).foregroundStyle(Color.ink)
                 }
                 .frame(minHeight: D.Tap.button)
             }
         }
         .padding(.horizontal, D.Space.edge)
         .padding(.vertical, D.Space.gap)
-        .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        .card()
     }
 
     /// 今天 | 明天 above the hours: two small buttons, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.

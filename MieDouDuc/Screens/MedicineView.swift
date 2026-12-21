@@ -330,21 +330,25 @@ struct MedicineView: View {
                     }
                     heading("几点？", "What time?")
                     ForEach(draft.wrappedValue.times.indices, id: \.self) { index in
-                        HStack {
+                        VStack(spacing: 0) {
                             Text("第 \(index + 1) 次").sized(20)
-                            Spacer()
-                            DatePicker("", selection: time(index), displayedComponents: .hourAndMinute)
-                                .labelsHidden()
-                                .environment(\.locale, Locale(identifier: "en_US"))          // AM / PM, not 24-hour
-                                .scaleEffect(1.25, anchor: .trailing)
+                            TimeOfDayWheels(date: time(index))          // the same sharp wheels as the alarm
                         }
-                        .frame(minHeight: D.Tap.button)
-                    }
                     heading("哪几天？", "Which days?")
                     HStack(spacing: D.Space.inline) {
                         ForEach(0..<7, id: \.self) { day in
                             let on = draft.wrappedValue.days.contains(day)
-                            toggle(Self.dayNames[day], "", on: on) { if on { assistant.draft?.days.removeAll { $0 == day } } else { assistant.draft?.days.append(day) } }
+                            Button { if on { assistant.draft?.days.removeAll { $0 == day } } else { assistant.draft?.days.append(day) } } label: {
+                                Text(Self.dayNames[day]).sized(17, .bold)
+                                    .foregroundStyle(on ? Color.white : D.quietInk)
+                                    .frame(width: 38, height: 38)
+                                    .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
+                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
+                                    .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(SoftPress())
+                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
                 }
@@ -388,23 +392,11 @@ struct MedicineView: View {
             .submitLabel(.done)
             .padding(.horizontal, D.Space.inset)
             .frame(minHeight: D.Tap.button)
-            .background(Color.cream, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
     }
 
     private func toggle(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                if store.showEnglish && !meaning.isEmpty { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .foregroundStyle(on ? Color.white : Color.ink)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(on ? Color.ink : Color.cream, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.ink : Color.gold, lineWidth: 1.5))
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        DouDouChip(title: words, meaning: store.showEnglish && !meaning.isEmpty ? meaning : nil, isChosen: on, action: action)
     }
 }
