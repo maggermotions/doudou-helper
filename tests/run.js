@@ -857,7 +857,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   // phone things
   { const F = { phones: [{ names: ['女兒'], phone: '(718) 555-0101' }, { names: ['Jenny'], phone: '7185550102' }] };
     t('開電筒', /Flashlight on/, r => r.action.on === true); t('熄電筒', /Flashlight off/, r => r.action.on === false); t('放大鏡', /magnifier/, r => r.action.type === 'magnifier');
-    t('幫我放大睇', /magnifier/); t('掃QR code', /QR code/, r => r.action.type === 'qr'); t('俾我睇相', /latest photos/, r => r.action.type === 'photos');
+    t('幫我放大睇', /magnifier/); t('掃QR code', /QR code/, r => r.action.type === 'qr'); for (const q of ['扫QR', '掃QR', 'scan menu', 'scan the menu', 'scan this menu', 'scan QR']) t(q, /QR code/, r => r.action.type === 'qr'); t('俾我睇相', /latest photos/, r => r.action.type === 'photos');
     t('影相', /camera/i, r => r.action.type === 'camera');
     t('同阿女講我到咗', /A text to 女兒: 我到咗/, r => r.action.phone === '7185550101', F); t('話俾阿女知我喺邊', /where she is/, r => r.action.location === true, F);
     t('同Jenny講聽日見', /Jenny: 聽日見/, null, F); t('同阿女講', /What should the message/, r => r.pending.kind === 'fill', F);
