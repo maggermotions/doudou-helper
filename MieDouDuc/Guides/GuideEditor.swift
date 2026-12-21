@@ -119,7 +119,7 @@ private struct StepRow: View {
 
     var body: some View {
         HStack(spacing: D.Space.gap) {
-            Text(number.map(String.init) ?? "–").font(.subheadline.monospacedDigit()).foregroundStyle(D.quietInk).frame(minWidth: 18)
+            Text(number.map(String.init) ?? "–").font(.subheadline.monospacedDigit()).foregroundStyle(Color.ink).frame(minWidth: 18)
             VStack(alignment: .leading, spacing: D.Space.line) {
                 Text(step.headline.isEmpty ? "New step" : step.headline).font(.subheadline).lineLimit(2)
                     .foregroundStyle(step.hidden ? D.quietInk : Color.ink)
@@ -461,7 +461,7 @@ struct NewGuideView: View {
                 Section {
                     ForEach(lines.indices, id: \.self) { i in
                         HStack(alignment: .firstTextBaseline) {
-                            Text("\(i + 1)").foregroundStyle(D.quietInk).monospacedDigit()
+                            Text("\(i + 1)").foregroundStyle(Color.ink).monospacedDigit()
                             TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical).font(.subheadline)
                                 .accessibilityIdentifier("guideStep\(i)")
                         }

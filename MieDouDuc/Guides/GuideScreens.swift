@@ -254,7 +254,7 @@ struct GuideStepCard: View {
             if !step.photos.isEmpty { PhotoCarousel(photos: step.photos, index: $photo) }
             Button(action: read) {
                 HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                    Text("\(number)").sized(20, .heavy).foregroundStyle(Color.jade)
+                    Text("\(number)").sized(20, .heavy).foregroundStyle(Color.ink)
                     VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(step.zh.isEmpty ? step.en : step.zh).sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
                         if reading { Text("正在读…").sized(15, .semibold).foregroundStyle(Color.jade) }
