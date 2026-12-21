@@ -87,7 +87,7 @@ struct GuideWords: View {
 private struct ArrowShape: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let shaft = r.height * 0.2, head = r.width * 0.55          // a thin stem and a big head
+        let shaft = r.height * 0.3, head = r.width - PulsingArrow.stem          // the stem is only 3 pt long: almost all head
         p.move(to: CGPoint(x: r.minX, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.minY))
@@ -109,7 +109,9 @@ struct PulsingArrow: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var big = false
 
-    static let length: CGFloat = 54
+    static let stem: CGFloat = 3           // how far the stem sticks out behind the head
+    static let width: CGFloat = 28          // across the arrow
+    static let length: CGFloat = 28 + 3     // head 28 + stem 3
     static let glow: CGFloat = 52
 
     var body: some View {
@@ -127,7 +129,7 @@ struct PulsingArrow: View {
             ArrowShape()
                 .fill(DouDouTheme.ring)
                 .overlay(ArrowShape().stroke(Color.white, lineWidth: 1.5))
-                .frame(width: Self.length, height: Self.length * 0.8)
+                .frame(width: Self.length, height: Self.width)
                 .rotationEffect(.radians(arrow.angle))
                 .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
                 .position(middle)
