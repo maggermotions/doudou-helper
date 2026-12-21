@@ -133,10 +133,10 @@ struct WeatherAnswer {
 /// Every kind of question he can be waiting on, as the rules (Rules/*.js) name it in `pending: { kind: '...' }`.
 /// tests/pending.js reads the rules and fails if a kind is used there that is missing from this list, so add new ones here.
 /// The photo-page kinds label, menu and text are not pending kinds and are left out on purpose.
-/// Kinds: address again alarmTime ampm city confirm delete dest done editTime fill flight flightWhen guess mode near
+/// Kinds: address again alarmTime ampm city confirm delete dest done editTime fill flight guess mode near
 /// pick recipe say shopping steps subway task taskRepeat taskWhen timer unwell web where who youtube
 enum PendingKind: String {
-    case aiHelp, address, again, alarmTime, ampm, city, confirm, delete, dest, done, editTime, fill, flight, flightWhen, guess, mode, near
+    case aiHelp, address, again, alarmTime, ampm, city, confirm, delete, dest, done, editTime, fill, flight, guess, mode, near
     case pick, recipe, say, shopping, steps, subway, task, taskRepeat, taskWhen, timer, unwell, web, where_ = "where", who, youtube
 }
 
