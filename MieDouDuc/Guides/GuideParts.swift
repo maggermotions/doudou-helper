@@ -68,10 +68,10 @@ struct GuideIconButton: View {
 /// The step's words on warm paper with the gold line, like DouDou's bubbles: read-only.
 struct GuideWords: View {
     let words: String
-    var size: CGFloat = 22
+    var size: CGFloat = 18
     var body: some View {
         Text(words)
-            .sized(size, .bold)
+            .sized(size, .medium)
             .foregroundStyle(Color.ink)
             .lineSpacing(4)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,7 +88,7 @@ struct GuideWords: View {
 private struct ArrowShape: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let shaft = r.height * 0.2, head = r.width * 0.44          // a thin stem and a big head
+        let shaft = r.height * 0.2, head = r.width * 0.55          // a thin stem and a big head
         p.move(to: CGPoint(x: r.minX, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.minY))
@@ -110,8 +110,8 @@ struct PulsingArrow: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var big = false
 
-    static let length: CGFloat = 68
-    static let glow: CGFloat = 80
+    static let length: CGFloat = 54
+    static let glow: CGFloat = 52
 
     var body: some View {
         let tip = CGPoint(x: arrow.x * size.width, y: arrow.y * size.height)
