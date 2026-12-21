@@ -48,6 +48,7 @@ struct GuideListView: View {
     @Binding var path: [GuidePage]
     let close: () -> Void
     @EnvironmentObject private var store: Store
+    @Environment(\.evening) private var evening
 
     var body: some View {
         VStack(spacing: 0) {
@@ -55,7 +56,7 @@ struct GuideListView: View {
             ScrollView {
                 VStack(spacing: D.Space.gap) {
                     VStack(spacing: D.Space.inline) {
-                        Image("GooGooFace").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
+                        Image(evening ? "GooGooNight" : "GooGooReading").resizable().scaledToFit().frame(height: 156).accessibilityHidden(true)          // Goo Goo with the scrolls, as on 咕咕教你's answer page
                         if store.showEnglish { Text("Goo Goo's How To").sized(D.Text.small).foregroundStyle(D.quietInk) }
                     }
                     ListCard {
