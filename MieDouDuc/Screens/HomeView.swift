@@ -22,6 +22,7 @@ struct HomeView: View {
     @State var evening = false         // after sunset: the purple sky
     @State var sleepy = false          // 11 PM to 6 AM: 都都 asleep on his cloud, unless a medicine waits
     @State var opening = true          // the picture shown for a moment when the app starts
+    @ObservedObject var guides = GuideStore.shared      // 做法: Goo Goo's photo guides, over everything
 
     var waiting: Bool { !assistant.typing && assistant.medScreen == nil && assistant.phase != .listening && assistant.say.isEmpty && (assistant.phase == .idle || assistant.heard.isEmpty) }
 
@@ -240,6 +241,19 @@ struct HomeView: View {
                 }
             }
         }
+        .background {
+            Color.clear.fullScreenCover(item: $guides.route) { start in
+                GuideHub(guides: guides, start: start) { guides.route = nil }
+                    .guideImport(guides, whileOpen: true)
+                    .environmentObject(assistant)
+                    .environmentObject(store)
+                    .environment(\.evening, evening)
+                    .environment(\.textSetting, store.textSize)
+                    .environment(\.douDouScale, DouDouTextScale.allCases[min(2, max(0, store.textSize))].rawValue)
+                    .typesettingLanguage(Locale.Language(identifier: "zh-Hans"))
+            }
+        }
+        .guideImport(guides, whileOpen: false)
         .background {
             Color.clear.sheet(item: $assistant.messageDraft) { draft in
                 MessageComposer(draft: draft) { assistant.textFinished($0) }.ignoresSafeArea()

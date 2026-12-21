@@ -94,6 +94,8 @@ enum Action {
     case goAhead                          // open the trip he warned her about
     case city(add: Bool, WeatherQuestion)
     case bus(line: String, near: Bool, after: Bool, other: Bool)            // empty line: whichever comes first; near: around her, not her own stop
+    case guide(String)                    // 做法: open this photo guide (its id)
+    case guides                           // 做法: Goo Goo's list of photo guides
 }
 
 struct WeatherQuestion {
@@ -357,6 +359,13 @@ final class Brain {
         return list.enumerated().compactMap { index, lunar in clock.date(byAdding: .day, value: index, to: start).map { (day: $0, lunar: lunar.intValue) } }
     }
 
+    /// 做法: every number and unit of `original` is still in `translated` (the medicine rule, for every guide). False if unsure.
+    func numbersKept(_ original: String, _ translated: String) -> Bool {
+        guard let out = js.objectForKeyedSubscript("numbersKeptJSON")?.call(withArguments: [original, translated])?.toString(),
+              let found = (try? JSONSerialization.jsonObject(with: Data(out.utf8))) as? [String: Any] else { return false }
+        return found["ok"] as? Bool ?? false
+    }
+
     /// Her Cantonese wording as standard written Chinese, for an alarm's name.
     func written(_ text: String) -> String {
         (js.objectForKeyedSubscript("toMandarin")?.call(withArguments: [text])?.toString() ?? text).simplified
@@ -554,6 +563,10 @@ final class Brain {
             return .shopping(dish: a["dish"] as? String ?? "", items: a["items"] as? [String] ?? [])
         case "saveShopping":
             return .saveShopping
+        case "guide":
+            return .guide(a["id"] as? String ?? "")
+        case "guides":
+            return .guides
         case "subway":
             return .subway(a["lines"] as? [String] ?? [], when: a["when"] as? String ?? "")
         case "money":
