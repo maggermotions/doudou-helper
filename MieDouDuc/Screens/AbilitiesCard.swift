@@ -22,7 +22,7 @@ struct AbilityGroup: Identifiable {
     /// Add a new feature here too, so she can find it.
     static let all = [
         AbilityGroup(name: "查一查", english: "Look it up", icon: "magnifyingglass", items: [
-            Ability(icon: "questionmark.circle.fill", name: "咕咕教你", example: "怎么用吸尘器？", english: "Goo Goo's How-to (family how-tos)", start: "有咩教學"),
+            Ability(icon: "questionmark.circle.fill", name: "咕咕做法", example: "洗衣机怎么用？", english: "Goo Goo's How To: step-by-step guides with photos", start: "打開做法", kinds: ["guides", "guide"]),
             Ability(icon: "calendar", name: "咕咕通胜（农历）", example: "哪天搬家好？", english: "Goo Goo's almanac: lunar calendar, good days", start: "開農曆", kinds: ["moon"]),
             Ability(icon: "plus.forwardslash.minus", name: "计算器、换钱", example: "一百美金换多少人民币？", english: "Calculator and currency exchange", start: "計數換錢", kinds: ["calculator", "money"]),
             Ability(icon: "camera.fill", name: "拍照看字", example: "帮我看看这个餐牌", english: "Read a menu or label", start: "影相", kinds: ["camera"]),

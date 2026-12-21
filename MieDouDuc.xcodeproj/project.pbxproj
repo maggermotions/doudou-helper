@@ -110,6 +110,11 @@
 		7A7A7A7A7A7A7A7A7A7A0021 /* DouDouFace@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 7A7A7A7A7A7A7A7A7A7A0022 /* DouDouFace@3x.png */; };
 		7A7A7A7A7A7A7A7A7A7A0003 /* TimerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717E717E717E717E717E7301 /* TimerShared.swift */; };
 		7A7A7A7A7A7A7A7A7A7A0004 /* TimerOnLockScreen.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A7A7A7A7A7A7A7A7A7A0005 /* TimerOnLockScreen.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D0C0F00D0000000000000003 /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000002 /* Guide.swift */; };
+		D0C0F00D0000000000000005 /* GuideFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000004 /* GuideFiles.swift */; };
+		D0C0F00D0000000000000007 /* GuideParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000006 /* GuideParts.swift */; };
+		D0C0F00D0000000000000009 /* GuideScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000008 /* GuideScreens.swift */; };
+		D0C0F00D0000000000000011 /* GuideEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000010 /* GuideEditor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -250,6 +255,11 @@
 		7A7A7A7A7A7A7A7A7A7A0005 /* TimerOnLockScreen.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TimerOnLockScreen.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A7A7A7A7A7A7A7A7A7A0022 /* DouDouFace@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "DouDouFace@3x.png"; sourceTree = "<group>"; };
 		7A7A7A7A7A7A7A7A7A7A0009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D0C0F00D0000000000000002 /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
+		D0C0F00D0000000000000004 /* GuideFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideFiles.swift; sourceTree = "<group>"; };
+		D0C0F00D0000000000000006 /* GuideParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideParts.swift; sourceTree = "<group>"; };
+		D0C0F00D0000000000000008 /* GuideScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideScreens.swift; sourceTree = "<group>"; };
+		D0C0F00D0000000000000010 /* GuideEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -295,6 +305,7 @@
 				79F679883A2970E4E03144C6 /* Services */,
 				01D57E90396E8E4B2E030C70 /* Models */,
 				75A5C4D64CE29A7689110940 /* Screens */,
+				D0C0F00D000000000000A000 /* Guides */,
 				60FA72A05281DB7609019B18 /* Assets.xcassets */,
 				78CBAB868CBF85EDD71196C6 /* Info.plist */,
 			);
@@ -483,6 +494,18 @@
 				7A7A7A7A7A7A7A7A7A7A0022 /* DouDouFace@3x.png */,
 			);
 			path = TimerOnLockScreen;
+			sourceTree = "<group>";
+		};
+		D0C0F00D000000000000A000 /* Guides */ = {
+			isa = PBXGroup;
+			children = (
+				D0C0F00D0000000000000002 /* Guide.swift */,
+				D0C0F00D0000000000000004 /* GuideFiles.swift */,
+				D0C0F00D0000000000000006 /* GuideParts.swift */,
+				D0C0F00D0000000000000008 /* GuideScreens.swift */,
+				D0C0F00D0000000000000010 /* GuideEditor.swift */,
+			);
+			path = Guides;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -697,6 +720,11 @@
 				A4735D4F916765EB6DA14064 /* LocationFinder.swift in Sources */,
 				282434136140525E6EEF3F2C /* PhotoReader.swift in Sources */,
 				89C8B5B694F2221AEB52C5DB /* Translator.swift in Sources */,
+				D0C0F00D0000000000000003 /* Guide.swift in Sources */,
+				D0C0F00D0000000000000005 /* GuideFiles.swift in Sources */,
+				D0C0F00D0000000000000007 /* GuideParts.swift in Sources */,
+				D0C0F00D0000000000000009 /* GuideScreens.swift in Sources */,
+				D0C0F00D0000000000000011 /* GuideEditor.swift in Sources */,
 				717E717E717E717E717E7302 /* TimerShared.swift in Sources */,
 				5A55A5A55A5A55A5A55A5A02 /* Sun.swift in Sources */,
 			);
