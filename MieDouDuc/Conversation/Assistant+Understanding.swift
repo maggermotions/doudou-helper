@@ -265,7 +265,7 @@ extension Assistant {
                 speak(voice) { AudioSession.release() }
                 return
             case .flightGo?:
-                if let kept = flightKept, brain.flight(kept)?.step == "confirm" {
+                if let kept = flightKept, brain.flight(kept)?.url.isEmpty == false {
                     flight = kept
                     searchFlights()
                 } else {
