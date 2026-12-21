@@ -118,7 +118,7 @@ struct TourTriangle: Shape {
     }
 }
 
-/// The guide's pointer: a jade triangle with a green glow, bobbing. It glides from one button to the next as the guide moves on.
+/// The guide's pointer: a jade triangle with a light green glow that pulses as it bobs. It glides from one button to the next as the guide moves on.
 struct TourHand: View {
     let points: [TourPoint]
     @Environment(\.accessibilityReduceMotion) private var still
@@ -133,7 +133,7 @@ struct TourHand: View {
                 let phi = turn * .pi / 180
                 let width: CGFloat = 34, height: CGFloat = 40
                 let d = -height / 2          // the tip is above the triangle's centre
-                let gap: CGFloat = bob ? 0 : 20
+                let gap: CGFloat = bob ? -4 : 16          // closest: the tip pushes 4 pt into the button, so it clearly touches it
                 let tipX = r.midX
                 let tipY = point.above ? r.minY : r.maxY
                 let x = tipX + d * sin(phi) - sin(phi) * gap
@@ -142,8 +142,8 @@ struct TourHand: View {
                     .fill(Color.jade)          // the guide card's own dark green, no white edge
                     .frame(width: width, height: height)
                     .rotationEffect(.degrees(turn))
-                    .shadow(color: Color.jade.opacity(0.6), radius: 10)          // a soft green glow all round
-                    .shadow(color: Color.jade.opacity(0.45), radius: 4, y: 3)          // and a green shadow beneath
+                    .shadow(color: Color(hex: 0x8EE3B5).opacity(bob ? 0.95 : 0.45), radius: bob ? 16 : 7)          // a light green glow that pulses with the bounce
+                    .shadow(color: Color(hex: 0xB8F0D2).opacity(bob ? 0.9 : 0.4), radius: bob ? 7 : 3)          // and a brighter light-green halo close in
                     .position(x: min(max(x, 30), proxy.size.width - 30), y: y)
                     .animation(.easeInOut(duration: 0.6), value: r)
                     .animation(still ? nil : .easeInOut(duration: 0.45).repeatForever(autoreverses: true), value: bob)

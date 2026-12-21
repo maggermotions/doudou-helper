@@ -69,7 +69,7 @@ enum DouDouTheme {
     static let cornerRadius: CGFloat = 8
     static let tileCornerRadius: CGFloat = 22
     static let rowHorizontalPadding: CGFloat = 12
-    static let rowVerticalPadding: CGFloat = 7
+    static let rowVerticalPadding: CGFloat = 8
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
     static let minRowHeight: CGFloat = 56

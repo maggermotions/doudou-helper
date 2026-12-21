@@ -99,7 +99,7 @@ struct MoonCard: View {
                         .foregroundStyle(on ? Color.white : Color.ink)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                         .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                        .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.jade : Color.gold, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.jade : Color.jadeEdge, lineWidth: 1))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -142,7 +142,7 @@ struct MoonCard: View {
             .overlay(alignment: .topTrailing) {
                 if good { Image(systemName: "checkmark.circle.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.white, Color.jade).offset(x: 2, y: -3) }
             }
-            .overlay { if mine && !now { RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.ring, lineWidth: 1.5) } }
+            .overlay { if mine && !now { RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

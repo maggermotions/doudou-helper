@@ -170,7 +170,7 @@ extension Actions {
         return await fetchOpenTasks(events) ?? []
     }
 
-    static let howToList = "DouDou How-tos"
+    static let howToList = "Goo Goo How-to"
 
     /// Title and notes of everything in that list. nil when there is no such list, or Reminders isn't allowed.
     func readHowTos() async -> [(title: String, notes: String)]? {
@@ -227,7 +227,7 @@ func fetchOpenTasks(_ events: EKEventStore) async -> [[String: String]]? {
     }
 }
 
-/// "DouDou How-tos", "How to", 教学: the list the family writes instructions in.
+/// "Goo Goo How-to" (or the older "DouDou How-tos"), "How to", 教学: the list the family writes instructions in.
 func isHowToList(_ list: EKCalendar) -> Bool {
     list.title.range(of: "how[- ]?to|教学|教學", options: [.regularExpression, .caseInsensitive]) != nil
 }
