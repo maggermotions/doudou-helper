@@ -124,7 +124,8 @@ extension HomeView {
                 if let asked = assistant.alarmAsked { alarmWheels(asked).id("picker") }
                 if let plan = assistant.flight, let answer = assistant.brain.flight(plan) {
                     FlightPicker(plan: plan, english: store.showEnglish, answer: answer, find: { assistant.brain.flightCities($0) },
-                                 change: { assistant.changeFlight($0) }, listen: { assistant.listen() }, search: { assistant.searchFlights() }, send: { assistant.sendFlights() })
+                                 change: { assistant.changeFlight($0) }, typing: { assistant.say = "打城市名。" }, search: { assistant.searchFlights() },
+                                 ideas: { assistant.searchIdeas(month: $0, price: $1) })
                         .id("flight")
                 }
                 if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }

@@ -10,9 +10,10 @@ struct FlightPlan: Equatable {
     var people: Int?
     var price: Int?          // US dollars for one ticket; 0 is no limit
     var sort = ""            // "cheap" or "best"
+    var anywhere = false     // no place in mind: month and price, then Google's map
 
     var facts: [String: Any] {
-        var facts: [String: Any] = ["to": to, "depart": depart, "back": back, "sort": sort, "oneWay": oneWay ?? false]
+        var facts: [String: Any] = ["to": to, "depart": depart, "back": back, "ym": month, "sort": sort, "oneWay": oneWay ?? false, "anywhere": anywhere]
         if let people { facts["people"] = people }
         if let price { facts["price"] = price }
         return facts
@@ -21,10 +22,14 @@ struct FlightPlan: Equatable {
     /// What she just said, over what was already chosen.
     func adding(_ new: FlightPlan) -> FlightPlan {
         var plan = self
-        if !new.to.isEmpty { plan.to = new.to }
-        if !new.depart.isEmpty { plan.depart = new.depart }
+        if new.anywhere { plan.anywhere = true; plan.to = "" }
+        if !new.to.isEmpty {
+            plan.to = new.to
+            if plan.anywhere { plan.anywhere = false; plan.price = nil }      // that money was for looking around
+        }
+        if !new.month.isEmpty { plan.month = new.month; plan.depart = ""; plan.back = "" }
+        if !new.depart.isEmpty { plan.depart = new.depart; plan.month = "" }
         if !new.back.isEmpty { plan.back = new.back; plan.oneWay = false }
-        if !new.month.isEmpty { plan.month = new.month }
         if let oneWay = new.oneWay { plan.oneWay = oneWay }
         if let people = new.people { plan.people = people }
         if let price = new.price { plan.price = price }
@@ -62,6 +67,7 @@ struct FlightAnswer: Decodable {
     var en = ""
     var url = ""
     var known = true         // false: a city that isn't in the list, searched by its name
+    var when = ""            // the month she chose, with the days it searches
 }
 
 struct FlightCity: Decodable, Identifiable {
@@ -108,15 +114,20 @@ extension Assistant {
         guard let plan = flight ?? flightKept, let answer = brain.flight(plan), let url = URL(string: answer.url) else { return }
         beginTurn()
         speaker.stop()
-        store.remember(title: "机票：" + plan.to.simplified, url: url.absoluteString)
+        store.remember(title: plan.anywhere ? "机票地图" : "机票：" + plan.to.simplified, url: url.absoluteString)
         speak(spoken("好，幫你搵機票。", "好，帮你找机票。")) { Task { await self.openApp(url) } }
     }
 
-    /// The link, in a text to her daughter; she presses Send herself.
-    func sendFlights() {
-        guard let plan = flight, let answer = brain.flight(plan), !answer.url.isEmpty else { return }
-        let daughter = store.places.first { $0.name.range(of: "女儿|女兒|囡|daughter", options: [.regularExpression, .caseInsensitive]) != nil && !($0.phone ?? "").isEmpty }
-        messageDraft = MessageDraft(phone: daughter?.phone ?? "", name: daughter?.name ?? "", body: "帮我看看这个机票：\n" + answer.url)
+    /// No place in mind: the month and the most she would pay, then Google's map.
+    func searchIdeas(month: String, price: Int) {
+        guard var plan = flight, phase != .thinking else { return }
+        plan.month = month
+        plan.depart = ""
+        plan.back = ""
+        plan.price = price
+        flight = plan
+        flightKept = plan
+        searchFlights()
     }
 }
 
@@ -127,33 +138,41 @@ struct FlightPicker: View {
     let answer: FlightAnswer
     let find: (String) -> [FlightCity]
     let change: ((inout FlightPlan) -> Void) -> Void
-    let listen: () -> Void
+    let typing: () -> Void
     let search: () -> Void
-    let send: () -> Void
+    let ideas: (String, Int) -> Void
 
     @State private var day = Date()
+    @State private var exact = false          // 选日子: she wants the calendar
+    @State private var other = false          // 其他: she types the city
     @State private var city = ""
+    @State private var ideaMonth = ""
+    @State private var ideaPrice = 500.0
+    @FocusState private var writing: Bool
 
-    private static let shortcuts = [("廣州", "Guangzhou"), ("香港", "Hong Kong"), ("深圳", "Shenzhen"), ("上海", "Shanghai")]
-    private static let recentKey = "flightCities"
-    private var recent: [String] {
-        (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).filter { name in !Self.shortcuts.contains { $0.0 == name } }
-    }
+    private static let shortcuts = [("香港", "Hong Kong"), ("廣州", "Guangzhou"), ("深圳", "Shenzhen")]
+    private static let four = Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 4)
+    private static let two = Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2)
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(english ? "From New York (JFK · LGA)" : "从纽约出发（JFK · LGA）").sized(17, .semibold).foregroundStyle(D.quietInk)
-            if !plan.to.isEmpty { done("去 " + plan.to.simplified) { $0.to = "" } }
-            if !plan.depart.isEmpty { done(FlightDay.shown(plan.depart) + (plan.oneWay == true ? " 单程" : " 出发")) { $0.depart = ""; $0.back = ""; $0.oneWay = nil } }
-            if !plan.back.isEmpty, plan.oneWay != true { done(FlightDay.shown(plan.back) + " 回来") { $0.back = "" } }
-            if let people = plan.people { done("\(people) 人") { $0.people = nil } }
-            if let price = plan.price { done(price == 0 ? "价钱不限" : "每位 $\(price) 以内") { $0.price = nil } }
-            if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "最好") { $0.sort = "" } }
-            question
+            if plan.anywhere { lookAround } else { chosen; question }
         }
         .padding(D.Space.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+
+    /// What is already answered.
+    @ViewBuilder private var chosen: some View {
+        if !plan.to.isEmpty { done("去 " + plan.to.simplified) { $0.to = "" } }
+        if !answer.when.isEmpty { done(answer.when) { $0.month = ""; $0.back = ""; $0.oneWay = nil } }
+        if !plan.depart.isEmpty { done(FlightDay.shown(plan.depart) + (plan.oneWay == true ? " 单程" : " 出发")) { $0.depart = ""; $0.back = ""; $0.oneWay = nil } }
+        if !plan.back.isEmpty, !plan.depart.isEmpty, plan.oneWay != true { done(FlightDay.shown(plan.back) + " 回来") { $0.back = "" } }
+        if let people = plan.people { done("\(people) 人") { $0.people = nil } }
+        if let price = plan.price, price > 0 { done("每位 $\(price) 以内") { $0.price = nil } }          // only if she said it
+        if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "最好") { $0.sort = "" } }
     }
 
     private func done(_ words: String, _ undo: @escaping (inout FlightPlan) -> Void) -> some View {
@@ -172,7 +191,6 @@ struct FlightPicker: View {
         case "depart": departure
         case "back": calendar("回来日期", from: FlightDay.date(plan.depart) ?? Date(), ahead: 7) { plan, day in plan.back = day }
         case "people": row((1...4).map { number($0) })
-        case "price": prices
         case "sort": row([("最便宜", "Cheapest", { $0.sort = "cheap" }), ("最好", "Best", { $0.sort = "best" })])
         default: confirm
         }
@@ -191,57 +209,109 @@ struct FlightPicker: View {
     }
 
     private func pick(_ name: String) {
-        var names = UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []
-        names.removeAll { $0 == name }
-        UserDefaults.standard.set(Array(([name] + names).prefix(2)), forKey: Self.recentKey)
         city = ""
+        other = false
         change { $0.to = name }
     }
 
-    private var cities: some View {
-        VStack(alignment: .leading, spacing: D.Space.gap) {
+    /// What she typed: the list's own name when it is clearly that city, else her words.
+    private func typed() {
+        let words = city.trimmingCharacters(in: .whitespaces)
+        guard !words.isEmpty else { return }
+        let matches = find(words)
+        let same = matches.first { $0.name == words.traditional || $0.en.lowercased() == words.lowercased() }
+        pick(same?.name ?? (matches.count == 1 ? matches[0].name : words.traditional))
+    }
+
+    @ViewBuilder private var cities: some View {
+        Text(english ? "Where to?" : "去哪里？").sized(20, .bold)
+        if other {
             HStack(spacing: D.Space.gap) {
+                TextField("城市名", text: $city)
+                    .sized(20, .semibold)
+                    .focused($writing)
+                    .submitLabel(.done)
+                    .onSubmit(typed)
+                    .padding(.horizontal, D.Space.edge)
+                    .frame(minHeight: D.Tap.button)
+                    .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1))
+                    .onAppear { writing = true }
+                DouDouChip(title: "好", meaning: english ? "OK" : nil, isChosen: true, fillsWidth: false, action: typed)
+            }
+        } else {
+            LazyVGrid(columns: Self.two, spacing: D.Space.gap) {
                 ForEach(Self.shortcuts, id: \.0) { item in
                     DouDouChip(title: item.0.simplified, meaning: english ? item.1 : nil, isChosen: false) { pick(item.0) }
                 }
+                DouDouChip(title: "其他", meaning: english ? "Other" : nil, isChosen: false) { other = true; typing() }
             }
-            if !recent.isEmpty {
-                Text(english ? "Searched before" : "最近找过").sized(17, .semibold).foregroundStyle(D.quietInk)
-                HStack(spacing: D.Space.gap) {
-                    ForEach(recent, id: \.self) { name in DouDouChip(title: name.simplified, isChosen: false) { pick(name) } }
-                }
-            }
-            DouDouButton(variant: .soft, title: "🎤 别的地方，说给我听", meaning: english ? "Another city: say it" : nil, minHeight: D.Tap.button, titleSize: 20, action: listen)
-            TextField("或者打城市名", text: $city)
-                .sized(20, .semibold)
-                .submitLabel(.done)
-                .onSubmit { if !city.isEmpty { pick(find(city).first?.name ?? city) } }
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.min)
-                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1))
-            ForEach(find(city)) { match in
-                Button { pick(match.name) } label: {
-                    VStack(alignment: .leading, spacing: D.Space.line) {
-                        Text(match.name.simplified).sized(20, .bold)
-                        Text(match.country.simplified + " · " + match.codes).sized(15).foregroundStyle(D.quietInk)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: D.Tap.button, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(SoftPress())
+            DouDouButton(variant: .soft, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 20) {
+                change { $0.anywhere = true; $0.price = nil }
             }
         }
     }
 
-    private var departure: some View {
-        VStack(alignment: .leading, spacing: D.Space.gap) {
-            HStack(spacing: D.Space.gap) {
-                DouDouChip(title: "来回", meaning: english ? "Return" : nil, isChosen: plan.oneWay != true) { change { $0.oneWay = false } }
-                DouDouChip(title: "单程", meaning: english ? "One way" : nil, isChosen: plan.oneWay == true) { change { $0.oneWay = true } }
+    /// Twelve months; each is the next one to come.
+    private static func ym(_ month: Int) -> String {
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let year = (now.year ?? 0) + (month < (now.month ?? 1) ? 1 : 0)
+        return String(format: "%04d-%02d", year, month)
+    }
+
+    private func months(chosen: String, _ press: @escaping (String) -> Void) -> some View {
+        LazyVGrid(columns: Self.four, spacing: D.Space.gap) {
+            ForEach(1...12, id: \.self) { month in
+                DouDouChip(title: "\(month)月", isChosen: chosen == Self.ym(month)) { press(Self.ym(month)) }
             }
-            calendar("出发日期", from: Date(), ahead: 0) { plan, day in plan.depart = day }
         }
+    }
+
+    @ViewBuilder private var departure: some View {
+        HStack(spacing: D.Space.gap) {
+            DouDouChip(title: "来回", meaning: english ? "Return" : nil, isChosen: plan.oneWay != true) { change { $0.oneWay = false } }
+            DouDouChip(title: "单程", meaning: english ? "One way" : nil, isChosen: plan.oneWay == true) { change { $0.oneWay = true } }
+        }
+        if exact {
+            calendar("出发日期", from: Date(), ahead: 0) { plan, day in plan.depart = day; plan.month = "" }
+        } else {
+            Text(english ? "Which month?" : "几月去？").sized(20, .bold)
+            months(chosen: plan.month) { month in change { $0.month = month; $0.back = "" } }
+            DouDouButton(variant: .soft, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 20) { exact = true }
+        }
+    }
+
+    /// No place in mind.
+    private var lookAround: some View {
+        VStack(alignment: .leading, spacing: D.Space.gap) {
+            Text(english ? "Which month?" : "几月去？").sized(20, .bold)
+            months(chosen: ideaMonth) { ideaMonth = $0 }
+            Text(english ? "About how much?" : "大概几多钱？").sized(20, .bold)
+            Text("$\(Int(ideaPrice)) 以内").sized(28, .bold).frame(maxWidth: .infinity)
+            Slider(value: $ideaPrice, in: 200...2000, step: 50) { Text("价钱") } minimumValueLabel: {
+                Text("$200").sized(15)
+            } maximumValueLabel: {
+                Text("$2,000").sized(15)
+            }
+            .tint(Color.jade)
+            DouDouButton(variant: .solid, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 20) {
+                ideas(ideaMonth, Int(ideaPrice))
+            }
+            Button { change { $0.anywhere = false; $0.price = nil; $0.month = "" } } label: {
+                Text(english ? "I have a city" : "我想好地方了").sized(20, .bold).foregroundStyle(Color.jade)
+                    .frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
+            }
+            .buttonStyle(SoftPress())
+        }
+        .onAppear(perform: fill)
+        .onChange(of: plan) { fill() }
+    }
+
+    /// What she already said, else next month and $500.
+    private func fill() {
+        let next = Calendar.current.component(.month, from: Date()) % 12 + 1
+        ideaMonth = plan.month.isEmpty ? Self.ym(next) : plan.month
+        ideaPrice = Double(min(max(plan.price ?? 500, 200), 2000))
     }
 
     private func calendar(_ title: String, from first: Date, ahead: Int, _ keep: @escaping (inout FlightPlan, String) -> Void) -> some View {
@@ -267,21 +337,12 @@ struct FlightPicker: View {
         }
     }
 
-    private var prices: some View {
-        VStack(alignment: .leading, spacing: D.Space.gap) {
-            row([("$500", "$500", { $0.price = 500 }), ("$1,000", "$1,000", { $0.price = 1000 }), ("$1,500", "$1,500", { $0.price = 1500 })])
-            row([("$2,000", "$2,000", { $0.price = 2000 }), ("不限", "Any price", { $0.price = 0 })])
-            Text("一个人的票价，含税。行李可能另外收费。").sized(15).foregroundStyle(D.quietInk)
-        }
-    }
-
     private var confirm: some View {
         VStack(spacing: D.Space.gap) {
-            Text(answer.known ? "只找直飞或转一次机。买票前可以发给女儿看。" : "这个城市只能照名字找，不能限转机次数。买票前发给女儿看看。")
+            Text(answer.known ? "只找直飞或转一次机。" : "这个城市只能照名字找，不能限转机次数。")
                 .sized(17, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DouDouButton(variant: .solid, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 20, action: search)
-            DouDouButton(variant: .soft, title: "📤 发给女儿帮我看", meaning: english ? "Send to my daughter" : nil, minHeight: D.Tap.button, titleSize: 20, action: send)
         }
     }
 }
