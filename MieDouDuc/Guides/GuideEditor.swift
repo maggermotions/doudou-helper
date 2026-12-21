@@ -169,6 +169,7 @@ struct GuideStepEditView: View {
     @State private var leaving = false
     @State private var translating = false
     @State private var note = ""                 // what the translation did, or why it didn't
+    @State private var noteIsForEnglish = false  // which line the note sits under
 
     private var saved: GuideStep? { guides.guide(guideID)?.steps.first { $0.id == stepID } }
     private var number: Int { (guides.guide(guideID)?.steps.firstIndex { $0.id == stepID } ?? 0) + 1 }
@@ -182,6 +183,7 @@ struct GuideStepEditView: View {
                     TextField("按绿色的按钮", text: $draft.zh, axis: .vertical)
                     QuietRow(icon: "arrow.down.doc", title: translating ? "Translating…" : "Translate from English", tint: Color.jade) { translate(toEnglish: false) }
                         .disabled(translating || draft.en.trimmingCharacters(in: .whitespaces).isEmpty)
+                    if !note.isEmpty && !noteIsForEnglish { Text(note).font(.footnote).foregroundStyle(D.quietInk) }
                 } header: {
                     Text("Chinese (what she sees and hears)")
                 }
@@ -189,10 +191,11 @@ struct GuideStepEditView: View {
                     TextField("Press the green button", text: $draft.en, axis: .vertical)
                     QuietRow(icon: "arrow.up.doc", title: translating ? "Translating…" : "Translate from Chinese", tint: Color.jade) { translate(toEnglish: true) }
                         .disabled(translating || draft.zh.trimmingCharacters(in: .whitespaces).isEmpty)
+                    if !note.isEmpty && noteIsForEnglish { Text(note).font(.footnote).foregroundStyle(D.quietInk) }
                 } header: {
                     Text("English (only shown here)")
                 } footer: {
-                    Text(note.isEmpty ? "Tip: the keyboard's microphone lets you speak a line instead of typing." : note)
+                    Text("Tip: the keyboard's microphone lets you speak a line instead of typing.")
                 }
                 Section {
                     QuietRow(icon: "trash", title: "Delete step") { deleting = true }
@@ -316,12 +319,14 @@ struct GuideStepEditView: View {
         let from = (toEnglish ? draft.zh : draft.en).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !from.isEmpty else { return }
         translating = true
-        note = ""
+        noteIsForEnglish = toEnglish
+        note = "Translating… (if iPhone asks to download a language, allow it)"
         Task {
-            let found = await assistant.translator.translate([from], toEnglish: toEnglish, patience: 20, mayDownload: false)
+            // mayDownload: true lets Apple ask to download Chinese or English the first time; the worker for that sits in GuideHub.
+            let found = await assistant.translator.translate([from], toEnglish: toEnglish, patience: 60, mayDownload: true)
             translating = false
             guard let line = found?.first?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty else {
-                note = "Translation isn't ready on this iPhone. Download Chinese (Simplified) and English for Translate in Settings, then try again."
+                note = "Translation didn't finish. Check that Chinese (Simplified) and English are downloaded (Settings › Apps › Translate › Downloaded Languages), then try again."
                 return
             }
             let result = toEnglish ? line : line.simplified

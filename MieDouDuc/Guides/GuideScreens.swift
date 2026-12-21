@@ -15,6 +15,7 @@ enum GuidePage: Hashable {
 /// Opened from the feature list (咕咕教你), by saying 做法, or by saying a guide's trigger word (straight to that guide).
 struct GuideHub: View {
     @ObservedObject var guides: GuideStore
+    @EnvironmentObject private var assistant: Assistant
     @State private var path: [GuidePage]
     let close: () -> Void
 
@@ -37,6 +38,7 @@ struct GuideHub: View {
                 }
         }
         .tint(Color.jade)
+        .background { TranslationWorker(translator: assistant.translator) }          // Apple's translation needs a view above the 做法 screens
     }
 }
 
