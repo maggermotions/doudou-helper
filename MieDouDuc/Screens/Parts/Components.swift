@@ -578,6 +578,7 @@ struct DouDouButton: View {
     var meaning: String? = nil               // the small English line under the words (EN toggle on)
     var minHeight: CGFloat = DouDouTheme.minTapTarget
     var titleSize: CGFloat = 17
+    var fillsWidth = true                    // false: as wide as its words (an add button), pinned to the left
     let action: () -> Void
 
     private var scale: CGFloat {
@@ -585,6 +586,13 @@ struct DouDouButton: View {
     }
 
     var body: some View {
+        HStack(spacing: 0) {
+            button
+            if !fillsWidth { Spacer(minLength: 0) }
+        }
+    }
+
+    private var button: some View {
         Button(action: action) {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
@@ -601,8 +609,8 @@ struct DouDouButton: View {
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(foregroundColor)
-            .frame(maxWidth: .infinity, minHeight: minHeight * scale)
-            .padding(.horizontal, 14)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: minHeight * scale)
+            .padding(.horizontal, fillsWidth ? 14 : 22)
             .background(backgroundColor)
             .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
             .overlay(
