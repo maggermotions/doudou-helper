@@ -60,6 +60,8 @@ enum Action {
     case assist                           // she is lost or he got it wrong: the AI reads the last lines for her next few turns
     case message(phone: String, name: String, body: String, location: Bool)
     case alarmPicker(String, String?)     // she sets the time herself; what she said so far, and the alarm she is changing
+    case flightPicker(FlightPlan, more: Bool)     // the plane ticket card, with what she said
+    case flightGo                                   // yes to what the card says
     case pauseTimers([UUID])
     case resumeTimers([UUID])
     case addTask(title: String, due: Date?, hasTime: Bool, repeats: TaskRepeat, foreign: Bool)     // foreign: the title is in English
@@ -270,6 +272,7 @@ final class Brain {
     static func kind(_ a: [String: Any]?, list: Bool) -> String {
         if list { return "list" }
         guard let a, let type = a["type"] as? String else { return "" }
+        if type == "flightPicker" { return "open:flights" }
         guard type == "open", let url = (a["url"] as? String)?.lowercased() else { return type }
         if url.hasPrefix("tel") || url.hasPrefix("facetime") { return "open:call" }
         if url.hasPrefix("sms") { return "open:sms" }
@@ -402,6 +405,21 @@ final class Brain {
     /// The same for her bus.
     func bus(_ facts: [String: Any]) -> WeatherAnswer? { words("busJSON", facts) }
 
+    /// The next question about her plane trip, and Google Flights' link once all is chosen.
+    func flight(_ plan: FlightPlan) -> FlightAnswer? {
+        var facts = plan.facts
+        facts["now"] = Date().timeIntervalSince1970 * 1000
+        guard let data = try? JSONSerialization.data(withJSONObject: facts), let json = String(data: data, encoding: .utf8),
+              let out = js.objectForKeyedSubscript("flightStateJSON")?.call(withArguments: [json])?.toString() else { return nil }
+        return try? JSONDecoder().decode(FlightAnswer.self, from: Data(out.utf8))
+    }
+
+    /// The cities that have the letters she typed.
+    func flightCities(_ words: String) -> [FlightCity] {
+        let out = js.objectForKeyedSubscript("flightFindJSON")?.call(withArguments: [words.traditional])?.toString() ?? ""
+        return (try? JSONDecoder().decode([FlightCity].self, from: Data(out.utf8))) ?? []
+    }
+
     /// The MTA's alerts for her lines, in his words.
     func subway(_ feed: String, lines: [String], when: String = "") -> (words: WeatherAnswer, alerts: [SubwayAlert], serious: Bool)? {
         let facts: [String: Any] = ["lines": lines, "when": when, "now": Date().timeIntervalSince1970 * 1000, "mandarin": Store.shared.mandarin]
@@ -509,6 +527,19 @@ final class Brain {
             return .message(phone: a["phone"] as? String ?? "", name: a["name"] as? String ?? "", body: a["body"] as? String ?? "", location: (a["location"] as? Bool) ?? false)
         case "alarmPicker":
             return .alarmPicker(a["text"] as? String ?? "", a["replace"] as? String)
+        case "flightPicker":
+            var plan = FlightPlan()
+            plan.to = a["to"] as? String ?? ""
+            plan.depart = a["depart"] as? String ?? ""
+            plan.back = a["back"] as? String ?? ""
+            plan.month = a["ym"] as? String ?? ""
+            plan.oneWay = a["oneWay"] as? Bool
+            plan.people = (a["people"] as? NSNumber)?.intValue
+            plan.price = (a["price"] as? NSNumber)?.intValue
+            plan.sort = a["sort"] as? String ?? ""
+            return .flightPicker(plan, more: a["more"] as? Bool ?? false)
+        case "flightGo":
+            return .flightGo
         case "pauseTimers":
             return .pauseTimers(ids(a["ids"]))
         case "resumeTimers":

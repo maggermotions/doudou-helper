@@ -314,8 +314,20 @@ function flightFacts(text, now) {
   else if (/最好|\bbest\b/i.test(x)) f.sort = 'best';
   return f;
 }
+// "去邊度玩": somewhere to look, not a ticket yet.
+function travelIdeas(x) {
+  if (/^機票地圖$/.test(x)) {
+    var map = reply('好,開地圖睇下邊度機票平。', 'A map of places with ticket prices from New York.', { action: { type: 'open', url: 'https://www.google.com/travel/explore?hl=zh-CN&gl=us&curr=USD' }, pose: 'GoatTravel' });
+    map.written = '好，打开地图看看哪里机票便宜。'; map.sure = true; return map;
+  }
+  if (!/^(?:去(?:邊度|哪里|哪裡|哪儿)玩|有(?:咩|什麼|什么)地方好玩|(?:有咩|有什麼|有什么)?旅行(?:主意|好去處)|travel ideas?)$/i.test(x)) return null;
+  var r = reply('想睇邊度機票平,定係睇旅遊片?', 'Where could we go? A price map, or travel videos.', { pose: 'GoatTravel', buttons: [{ label: '🗺️ 機票地圖', text: '機票地圖' }, { label: '📺 旅遊片', text: 'YouTube 睇旅遊粵語' }] });
+  r.written = '想看哪里机票便宜，还是看旅游片？'; r.sure = true; return r;
+}
 function flightTalk(text, ctx) {
   var x = String(text || '').trim().replace(/[。，,.!?！？]+/g, ' ').trim();
+  var ideas = travelIdeas(x);
+  if (ideas) return ideas;
   // "買 ticket 去 Hong Kong", "我想飛 San Francisco", "Cathay 去香港幾錢": loose words, but only with a city far away.
   var far = FLY_CITIES.some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);

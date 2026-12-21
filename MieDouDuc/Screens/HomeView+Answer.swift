@@ -122,6 +122,11 @@ extension HomeView {
                 if assistant.recipesOpen { recipeCard }
                 if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }
                 if let asked = assistant.alarmAsked { alarmWheels(asked).id("picker") }
+                if let plan = assistant.flight, let answer = assistant.brain.flight(plan) {
+                    FlightPicker(plan: plan, english: store.showEnglish, answer: answer, find: { assistant.brain.flightCities($0) },
+                                 change: { assistant.changeFlight($0) }, listen: { assistant.listen() }, search: { assistant.searchFlights() }, send: { assistant.sendFlights() })
+                        .id("flight")
+                }
                 if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }
                 if assistant.timerOpen { TimerPicker(english: store.showEnglish, presets: timerPresets.map { ($0.label.simplified, $0.text) }, preset: { assistant.run($0.1, shown: $0.0) }) { assistant.startTimer($0) }.id("picker") }
                 if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { assistant.run(item.start, shown: item.name) } } }

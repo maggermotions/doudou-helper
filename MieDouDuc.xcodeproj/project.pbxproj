@@ -85,6 +85,7 @@
 		A0A0A0A0A0A0A0A0A0A0F002 /* PhoneTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */; };
 		CA1CCA1CCA1CCA1CCA1C0002 /* CalculatorCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */; };
 		BD1A3E11F6B740F1B8309491 /* AlarmPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */; };
+		F1164700000000000000A002 /* FlightPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1164700000000000000A001 /* FlightPicker.swift */; };
 		AB111AB111AB111AB1110002 /* AbilitiesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB111AB111AB111AB1110001 /* AbilitiesCard.swift */; };
 		AADA6E0E40DE4F478E55CBEF /* TripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB6158E8C954C85A458D9F5 /* TripCard.swift */; };
 		717E717E717E717E717E7102 /* TimerStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717E717E717E717E717E7101 /* TimerStrip.swift */; };
@@ -231,6 +232,7 @@
 		A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTools.swift; sourceTree = "<group>"; };
 		CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorCard.swift; sourceTree = "<group>"; };
 		B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPicker.swift; sourceTree = "<group>"; };
+		F1164700000000000000A001 /* FlightPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightPicker.swift; sourceTree = "<group>"; };
 		AB111AB111AB111AB1110001 /* AbilitiesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AbilitiesCard.swift; sourceTree = "<group>"; };
 		1DB6158E8C954C85A458D9F5 /* TripCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCard.swift; sourceTree = "<group>"; };
 		717E717E717E717E717E7101 /* TimerStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerStrip.swift; sourceTree = "<group>"; };
@@ -441,6 +443,7 @@
 				A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */,
 				CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */,
 				B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */,
+				F1164700000000000000A001 /* FlightPicker.swift */,
 				AB111AB111AB111AB1110001 /* AbilitiesCard.swift */,
 				1DB6158E8C954C85A458D9F5 /* TripCard.swift */,
 				717E717E717E717E717E7101 /* TimerStrip.swift */,
@@ -704,6 +707,7 @@
 				A0A0A0A0A0A0A0A0A0A0F002 /* PhoneTools.swift in Sources */,
 				CA1CCA1CCA1CCA1CCA1C0002 /* CalculatorCard.swift in Sources */,
 				BD1A3E11F6B740F1B8309491 /* AlarmPicker.swift in Sources */,
+				F1164700000000000000A002 /* FlightPicker.swift in Sources */,
 				AB111AB111AB111AB1110002 /* AbilitiesCard.swift in Sources */,
 				AADA6E0E40DE4F478E55CBEF /* TripCard.swift in Sources */,
 				717E717E717E717E717E7102 /* TimerStrip.swift in Sources */,
