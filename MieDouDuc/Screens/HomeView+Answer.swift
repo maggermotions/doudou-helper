@@ -104,7 +104,7 @@ extension HomeView {
                 } else if let wifi = assistant.wifiStep {
                     wifiSteps(wifi)
                 } else if assistant.pose == "GooGooScrolls" {
-                    gooGoo("咕咕教你", "Goo Goo shows you how", picture: evening ? "GooGooNight" : "GooGooReading")
+                    gooGoo("咕咕教你", "Goo Goo's How-to", picture: evening ? "GooGooNight" : "GooGooReading")
                 } else if assistant.weather != nil {
                     // the weather card below carries his face and words
                 } else if assistant.say.count > [80, 60, 40][min(2, max(0, store.textSize))] {          // a long answer gets the whole width
