@@ -177,7 +177,7 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             titleBar
-                .background { TranslationWorker(translator: assistant.translator) }
+                .background { if guides.route == nil { TranslationWorker(translator: assistant.translator) } }          // 做法 has its own while it is open, so Apple's download question shows above it
                 .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(done: { assistant.tookPicture($0) }) }
             TimerStrip(english: store.showEnglish)
             if assistant.torchOn {
