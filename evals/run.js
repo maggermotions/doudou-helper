@@ -13,7 +13,7 @@ const kind = r => {
   if (p.kind === 'ampm') return 'alarm';
   if (/Examples|Everything he can do/.test(r.en)) return 'help';
   if (/Task/.test(a.type || '') || /to do|to-do|write down|finished\?|deleted\?/i.test(r.en)) return 'todo';
-  if (/flights|機票|机票/.test(decodeURIComponent(u)) || p.kind === 'flightWhen') return 'flight';
+  if (/flights|機票|机票/.test(decodeURIComponent(u)) || p.kind === 'flight' || a.type === 'flightPicker') return 'flight';
   if (/maps\/dir|uber/.test(u) || p.kind === 'mode' || p.kind === 'dest') return 'go'; if (/maps\/search/.test(u)) return /bus%20stop/.test(u) ? 'bus' : 'near';
   if (p.kind === 'recipe') return 'search'; if (/youtube|google\.com\/search/.test(u)) return 'search'; if (p.kind === 'again') return 'again'; if (/Examples|Everything he can do/.test(r.en)) return 'help'; if (/[=]|Tip|discount|each/.test(r.en)) return 'sum';
   return 'other';

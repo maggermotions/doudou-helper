@@ -81,6 +81,11 @@ struct HomeView: View {
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("calculator", anchor: .bottom) } }
         }
         // The alarm and timer open low on the page: bring their big button into view.
+        // The plane ticket card: its question into view, from the top.
+        .onChange(of: assistant.flight) {
+            guard assistant.flight != nil else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("flight", anchor: .bottom) } }
+        }
         .onChange(of: assistant.alarmAsked) {
             guard assistant.alarmAsked != nil else { return }
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("picker", anchor: .bottom) } }
