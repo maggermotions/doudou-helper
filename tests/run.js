@@ -465,6 +465,8 @@ t('美國總統係邊個', /Searching Google/);
 t('google 下今日 Costco 幾點閂門', /Searching Google/, google('今日 Costco'));
 t('點解貓咪唔食嘢', /Searching Google/);
 t('感冒點算', /Searching Google/);
+// "search the internet for ..." and friends: the words after the keyword go to Google
+for (const [q, w] of [['search the internet for chicken soup', 'chicken soup'], ['Search the internet for best pizza near me', 'best pizza near me'], ['search for chicken soup', 'chicken soup'], ['search online for flu symptoms', 'flu symptoms'], ['search the web for lunar new year', 'lunar new year'], ['search Google for tai chi', 'tai chi'], ['look up chicken soup', 'chicken soup'], ['google chicken soup', 'chicken soup'], ['上網搜雞湯', '雞湯'], ['上网搜鸡汤', '鸡汤'], ['搜一下雞湯', '雞湯'], ['搜一下 chicken soup', 'chicken soup'], ['幫我搜一下雞湯食譜', '雞湯食譜'], ['上網搜尋感冒藥', '感冒藥']]) t(q, /Searching Google/, google(w));
 // but never when it's urgent, or someone is after her money
 for (const q of ['心口好痛點算', '我跌倒咗起唔到身點算', '唞唔到氣', '食錯藥點算', '屋企着火', 'chest pain', '救命']) t(q, /911/, r => !r.action);
 m('我胸口痛怎麼辦', /911/); m('我呼吸不到', /911/);
