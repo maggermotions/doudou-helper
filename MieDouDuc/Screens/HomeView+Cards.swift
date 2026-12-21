@@ -226,7 +226,7 @@ extension HomeView {
                         Image(systemName: mine ? "star.fill" : "star").sized(20)
                         Text(mine ? "常用" : "设常用").sized(15, .semibold)
                     }
-                    .foregroundStyle(mine ? Color.line : Color.ink.opacity(0.7))
+                    .foregroundStyle(mine ? Color.jade : Color.ink.opacity(0.7))
                     .frame(width: 58, height: 52)
                     .contentShape(Rectangle())
                 }

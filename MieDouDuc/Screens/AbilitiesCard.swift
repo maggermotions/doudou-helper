@@ -240,7 +240,7 @@ struct AbilitiesCard: View {
     private func row(_ item: Ability, last: Bool) -> some View {
         let lines = (english ? [item.english] : []) + ["「\(item.example)」"]
         return ListRow(glyph: .system(item.icon), title: item.name, subtitle: lines.joined(separator: "\n"),
-                       titleFontSize: 20, titleWeight: .bold, showDivider: !last, onTap: { start(item) }, spokenLabel: item.name + "，例如：" + item.example)
+                       titleFontSize: 20, titleWeight: .bold, showChevron: true, showDivider: !last, onTap: { start(item) }, spokenLabel: item.name + "，例如：" + item.example)
     }
 }
 
