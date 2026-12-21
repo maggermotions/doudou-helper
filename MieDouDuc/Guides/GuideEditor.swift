@@ -24,6 +24,7 @@ struct GuideEditView: View {
                 GuideTopBar(title: "Edit: " + (guide.name.isEmpty ? guide.title : guide.name), back: { path.removeLast() })
                 form(guide)
                 DouDouButton(variant: .solid, title: "Done", minHeight: D.Tap.button) { path.removeLast() }
+                    .accessibilityIdentifier("guideEditDone")
                     .padding(.horizontal, D.Space.edge)
                     .padding(.bottom, D.Space.gap)
             } else {
@@ -448,7 +449,7 @@ struct NewGuideView: View {
             GuideTopBar(title: "New guide") { path.removeLast() }
             Form {
                 Section("Name") {
-                    TextField("Washer", text: $name)
+                    TextField("Washer", text: $name).accessibilityIdentifier("guideName")
                 }
                 Section {
                     WordChips(words: $words)
@@ -462,6 +463,7 @@ struct NewGuideView: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(i + 1)").foregroundStyle(D.quietInk).monospacedDigit()
                             TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical)
+                                .accessibilityIdentifier("guideStep\(i)")
                         }
                     }
                     QuietRow(icon: "plus", title: "Add step", tint: Color.jade) { lines.append("") }
@@ -475,6 +477,7 @@ struct NewGuideView: View {
             HStack(spacing: D.Space.gap) {
                 DouDouButton(variant: .plain, title: "Cancel", minHeight: D.Tap.button) { path.removeLast() }
                 DouDouButton(variant: .solid, title: "Save", minHeight: D.Tap.button, action: save)
+                    .accessibilityIdentifier("guideSave")
                     .disabled(!ready)
                     .opacity(ready ? 1 : D.disabled)
             }

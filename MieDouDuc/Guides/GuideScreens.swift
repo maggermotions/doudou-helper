@@ -73,6 +73,7 @@ struct GuideListView: View {
                     DouDouButton(variant: .soft, title: "新做法", glyph: .system("plus"), meaning: store.showEnglish ? "New guide" : nil, fillsWidth: false) {
                         path.append(.new)
                     }
+                    .accessibilityIdentifier("guideNew")
                 }
                 .padding(.horizontal, D.Space.edge)
                 .padding(.vertical, D.Space.gap)
@@ -126,15 +127,13 @@ struct GuideReaderView: View {
                     stopReading()
                     path.append(.edit(id))
                 }
+                .accessibilityIdentifier("guideEdit")
             }
             if steps.isEmpty {
                 empty
             } else {
-                HStack(spacing: D.Space.gap) {
-                    DouDouChip(title: "逐步", meaning: store.showEnglish ? "Step by step" : nil, isChosen: !all) { stopReading(); all = false }
-                    DouDouChip(title: "看全部", meaning: store.showEnglish ? "See all" : nil, isChosen: all) { stopReading(); all = true }
-                }
-                .padding(.horizontal, D.Space.edge)
+                GuideModeSwitch(all: Binding(get: { all }, set: { stopReading(); all = $0 }), english: store.showEnglish)
+                    .padding(.horizontal, D.Space.edge)
                 .padding(.bottom, D.Space.gap)
                 if all { everyStep(steps) } else { oneStep(steps) }
             }
@@ -356,5 +355,40 @@ private struct GuideImportSheet: ViewModifier {
             .environmentObject(Store.shared)
             .interactiveDismissDisabled()
         }
+    }
+}
+
+/// 逐步 / 看全部: one two-part switch, like the iPhone's segmented control. One outline and one corner shape; the chosen half is
+/// solid jade with white words, the other white. Each half is at least the 48 pt tap size.
+struct GuideModeSwitch: View {
+    @Binding var all: Bool
+    var english = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: D.Radius.box)
+        HStack(spacing: 0) {
+            half("逐步", "Step by step", chosen: !all) { all = false }
+            Rectangle().fill(Color.jadeEdge).frame(width: 1)
+            half("看全部", "See all", chosen: all) { all = true }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color.white)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.jadeEdge, lineWidth: 1))
+    }
+
+    private func half(_ title: String, _ meaning: String, chosen: Bool, pick: @escaping () -> Void) -> some View {
+        Button(action: pick) {
+            VStack(spacing: 0) {
+                Text(title).sized(17, chosen ? .bold : .semibold)
+                if english { Text(meaning).sized(15) }
+            }
+            .foregroundStyle(chosen ? Color.white : Color.ink)
+            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+            .background(chosen ? Color.jade : Color.clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(DouDouRowPressStyle())          // pressed: the whole half fills, clipped by the switch's corners
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

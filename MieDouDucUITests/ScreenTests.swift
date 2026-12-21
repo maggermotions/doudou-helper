@@ -195,4 +195,36 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(app.buttons["tourNext"].exists, "the guide did not end with 跳过")
         shot("29-guide-ended")
     }
+
+    /// 做法: Goo Goo's list, a new guide, its edit mode and the reading view. Photos and the camera need a person, so none here.
+    func testHowTo() {
+        start()
+        say("打開做法")
+        let new = app.buttons["guideNew"]
+        XCTAssertTrue(new.waitForExistence(timeout: 8), "saying 打開做法 did not open Goo Goo's How To list")
+        shot("30-howto-list")
+        checkLayout("how-to list")
+        new.tap()
+        let name = app.textFields["guideName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "+ 新做法 did not open the new guide screen")
+        name.tap()
+        name.typeText("Washer")
+        let step = app.textFields["guideStep0"]
+        if step.waitForExistence(timeout: 3) {
+            step.tap()
+            step.typeText("按绿色的按钮")
+        }
+        shot("31-howto-new")
+        app.buttons["guideSave"].tap()
+        let done = app.buttons["guideEditDone"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "Save did not open edit mode")
+        sleep(1)
+        shot("32-howto-edit")
+        checkLayout("how-to edit")
+        done.tap()
+        XCTAssertTrue(app.buttons["guideEdit"].waitForExistence(timeout: 5), "Done in edit mode did not go back to the guide")
+        XCTAssertTrue(app.staticTexts["按绿色的按钮"].exists, "the step's words are not in the reading view")
+        shot("33-howto-read")
+        checkLayout("how-to reading view")
+    }
 }
