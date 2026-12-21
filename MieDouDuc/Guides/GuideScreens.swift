@@ -12,7 +12,7 @@ enum GuidePage: Hashable {
 }
 
 /// Everything in 做法, over the home screen: Goo Goo's list first, then a guide, its editor and so on.
-/// Opened from the feature list (咕咕做法), by saying 做法, or by saying a guide's trigger word (straight to that guide).
+/// Opened from the feature list (咕咕教你), by saying 做法, or by saying a guide's trigger word (straight to that guide).
 struct GuideHub: View {
     @ObservedObject var guides: GuideStore
     @State private var path: [GuidePage]
@@ -46,27 +46,27 @@ struct GuideListView: View {
     @Binding var path: [GuidePage]
     let close: () -> Void
     @EnvironmentObject private var store: Store
+    @EnvironmentObject private var assistant: Assistant
 
     var body: some View {
         VStack(spacing: 0) {
-            GuideTopBar(title: "做法", back: close)
+            GuideTopBar(title: "咕咕教你", back: close)
             ScrollView {
                 VStack(spacing: D.Space.gap) {
                     VStack(spacing: D.Space.inline) {
                         Image("GooGooFace").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
-                        Text(store.showEnglish ? "咕咕 · 做法 / How To" : "咕咕 · 做法").sized(15).foregroundStyle(D.quietInk)
+                        if store.showEnglish { Text("Goo Goo's How To").sized(15).foregroundStyle(D.quietInk) }
                     }
-                    if guides.guides.isEmpty {
-                        Text("还没有做法").sized(20, .bold).padding(.top, D.Space.gap)
-                    } else {
-                        ListCard {
-                            let all = guides.sorted
-                            ForEach(all) { guide in
-                                ListRow(glyph: .system("list.number"), title: guide.title, subtitle: subtitle(guide), titleFontSize: 20, showChevron: true,
-                                        showDivider: guide.id != all.last?.id, onTap: { path.append(.read(guide.id)) },
-                                        spokenLabel: guide.title + (guide.isNew ? "，新" : "") + "，" + subtitle(guide)) {
-                                    if guide.isNew { NewTag() }
-                                }
+                    ListCard {
+                        // Wi-Fi is one of the how-tos (it also has its own row on the feature list). It runs the built-in Wi-Fi steps.
+                        ListRow(glyph: .system("wifi"), title: "连 Wi-Fi", subtitle: "Wi-Fi", titleFontSize: 20, showChevron: true,
+                                showDivider: !guides.guides.isEmpty, onTap: { close(); assistant.run("連wifi", shown: "连 Wi-Fi") })
+                        let all = guides.sorted
+                        ForEach(all) { guide in
+                            ListRow(glyph: .system("list.number"), title: guide.title, subtitle: subtitle(guide), titleFontSize: 20, showChevron: true,
+                                    showDivider: guide.id != all.last?.id, onTap: { path.append(.read(guide.id)) },
+                                    spokenLabel: guide.title + (guide.isNew ? "，新" : "") + "，" + subtitle(guide)) {
+                                if guide.isNew { NewTag() }
                             }
                         }
                     }
@@ -122,7 +122,7 @@ struct GuideReaderView: View {
         let guide = guides.guide(id)
         let steps = guide?.visibleSteps ?? []
         VStack(spacing: 0) {
-            GuideTopBar(title: guide?.title ?? "做法", back: back) {
+            GuideTopBar(title: guide?.title ?? "咕咕教你", back: back) {
                 GuideIconButton(icon: "pencil", label: "修改这个做法 Edit") {
                     stopReading()
                     path.append(.edit(id))

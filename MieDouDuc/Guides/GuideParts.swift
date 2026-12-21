@@ -34,7 +34,7 @@ struct GuideTopBar<Trailing: View>: View {
     var body: some View {
         NavTopBar(backTitle: backTitle, onBack: back) {
             HStack(spacing: D.Space.gap) {
-                Text(title).sized(20, .heavy).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).sized(17, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)          // same weight as Back
                     .accessibilityAddTraits(.isHeader)
                 trailing()
             }
@@ -43,23 +43,21 @@ struct GuideTopBar<Trailing: View>: View {
     }
 }
 
-/// A round button with only an icon (the pencil): a small picture in a 44 pt press area.
+/// Just the iPhone's own pencil symbol, no circle: a small picture in a 44 pt press area.
+/// On a photo it is white with a soft shadow so it shows on any picture.
 struct GuideIconButton: View {
     let icon: String
     let label: String
-    var onPhoto = false              // white disc, for sitting on top of a photo
+    var onPhoto = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(onPhoto ? Color.ink : Color.jade)
-                .frame(width: 32, height: 32)
-                .background(Color.white, in: Circle())
-                .overlay { if !onPhoto { Circle().strokeBorder(Color.jadeEdge, lineWidth: 1) } }
-                .shadow(color: onPhoto ? DouDouTheme.cardShadow : .clear, radius: 2, y: 1)
-                .frame(width: D.Tap.min, height: D.Tap.min)            // the picture is small; the press area is not
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(onPhoto ? Color.white : Color.jade)
+                .shadow(color: onPhoto ? .black.opacity(0.55) : .clear, radius: 2, y: 1)
+                .frame(width: D.Tap.min, height: D.Tap.min)
                 .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())
