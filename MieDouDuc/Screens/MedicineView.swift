@@ -389,7 +389,7 @@ struct MedicineView: View {
             .padding(.horizontal, D.Space.inset)
             .frame(minHeight: D.Tap.button)
             .background(Color.cream, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.line, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
     }
 
     private func toggle(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {
