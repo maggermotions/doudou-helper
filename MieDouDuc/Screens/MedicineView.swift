@@ -50,9 +50,9 @@ struct MedicineView: View {
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 
-    private func big(_ words: String, _ meaning: String, fill: Color, text: Color = .white, action: @escaping () -> Void) -> some View {
+    private func big(_ words: String, _ meaning: String, fill: Color, text: Color = .white, compact: Bool = false, action: @escaping () -> Void) -> some View {
         DouDouButton(variant: fill == Color.jade ? .solid : fill == .white ? .plain : .soft, title: words, meaning: store.showEnglish ? meaning : nil,
-                     minHeight: D.Tap.row, titleSize: 20, action: action)
+                     minHeight: D.Tap.row, titleSize: 20, fillsWidth: !compact, action: action)
     }
 
     // MARK: The list
@@ -124,7 +124,7 @@ struct MedicineView: View {
                     .buttonStyle(.plain)
                 }
             }
-            big("＋ 加药", "Add a medicine", fill: Color.jade) {
+            big("＋ 加药", "Add a medicine", fill: Color.jade, compact: true) {
                 askDelete = false
                 assistant.editMedicine(MedReminder())
             }
@@ -329,7 +329,7 @@ struct MedicineView: View {
                     }
                 }
             }
-            big("＋ 再加一种，一起吃", "Another one, taken at the same time", fill: Color.parchment, text: Color.ink) { assistant.draft?.meds.append(Medicine()) }
+            big("＋ 再加一种，一起吃", "Another one, taken at the same time", fill: Color.parchment, text: Color.ink, compact: true) { assistant.draft?.meds.append(Medicine()) }
 
             card {
                 VStack(alignment: .leading, spacing: D.Space.gap) {
