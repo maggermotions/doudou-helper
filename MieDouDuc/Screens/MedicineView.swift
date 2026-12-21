@@ -347,6 +347,7 @@ struct MedicineView: View {
                             Text("第 \(index + 1) 次").sized(20)
                             TimeOfDayWheels(date: time(index))          // the same sharp wheels as the alarm
                         }
+                    }
                     heading("哪几天？", "Which days?")
                     HStack(spacing: D.Space.inline) {
                         ForEach(0..<7, id: \.self) { day in
