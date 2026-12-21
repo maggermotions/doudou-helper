@@ -451,7 +451,7 @@ struct TabbedCard<Content: View>: View {
                     // Faint divider between tabs only: as tall as the icon + text area, centred, clear of the selected underline.
                     Rectangle()
                         .fill(DouDouTheme.celadon)
-                        .frame(width: 1, height: DouDouTheme.minTapTarget * scale)
+                        .frame(width: 1, height: 40 * scale)
                 }
                 Button(action: { if let onSelect { onSelect(index) } else { selectedIndex = index } }) {
                     VStack(spacing: 2) {
