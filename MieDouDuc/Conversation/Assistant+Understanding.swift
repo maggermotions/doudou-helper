@@ -370,6 +370,10 @@ extension Assistant {
                 await tellWeather(question, visit: thisVisit)
             case .steps(day: let day)?:
                 await tellSteps(day: day, visit: thisVisit)
+            case .guide(let id)?:
+                GuideStore.shared.open(id)
+            case .guides?:
+                GuideStore.shared.openList()
             case nil:
                 break
             }
@@ -442,7 +446,7 @@ extension Assistant {
             "done": store.done.prefix(3).map { ["kind": $0.kind.rawValue, "title": $0.title] },
             "howtos": (store.howTos + store.sharedHowTos + (((store.howTos + store.sharedHowTos).contains { $0.title == HowTo.douDou.title }) ? [] : [HowTo.douDou])).map { h -> [String: Any] in
                 ["id": h.id.uuidString, "title": h.title, "keywords": h.keywordList, "steps": h.stepList]
-            }
+            } + GuideStore.shared.forRules          // 做法 photo guides: a trigger word opens the guide
         ]
         if let pending { c["pending"] = pending }
         if let trip { c["trip"] = ["steps": trip.steps.map { $0.say }, "shows": trip.steps.map { $0.show }] as [String: Any] }

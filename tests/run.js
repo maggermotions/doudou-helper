@@ -170,6 +170,13 @@ t('買豆豆', /Saved to Reminders: 買豆豆/); t('多多少錢', /多多少錢
 // negative numbers and decimals, said out loud
 t('負五加三', /-5 \+ 3 = -2/); t('負三乘負四', /= 12/); t('negative 5 plus 3', /= -2/); t('minus 5 plus 3', /= -2/); t('10減負3', /= 13/); t('負零點五加一', /= 0.5/); t('三點五加二', /= 5.5/);
 const PHONE_HOWTO = { id: '00000000-0000-0000-0000-0000000000A1', title: '用都都', keywords: ['點用都都','點樣用都都','都都點用','都都點樣用','點用咩都得','咩都得點用','how to use doudou','use doudou','怎么用都都'], steps: ['按一下红色按钮，等他听，然后说出你想问的。','说完，再按一下红色按钮，或者说「唔该」。','想打字，按红色按钮旁边的键盘图案。','想看都都会做什么，按「看都都的本领」。','主页还有 Bus、天气、To-Dos 三个按钮，按一下就看到。','听不懂的时候，说「搵救兵」，请 AI 帮忙。不要说个人或敏感的资料。','想再看一次新手指南，说「教我点用都都」。'] };
+// Photo guides from 做法 (Guides.swift): saying the name or a trigger word opens the guide's own screen.
+const WASHER = { howtos: [{ id: 'g1', title: '洗衣机', keywords: ['洗衣机', '洗衫'], steps: ['把衣服放进洗衣机', '按绿色的按钮'], guide: true }] };
+for (const q of ['點用洗衣機', '洗衫', '我想洗衫', '洗衣機點用', '教我點用洗衣機']) t(q, /Opening the photo guide: 洗衣机/, r => r.action.type === 'guide' && r.action.id === 'g1' && r.pose === 'GooGooScrolls' && !r.pending, WASHER);
+t('洗衣機壞咗點算', /./, r => !(r.action && r.action.type === 'guide'), WASHER);
+for (const q of ['做法', '打開做法', '開做法', '咕咕做法', '咕咕教你', '睇下做法', 'how to']) t(q, /How To list/, r => r.action.type === 'guides' && r.pose === 'GooGooScrolls', WASHER);
+t('番茄炒蛋做法', /./, r => !(r.action && r.action.type === 'guides'));
+t('有咩教學', /I can teach you these/, r => r.buttons.some(b => b.label === '洗衣机'), WASHER);
 for (const q of ['點用都都', '點樣用都都', '點用咩都得']) t(q, /Step 1 of 7/, r => r.pending && r.pending.kind === 'steps', { howtos: [PHONE_HOWTO] });
 for (const q of ['打電話俾阿媽', '我部電話冇電', '電話壞咗', '都都幾多錢', '我想買部手機']) t(q, /./, r => !(r.pending && r.pending.kind === 'steps'), { howtos: [PHONE_HOWTO] });
 t('你識教咩', /./, r => r.buttons && r.buttons.some(b => b.label === '用都都'), { howtos: [PHONE_HOWTO] });
@@ -994,5 +1001,13 @@ const leaks = written.filter(([turns, r]) => {
 });
 if (leaks.length) { fail += leaks.length; [...new Map(leaks.map(l => [l[1].show, l])).values()].forEach(l => console.log('CANTONESE ON SCREEN', JSON.stringify(l[0]), l[1].show, l[1].buttons.map(b => b.label).join(' / '))); }
 else pass++;
+// 做法 photo guides: a translation may change words, never a number or a unit (the medicine rule, for every guide).
+{ const { numbersKept } = require('./load.js');
+  for (const [a, b, want] of [
+    ['吃两粒，每粒 500 毫克', 'Take 2 tablets, 500 mg each', true], ['每天三次', 'Three times a day', true], ['每天三次', 'Twice a day', false],
+    ['把衣服放进洗衣机', 'Put the clothes in the washer', true], ['按一下绿色的按钮', 'Press the green button', true], ['吃半粒', 'Take half a tablet', true],
+    ['吃 5 ml', 'Take 5 mg', false], ['等十五分钟', 'Wait 15 minutes', true], ['等十分钟', 'Wait 15 minutes', false], ['温度调到 30°C', 'Set it to 30°C', true],
+    ['Take 1 tablet', '吃一粒', true], ['Take 2.5 ml', '吃 25 毫升', false], ['饭后吃两粒', 'Take one after meals', false]
+  ]) { const r = numbersKept(a, b); r.ok === want ? pass++ : (fail++, console.log('FAIL numbersKept', a, '|', b, JSON.stringify(r))); } }
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
