@@ -132,6 +132,31 @@ final class ScreenTests: XCTestCase {
         checkLayout("calculator")
     }
 
+    /// Plane tickets, pressed all the way to 啱唔啱 (Google's page itself is not opened).
+    func testFlights() {
+        start()
+        say("搵機票")
+        shot("12-flight-where")
+        let city = app.buttons["广州"]
+        XCTAssertTrue(city.waitForExistence(timeout: 5), "no city chips on the plane ticket card")
+        city.tap()
+        sleep(1)
+        shot("12b-flight-date")
+        let next = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "下一步")).firstMatch
+        for words in ["no departure date", "no return date"] {
+            XCTAssertTrue(next.waitForExistence(timeout: 5), words)
+            next.tap()
+            sleep(1)
+        }
+        for words in ["1 人", "$1,500", "最便宜"] {
+            XCTAssertTrue(app.buttons[words].waitForExistence(timeout: 5), "no \(words) chip")
+            app.buttons[words].tap()
+            sleep(1)
+        }
+        shot("12c-flight-confirm")
+        XCTAssertTrue(app.buttons["啱，帮我找机票"].waitForExistence(timeout: 5), "the card did not reach 啱唔啱")
+    }
+
     func testAlarm() {
         start()
         say("設鬧鐘")
