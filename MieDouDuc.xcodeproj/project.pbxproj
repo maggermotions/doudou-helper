@@ -115,6 +115,7 @@
 		D0C0F00D0000000000000007 /* GuideParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000006 /* GuideParts.swift */; };
 		D0C0F00D0000000000000009 /* GuideScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000008 /* GuideScreens.swift */; };
 		D0C0F00D0000000000000011 /* GuideEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000010 /* GuideEditor.swift */; };
+		D0C0F00D0000000000000101 /* WifiGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C0F00D0000000000000100 /* WifiGuide.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -260,6 +261,7 @@
 		D0C0F00D0000000000000006 /* GuideParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideParts.swift; sourceTree = "<group>"; };
 		D0C0F00D0000000000000008 /* GuideScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideScreens.swift; sourceTree = "<group>"; };
 		D0C0F00D0000000000000010 /* GuideEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideEditor.swift; sourceTree = "<group>"; };
+		D0C0F00D0000000000000100 /* WifiGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WifiGuide.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -500,6 +502,7 @@
 			isa = PBXGroup;
 			children = (
 				D0C0F00D0000000000000002 /* Guide.swift */,
+				D0C0F00D0000000000000100 /* WifiGuide.swift */,
 				D0C0F00D0000000000000004 /* GuideFiles.swift */,
 				D0C0F00D0000000000000006 /* GuideParts.swift */,
 				D0C0F00D0000000000000008 /* GuideScreens.swift */,
@@ -721,6 +724,7 @@
 				282434136140525E6EEF3F2C /* PhotoReader.swift in Sources */,
 				89C8B5B694F2221AEB52C5DB /* Translator.swift in Sources */,
 				D0C0F00D0000000000000003 /* Guide.swift in Sources */,
+				D0C0F00D0000000000000101 /* WifiGuide.swift in Sources */,
 				D0C0F00D0000000000000005 /* GuideFiles.swift in Sources */,
 				D0C0F00D0000000000000007 /* GuideParts.swift in Sources */,
 				D0C0F00D0000000000000009 /* GuideScreens.swift in Sources */,

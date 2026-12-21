@@ -48,7 +48,6 @@ struct GuideListView: View {
     @Binding var path: [GuidePage]
     let close: () -> Void
     @EnvironmentObject private var store: Store
-    @EnvironmentObject private var assistant: Assistant
 
     var body: some View {
         VStack(spacing: 0) {
@@ -60,9 +59,6 @@ struct GuideListView: View {
                         if store.showEnglish { Text("Goo Goo's How To").sized(D.Text.small).foregroundStyle(D.quietInk) }
                     }
                     ListCard {
-                        // Wi-Fi is one of the how-tos (it also has its own row on the feature list). It runs the built-in Wi-Fi steps.
-                        ListRow(glyph: .system("wifi"), title: "连 Wi-Fi", subtitle: "Wi-Fi", titleFontSize: 20, showChevron: true,
-                                showDivider: !guides.guides.isEmpty, onTap: { close(); assistant.run("連wifi", shown: "连 Wi-Fi") })
                         let all = guides.sorted
                         ForEach(all) { guide in
                             ListRow(glyph: .system("list.number"), title: guide.title, subtitle: subtitle(guide), titleFontSize: 20, showChevron: true,
@@ -165,6 +161,13 @@ struct GuideReaderView: View {
                         guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
                         if drag.translation.width < -40 { go(to: i + 1, of: steps.count) } else if drag.translation.width > 40 { go(to: i - 1, of: steps.count) }
                     })
+                if step.opensSettings == true {
+                    DouDouButton(variant: .soft, title: "Open Settings", glyph: .system("gearshape.fill"), minHeight: D.Tap.button) {
+                        stopReading()
+                        guides.route = nil
+                        assistant.run("開wifi設定", shown: "Open Settings")
+                    }
+                }
                 Text("第 \(i + 1) 步，共 \(steps.count) 步").sized(D.Text.small).foregroundStyle(D.quietInk)
             }
             .padding(.horizontal, D.Space.edge)
