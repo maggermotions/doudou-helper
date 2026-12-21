@@ -130,8 +130,8 @@ extension Assistant {
                 if idea.understood {
                     reply = idea
                     noEnglish = false
-                }
-            }
+                } else if !assisting { aiNote = false }          // the AI had nothing: no purple 都都
+            } else if !assisting { aiNote = false }
         }
         // He has an idea, but would search the map for nearly her whole sentence. The AI shortens it to what she is looking for.
         if reply.unsure {
@@ -146,8 +146,8 @@ extension Assistant {
                     first["helper"] = false
                     let tidy = await think(plain.traditional, first)
                     store.aiUses = Array(([AIUse(heard: text, suggested: plain, used: tidy.understood)] + store.aiUses).prefix(50))
-                    if tidy.understood { reply = tidy }
-                }
+                    if tidy.understood { reply = tidy } else if !assisting { aiNote = false }
+                } else if !assisting { aiNote = false }
             }
             if reply.unsure {                    // no help: the nearest places for his own guess
                 first = now
@@ -163,8 +163,7 @@ extension Assistant {
             return text.contains("google.com/maps") || text.contains("maps.apple.com") || actions.transitLink(for: link) != nil
         }()
         if mapPick && reply.understood && askHelper && !named && !hushed && !aiNote && Date() > helperRests {
-            aiNote = true
-            var plain: String?
+            var plain: String?          // a quiet second look: 都都 only turns purple if the AI changes his mind
             do { plain = try await actions.understand(heardAs) } catch { helperRests = Date().addingTimeInterval(180) }
             guard visit == thisVisit else { return }
             if let plain, plain.range(of: "^(?:上網|上网|搜)", options: .regularExpression) != nil {
@@ -173,7 +172,7 @@ extension Assistant {
                 asIdea["canFind"] = false
                 let idea = brain.think(plain.traditional, context: asIdea)
                 store.aiUses = Array(([AIUse(heard: heardAs.first ?? text, suggested: plain, used: idea.understood)] + store.aiUses).prefix(50))
-                if idea.understood { reply = idea }
+                if idea.understood { reply = idea; aiNote = true }
             }
         }
         guard visit == thisVisit else { return }      // she pressed Back: do nothing
