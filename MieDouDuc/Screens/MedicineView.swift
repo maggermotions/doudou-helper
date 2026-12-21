@@ -92,7 +92,20 @@ struct MedicineView: View {
                 }
             }
             if !store.medicines.isEmpty {
-                big("过去 7 天", "Last 7 days", fill: Color.parchment, text: Color.ink) { assistant.showMedicine(.log) }
+                // A plain link: jade words and an arrow, no fill and no outline.
+                Button { assistant.showMedicine(.log) } label: {
+                    HStack(spacing: D.Space.gap) {
+                        Text("过去 7 天").sized(17, .semibold)
+                        if store.showEnglish { Text("Last 7 days").sized(15) }
+                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(Color.jade)
+                    .frame(minHeight: D.Tap.min)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(SoftPress())
+                .accessibilityLabel("过去 7 天")
                 heading("提醒", "Reminders. Tap to change")
                 ForEach(store.medicines) { reminder in
                     Button { assistant.editMedicine(reminder) } label: {
