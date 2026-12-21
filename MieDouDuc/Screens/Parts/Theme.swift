@@ -76,6 +76,14 @@ enum D {
     }
     /// Round icon discs and the little icons beside words.
     enum Icon { static let disc: CGFloat = 44, discSmall: CGFloat = 32, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
+    /// The five text steps (STYLE.md "Text"). Use with `.sized(D.Text.body, .bold)`; never a point size of your own.
+    enum Text {
+        static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
+        static let talk: CGFloat = 28       // heavy: the talk button, screen titles
+        static let body: CGFloat = 20       // bold for answers, button labels, row titles; regular for her own words
+        static let note: CGFloat = 17       // semibold: second lines, small buttons, warnings
+        static let small = DouDouTheme.smallText   // 15 regular: helper lines, English lines, captions
+    }
     static let alert = Color(hex: 0xFFE7A3)          // the yellow of the undo bar and the flashlight bar
     static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a button that can't be used

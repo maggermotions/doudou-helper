@@ -55,7 +55,7 @@ struct GuideListView: View {
                 VStack(spacing: D.Space.gap) {
                     VStack(spacing: D.Space.inline) {
                         Image("GooGooFace").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
-                        if store.showEnglish { Text("Goo Goo's How To").sized(15).foregroundStyle(D.quietInk) }
+                        if store.showEnglish { Text("Goo Goo's How To").sized(D.Text.small).foregroundStyle(D.quietInk) }
                     }
                     ListCard {
                         // Wi-Fi is one of the how-tos (it also has its own row on the feature list). It runs the built-in Wi-Fi steps.
@@ -96,7 +96,7 @@ struct GuideListView: View {
 /// The small 新 on a guide that just arrived from another phone.
 struct NewTag: View {
     var body: some View {
-        Text("新").sized(15, .bold).foregroundStyle(Color.jadeInk)
+        Text("新").sized(D.Text.small, .bold).foregroundStyle(Color.jadeInk)
             .padding(.horizontal, 6).padding(.vertical, 1)
             .background(Color.celadon, in: RoundedRectangle(cornerRadius: 4))
             .accessibilityHidden(true)
@@ -163,7 +163,7 @@ struct GuideReaderView: View {
                         guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
                         if drag.translation.width < -40 { go(to: i + 1, of: steps.count) } else if drag.translation.width > 40 { go(to: i - 1, of: steps.count) }
                     })
-                Text("第 \(i + 1) 步，共 \(steps.count) 步").sized(15).foregroundStyle(D.quietInk)
+                Text("第 \(i + 1) 步，共 \(steps.count) 步").sized(D.Text.small).foregroundStyle(D.quietInk)
                 if i > 0 {
                     DouDouButton(variant: .plain, title: "上一步", glyph: .system("chevron.left"), fillsWidth: false) { go(to: i - 1, of: steps.count) }
                 }
@@ -201,8 +201,8 @@ struct GuideReaderView: View {
         VStack(spacing: D.Space.gap) {
             Spacer()
             Image("GoatLost").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
-            Text("这个做法暂时没有步骤").sized(20, .bold).multilineTextAlignment(.center)
-            if store.showEnglish { Text("This guide has no visible steps.").sized(15).foregroundStyle(D.quietInk) }
+            Text("这个做法暂时没有步骤").sized(D.Text.body, .bold).multilineTextAlignment(.center)
+            if store.showEnglish { Text("This guide has no visible steps.").sized(D.Text.small).foregroundStyle(D.quietInk) }
             Spacer()
             DouDouButton(variant: .plain, title: "返回", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
         }
@@ -254,13 +254,13 @@ struct GuideStepCard: View {
             if !step.photos.isEmpty { PhotoCarousel(photos: step.photos, index: $photo) }
             Button(action: read) {
                 HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                    Text("\(number)").sized(20, .bold).foregroundStyle(Color.ink)
+                    Text("\(number)").sized(D.Text.body, .bold).foregroundStyle(Color.ink)
                     VStack(alignment: .leading, spacing: D.Space.line) {
-                        Text(step.zh.isEmpty ? step.en : step.zh).sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
-                        if reading { Text("正在读…").sized(15, .semibold).foregroundStyle(Color.jade) }
+                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
+                        if reading { Text("正在读…").sized(D.Text.small, .semibold).foregroundStyle(Color.jade) }
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: reading ? "speaker.wave.2.fill" : "speaker.wave.2").sized(17).foregroundStyle(Color.jade)
+                    Image(systemName: reading ? "speaker.wave.2.fill" : "speaker.wave.2").sized(D.Text.note).foregroundStyle(Color.jade)
                 }
                 .frame(maxWidth: .infinity, minHeight: D.Tap.min, alignment: .leading)
                 .contentShape(Rectangle())
@@ -290,9 +290,9 @@ struct GuideImportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: D.Space.gap) {
                         VStack(alignment: .leading, spacing: D.Space.line) {
-                            Text(guide.title).sized(22, .heavy)
-                            Text("\(guide.visibleSteps.count) 步 · 相片 \(guide.photoCount) 张").sized(17).foregroundStyle(D.quietInk)
-                            if store.showEnglish { Text("Guide: \(guide.name) · \(guide.visibleSteps.count) steps").sized(15).foregroundStyle(D.quietInk) }
+                            Text(guide.title).sized(D.Text.talk, .heavy)
+                            Text("\(guide.visibleSteps.count) 步 · 相片 \(guide.photoCount) 张").sized(D.Text.note).foregroundStyle(D.quietInk)
+                            if store.showEnglish { Text("Guide: \(guide.name) · \(guide.visibleSteps.count) steps").sized(D.Text.small).foregroundStyle(D.quietInk) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(D.Space.inset)
@@ -317,8 +317,8 @@ struct GuideImportView: View {
             case .refused:
                 Spacer()
                 Image("GoatLost").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
-                Text("这个文件打不开").sized(20, .bold)
-                Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请家人再发一次。").sized(15).foregroundStyle(D.quietInk)
+                Text("这个文件打不开").sized(D.Text.body, .bold)
+                Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请家人再发一次。").sized(D.Text.small).foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
                 Spacer()
                 DouDouButton(variant: .solid, title: "好", minHeight: D.Tap.button) { answer(false) }
@@ -380,8 +380,8 @@ struct GuideModeSwitch: View {
     private func half(_ title: String, _ meaning: String, chosen: Bool, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
             VStack(spacing: 0) {
-                Text(title).sized(17, chosen ? .bold : .semibold)
-                if english { Text(meaning).sized(15) }
+                Text(title).sized(D.Text.note, chosen ? .bold : .semibold)
+                if english { Text(meaning).sized(D.Text.small) }
             }
             .foregroundStyle(chosen ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.min)

@@ -34,7 +34,7 @@ struct GuideTopBar<Trailing: View>: View {
     var body: some View {
         NavTopBar(backTitle: backTitle, onBack: back) {
             HStack(spacing: D.Space.gap) {
-                Text(title).sized(17, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)          // same weight as Back
+                Text(title).sized(D.Text.note, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                 trailing()
             }
@@ -68,7 +68,7 @@ struct GuideIconButton: View {
 /// The step's words on warm paper with the gold line, like DouDou's bubbles: read-only.
 struct GuideWords: View {
     let words: String
-    var size: CGFloat = 20          // same as the feature list row titles
+    var size: CGFloat = D.Text.body
     var body: some View {
         Text(words)
             .sized(size, .bold)
@@ -297,7 +297,7 @@ struct WordChips: View {
         WrapLayout(spacing: 6) {
             ForEach(words, id: \.self) { word in
                 HStack(spacing: 2) {
-                    Text(word).font(.subheadline.weight(.semibold)).foregroundStyle(Color.jadeInk)
+                    Text(word).sized(D.Text.note, .semibold).foregroundStyle(Color.jadeInk)
                     Button { words.removeAll { $0 == word } } label: {
                         Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(Color.jadeInk)
                             .frame(width: D.Tap.min, height: D.Tap.min)
@@ -310,7 +310,7 @@ struct WordChips: View {
                 .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))
             }
             Button("+ Add word") { newWord = ""; adding = true }
-                .font(.subheadline.weight(.semibold))
+                .sized(D.Text.note, .semibold)
                 .frame(minHeight: D.Tap.min)
                 .buttonStyle(.borderless)
                 .foregroundStyle(Color.jade)
