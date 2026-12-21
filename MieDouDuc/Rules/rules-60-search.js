@@ -85,8 +85,8 @@ function openGuide(h) {
 }
 // "做法", "打開做法": Goo Goo's list of photo guides, where they are read, added, changed and deleted.
 function openGuides() {
-  return Object.assign(reply('好,打開咕咕嘅做法。', 'Opening Goo Goo\'s How To list.', { pose: 'GooGooScrolls', action: { type: 'guides' } }),
-    { written: punctuate('好，打開咕咕的做法。') });
+  return Object.assign(reply('好,打開咕咕教你。', 'Opening Goo Goo\'s How To list.', { pose: 'GooGooScrolls', action: { type: 'guides' } }),
+    { written: punctuate('好，打開咕咕教你。') });
 }
 function step(h, i) {
   var last = i === h.steps.length - 1;
