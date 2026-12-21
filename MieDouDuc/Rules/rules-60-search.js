@@ -270,7 +270,7 @@ function flyMonth(x, now) {
   var today = new Date(now), m, month = 0, year = today.getFullYear();
   if (/下個?月|next month/i.test(x)) month = today.getMonth() + 2;
   else if ((m = x.match(/(十[一二]|[一二三四五六七八九十]|1[0-2]|[1-9])月/))) month = num(m[1]);
-  else if ((m = x.match(/\b(?:in|next) (jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*/i))) month = MONTHS_EN[m[1].slice(0, 3).toLowerCase()];
+  else if ((m = x.match(/\b(?:in|next|for) (jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*/i))) month = MONTHS_EN[m[1].slice(0, 3).toLowerCase()];
   else if ((m = x.match(/過完年|過年|新年|春節|聖誕|暑假|寒假|中秋|清明/))) month = { 過完年: 3, 過年: 2, 新年: 2, 春節: 2, 聖誕: 12, 暑假: 7, 寒假: 1, 中秋: 9, 清明: 4 }[m[0]];
   if (!month) return '';
   if (month > 12) { month -= 12; year++; } else if (month < today.getMonth() + 1) year++;
@@ -284,6 +284,8 @@ function flyMoney(x) {
   return null;
 }
 // Only what these words say; anything not said is left out.
+// No place in mind: "二月五百蚊有咩地方去", "something around $500 for feb".
+var ANYWHERE = /(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
 function flightFacts(text, now) {
   var x = String(text || '').trim().replace(/[。，,!?！？]+/g, ' ').trim(), f = {}, m;
   var places = [];
@@ -310,24 +312,24 @@ function flightFacts(text, now) {
   else if (/我自己|自己一個|得我一個/.test(x)) f.people = 1;
   var money = flyMoney(x);
   if (money !== null) f.price = money;
+  if (!f.to && ANYWHERE.test(x)) f.anywhere = true;
   if (/最平|最便宜|平啲|cheap/i.test(x)) f.sort = 'cheap';
   else if (/最好|\bbest\b/i.test(x)) f.sort = 'best';
   return f;
 }
 // "去邊度玩": somewhere to look, not a ticket yet.
-function travelIdeas(x) {
-  if (/^機票地圖$/.test(x)) {
-    var map = reply('好,開地圖睇下邊度機票平。', 'A map of places with ticket prices from New York.', { action: { type: 'open', url: 'https://www.google.com/travel/explore?hl=zh-CN&gl=us&curr=USD' }, pose: 'GoatTravel' });
-    map.written = '好，打开地图看看哪里机票便宜。'; map.sure = true; return map;
-  }
+function travelIdeas(x, ctx) {
+  if (/^機票地圖$/.test(x)) return flightReply({ anywhere: true }, ctx, false);      // month and price, then Google's map
   if (!/^(?:去(?:邊度|哪里|哪裡|哪儿)玩|有(?:咩|什麼|什么)地方好玩|(?:有咩|有什麼|有什么)?旅行(?:主意|好去處)|travel ideas?)$/i.test(x)) return null;
   var r = reply('想睇邊度機票平,定係睇旅遊片?', 'Where could we go? A price map, or travel videos.', { pose: 'GoatTravel', buttons: [{ label: '🗺️ 機票地圖', text: '機票地圖' }, { label: '📺 旅遊片', text: 'YouTube 睇旅遊粵語' }] });
   r.written = '想看哪里机票便宜，还是看旅游片？'; r.sure = true; return r;
 }
 function flightTalk(text, ctx) {
   var x = String(text || '').trim().replace(/[。，,.!?！？]+/g, ' ').trim();
-  var ideas = travelIdeas(x);
+  var ideas = travelIdeas(x, ctx);
   if (ideas) return ideas;
+  var none = flightFacts(x, ctx.now);
+  if (x.length <= 110 && none.anywhere && (none.price >= 100 || none.ym)) return flightReply(none, ctx, false);
   // "買 ticket 去 Hong Kong", "我想飛 San Francisco", "Cathay 去香港幾錢": loose words, but only with a city far away.
   var far = FLY_CITIES.some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);
@@ -356,25 +358,54 @@ function flightReply(f, ctx, more) {
 
 // ----- what the card says, and where it leads -----
 function flyStep(f) {
+  if (f.anywhere) return 'anywhere';
   if (!f.to) return 'to';
-  if (!f.depart) return 'depart';
-  if (!f.oneWay && !f.back) return 'back';
+  if (!f.depart && !f.ym) return 'depart';
+  if (f.depart && !f.oneWay && !f.back) return 'back';
   if (!f.people) return 'people';
-  if (f.price == null || f.price < 0) return 'price';
   if (!f.sort) return 'sort';
   return 'confirm';
+}
+// Only a month: leave on the 10th (at least three days from now) and come back three weeks later.
+function flyTrip(f, now) {
+  if (f.depart || !f.ym) return f;
+  var p = f.ym.split('-'), d = new Date(+p[0], +p[1] - 1, 10), soon = new Date(now);
+  soon.setHours(0, 0, 0, 0); soon.setDate(soon.getDate() + 3);
+  if (d < soon) d = soon;
+  var out = {};
+  for (var k in f) out[k] = f[k];
+  out.depart = flyIso(d);
+  if (!f.oneWay && !(f.back > out.depart)) { var back = new Date(d); back.setDate(back.getDate() + 21); out.back = flyIso(back); }
+  return out;
+}
+// The card's line for a month: the days it will really search.
+function flyWhen(f, now) {
+  if (f.depart || !f.ym) return '';
+  var t = flyTrip(f, now), from = t.depart.split('-'), month = +f.ym.split('-')[1];
+  var day = function (iso) { var p = iso.split('-'); return +p[1] === month ? +p[2] + '日' : flyShowDay(iso); };
+  return zh(month) + '月（' + (+from[1] === month ? +from[2] + '日' : flyShowDay(t.depart)) + '去' + (t.oneWay ? '' : '，' + day(t.back) + '回') + '）';
 }
 function flyDayWords(iso) { var p = iso.split('-'); return zh(+p[1]) + '月' + zh(+p[2]) + '號'; }
 function flyShowDay(iso) { var p = iso.split('-'); return +p[1] + '月' + +p[2] + '日'; }
 function flightWords(f, now) {
   var step = flyStep(f), city = f.to ? (flyCity(f.to) || [])[2] || f.to : '';
   var say = '', show = '', en = '';
-  if (step === 'to') { say = '想飛去邊度呀?'; show = '想飞去哪里？'; en = 'Fly to where?'; }
-  else if (step === 'depart') { say = '去' + f.to + '。幾時出發呀?'; show = '哪天出发？'; en = 'To ' + city + '. When do you leave?'; }
+  var month = f.ym && !f.depart ? zh(+f.ym.split('-')[1]) + '月' : '';
+  if (step === 'anywhere') {
+    var price = f.price > 0 ? f.price : 500;
+    if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，$' + price + ' 以内。看看可以去哪里？'; en = 'Under $' + price + '. See where you can go?'; }
+    else { say = '幾月去?大概幾多錢呀?'; show = '几月去？大概几多钱？'; en = 'Which month, and about how much?'; }
+  }
+  else if (step === 'to') { say = '想飛去邊度呀?'; show = '想飞去哪里？'; en = 'Fly to where?'; }
+  else if (step === 'depart') { say = '去' + f.to + '。幾月去呀?'; show = '几月去？'; en = 'To ' + city + '. Which month?'; }
   else if (step === 'back') { say = '幾時返嚟呀?'; show = '哪天回来？'; en = 'When do you come back?'; }
   else if (step === 'people') { say = '幾多個人去呀?'; show = '几个人去？'; en = 'How many people?'; }
-  else if (step === 'price') { say = '大概幾多錢以內呀?唔限都得。'; show = '大概多少钱以内？不限也行。'; en = 'What is the most for one ticket?'; }
   else if (step === 'sort') { say = '想睇最平,定係最好嘅?'; show = '想看最便宜，还是最好的？'; en = 'Cheapest or best?'; }
+  else if (month) {
+    say = month + '去' + f.to + ',啱唔啱?'; show = month + '去' + f.to + '。啱唔啱？';
+    var trip = flyTrip(f, now);
+    en = city + ', ' + trip.depart + (f.oneWay ? ', one way' : ' to ' + trip.back) + ', ' + f.people + ' adult(s), at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'best') + (f.price ? ', under $' + f.price : '') + '. Right?';
+  }
   else {
     var who = (f.people === 1 ? '一' : f.people === 2 ? '兩' : zh(f.people)) + '個人';
     var cost = f.price ? '每位' + f.price + '美金以內' : '';
@@ -418,10 +449,23 @@ function flightURL(f) {
   bytes = bytes.concat(pbInt(14, 1), pbInt(19, f.oneWay ? 2 : 1));
   return 'https://www.google.com/travel/flights/search?tfs=' + webBase64(bytes) + (f.sort === 'cheap' ? '&tfu=EgoIABAAGAAgAigB' : '') + '&' + end;
 }
+// No place in mind: Google's map of where the money goes, New York there and back, at most 1 stop.
+function exploreURL(f) {
+  var port = function (code) { return pbInt(1, 1).concat(pbText(2, code)); };
+  var leg = function (day, field) {
+    var bytes = pbText(2, day).concat(pbInt(5, 1));
+    FLY_FROM.forEach(function (c) { bytes = bytes.concat(pbBytes(field, port(c))); });
+    return pbBytes(3, bytes);
+  };
+  var bytes = pbInt(1, 28).concat(pbInt(2, 3), leg(f.depart, 13), leg(f.back, 14), pbInt(8, 1), pbInt(9, 1),
+    pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, 1), pbInt(19, 1));
+  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&hl=zh-CN&gl=us&curr=USD';
+}
 // The card asks after every press: what to say now, and the link once everything is chosen.
 function flightStateJSON(json) {
   var f = JSON.parse(json), words = flightWords(f, f.now);
-  words.url = words.step === 'confirm' ? flightURL(f) : '';
+  words.url = words.step === 'confirm' ? flightURL(flyTrip(f, f.now)) : words.step === 'anywhere' && f.ym ? exploreURL(flyTrip(f, f.now)) : '';
+  words.when = flyWhen(f, f.now);
   words.known = !f.to || !!flyCity(f.to);
   return JSON.stringify(words);
 }
