@@ -164,13 +164,13 @@ struct GuideReaderView: View {
                         if drag.translation.width < -40 { go(to: i + 1, of: steps.count) } else if drag.translation.width > 40 { go(to: i - 1, of: steps.count) }
                     })
                 Text("第 \(i + 1) 步，共 \(steps.count) 步").sized(D.Text.small).foregroundStyle(D.quietInk)
-                if i > 0 {
-                    DouDouButton(variant: .plain, title: "上一步", glyph: .system("chevron.left"), fillsWidth: false) { go(to: i - 1, of: steps.count) }
-                }
             }
             .padding(.horizontal, D.Space.edge)
         }
         HStack(spacing: D.Space.gap) {
+            DouDouButton(variant: .plain, title: "上一步", glyph: .system("chevron.left"), minHeight: D.Tap.button) { go(to: i - 1, of: steps.count) }
+                .disabled(i == 0)
+                .opacity(i == 0 ? D.disabled : 1)          // stays in its place on the first step
             DouDouButton(variant: .plain, title: reading == step.id ? "正在读…" : "读给我听", glyph: .system("speaker.wave.2.fill"), minHeight: D.Tap.button) {
                 read(step)
             }
