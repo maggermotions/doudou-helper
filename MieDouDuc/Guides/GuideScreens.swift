@@ -300,8 +300,9 @@ struct GuideImportView: View {
                         if let cover = guide.cover, let data = photos[cover.file], let image = UIImage(data: data) {
                             Image(uiImage: image).resizable().scaledToFit()
                                 .frame(maxWidth: .infinity)
-                                .background(Color.parchment)
+                                .background(Color.white)
                                 .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                                .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
                                 .accessibilityHidden(true)
                         }
                         GuideWords(words: "加入这个做法，啱唔啱？")

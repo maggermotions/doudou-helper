@@ -65,7 +65,7 @@ struct GuideIconButton: View {
     }
 }
 
-/// The step's words on warm paper with the gold line, like DouDou's bubbles: read-only.
+/// The step's words on a white card: read-only.
 struct GuideWords: View {
     let words: String
     var size: CGFloat = D.Text.body
@@ -77,8 +77,7 @@ struct GuideWords: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.inset)
-            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+            .card()          // white, soft shadow, no outline (STYLE.md)
     }
 }
 
@@ -166,7 +165,7 @@ struct GuidePhotoView: View {
         GeometryReader { box in
             let shown = Self.fitted(image?.size ?? CGSize(width: 4, height: 3), in: box.size)
             ZStack(alignment: .topLeading) {
-                Color.parchment
+                Color.white          // shows around a photo that doesn't fill the space
                 if let image {
                     Image(uiImage: image)
                         .resizable()
@@ -198,6 +197,7 @@ struct GuidePhotoView: View {
         .aspectRatio(4 / 3, contentMode: .fit)
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+        .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
         .accessibilityElement()
         .accessibilityLabel(photo.arrow == nil ? "相片" : "相片，红色箭头指着要看的地方")
     }
