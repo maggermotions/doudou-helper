@@ -119,9 +119,9 @@ private struct StepRow: View {
 
     var body: some View {
         HStack(spacing: D.Space.gap) {
-            Text(number.map(String.init) ?? "–").font(.subheadline.monospacedDigit()).foregroundStyle(Color.ink).frame(minWidth: 18)
+            Text(number.map(String.init) ?? "–").font(.body.monospacedDigit()).foregroundStyle(Color.ink).frame(minWidth: 18)
             VStack(alignment: .leading, spacing: D.Space.line) {
-                Text(step.headline.isEmpty ? "New step" : step.headline).font(.subheadline).lineLimit(2)
+                Text(step.headline.isEmpty ? "New step" : step.headline).font(.body).lineLimit(2)
                     .foregroundStyle(step.hidden ? D.quietInk : Color.ink)
                 if !step.zh.isEmpty && !step.en.isEmpty { Text(step.en).font(.caption).foregroundStyle(D.quietInk).lineLimit(1) }
                 if step.hidden { Text("Hidden").font(.caption).foregroundStyle(D.quietInk) }
@@ -179,14 +179,14 @@ struct GuideStepEditView: View {
             Form {
                 photos
                 Section {
-                    TextField("按绿色的按钮", text: $draft.zh, axis: .vertical).font(.subheadline)
+                    TextField("按绿色的按钮", text: $draft.zh, axis: .vertical).font(.body)
                     QuietRow(icon: "arrow.down.doc", title: translating ? "Translating…" : "Translate from English", tint: Color.jade) { translate(toEnglish: false) }
                         .disabled(translating || draft.en.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
                     Text("Chinese (what she sees and hears)")
                 }
                 Section {
-                    TextField("Press the green button", text: $draft.en, axis: .vertical).font(.subheadline)
+                    TextField("Press the green button", text: $draft.en, axis: .vertical).font(.body)
                     QuietRow(icon: "arrow.up.doc", title: translating ? "Translating…" : "Translate from Chinese", tint: Color.jade) { translate(toEnglish: true) }
                         .disabled(translating || draft.zh.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
@@ -388,7 +388,7 @@ struct GuidePhotoEditView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     Text(photo.arrow == nil ? "Tap the photo to place the arrow." : "Tap or drag to move the arrow. Twist with two fingers to turn it.")
-                        .font(.subheadline).foregroundStyle(D.quietInk)
+                        .font(.body).foregroundStyle(D.quietInk)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.bottom, D.Space.gap)
                     GuidePhotoView(photo: photo, pulsing: true, placing: { point in
@@ -462,7 +462,7 @@ struct NewGuideView: View {
                     ForEach(lines.indices, id: \.self) { i in
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(i + 1)").foregroundStyle(Color.ink).monospacedDigit()
-                            TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical).font(.subheadline)
+                            TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical).font(.body)
                                 .accessibilityIdentifier("guideStep\(i)")
                         }
                     }

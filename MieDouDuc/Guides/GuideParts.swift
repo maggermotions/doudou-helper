@@ -68,10 +68,10 @@ struct GuideIconButton: View {
 /// The step's words on warm paper with the gold line, like DouDou's bubbles: read-only.
 struct GuideWords: View {
     let words: String
-    var size: CGFloat = 18
+    var size: CGFloat = 20          // same as the feature list row titles
     var body: some View {
         Text(words)
-            .sized(size, .medium)
+            .sized(size, .bold)
             .foregroundStyle(Color.ink)
             .lineSpacing(4)
             .frame(maxWidth: .infinity, alignment: .leading)
