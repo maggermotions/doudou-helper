@@ -254,9 +254,9 @@ struct GuideStepCard: View {
             if !step.photos.isEmpty { PhotoCarousel(photos: step.photos, index: $photo) }
             Button(action: read) {
                 HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                    Text("\(number)").sized(20, .heavy).foregroundStyle(Color.ink)
+                    Text("\(number)").sized(17, .medium).foregroundStyle(Color.ink)
                     VStack(alignment: .leading, spacing: D.Space.line) {
-                        Text(step.zh.isEmpty ? step.en : step.zh).sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
+                        Text(step.zh.isEmpty ? step.en : step.zh).sized(17, .medium).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
                         if reading { Text("正在读…").sized(15, .semibold).foregroundStyle(Color.jade) }
                     }
                     Spacer(minLength: 0)
@@ -304,7 +304,7 @@ struct GuideImportView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
                                 .accessibilityHidden(true)
                         }
-                        GuideWords(words: "加入这个做法，啱唔啱？", size: 20)
+                        GuideWords(words: "加入这个做法，啱唔啱？")
                     }
                     .padding(.horizontal, D.Space.edge)
                 }
