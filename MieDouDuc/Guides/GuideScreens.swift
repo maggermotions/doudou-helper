@@ -112,6 +112,7 @@ struct GuideReaderView: View {
     @Binding var path: [GuidePage]
     @EnvironmentObject private var assistant: Assistant
     @EnvironmentObject private var store: Store
+    @Environment(\.evening) private var evening
     @State private var page = 0
     @State private var photo = 0
     @State private var all = false
@@ -156,7 +157,14 @@ struct GuideReaderView: View {
                 if !step.photos.isEmpty {
                     PhotoCarousel(photos: step.photos, index: $photo).id(step.id)
                 }
-                GuideWords(words: step.zh.isEmpty ? step.en : step.zh)
+                // Goo Goo teaching: her picture and a speech bubble with the step, like 咕咕教你's answer page.
+                HStack(alignment: .center, spacing: D.Space.section) {
+                    Image(evening ? "GooGooNight" : "GooGooReading").resizable().scaledToFit().frame(height: 110).accessibilityHidden(true)
+                    SpeechBubble(tail: nil) {
+                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .bold).foregroundStyle(Color.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
                     .contentShape(Rectangle())
                     .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
                         guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
