@@ -24,7 +24,7 @@ extension HomeView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(D.Space.edge)
-                if alert.id != assistant.subway.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                if alert.id != assistant.subway.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
             }
         }
     }
@@ -60,7 +60,7 @@ extension HomeView {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if item.id != assistant.shopping.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                    if item.id != assistant.shopping.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
                 }
             }
             smallButton("加入清单", "Save to the list", Color.jade) { assistant.saveShopping() }
@@ -91,7 +91,7 @@ extension HomeView {
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, D.Space.edge)
-                if row.id != assistant.cityWeather.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                if row.id != assistant.cityWeather.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
             }
         }
     }
@@ -117,7 +117,7 @@ extension HomeView {
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, D.Space.edge)
-                if recipe.id != store.recipes.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                if recipe.id != store.recipes.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
             }
         }
     }
@@ -127,7 +127,7 @@ extension HomeView {
         VStack(spacing: 0) {
             ForEach(page.items) { item in
                 if item.head { menuHeading(item) } else { photoRow(item, ordering: page.kind == .menu) }
-                if item.id != page.items.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                if item.id != page.items.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
             }
         }
         .card()
@@ -226,7 +226,7 @@ extension HomeView {
                         Image(systemName: mine ? "star.fill" : "star").sized(20)
                         Text(mine ? "常用" : "设常用").sized(15, .semibold)
                     }
-                    .foregroundStyle(mine ? Color.ring : Color.ink.opacity(0.7))
+                    .foregroundStyle(mine ? Color.jade : Color.ink.opacity(0.7))
                     .frame(width: 58, height: 52)
                     .contentShape(Rectangle())
                 }
@@ -243,15 +243,14 @@ extension HomeView {
                     Text(bus.line).sized(20, .heavy)
                     Text("往 " + bus.heading).sized(17).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
-                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20, .heavy).foregroundStyle(Color.ring)
+                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20).foregroundStyle(Color.ink)
                 }
                 .frame(minHeight: D.Tap.button)
             }
         }
         .padding(.horizontal, D.Space.edge)
         .padding(.vertical, D.Space.gap)
-        .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        .card()
     }
 
     /// 今天 | 明天 above the hours: two small buttons, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
@@ -296,7 +295,7 @@ extension HomeView {
                 }
                 .foregroundStyle(hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink)      // rain in blue
                 .frame(minHeight: D.Tap.button)
-                if hour.id != hours.last?.id { Divider().overlay(Color.gold.opacity(0.5)) }
+                if hour.id != hours.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
             }
         }
         .padding(.horizontal, D.Space.edge)
@@ -317,7 +316,7 @@ extension HomeView {
                 answering
                 VStack(alignment: .leading, spacing: D.Space.line) {
                     HStack(spacing: D.Space.gap) {
-                        Image(systemName: weather.icon).sized(28).foregroundStyle(Color.ring)
+                        Image(systemName: weather.icon).sized(28).foregroundStyle(DouDouTheme.busInk)
                         Text(weather.now).sized(34, .heavy)
                     }
                     Text(weather.range).sized(20, .semibold)
@@ -326,7 +325,7 @@ extension HomeView {
                 Spacer(minLength: 0)
             }
             // 「记得带伞。」: what she should do about it, as his remark under the numbers
-            Text(assistant.say.simplified).sized(20).italic().foregroundStyle(Color(red: 0.58, green: 0.14, blue: 0.12))          // dark red
+            Text(assistant.say.simplified).sized(20).italic().foregroundStyle(Color.ink)
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }
                 .accessibilityHint("按一下再听一次")
@@ -344,8 +343,7 @@ extension HomeView {
             .padding(.trailing, D.Space.inset)
             .accessibilityLabel("打开 Weather app")
         }
-        .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
+        .card()          // white, soft shadow, no outline (v9)
         .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 }

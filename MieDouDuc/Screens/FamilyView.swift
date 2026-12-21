@@ -235,7 +235,7 @@ struct FamilyView: View {
                     .onDelete { store.howTos.remove(atOffsets: $0) }
                     Button("Add instructions") { store.howTos.append(HowTo()) }
                 } header: {
-                    Text("4. Your how-tos")
+                    Text("4. Goo Goo's How-to")
                 } footer: {
                     Text("Read aloud one step at a time. If she asks about something not listed here, the app searches YouTube.")
                 }
@@ -259,9 +259,9 @@ struct FamilyView: View {
                     Button("Refresh") { Task { howToNote = await assistant.loadHowTos() } }
                     if !howToNote.isEmpty { Text(howToNote).font(.footnote) }
                 } header: {
-                    Text("How-tos from a shared Reminders list")
+                    Text("Goo Goo's How-to, from a shared Reminders list")
                 } footer: {
-                    Text("Write them on your own phone, in the Reminders list \"DouDou How-tos\". Title: what it is, then / and other names for it. Notes: one step per line. English is fine, he translates it. New ones arrive when she opens the app.")
+                    Text("Write them on your own phone, in the Reminders list \"Goo Goo How-to\" (a list named \"DouDou How-tos\" still works). Title: what it is, then / and other names for it. Notes: one step per line. English is fine, he translates it. New ones arrive when she opens the app.")
                 }
                 Section {
                     Picker("When she has finished talking", selection: $store.tapToFinish) {

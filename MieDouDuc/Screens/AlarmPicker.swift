@@ -63,7 +63,7 @@ struct AlarmPicker: View {
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.line, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
             Text(words(alarm) + " 响").sized(20, .bold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             Button { save(alarm) } label: {
                 VStack(spacing: 0) {
