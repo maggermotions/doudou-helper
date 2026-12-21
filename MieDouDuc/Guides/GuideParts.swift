@@ -88,7 +88,7 @@ struct GuideWords: View {
 private struct ArrowShape: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let shaft = r.height * 0.32, head = r.width * 0.42
+        let shaft = r.height * 0.2, head = r.width * 0.44          // a thin stem and a big head
         p.move(to: CGPoint(x: r.minX, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.midY - shaft / 2))
         p.addLine(to: CGPoint(x: r.maxX - head, y: r.minY))
@@ -101,7 +101,7 @@ private struct ArrowShape: Shape {
     }
 }
 
-/// The red arrow and the soft, fuzzy circle just in front of its tip (about 10% opacity, no ring) that gently pulses.
+/// The red arrow and the soft, fuzzy circle just in front of its tip (25% opacity, no ring) that gently pulses.
 /// Only the photo on screen pulses. With Reduce Motion the circle stays still.
 struct PulsingArrow: View {
     let arrow: GuideArrow
@@ -110,8 +110,8 @@ struct PulsingArrow: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var big = false
 
-    static let length: CGFloat = 46
-    static let glow: CGFloat = 64
+    static let length: CGFloat = 68
+    static let glow: CGFloat = 80
 
     var body: some View {
         let tip = CGPoint(x: arrow.x * size.width, y: arrow.y * size.height)
@@ -120,7 +120,7 @@ struct PulsingArrow: View {
         let middle = CGPoint(x: tip.x - cos(arrow.angle) * Self.length / 2, y: tip.y - sin(arrow.angle) * Self.length / 2)
         ZStack {
             Circle()
-                .fill(DouDouTheme.ring.opacity(0.10))
+                .fill(DouDouTheme.ring.opacity(0.25))
                 .blur(radius: 8)
                 .frame(width: Self.glow, height: Self.glow)
                 .scaleEffect(pulsing && !still && big ? 1.25 : 0.9)
@@ -128,7 +128,7 @@ struct PulsingArrow: View {
             ArrowShape()
                 .fill(DouDouTheme.ring)
                 .overlay(ArrowShape().stroke(Color.white, lineWidth: 1.5))
-                .frame(width: Self.length, height: Self.length * 0.62)
+                .frame(width: Self.length, height: Self.length * 0.8)
                 .rotationEffect(.radians(arrow.angle))
                 .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
                 .position(middle)
