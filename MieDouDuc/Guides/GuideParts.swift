@@ -297,7 +297,7 @@ struct WordChips: View {
         WrapLayout(spacing: 6) {
             ForEach(words, id: \.self) { word in
                 HStack(spacing: 2) {
-                    Text(word).sized(D.Text.note, .semibold).foregroundStyle(Color.jadeInk)
+                    Text(word).font(.subheadline.weight(.semibold)).foregroundStyle(Color.jadeInk)
                     Button { words.removeAll { $0 == word } } label: {
                         Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(Color.jadeInk)
                             .frame(width: D.Tap.min, height: D.Tap.min)
@@ -310,7 +310,7 @@ struct WordChips: View {
                 .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))
             }
             Button("+ Add word") { newWord = ""; adding = true }
-                .sized(D.Text.note, .semibold)
+                .font(.subheadline.weight(.semibold))
                 .frame(minHeight: D.Tap.min)
                 .buttonStyle(.borderless)
                 .foregroundStyle(Color.jade)
