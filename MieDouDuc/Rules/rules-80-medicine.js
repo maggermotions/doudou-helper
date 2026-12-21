@@ -124,3 +124,57 @@ function fillMedJSON(json) {
   var f = fillMed(q.text, q.draft, q.mandarin, q.now), say = punctuate(f.say);
   return JSON.stringify({ save: false, heard: f.heard, draft: f.draft, say: q.mandarin ? toMandarin(say) : say, show: toMandarin(say), en: f.en });
 }
+
+// ---------- exact words in photo guides (做法) ----------
+// The medicine rule for anything the family writes: a translation may change the words, never a number or a unit.
+// numbersKeptJSON('吃两粒，每粒 500 毫克', 'Take 2 tablets, 500 mg each') -> {"ok":true}. Swift blocks the translation when ok is false.
+var GUIDE_ZH_DIGIT = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+var GUIDE_EN_NUMBER = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, half: 0.5, once: 1, twice: 2, both: 2 };
+var GUIDE_UNITS = [[/毫克|mg\b|milligrams?/gi, 'mg'], [/微克|mcg\b|µg|micrograms?/gi, 'mcg'], [/毫升|ml\b|milliliters?|millilitres?/gi, 'ml'], [/(?:^|[^毫微])克|(?:^|[^a-z])g\b|grams?/gi, 'g'],
+  [/国际单位|國際單位|\biu\b|international units?/gi, 'iu'], [/%|百分之|percent/gi, '%'], [/°\s*f|华氏|華氏/gi, '°f'], [/°\s*c|摄氏|攝氏/gi, '°c']];
+// Chinese numerals up to 9999: 十二 -> 12, 二十 -> 20, 一百零五 -> 105.
+function guideChineseNumber(x) {
+  var total = 0, now = 0, places = { 十: 10, 百: 100, 千: 1000 };
+  for (var i = 0; i < x.length; i++) {
+    var c = x[i];
+    if (c in GUIDE_ZH_DIGIT) now = GUIDE_ZH_DIGIT[c];
+    else if (c in places) { total += (now || 1) * places[c]; now = 0; }
+  }
+  return total + now;
+}
+function guideNumbers(text) {
+  var s = String(text || '').toLowerCase(), out = [];
+  // 3/4, 1.5, 1,000
+  s = s.replace(/\d+(?:[.,]\d+)*(?:\/\d+)?/g, function (n) {
+    var v = n.indexOf('/') > 0 ? n.split('/')[0] / n.split('/')[1] : Number(n.replace(/,(?=\d{3}\b)/g, ''));
+    out.push(Math.round(v * 1000) / 1000); return ' ';
+  });
+  s = s.replace(/[零〇一二两兩三四五六七八九十百千]+(?:点[零〇一二三四五六七八九]+)?|半/g, function (n) {
+    if (n === '半') { out.push(0.5); return ' '; }
+    if (/^[十百千]$/.test(n) && n !== '十') return n;
+    var parts = n.split('点'), v = guideChineseNumber(parts[0]);
+    if (parts[1]) v = Number(v + '.' + parts[1].split('').map(function (c) { return GUIDE_ZH_DIGIT[c]; }).join(''));
+    out.push(v); return ' ';
+  });
+  s.replace(/[a-z]+/g, function (w) { if (w in GUIDE_EN_NUMBER) out.push(GUIDE_EN_NUMBER[w]); return w; });
+  return out;
+}
+function guideUnits(text) {
+  var s = String(text || ''), out = [];
+  GUIDE_UNITS.forEach(function (u) { (s.match(u[0]) || []).forEach(function () { out.push(u[1]); }); });
+  return out;
+}
+function guideSameBag(a, b) {
+  var x = a.slice().sort().join('|'), y = b.slice().sort().join('|');
+  return x === y;
+}
+// Every number and unit in one line is in the other, the same number of times. "一" on its own in Chinese is often just "a": ignored when English has no number there.
+function numbersKept(original, translated) {
+  var a = guideNumbers(original), b = guideNumbers(translated);
+  var looseOne = function (from, to) { var extra = from.filter(function (n) { return n === 1; }).length - to.filter(function (n) { return n === 1; }).length; for (var i = 0; i < extra; i++) from.splice(from.indexOf(1), 1); };
+  if (/[一]/.test(original) && !/\b(?:one|1|a single|once)\b/i.test(translated)) looseOne(a, b);
+  if (/[一]/.test(translated) && !/\b(?:one|1|a single|once)\b/i.test(original)) looseOne(b, a);
+  var numbersOk = guideSameBag(a.map(String), b.map(String)), unitsOk = guideSameBag(guideUnits(original), guideUnits(translated));
+  return { ok: numbersOk && unitsOk, numbers: [a, b], units: [guideUnits(original), guideUnits(translated)] };
+}
+function numbersKeptJSON(original, translated) { return JSON.stringify(numbersKept(original, translated)); }

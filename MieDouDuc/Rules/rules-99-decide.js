@@ -55,6 +55,7 @@ function intent(s) {
   if (busOnly(s)) return 'buses';
   if (/而家幾點|幾點鐘|幾點呀|幾多點|^幾點(?:喇|啦|了|啊|鐘|呢)*$|今日幾號|幾月幾號|星期幾|禮拜幾/.test(s) && !/去|搭|巴士|開門/.test(s)) return 'time';
   if (/附近|邊度有|最近嘅|最近有/.test(s) || GAS.test(s)) return 'nearby';
+  if (/^(?:幫我|唔該|我想|我要)*(?:打開|開|睇|睇下|去)?(?:咕咕(?:嘅|的)?)?(?:做法|教學)(?:清單|list)?$|^咕咕教你$|^how ?to(?: list)?$/i.test(s)) return 'guides';
   if (/^(?:幫我|唔該|你|我想)*(?:搜尋|搜索|搜|查一下|查下|查)(?!.*(?:去|路線))|食譜|做法|煮法|recipe/i.test(s) && !/點樣|youtube/i.test(s)) return 'webSearch';
   if (/上網|google|谷歌|(?:要|用|有)咩材料|咩材料|嘅材料/i.test(s)) return 'webSearch';
   if (LOST.test(s)) return 'lost';
@@ -427,6 +428,7 @@ function decide(text, ctx) {
     case 'go': return directions(s, ctx);
     case 'howTo': return /點解|為咩/.test(s) ? webSearch(s) : /youtube/i.test(text) && !named ? youTube(text) : howTo(s, ctx);
     case 'listHowTos': return listHowTos(ctx);
+    case 'guides': return openGuides();
     case 'watch': return youTube(text.replace(/^(?:我)?(?:想|要)*(?:聽|睇|看)/, '').replace(/(?:睇|看|聽)(?:下|吓)?[。？?!！]*$/, ''));
   }
   if (named) return howTo(s, ctx);
@@ -487,4 +489,4 @@ function thinkJSON(text, ctxJSON) {
   r.list = !!r.list || /^\d+ to do:|^The to-do list is empty|^\d+ alarm\(s\)/.test(r.en);     // show the list itself, with its buttons
   return JSON.stringify(r);
 }
-if (typeof module !== 'undefined') module.exports = { tripJSON: tripJSON, moonMonthJSON: moonMonthJSON, moonOf: moonOf, feastOn: feastOn, luckOf: luckOf, think: think, thinkJSON: thinkJSON, lunarDaysJSON: lunarDaysJSON, weatherJSON: weatherJSON, busJSON: busJSON, nearBusJSON: nearBusJSON, fillMedJSON: fillMedJSON, photoJSON: photoJSON, moneyJSON: moneyJSON, subwayJSON: subwayJSON, plainChinese: plainChinese, timeJSON: timeJSON, findTimes: findTimes, findDelay: findDelay, clean: clean };
+if (typeof module !== 'undefined') module.exports = { tripJSON: tripJSON, moonMonthJSON: moonMonthJSON, moonOf: moonOf, feastOn: feastOn, luckOf: luckOf, think: think, thinkJSON: thinkJSON, lunarDaysJSON: lunarDaysJSON, weatherJSON: weatherJSON, busJSON: busJSON, nearBusJSON: nearBusJSON, fillMedJSON: fillMedJSON, photoJSON: photoJSON, moneyJSON: moneyJSON, subwayJSON: subwayJSON, plainChinese: plainChinese, numbersKept: numbersKept, numbersKeptJSON: numbersKeptJSON, timeJSON: timeJSON, findTimes: findTimes, findDelay: findDelay, clean: clean };

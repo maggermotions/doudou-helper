@@ -413,6 +413,10 @@ final class Assistant: ObservableObject {
     }
 
     func opened(_ url: URL) {
+        if url.isFileURL {                       // a 做法 guide sent from another phone (AirDrop, Files, Messages)
+            if url.pathExtension.lowercased() == "doudouguide" { GuideStore.shared.receive(url) }
+            return
+        }
         switch url.host {
         case "talk": physicalButtonPressed()
         case "clock-ok":

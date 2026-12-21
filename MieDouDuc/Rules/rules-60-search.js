@@ -72,10 +72,21 @@ function howTo(s, ctx) {
   var list = ctx.howtos || [];
   var hit = list.filter(function (h) { return [h.title].concat(h.keywords || []).some(function (k) { return k && sameThing(s, k); }); })[0];
   if (hit && /唔郁|唔行|唔着|唔著|唔得|唔識行|壞|不動|不行|冇反應|沒反應|broken|stuck|won'?t/i.test(s)) return reply('呢樣我仲未識。換個講法,再問我一次。', 'No instructions for that yet. Asks her to try again in other words.', { pose: 'GoatLost' });
+  if (hit && hit.guide) return openGuide(hit);
   if (hit && hit.steps.length) { var one = step(hit, 0); one.asked = true; return one; }
   var q0 = s.replace(/^(?:可唔可以|可以|唔該|你|幫我|我想知|我想學)*/, '').replace(/(?:呀|呢|啊|吖)+$/, '').replace(/[上喺]?\s*youtube\s*(?:上面|度)?/gi, '').replace(/^\s*(?:搵片|睇片|搵下|搵|睇下|睇)(?:教我)?/, '').trim();
   var q = searchQuery(q0) || q0;
   return reply('好,我喺 YouTube 搵片教你。', 'No family instructions for that, so searching YouTube for: ' + q + '.', { action: { type: 'open', url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), recent: 'YouTube: ' + q } });
+}
+// A photo guide made in 做法 (Guides.swift): its own screen shows the photos, so he only opens it.
+function openGuide(h) {
+  return Object.assign(reply('好,打開「' + h.title + '」。', 'Opening the photo guide: ' + h.title + '.', { pose: 'GooGooScrolls', action: { type: 'guide', id: h.id } }),
+    { written: punctuate('好，打開「' + h.title + '」。') });
+}
+// "做法", "打開做法": Goo Goo's list of photo guides, where they are read, added, changed and deleted.
+function openGuides() {
+  return Object.assign(reply('好,打開咕咕教你。', 'Opening Goo Goo\'s How To list.', { pose: 'GooGooScrolls', action: { type: 'guides' } }),
+    { written: punctuate('好，打開咕咕教你。') });
 }
 function step(h, i) {
   var last = i === h.steps.length - 1;

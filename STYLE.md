@@ -117,3 +117,19 @@ A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches t
 
 ## v9 components on screens (2026-12-20)
 In use: `TabbedCard` (feature list; v9 look plus icons and swipe, the screen animates the page), `GlanceableTile` (home tiles, with hills and clouds), `TalkBar` (our capsule, 88 pt), `ListRow` + `IconDisc` (feature list, Lately), `DouDouButton` (medicine and Setup buttons), `DouDouChip` (EN, alarm and task choices), `StatusPill`, `UndoAlertBar`. Not used yet: `NavTopBar`, `GroupSection`.
+
+## Reusing components and the style contract (2026-12-21)
+
+The style contract is `Parts/DouDouTheme.swift` + `Parts/Theme.swift` (the `D.` tokens) + `Parts/Components.swift` (v9 components). Before writing a new view:
+
+1. **Look for a component first.** Top row: `NavTopBar` (or `GuideTopBar`, which adds the title). Lists: `ListCard` + `ListRow` (+ `IconDisc`). Buttons: `DouDouButton` (`.solid` = do this, `.soft` = add, `.plain` = a way out). Words on warm paper: `SpeechBubble`, or `GuideWords` for read-only text. Only build a new one when none fits, and then build it once, in a shared file, and reuse it.
+2. **Tokens, not numbers.** Text uses only the five steps, `D.Text.title/talk/body/note/small` with `.sized` (never a point size of your own: the text-size setting must grow it). The one exception is edit mode (Maggie, 2026-12-21): its forms use the standard iOS text styles (`.body`, `.subheadline`, `.footnote`) and no contract text tokens. Spacing `D.Space`, sizes `D.Tap` / `D.Icon`, corners `D.Radius`, colours from `DouDouTheme` / `Color.` names, text through `.sized(points, weight)`. A number that is drawing, not layout (an arrow's shape, a blur), stays a number with a comment.
+3. **Tap areas are at least 44 pt** (`D.Tap.min` is 48), even when the picture is small: give the icon a 44 pt frame and `contentShape`. The UI tests check every button.
+4. **Red only for the title, the talk button and the call button** (and the existing alerts). Delete is never red: it is a plain row in quiet ink, and it asks once with a plain iOS alert (`.alert`, No as the `.cancel` button so it is bold).
+5. **Two audiences.** Screens Mom uses are Chinese, big, `.sized` text and v9 components. Editor screens (for whoever edits, mostly Maggie) are plain iOS `Form`s in English with system fonts; they share their pieces (`QuietRow`, `WordChips`, `guideEditorStyle()`), so every editor screen looks the same.
+6. **States in the component, not the screen.** Pressed, chosen, disabled (`D.disabled`) and night (`\.evening`) live in the component, so every screen that uses it gets them.
+7. **One container per thing.** A two-part switch (`GuideModeSwitch`) is one box with one outline; the chosen half fills edge to edge and is clipped by the box's corners.
+
+### 做法 (photo guides) parts, in `Guides/`
+- `GuideParts.swift`: `GuideBackground`, `GuideTopBar`, `GuideIconButton` (the pencil), `GuideWords`, `PulsingArrow` (red arrow + soft 10% circle, still with Reduce Motion), `GuidePhotoView` (4:3, arrow placed relative to the picture), `PhotoCarousel` (dots with ◀ ▶ only for 2 or 3 photos; no counter), `QuietRow`, `WordChips`, `WrapLayout`.
+- Reading screens (`GuideScreens.swift`) use the v9 components; editor screens (`GuideEditor.swift`) use the editor pieces above.
