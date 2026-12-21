@@ -119,12 +119,12 @@ private struct StepRow: View {
 
     var body: some View {
         HStack(spacing: D.Space.gap) {
-            Text(number.map(String.init) ?? "–").font(.body.monospacedDigit()).foregroundStyle(D.quietInk).frame(minWidth: 18)
+            Text(number.map(String.init) ?? "–").font(.subheadline.monospacedDigit()).foregroundStyle(D.quietInk).frame(minWidth: 18)
             VStack(alignment: .leading, spacing: D.Space.line) {
-                Text(step.headline.isEmpty ? "New step" : step.headline).font(.body.weight(.semibold)).lineLimit(2)
+                Text(step.headline.isEmpty ? "New step" : step.headline).font(.subheadline).lineLimit(2)
                     .foregroundStyle(step.hidden ? D.quietInk : Color.ink)
-                if !step.zh.isEmpty && !step.en.isEmpty { Text(step.en).font(.footnote).foregroundStyle(D.quietInk).lineLimit(1) }
-                if step.hidden { Text("Hidden").font(.caption.weight(.semibold)).foregroundStyle(D.quietInk) }
+                if !step.zh.isEmpty && !step.en.isEmpty { Text(step.en).font(.caption).foregroundStyle(D.quietInk).lineLimit(1) }
+                if step.hidden { Text("Hidden").font(.caption).foregroundStyle(D.quietInk) }
             }
             Spacer(minLength: 0)
             if !step.photos.isEmpty {
@@ -179,14 +179,14 @@ struct GuideStepEditView: View {
             Form {
                 photos
                 Section {
-                    TextField("按绿色的按钮", text: $draft.zh, axis: .vertical).font(.title3.weight(.semibold))
+                    TextField("按绿色的按钮", text: $draft.zh, axis: .vertical).font(.subheadline)
                     QuietRow(icon: "arrow.down.doc", title: translating ? "Translating…" : "Translate from English", tint: Color.jade) { translate(toEnglish: false) }
                         .disabled(translating || draft.en.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
                     Text("Chinese (what she sees and hears)")
                 }
                 Section {
-                    TextField("Press the green button", text: $draft.en, axis: .vertical)
+                    TextField("Press the green button", text: $draft.en, axis: .vertical).font(.subheadline)
                     QuietRow(icon: "arrow.up.doc", title: translating ? "Translating…" : "Translate from Chinese", tint: Color.jade) { translate(toEnglish: true) }
                         .disabled(translating || draft.zh.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
@@ -462,7 +462,7 @@ struct NewGuideView: View {
                     ForEach(lines.indices, id: \.self) { i in
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(i + 1)").foregroundStyle(D.quietInk).monospacedDigit()
-                            TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical)
+                            TextField(i == 0 ? "把衣服放进洗衣机" : "Step \(i + 1)", text: $lines[i], axis: .vertical).font(.subheadline)
                                 .accessibilityIdentifier("guideStep\(i)")
                         }
                     }
