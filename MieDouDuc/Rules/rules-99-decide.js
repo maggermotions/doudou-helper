@@ -18,6 +18,7 @@ function intent(s) {
   if (URGENT.test(s) && !NOT_URGENT.test(s)) return 'sos';
   if (SCAM.test(s) && !/提我|提醒/.test(s)) return 'scam';
   if (appNamed(s)) return 'openApp';
+  if (netQuery(s)) return 'webSearch';
   if (/^(?:我嘅|我)?(?:食)?藥$|加食藥提醒|(?:要|今日)食咩藥|咩藥要食|食咗藥未|幾點食藥|食藥(?:提醒|時間)/.test(s)) return 'medicines';
   if (/^(?:重複|再做|再開)(?:多次|一次|返)?(?:頭先|上次|啱啱)?(?:嗰個|那個)?$|^(?:再嚟(?:一次|多次|過)?|(?:頭先|上次|啱啱)(?:嗰個|嗰度)?)(?:呀|啦)?$/.test(s)) return 'again';
   var alarm = /鬧鐘|鬧鈴|alarm/i.test(s), timed = findTimes(s).length > 0, delay = !!findDelay(s);
@@ -274,6 +275,8 @@ function decide(text, ctx) {
   assistNow = !!(ctx && ctx.assist);
   text = String(text === undefined || text === null ? '' : text).replace(/^(?:please |can you |could you )*(?:teach|show|tell|help) me (?=how to (?:get|go) to |the way to |where )/i, '').replace(/^(?:the )?way to /i, 'how to get to ').replace(/^(?:幫我|唔該)*(?:教|話)(?:我|俾我聽)(?:知)?(?=.{0,3}(?:點|怎).{0,2}(?:去|返))/, '');
   text = nameFix(clockWords(simpleShai(text === undefined || text === null ? '' : text)));
+  // She said where to look ("search the internet for ..."): nothing else gets to read the words after it.
+  if (!ctx.pending && netQuery(String(text).trim().replace(/[.?!。？！]+$/, '')) && !/you ?tube/i.test(text)) return webSearch(String(text).trim().replace(/[.?!。？！]+$/, ''));
   text = text.replace(/(^|[^A-Za-z])L\.?A\.?(?![A-Za-z])/g, '$1Los Angeles');          // "LA", said in capitals
   if (/^(?:打|call) ?(?:988|九八八)$/i.test(text.trim())) return reply('好,撳一下確認就打。', 'Calling 988. iPhone asks to confirm.', { action: { type: 'open', url: 'tel://988' } });
   if (DESPAIR.test(text) && !/(?:熱|笑|攰|餓|悶)到/.test(text)) return despair();

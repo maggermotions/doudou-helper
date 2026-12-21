@@ -170,6 +170,7 @@ function englishOrder(text) {
 function inEnglish(text, ctx) {
   var x = String(text || '').trim().replace(/[.?!]+$/, ''), m;
   if (/[一-鿿]/.test(x) || /remind|alarm|wake|note|list|write/i.test(x)) return null;
+  if (netQuery(x) && !/you ?tube/i.test(x)) return webSearch(x);
   if (/you ?tube/i.test(x) && searchWords(x)) return youTube(x);
   if (/^how (?:to|do i|do you|can i) (?:make|cook|bake|use|fix|clean|wash|turn|set up|open)\b/i.test(x)) return youTube(x.replace(/^how do (?:i|you) |^how can i /i, 'how to '));
   if (WEATHER.test(x)) return weather(x, ctx);
