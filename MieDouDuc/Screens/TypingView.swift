@@ -27,7 +27,7 @@ struct TypingView: View {
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.line, lineWidth: 1.5))
+                .overlay(Capsule().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
                 Image(systemName: "arrow.up").sized(17, .bold)
@@ -44,7 +44,7 @@ struct TypingView: View {
                     .foregroundStyle(Color.jade)
                     .frame(width: D.Tap.button, height: D.Tap.button)
                     .background(Color.white, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.line, lineWidth: 1.5))
+                    .overlay(Circle().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
                     .contentShape(Circle())
             }
             .accessibilityLabel(foreign ? "Speak instead" : "改用说话")
