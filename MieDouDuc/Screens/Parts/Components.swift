@@ -447,6 +447,12 @@ struct TabbedCard<Content: View>: View {
         HStack(spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 let isSelected = index == selectedIndex
+                if index > 0 {
+                    // Faint divider between tabs only: as tall as the icon + text area, centred, clear of the selected underline.
+                    Rectangle()
+                        .fill(DouDouTheme.celadon)
+                        .frame(width: 1, height: DouDouTheme.minTapTarget * scale)
+                }
                 Button(action: { if let onSelect { onSelect(index) } else { selectedIndex = index } }) {
                     VStack(spacing: 2) {
                         Image(systemName: tab.icon)
