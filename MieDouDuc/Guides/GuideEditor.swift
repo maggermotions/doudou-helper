@@ -262,7 +262,8 @@ struct GuideStepEditView: View {
             if draft.photos.isEmpty {
                 Text("No photo yet").foregroundStyle(D.quietInk)
                     .frame(maxWidth: .infinity, minHeight: 88)
-                    .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
             } else {
                 PhotoCarousel(photos: draft.photos, index: $photo) { i in
                     GuideIconButton(icon: "pencil", label: "Edit photo \(i + 1)", onPhoto: true) {
