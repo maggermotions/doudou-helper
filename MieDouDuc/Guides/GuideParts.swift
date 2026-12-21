@@ -302,7 +302,7 @@ struct WordChips: View {
                     Text(word).font(.subheadline.weight(.semibold)).foregroundStyle(Color.jadeInk)
                     Button { words.removeAll { $0 == word } } label: {
                         Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(Color.jadeInk)
-                            .frame(width: 28, height: D.Tap.min)
+                            .frame(width: D.Tap.min, height: D.Tap.min)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
