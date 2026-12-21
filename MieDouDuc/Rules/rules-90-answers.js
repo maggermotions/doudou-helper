@@ -68,8 +68,7 @@ function answer(s, ctx) {
       if (!hit || !hit.length) return null;
       if (p.then === 'skip') return skipTalk(p.text, ctx, hit.slice(0, 1));
       return p.then === 'cancel' ? cancelAlarms(p.text, ctx, hit) : editAlarm(p.text, ctx, hit);
-    case 'flightWhen': return intent(s) && !/機票|飛/.test(s) ? null : flightTalk(p.text + ' ' + s, Object.assign({}, ctx, { pending: null, askedWhen: true }));
-    case 'flight': return intent(s) && !/去|飛/.test(s) ? null : flightTalk((/^(?:去|飛|返)/.test(bare) ? '' : '去') + s.replace(/^(?:去|飛|返)+/, '去') + ' ' + p.text, Object.assign({}, ctx, { pending: null }));
+    case 'flight': return flightMore(s, Object.assign({}, ctx, { pending: null }));
     case 'timer': var long = timeLength(s).sec || (/^(?:\d+|[一二兩三四五六七八九十]+)$/.test(bare) ? num(bare) * 60 : 0); return long ? startTimer(long, '', ctx) : null;
     case 'task': return addTask('記低' + s, ctx);
     case 'delete':

@@ -819,10 +819,27 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     a = J('有咩教學'); ok('list', a, a.pose === 'GooGooScrolls' && /^咕咕識教你/.test(a.say) && /^我會教你這些/.test(a.show) && a.buttons.length === 1); a = J('有咩教學', { howtos: [] }); ok('empty', a, a.pose === 'GoatLost'); a = J('點用洗衣機'); ok('youtube', a, a.pose !== 'GooGooScrolls'); }
   for (const q of ['15%小費幾多', '百分之十五小費']) t(q, /Asks how much the bill is/, null, P); t('84蚊俾20%貼士', /Tip 16\.8, total 100\.8/, null, P);
   t('計數換錢', /sum or money/, r => r.action.type === 'calculator', P); t('外地幾點', /which place/, r => r.pending.kind === 'fill', P); t('廣州', /Guangzhou/, null, { ...P, pending: { kind: 'fill', before: '', after: '而家幾點' } }); t('煮咩餸好', /which dish/, null, P); t('番茄炒蛋', /./, r => r.action && /youtube|recipe/i.test(JSON.stringify(r.action)), { ...P, pending: { kind: 'fill', before: '', after: '點整' } });
-  { const J = (q, p) => JSON.parse(require('./load.js').thinkJSON(q, JSON.stringify({ now: new Date(2026, 11, 17, 20).getTime(), pending: p || null }))), ok = (w, r, x) => { if (x) pass++; else { fail++; console.log('FLY', w, r); } };
-    let a = J('搵機票'); a = J('廣州', a.pending); ok('asks when', a, a.pending && a.pending.kind === 'flightWhen' && /廣州/.test(a.show));
-    let b = J('三月', a.pending); ok('march', b, /2027%E5%B9%B43%E6%9C%88/.test(b.action.url)); b = J('一月十號', a.pending); ok('jan 10', b, /1%E6%9C%8810%E6%97%A5/.test(b.action.url)); b = J('唔知', a.pending); ok('any', b, b.action && b.action.type === 'open' && !/%E6%9C%88/.test(b.action.url)); b = J('今日天氣', a.pending); ok('else', b, b.action.type === 'weather');
-    a = J('三月去廣州嘅機票'); ok('has date', a, a.action && !a.pending); }
+  { const L = require('./load.js'), now = new Date(2026, 11, 17, 20).getTime(), J = (q, p) => JSON.parse(L.thinkJSON(q, JSON.stringify({ now, pending: p || null }))), ok = (w, r, x) => { if (x) pass++; else { fail++; console.log('FLY', w, JSON.stringify(r)); } };
+    const P0 = { kind: 'flight', text: '機票' }, act = q => J(q).action, more = q => J(q, P0).action;
+    let a = J('搵機票'); ok('asks where', a, a.action.type === 'flightPicker' && !a.action.to && a.pending.kind === 'flight' && /哪里/.test(a.show));
+    ok('city', more('廣州'), more('廣州').to === '廣州' && more('廣州').more);
+    ok('month only', act('三月去廣州嘅機票'), act('三月去廣州嘅機票').ym === '2027-03' && !act('三月去廣州嘅機票').depart);
+    const full = act('幫我搵三月十號去香港三十一號返嘅機票，兩個人，最平，一千二蚊以內'); ok('all at once', full, full.to === '香港' && full.depart === '2027-03-10' && full.back === '2027-03-31' && full.people === 2 && full.price === 1200 && full.sort === 'cheap');
+    ok('one way', act('三月十號去上海單程機票'), act('三月十號去上海單程機票').oneWay === true);
+    ok('return day', more('三十一號返'), more('三十一號返').back && !more('三十一號返').depart);
+    ok('partner', more('我同老公'), more('我同老公').people === 2 && !more('我同老公').to);
+    ok('no limit', more('唔限'), more('唔限').price === 0 && !more('唔限').to);
+    ok('other city', more('去台山'), more('去台山').to === '台山'); ok('yes', J('啱', P0), more('啱').type === 'flightGo');
+    ok('else', J('今日天氣', P0), J('今日天氣', P0).action.type === 'weather');
+    const S = f => JSON.parse(L.flightStateJSON(JSON.stringify({ now, ...f })));
+    ok('steps', S({}), S({}).step === 'to' && S({ to: '廣州' }).step === 'depart' && S({ to: '廣州', depart: '2027-03-10' }).step === 'back' && S({ to: '廣州', depart: '2027-03-10', oneWay: true }).step === 'people');
+    // The same bytes as the link Google itself made with these choices (checked in a browser, 2026-12-21).
+    const done = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 0, sort: 'best' });
+    ok('link', done, done.url === 'https://www.google.com/travel/flights/search?tfs=CBwQAhouEgoyMDI3LTAzLTEwKAFqBwgBEgNKRktqBwgBEgNMR0FyDAgCEggvbS8wMzkzZxouEgoyMDI3LTAzLTMxKAFqDAgCEggvbS8wMzkzZ3IHCAESA0pGS3IHCAESA0xHQUABSAFwAZgBAQ&hl=zh-CN&gl=us&curr=USD');
+    const cheap = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 1500, sort: 'cheap' });
+    ok('price and cheapest', cheap, /WD?3At|3Atw/.test(cheap.url) && /&tfu=EgoIABAAGAAgAigB&/.test(cheap.url));
+    const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\?q=/.test(odd.url));
+    ok('find', L.flightFindJSON('曼'), JSON.parse(L.flightFindJSON('曼')).map(c => c.name).join() === '曼谷,曼徹斯特'); }
   t('YouTube 睇咩', /what to watch/, r => r.pending.kind === 'fill', P); t('粵劇', /YouTube/, r => /youtube\.com\/results/.test(r.action.url), { ...P, pending: { kind: 'fill', before: 'YouTube 睇', after: '' } }); t('開 YouTube', /./, r => r.action.url === 'https://www.youtube.com', P);
   { const B = { ...P, busServer: true, busStop: true, canFind: true }; t('Q17 bus time 網站', /MTA Bus Time for Q17/, r => r.action.url === 'https://bustime.mta.info/m/?q=Q17', B); t('Q17幾時到', /Checking the bus/, r => r.action.type === 'bus' && r.action.line === 'Q17', B);
     const n = JSON.parse(require('./load.js').nearBusJSON(JSON.stringify({ line: 'Q17', stops: [] }))), ok = n.buttons[0].text === 'Q17 bus time 網站'; if (ok) pass++; else { fail++; console.log('BUS SITE', n); } }
@@ -879,8 +896,8 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   t('幾點喇', /It is /, null, P); t('唔記得咗擺邊', /No note/, r => !r.action, P); t('眼鏡擺咗喺邊', /wrote down/, null, { ...P, tasks: [{ id: 'g', title: '眼鏡喺抽屜' }] }); for (const q of ['幫助', '你識做咩', '你可以幫我做咩', '你幫到我啲咩', '你點幫我', '你有咩用', '你會做什麼', '都都你識做啲咩', 'how can you help', 'how can you help me', 'what can you do', 'what else can you do']) t(q, /Everything he can do/, r => r.action.type === 'abilities', P); t(['記低買蛋', '唔記得', '今日天氣'], /weather/, null, P); t(['記低買蛋', '聽朝九點', '番茄炒蛋點整'], /A video, or Google|YouTube|Google/, r => !r.action || r.action.type !== 'addTask', P);
   m('我想看粵劇', /粵劇/, r => !r.lost, P); m('我想看醫生', /./, r => !/youtube/.test((r.action || {}).url || ''), P);
   // plane tickets
-  for (const q of ['可唔可以幫我搵三月由紐約去廣州嘅機票', '可不可以幫我查三月從紐約到廣州的機票', '幫我睇下三月由紐約返廣州嘅機票', 'can you help me search the airfare from new york to guangzhou in march', '幫我 search 三月 New York 去 Guangzhou 嘅 airfare']) t(q, /flights from 紐約 to 廣州, 3\/2027/, r => decodeURIComponent(r.action.url).endsWith('q=紐約 到 廣州 機票 2027年3月'), { ...P, askWhere: true, canFind: true });
-  t(['搵機票', '香港'], /roughly when .*香港/, null, P); t(['搵機票', '香港', '三月'], /flights .*to 香港/, null, P); t('記低買機票', /Saved to Reminders/, null, P); t('fake people', /Not understood/, r => !r.action, { ...P, canFind: true, guess: true });
+  for (const q of ['可唔可以幫我搵三月由紐約去廣州嘅機票', '可不可以幫我查三月從紐約到廣州的機票', '幫我睇下三月由紐約返廣州嘅機票', 'can you help me search the airfare from new york to guangzhou in march', '幫我 search 三月 New York 去 Guangzhou 嘅 airfare']) t(q, /To Guangzhou\. When do you leave/, r => r.action.type === 'flightPicker' && r.action.ym === '2027-03', { ...P, askWhere: true, canFind: true });
+  t('記低買機票', /Saved to Reminders/, null, P); t('fake people', /Not understood/, r => !r.action, { ...P, canFind: true, guess: true });
   // solar terms and clashes
   for (const q of ['冬至食咩', '冬至要做咩', '冬至有咩習俗', '冬至吃什麼', 'what do we eat for winter solstice']) t(q, /Winter Solstice is Tuesday 12\/22\. By tradition.*tangyuan/, r => r.action.day === 22, P);
   t('而家係咩節氣', /time of Greater Snow\. Next: Winter Solstice/, null, P); t('下個節氣係咩', /^Next: Winter Solstice/, null, P); t('冬至幾時', /12\/22/, null, P);
