@@ -198,6 +198,10 @@ struct GuideStepEditView: View {
                     Text("Tip: the keyboard's microphone lets you speak a line instead of typing.")
                 }
                 Section {
+                    Toggle("Show an Open Settings button", isOn: Binding(get: { draft.opensSettings == true }, set: { draft.opensSettings = $0 ? true : nil }))
+                        .frame(minHeight: D.Tap.min)
+                }
+                Section {
                     QuietRow(icon: "trash", title: "Delete step") { deleting = true }
                 }
             }

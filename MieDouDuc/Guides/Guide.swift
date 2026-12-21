@@ -44,6 +44,7 @@ struct GuideStep: Codable, Identifiable, Equatable {
     var original: String?             // exactly what was typed, before any translation
     var photos: [GuidePhoto] = []     // 0 to 3
     var hidden = false                // hidden steps are not shown, read or counted
+    var opensSettings: Bool?          // shows an "Open Settings" button on this step (the Wi-Fi guide's last step)
 
     static let maxPhotos = 3
 
@@ -148,6 +149,10 @@ final class GuideStore: ObservableObject {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([Guide].self, from: data) {
             guides = saved
+        }
+        if let wifi = WifiGuide.makeIfNeeded() {          // 连 Wi-Fi, the first guide: an ordinary guide she can edit
+            guides.append(wifi)
+            write()
         }
         GuidePhotos.removeUnused(keeping: Set(guides.flatMap(\.files)))
     }
