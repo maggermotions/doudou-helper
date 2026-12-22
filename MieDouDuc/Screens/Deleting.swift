@@ -9,9 +9,9 @@ struct AskToDelete: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text("删掉" + what + "？").sized(20, .bold).multilineTextAlignment(.leading)
+            Text("删掉" + what + "？").sized(D.Text.body, .semibold).multilineTextAlignment(.leading)
             HStack(spacing: D.Space.gap) {
-                pill("删掉", "Delete", fill: Color.ring, text: .white, action: delete)
+                pill("删掉", "Delete", fill: .white, text: D.quietInk, action: delete)
                 pill("不删", "Keep it", fill: Color.jade, text: .white, action: keep)
             }
         }
@@ -21,12 +21,13 @@ struct AskToDelete: View {
     private func pill(_ words: String, _ meaning: String, fill: Color, text: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text(words).sized(20, .bold)
-                if english { Text(meaning).sized(15) }
+                Text(words).sized(D.Text.body, .semibold)
+                if english { Text(meaning).sized(D.Text.small) }
             }
             .foregroundStyle(text)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
             .background(fill, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
