@@ -87,6 +87,7 @@ enum DouDouTheme {
 
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)
+    static let buttonShadow = Color(hex: 0x05524A).opacity(0.30)      // under solid jade buttons only
     static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
     static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
 }

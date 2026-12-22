@@ -13,6 +13,7 @@ struct ButtonPaper: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
         shape.fill(fill).overlay { shape.strokeBorder(line, lineWidth: 1) }
+            .shadow(color: rank == .primary ? DouDouTheme.buttonShadow : .clear, radius: 3, x: 0, y: 2)          // solid jade answers are raised; the rest are flat
     }
 
     private var fill: Color {

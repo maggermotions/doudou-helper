@@ -102,6 +102,14 @@ extension View {
     }
 }
 
+/// A solid jade button's box, with its shadow on the box alone (never on the words). Chips and pick lists stay flat.
+struct SolidBackground<S: Shape>: View {
+    let shape: S
+    var body: some View {
+        shape.fill(Color.jade).shadow(color: DouDouTheme.buttonShadow, radius: 3, x: 0, y: 2)
+    }
+}
+
 /// A white box whose soft shadow belongs to the box alone. A `.shadow` on the whole card would also shadow
 /// every word, pill and chip inside it, so the shadow always goes on this background shape instead.
 struct CardBackground: View {

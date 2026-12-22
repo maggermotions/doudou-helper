@@ -33,7 +33,7 @@ struct TypingView: View {
                 Image(systemName: "arrow.up").sized(D.Text.body, .bold)
                     .foregroundStyle(.white)
                     .frame(width: D.Tap.button, height: D.Tap.button)
-                    .background(Color.jade, in: Circle())
+                    .background { SolidBackground(shape: Circle()) }
                     .contentShape(Circle())
             }
             .accessibilityLabel(foreign ? "Send" : "告诉都都")

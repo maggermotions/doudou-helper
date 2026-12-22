@@ -77,7 +77,7 @@ struct WebScreen: View {
                 VStack(spacing: D.Space.edge) {
                     Text("现在打不开。请看看有没有上网，再试一次。").sized(D.Text.body, .semibold).multilineTextAlignment(.center)
                     Button { page.tryAgain() } label: {
-                        Text("再试一次").sized(D.Text.body, .semibold).foregroundStyle(.white).frame(minWidth: 180, minHeight: D.Tap.button).background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                        Text("再试一次").sized(D.Text.body, .semibold).foregroundStyle(.white).frame(minWidth: 180, minHeight: D.Tap.button).background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
                     }
                     .buttonStyle(.plain)
                 }

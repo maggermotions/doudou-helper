@@ -56,7 +56,6 @@ struct GuideIconButton: View {
             Image(systemName: icon)
                 .sized(D.Text.body, .semibold)
                 .foregroundStyle(onPhoto ? Color.white : Color.jade)
-                .shadow(color: onPhoto ? .black.opacity(0.55) : .clear, radius: 2, y: 1)
                 .frame(width: D.Tap.min, height: D.Tap.min)
                 .contentShape(Rectangle())
         }
