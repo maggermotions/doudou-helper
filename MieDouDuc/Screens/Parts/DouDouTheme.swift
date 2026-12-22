@@ -72,7 +72,7 @@ enum DouDouTheme {
     static let cornerRadius: CGFloat = 8
     static let tileCornerRadius: CGFloat = 18    // home tiles and speech bubbles
     static let rowHorizontalPadding: CGFloat = 12
-    static let rowVerticalPadding: CGFloat = 8
+    static let rowVerticalPadding: CGFloat = 12      // inset: 12 above and below the words in a list row
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
     static let minRowHeight: CGFloat = 48
