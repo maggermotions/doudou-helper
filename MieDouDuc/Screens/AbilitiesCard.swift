@@ -134,12 +134,12 @@ struct AbilitiesCard: View {
                                                 removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
                 }
                 if tab == 0 {
-                    Text("找不到？直接问都都").sized(15).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
+                    Text("找不到？直接问都都").sized(D.Text.small).foregroundStyle(D.quietInk).frame(maxWidth: .infinity)
                 }
                 if tab < pages.count - 1 {
                     Button { go(tab + 1) } label: {
                         HStack(spacing: D.Space.inline) {
-                            Text("下一组：" + pages[tab + 1].name).sized(17, .semibold)
+                            Text("下一组：" + pages[tab + 1].name).sized(D.Text.note, .semibold)
                             Image(systemName: "arrow.right").sized(15, .semibold)
                         }
                         .foregroundStyle(Color.jade)
@@ -156,7 +156,7 @@ struct AbilitiesCard: View {
                         Image(systemName: "gearshape")
                         Text("Settings")
                     }
-                    .sized(15)
+                    .sized(D.Text.small)
                     .foregroundStyle(D.quietInk)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                     .contentShape(Rectangle())
@@ -187,8 +187,8 @@ struct AbilitiesCard: View {
     private var latelyLink: some View {
         Button { showLately = true } label: {
             HStack(spacing: D.Space.gap) {
-                Text("最近帮你做了").sized(17, .semibold)
-                if english { Text("Lately").sized(15) }
+                Text("最近帮你做了").sized(D.Text.note, .semibold)
+                if english { Text("Lately").sized(D.Text.small) }
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
@@ -205,8 +205,8 @@ struct AbilitiesCard: View {
             Button { showLately = false } label: {
                 HStack(spacing: D.Space.gap) {
                     Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
-                    Text("都都的本领").sized(17, .semibold)
-                    if english { Text("What he can do").sized(15) }
+                    Text("都都的本领").sized(D.Text.note, .semibold)
+                    if english { Text("What he can do").sized(D.Text.small) }
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(D.quietInk)
@@ -215,12 +215,12 @@ struct AbilitiesCard: View {
             }
             .buttonStyle(.plain)
             HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                Text("最近帮你做了").sized(20, .heavy)
-                if english { Text("Lately").sized(15) }
+                Text("最近帮你做了").sized(D.Text.body, .semibold)
+                if english { Text("Lately").sized(D.Text.small) }
             }
             card(done) { item, last in
                 ListRow(glyph: .system(item.icon), title: item.words, showDivider: !last, onTap: { again(item) }, spokenLabel: item.words + "，" + item.when) {
-                    Text(item.when).sized(15).lineLimit(1).fixedSize().foregroundStyle(D.quietInk)
+                    Text(item.when).sized(D.Text.small).lineLimit(1).fixedSize().foregroundStyle(D.quietInk)
                 }
             }
         }
@@ -246,6 +246,6 @@ struct AbilitiesCard: View {
     private func row(_ item: Ability, last: Bool) -> some View {
         let lines = (english ? [item.english] : []) + ["「\(item.example)」"]
         return ListRow(glyph: .system(item.icon), title: item.name, subtitle: lines.joined(separator: "\n"),
-                       titleFontSize: 20, titleWeight: .bold, showChevron: true, showDivider: !last, onTap: { start(item) }, spokenLabel: item.name + "，例如：" + item.example)
+                       titleFontSize: 17, titleWeight: .semibold, showChevron: true, showDivider: !last, onTap: { start(item) }, spokenLabel: item.name + "，例如：" + item.example)
     }
 }

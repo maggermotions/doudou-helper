@@ -13,16 +13,16 @@ private struct ToolBar: View {
             Button(action: close) {
                 HStack(spacing: D.Space.gap) {
                     Image(systemName: "chevron.left").sized(20, .bold)
-                    Text("返回").sized(20, .bold)
+                    Text("返回").sized(D.Text.body, .semibold)
                 }
                 .foregroundStyle(Color.ink)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.button)
-                .background(Color.parchment, in: Capsule())
+                .background(Color.white, in: Capsule()).overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1))
             }
             .buttonStyle(SoftPress())
             Spacer()
-            Text(title).sized(20, .heavy).foregroundStyle(Color.ink)
+            Text(title).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
         }
         .padding(.horizontal, D.Space.edge)
         .padding(.top, D.Space.gap)
@@ -39,11 +39,12 @@ private struct ToolButton: View {
         Button(action: press) {
             VStack(spacing: D.Space.inline) {
                 Image(systemName: icon).sized(28, .bold)
-                Text(words).sized(17, .bold)
+                Text(words).sized(D.Text.note, .semibold)
             }
             .foregroundStyle(on ? Color.white : Color.ink)
             .frame(maxWidth: .infinity, minHeight: 76)
-            .background(on ? Color.jade : Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
         }
         .buttonStyle(SoftPress())
     }
@@ -137,7 +138,7 @@ struct MagnifierScreen: View {
                     }
                     .onEnded { _ in pinchStart = nil })
                 .accessibilityLabel("放大的画面")
-            Text("放大 \(Int(camera.zoom.rounded())) 倍").sized(20, .bold).foregroundStyle(Color.ink)
+            Text("放大 \(Int(camera.zoom.rounded())) 倍").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
             HStack(spacing: D.Space.gap) {
                 ToolButton(icon: "minus.magnifyingglass", words: "小一点") { camera.set(zoom: camera.zoom - 1) }
                 ToolButton(icon: "plus.magnifyingglass", words: "大一点") { camera.set(zoom: camera.zoom + 1) }
@@ -203,10 +204,10 @@ struct QRScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
                     .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 2))
                     .padding(.horizontal, D.Space.inset)
-                Text("把 QR code 放在框里，拿稳一点").sized(20, .bold).foregroundStyle(Color.ink).padding(.bottom, D.Space.edge)
+                Text("把 QR code 放在框里，拿稳一点").sized(D.Text.body, .semibold).foregroundStyle(Color.ink).padding(.bottom, D.Space.edge)
             } else {
                 Spacer()
-                Text("相机用不了。请在设置里允许相机。").sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
+                Text("相机用不了。请在设置里允许相机。").sized(D.Text.body, .semibold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
                 Spacer()
             }
         }
@@ -310,7 +311,7 @@ struct PhotosScreen: View {
             ToolBar(title: "我的照片", close: close)
             if !photos.allowed {
                 Spacer()
-                Text("都都看不到照片。请家人在设置里允许“照片”。").sized(20, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
+                Text("都都看不到照片。请家人在设置里允许“照片”。").sized(D.Text.body, .semibold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
                 Spacer()
             } else if photos.pictures.isEmpty {
                 Spacer()
@@ -327,7 +328,7 @@ struct PhotosScreen: View {
                 .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .padding(.horizontal, D.Space.inset)
                 if shown < photos.pictures.count, let date = photos.pictures[shown].creationDate {
-                    Text(date.dayWords + "  ·  第 \(shown + 1) 张").sized(20, .bold).foregroundStyle(Color.ink)
+                    Text(date.dayWords + "  ·  第 \(shown + 1) 张").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                 }
                 HStack(spacing: D.Space.gap) {
                     ToolButton(icon: "chevron.left", words: "上一张") { withAnimation { shown = max(0, shown - 1) } }

@@ -103,12 +103,12 @@ struct StepsView: View {
         let most = max(1, card.days.map(\.steps).max() ?? 1)
         VStack(alignment: .leading, spacing: D.Space.gap) {
             HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
-                Image(systemName: "figure.walk").sized(28).foregroundStyle(Color.ring)
-                Text((card.days.indices.contains(shown) ? card.days[shown].steps : 0).formatted(.number)).sized(34, .heavy)
+                Image(systemName: "figure.walk").sized(28).foregroundStyle(Color.jade)
+                Text((card.days.indices.contains(shown) ? card.days[shown].steps : 0).formatted(.number)).sized(D.Text.title, .heavy)
                     .contentTransition(.numericText())
-                Text("步").sized(20, .semibold)
+                Text("步").sized(D.Text.body, .semibold)
                 Spacer()
-                Text(card.days.indices.contains(shown) ? label(shown) : "").sized(17, .semibold).foregroundStyle(D.quietInk)
+                Text(card.days.indices.contains(shown) ? label(shown) : "").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk)
             }
             // How this day compares with a usual day, and how far she walked.
             if card.days.indices.contains(shown) {
@@ -118,16 +118,16 @@ struct StepsView: View {
                         let diff = n - avg
                         Label(diff >= 0 ? "比平时多 \(diff.formatted(.number)) 步" : "比平时少 \((-diff).formatted(.number)) 步",
                               systemImage: diff >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .sized(17, .semibold)
+                            .sized(D.Text.note, .semibold)
                             .foregroundStyle(diff >= 0 ? Color.jade : D.quietInk)
                     }
                     Spacer(minLength: 0)
                     if card.meters.indices.contains(shown), card.meters[shown] > 50 {
                         Text(Measurement(value: card.meters[shown], unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road, numberFormatStyle: .number.precision(.fractionLength(1)))))
-                            .sized(17).foregroundStyle(D.quietInk)
+                            .sized(D.Text.body).foregroundStyle(D.quietInk)
                     }
                 }
-                if avg > 0 { Text("平时一天走 \(avg.formatted(.number)) 步（30 天平均）").sized(15).foregroundStyle(D.quietInk) }
+                if avg > 0 { Text("平时一天走 \(avg.formatted(.number)) 步（30 天平均）").sized(D.Text.small).foregroundStyle(D.quietInk) }
             }
             HStack(alignment: .bottom, spacing: D.Space.inline) {
                 ForEach(Array(card.days.enumerated()), id: \.offset) { i, day in
@@ -135,7 +135,7 @@ struct StepsView: View {
                     Button { withAnimation(.easeInOut(duration: 0.2)) { picked = i } } label: {
                         VStack(spacing: D.Space.inline) {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(on ? Color.ring : Color.ring.opacity(0.3))
+                                .fill(on ? Color.jade : Color.jade.opacity(0.3))
                                 .frame(height: max(4, 70 * CGFloat(day.steps) / CGFloat(most)))
                             Text(WeekName.short[(Calendar.current.component(.weekday, from: day.date) - 1) % 7]).sized(13, on ? .bold : .regular)
                                 .foregroundStyle(on ? Color.ink : D.quietInk)

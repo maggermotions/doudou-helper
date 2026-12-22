@@ -23,7 +23,7 @@ struct TimerPicker: View {
                 HStack(spacing: D.Space.gap) {
                     ForEach(presets.indices, id: \.self) { i in
                         Button { preset(presets[i]) } label: {
-                            Text(presets[i].0).sized(17, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(presets[i].0).sized(D.Text.note, .semibold).lineLimit(1).minimumScaleFactor(0.7)
                                 .foregroundStyle(Color.ink)
                                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                 .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
@@ -35,8 +35,8 @@ struct TimerPicker: View {
             }
             Button { start(total) } label: {
                 VStack(spacing: 0) {
-                    Text("开始计时").sized(20, .heavy)
-                    if english { Text("Start").sized(15) }
+                    Text("开始计时").sized(D.Text.body, .semibold)
+                    if english { Text("Start").sized(D.Text.small) }
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
@@ -52,8 +52,8 @@ struct TimerPicker: View {
 
     private func wheel(_ value: Binding<Int>, _ range: Range<Int>, _ name: String, _ meaning: String) -> some View {
         VStack(spacing: 0) {
-            Text(name).sized(17, .bold)
-            if english { Text(meaning).sized(15) }
+            Text(name).sized(D.Text.note, .semibold)
+            if english { Text(meaning).sized(D.Text.small) }
             BigWheel(labels: range.map(String.init), selection: Binding(get: { value.wrappedValue - range.lowerBound }, set: { value.wrappedValue = $0 + range.lowerBound }))
                 .frame(height: 160)
         }

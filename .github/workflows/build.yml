@@ -167,7 +167,7 @@ jobs:
           tail -40 build/xcodebuild-build.log
           exit $status
 
-      - name: Run the screen tests
+      - name: Run the screen tests (the four core ones; the rest run on the Mac, see README)
         run: |
           status=0
           xcodebuild test-without-building \
@@ -175,6 +175,10 @@ jobs:
             -destination "id=${{ steps.sim.outputs.id }}" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/ScreenTests.xcresult \
+            -only-testing:MieDouDucUITests/ScreenTests/testHome \
+            -only-testing:MieDouDucUITests/ScreenTests/testAnswerAndTyping \
+            -only-testing:MieDouDucUITests/ScreenTests/testFeatureList \
+            -only-testing:MieDouDucUITests/ScreenTests/testAlarm \
             > build/xcodebuild-test.log 2>&1 || status=$?
           grep -E '^Test Case .*(passed|failed)|: error:' build/xcodebuild-test.log || true
           tail -20 build/xcodebuild-test.log

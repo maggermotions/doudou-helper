@@ -9,12 +9,11 @@ extension Color {
     static let cream = DouDouTheme.cream
     static let parchment = DouDouTheme.parchment
     static let gold = DouDouTheme.gold
-    static let line = DouDouTheme.goldLine    // darker gold, for what must be seen: empty circles and the edges of text boxes
     static let ring = DouDouTheme.ring     // the red of the title and button
     static let deepRed = Color(red: 0.56, green: 0.13, blue: 0.11)  // the button while listening
     static let ink = DouDouTheme.ink
     static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
-    static let jadeEdge = DouDouTheme.jadeEdge                          // the thin outline of every button and tab
+    static let divider = DouDouTheme.divider   // between list rows
     static let celadon = DouDouTheme.celadon                           // soft jade fill for add and secondary buttons
     static let jadeInk = DouDouTheme.jadeInk                           // text on celadon (7.2 to 1)
     init(hex: UInt32, alpha: Double = 1.0) {
@@ -60,10 +59,10 @@ struct EdgeStyle: ShapeStyle {
 /// The design values in one place (see STYLE.md). New screens use these names, never a fresh number.
 enum D {
     /// One corner for every box. Chips are `chip`; the home tiles keep their own softer `tile`; the talk button is a capsule.
-    enum Radius { static let box = DouDouTheme.cornerRadius, chip = DouDouTheme.cornerRadius, tile = DouDouTheme.tileCornerRadius }
+    enum Radius { static let box = DouDouTheme.cornerRadius, chip = DouDouTheme.cornerRadius, tile = DouDouTheme.tileCornerRadius, bubble = DouDouTheme.tileCornerRadius }
     /// Smallest sizes she can press. Nothing she taps is under `min`.
     enum Tap {
-        static let min = DouDouTheme.minTapTarget, button: CGFloat = 56, row: CGFloat = 64, emergency: CGFloat = 72, talk = DouDouTheme.talkButtonHeight
+        static let min = DouDouTheme.minTapTarget, button: CGFloat = 44, row = DouDouTheme.minRowHeight, keyboard: CGFloat = 44, emergency: CGFloat = 72, talk = DouDouTheme.talkButtonHeight
     }
     /// Spacing on a 4 pt grid. Nothing is padded twice.
     enum Space {
@@ -76,24 +75,18 @@ enum D {
     }
     /// Round icon discs and the little icons beside words.
     enum Icon { static let disc: CGFloat = 44, discSmall: CGFloat = 32, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
-    /// The five text steps (STYLE.md "Text"). Use with `.sized(D.Text.body, .bold)`; never a point size of your own.
+    /// The text steps (STYLE.md "Text"). Use with `.sized(D.Text.body, .semibold)`; never a point size of your own.
     enum Text {
         static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
-        static let talk: CGFloat = 28       // heavy: the talk button, screen titles
-        static let body: CGFloat = 20       // bold for answers, button labels, row titles; regular for her own words
-        static let note: CGFloat = 17       // semibold: second lines, small buttons, warnings
-        static let small = DouDouTheme.smallText   // 15 regular: helper lines, English lines, captions
+        static let talk: CGFloat = 28       // semibold: screen titles
+        static let talkButton: CGFloat = 21 // bold: the talk button's words
+        static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
+        static let note: CGFloat = 17       // semibold: dates, warnings
+        static let small = DouDouTheme.smallText   // 13 regular: second lines, example and English lines, captions
     }
     static let alert = Color(hex: 0xFFE7A3)          // the yellow of the undo bar and the flashlight bar
     static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a button that can't be used
-}
-
-/// The colour pairs for the little round icons: a dark mark on a pale disc.
-enum Family {
-    case red, blue, green, yellow
-    var mark: Color { switch self { case .red: Color(hex: 0xB5342B); case .blue: Color(hex: 0x24527E); case .green: Color(hex: 0x2F6B4F); case .yellow: Color(hex: 0x7A4A00) } }
-    var disc: Color { switch self { case .red: Color(hex: 0xF9D5CB); case .blue: Color(hex: 0xD3E3F1); case .green: Color(hex: 0xD5E9DD); case .yellow: Color(hex: 0xFBE0A9) } }
 }
 
 extension View {
@@ -104,9 +97,9 @@ extension View {
     }
 }
 
-/// The soft fill of a chip that is not chosen: warm parchment by day, pale lavender after sunset.
+/// The fill of a chip that is not chosen: white by day, pale lavender after sunset.
 struct ChipStyle: ShapeStyle {
-    func resolve(in environment: EnvironmentValues) -> Color { environment.evening ? Color(hex: 0xF3EEF8) : Color.parchment }
+    func resolve(in environment: EnvironmentValues) -> Color { environment.evening ? Color(hex: 0xF3EEF8) : Color.white }
 }
 
 extension ShapeStyle where Self == ChipStyle {
