@@ -247,7 +247,7 @@ function startAsking(s) {
   var r;
   if (/^(?:計數|算數)(?:同|、)?換錢$/.test(s)) { r = reply('計數,定係換錢呀?', 'A sum or money to change? The calculator shows too.', { action: { type: 'calculator' } }); r.written = punctuate('算數,還是換錢呢?'); return r; }
   if (/^(?:幫我)?(?:計數|計下數|算數|計算|用計算機)$/.test(s)) { r = reply('你想計咩呀?例如:八十四加二十。', 'Asks what to work out. The calculator shows too.', { action: { type: 'calculator' } }); r.written = punctuate('你想算什麼呢?例如:八十四加二十。'); return r; }
-  if (/^(?:幫我)?(?:換錢|兌換|找換|匯率|換外幣)$/.test(s)) { r = reply('等等,我睇下今日嘅匯率。', 'Shows the four default rates.', { action: { type: 'rates' }, pose: 'GoatNotes' }); r.written = punctuate('等等,我看看今天的汇率。'); return r; }
+  if (/^(?:幫我|我想|我要|想)?(?:換錢|换钱|兌換|兑换|找換|找换|換外幣|换外币|匯率|汇率|今日匯率|今天匯率|而家匯率|今日汇率|今天汇率|匯率幾多|汇率多少|exchangerate|currencyexchange|exchangerates?|rates?)$/i.test(s)) { r = reply('等等,我睇下今日嘅匯率。', 'Shows the four default rates.', { action: { type: 'rates' }, pose: 'GoatNotes' }); r.written = punctuate('等等,我看看今天的汇率。'); return r; }
   if (/^(?:外地|外國|其他地方|第二度|第二個地方)(?:而家)?(?:幾點|時間)$|^時差$/.test(s)) { r = reply('你想知邊度幾點呀?例如:廣州。', 'Asks which place.', { pending: { kind: 'fill', before: '', after: '而家幾點' } }); r.written = punctuate('你想知道哪裡幾點呢?例如:廣州。'); return r; }
   if (/^(?:youtube睇咩|睇咩片好?)$/i.test(s)) { r = reply('你想喺 YouTube 睇咩呀?例如:粵劇。', 'Asks what to watch on YouTube.', { pending: { kind: 'fill', before: 'YouTube 睇', after: '' } }); r.written = punctuate('你想在 YouTube 看什麼呢?例如:粵劇。'); return r; }
   if (/^(?:煮咩餸好|整咩餸好|想煮餸|煮咩好|整咩好)$/.test(s)) { r = reply('你想煮咩餸呀?例如:番茄炒蛋。', 'Asks which dish.', { pending: { kind: 'fill', before: '', after: '點整' }, pose: 'GoatChef' }); r.written = punctuate('你想煮什麼菜呢?例如:番茄炒蛋。'); return r; }
