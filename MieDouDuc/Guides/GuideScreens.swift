@@ -96,7 +96,7 @@ struct NewTag: View {
     var body: some View {
         Text("新").sized(D.Text.small, .bold).foregroundStyle(Color.jadeInk)
             .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(Color.celadon, in: RoundedRectangle(cornerRadius: 4))
+            .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))
             .accessibilityHidden(true)
     }
 }

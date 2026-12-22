@@ -55,7 +55,7 @@ struct TripCard: View {
                 .foregroundStyle(bright > 165 ? Color.black : Color.white)
                 .padding(.horizontal, D.Space.inline)
                 .frame(width: step.line.count > 2 ? 48 : 44, height: step.line.count > 2 ? 32 : 44)
-                .background(Color(hex: number), in: RoundedRectangle(cornerRadius: step.line.count > 2 ? 10 : 22))
+                .background(Color(hex: number), in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .frame(width: 48)
         }
     }
