@@ -29,6 +29,7 @@
 		731F866EB602412FAC72C341 /* Assistant+Trips.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1522ACF8874F8CBF8AEEA7 /* Assistant+Trips.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F004 /* Assistant+Phone.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F003 /* Assistant+Phone.swift */; };
 		AC2DE3E5460DFDE0EF0D7B3C /* Assistant+Weather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB1359A6810D2502F4C496F /* Assistant+Weather.swift */; };
+		D0C1A7E5A11E5A7E00000001 /* Assistant+Rates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C1A7E5A11E5A7E00000002 /* Assistant+Rates.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F012 /* Assistant+Steps.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F011 /* Assistant+Steps.swift */; };
 		D20016A563C6BB841B3D81A9 /* Bus.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A0E087D6A581DE8193CA59 /* Bus.swift */; };
 		B66F5554A2F44FFEBAABC0BC /* Trip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 277B1602B17445BCB34D8139 /* Trip.swift */; };
@@ -80,11 +81,13 @@
 		A0A0A0A0A0A0A0A0A0A0F008 /* AddressField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F007 /* AddressField.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F00A /* Deleting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F009 /* Deleting.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F00C /* WifiPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F00B /* WifiPictures.swift */; };
+		D0C1A7E5A11E5A7E00000003 /* RateTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C1A7E5A11E5A7E00000004 /* RateTable.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F010 /* TourCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F00F /* TourCard.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F00E /* Assistant+Tour.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F00D /* Assistant+Tour.swift */; };
 		A0A0A0A0A0A0A0A0A0A0F002 /* PhoneTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */; };
 		CA1CCA1CCA1CCA1CCA1C0002 /* CalculatorCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */; };
 		BD1A3E11F6B740F1B8309491 /* AlarmPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */; };
+		F1164700000000000000A002 /* FlightPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1164700000000000000A001 /* FlightPicker.swift */; };
 		AB111AB111AB111AB1110002 /* AbilitiesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB111AB111AB111AB1110001 /* AbilitiesCard.swift */; };
 		AADA6E0E40DE4F478E55CBEF /* TripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB6158E8C954C85A458D9F5 /* TripCard.swift */; };
 		717E717E717E717E717E7102 /* TimerStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717E717E717E717E717E7101 /* TimerStrip.swift */; };
@@ -175,6 +178,7 @@
 		CA1522ACF8874F8CBF8AEEA7 /* Assistant+Trips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Trips.swift"; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F003 /* Assistant+Phone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Phone.swift"; sourceTree = "<group>"; };
 		8BB1359A6810D2502F4C496F /* Assistant+Weather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Weather.swift"; sourceTree = "<group>"; };
+		D0C1A7E5A11E5A7E00000002 /* Assistant+Rates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Rates.swift"; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F011 /* Assistant+Steps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Steps.swift"; sourceTree = "<group>"; };
 		C6A0E087D6A581DE8193CA59 /* Bus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bus.swift; sourceTree = "<group>"; };
 		277B1602B17445BCB34D8139 /* Trip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trip.swift; sourceTree = "<group>"; };
@@ -226,11 +230,13 @@
 		A0A0A0A0A0A0A0A0A0A0F007 /* AddressField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressField.swift; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F009 /* Deleting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deleting.swift; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F00B /* WifiPictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WifiPictures.swift; sourceTree = "<group>"; };
+		D0C1A7E5A11E5A7E00000004 /* RateTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateTable.swift; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F00F /* TourCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TourCard.swift; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F00D /* Assistant+Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Assistant+Tour.swift"; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTools.swift; sourceTree = "<group>"; };
 		CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorCard.swift; sourceTree = "<group>"; };
 		B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPicker.swift; sourceTree = "<group>"; };
+		F1164700000000000000A001 /* FlightPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightPicker.swift; sourceTree = "<group>"; };
 		AB111AB111AB111AB1110001 /* AbilitiesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AbilitiesCard.swift; sourceTree = "<group>"; };
 		1DB6158E8C954C85A458D9F5 /* TripCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCard.swift; sourceTree = "<group>"; };
 		717E717E717E717E717E7101 /* TimerStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerStrip.swift; sourceTree = "<group>"; };
@@ -370,6 +376,7 @@
 				A0A0A0A0A0A0A0A0A0A0F003 /* Assistant+Phone.swift */,
 				A0A0A0A0A0A0A0A0A0A0F00D /* Assistant+Tour.swift */,
 				8BB1359A6810D2502F4C496F /* Assistant+Weather.swift */,
+				D0C1A7E5A11E5A7E00000002 /* Assistant+Rates.swift */,
 				A0A0A0A0A0A0A0A0A0A0F011 /* Assistant+Steps.swift */,
 			);
 			path = Features;
@@ -437,10 +444,12 @@
 				A0A0A0A0A0A0A0A0A0A0F007 /* AddressField.swift */,
 				A0A0A0A0A0A0A0A0A0A0F009 /* Deleting.swift */,
 				A0A0A0A0A0A0A0A0A0A0F00B /* WifiPictures.swift */,
+				D0C1A7E5A11E5A7E00000004 /* RateTable.swift */,
 				A0A0A0A0A0A0A0A0A0A0F00F /* TourCard.swift */,
 				A0A0A0A0A0A0A0A0A0A0F001 /* PhoneTools.swift */,
 				CA1CCA1CCA1CCA1CCA1C0001 /* CalculatorCard.swift */,
 				B4C47FE89A7C47938316CE0C /* AlarmPicker.swift */,
+				F1164700000000000000A001 /* FlightPicker.swift */,
 				AB111AB111AB111AB1110001 /* AbilitiesCard.swift */,
 				1DB6158E8C954C85A458D9F5 /* TripCard.swift */,
 				717E717E717E717E717E7101 /* TimerStrip.swift */,
@@ -666,6 +675,7 @@
 				731F866EB602412FAC72C341 /* Assistant+Trips.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F004 /* Assistant+Phone.swift in Sources */,
 				AC2DE3E5460DFDE0EF0D7B3C /* Assistant+Weather.swift in Sources */,
+				D0C1A7E5A11E5A7E00000001 /* Assistant+Rates.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F012 /* Assistant+Steps.swift in Sources */,
 				D20016A563C6BB841B3D81A9 /* Bus.swift in Sources */,
 				B66F5554A2F44FFEBAABC0BC /* Trip.swift in Sources */,
@@ -699,11 +709,13 @@
 				A0A0A0A0A0A0A0A0A0A0F008 /* AddressField.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F00A /* Deleting.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F00C /* WifiPictures.swift in Sources */,
+				D0C1A7E5A11E5A7E00000003 /* RateTable.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F010 /* TourCard.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F00E /* Assistant+Tour.swift in Sources */,
 				A0A0A0A0A0A0A0A0A0A0F002 /* PhoneTools.swift in Sources */,
 				CA1CCA1CCA1CCA1CCA1C0002 /* CalculatorCard.swift in Sources */,
 				BD1A3E11F6B740F1B8309491 /* AlarmPicker.swift in Sources */,
+				F1164700000000000000A002 /* FlightPicker.swift in Sources */,
 				AB111AB111AB111AB1110002 /* AbilitiesCard.swift in Sources */,
 				AADA6E0E40DE4F478E55CBEF /* TripCard.swift in Sources */,
 				717E717E717E717E717E7102 /* TimerStrip.swift in Sources */,

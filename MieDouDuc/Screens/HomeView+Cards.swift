@@ -15,16 +15,16 @@ extension HomeView {
         whiteCard {
             ForEach(assistant.subway) { alert in
                 HStack(alignment: .top, spacing: D.Space.inset) {
-                    Text(alert.line).sized(20, .heavy).foregroundStyle(.white).frame(width: 46, height: 46).background(lineColor(alert.line), in: Circle())
+                    Text(alert.line).sized(D.Text.body, .semibold).foregroundStyle(.white).frame(width: 46, height: 46).background(lineColor(alert.line), in: Circle())
                     VStack(alignment: .leading, spacing: D.Space.inline) {
-                        Text(alert.kind).sized(20, .bold)
-                        Text(alert.chinese.isEmpty ? alert.english : alert.chinese).sized(17)
+                        Text(alert.kind).sized(D.Text.body, .semibold)
+                        Text(alert.chinese.isEmpty ? alert.english : alert.chinese).sized(D.Text.body)
                         if !alert.chinese.isEmpty { english(alert.english) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(D.Space.edge)
-                if alert.id != assistant.subway.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                if alert.id != assistant.subway.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
     }
@@ -50,17 +50,17 @@ extension HomeView {
                 ForEach(assistant.shopping) { item in
                     Button { assistant.toggleShopping(item) } label: {
                         HStack(spacing: D.Space.inset) {
-                            Image(systemName: item.buy ? "checkmark.circle.fill" : "circle").sized(28).foregroundStyle(item.buy ? Color.jade : Color.line)
-                            Text(item.name).sized(20, .bold).strikethrough(!item.buy).opacity(item.buy ? 1 : 0.7)
+                            Image(systemName: item.buy ? "checkmark.circle.fill" : "circle").sized(28).foregroundStyle(item.buy ? Color.jade : Color.gold)
+                            Text(item.name).sized(D.Text.body, .semibold).strikethrough(!item.buy).opacity(item.buy ? 1 : 0.7)
                             Spacer(minLength: 0)
-                            if !item.buy { Text("家里有").sized(17) }
+                            if !item.buy { Text("家里有").sized(D.Text.body) }
                         }
                         .padding(.horizontal, D.Space.edge)
                         .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if item.id != assistant.shopping.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                    if item.id != assistant.shopping.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
                 }
             }
             smallButton("加入清单", "Save to the list", Color.jade) { assistant.saveShopping() }
@@ -73,13 +73,13 @@ extension HomeView {
                 HStack(spacing: D.Space.inline) {
                     Button { assistant.openCity(row.city) } label: {
                         HStack(spacing: D.Space.gap) {
-                            Image(systemName: row.icon).sized(20).foregroundStyle(Color.ring).frame(width: 36)
+                            Image(systemName: row.icon).sized(20).foregroundStyle(Color.jade).frame(width: 36)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(row.city.name.simplified).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                                Text(row.city.english).sized(15).foregroundStyle(Color.ink.opacity(0.75)).lineLimit(1)
+                                Text(row.city.name.simplified).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(row.city.english).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75)).lineLimit(1)
                             }
                             Spacer(minLength: 4)
-                            Text(row.temp).sized(20, .heavy)
+                            Text(row.temp).sized(D.Text.body, .semibold)
                         }
                         .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
@@ -91,7 +91,7 @@ extension HomeView {
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, D.Space.edge)
-                if row.id != assistant.cityWeather.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                if row.id != assistant.cityWeather.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
     }
@@ -103,8 +103,8 @@ extension HomeView {
                 HStack(spacing: D.Space.inline) {
                     Button { assistant.openRecipe(recipe) } label: {
                         HStack(spacing: D.Space.inset) {
-                            Image(systemName: recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill").sized(20).foregroundStyle(Color.ring).frame(width: 36)
-                            Text(recipe.title.simplified).sized(20, .bold).lineLimit(2).multilineTextAlignment(.leading)
+                            Image(systemName: recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill").sized(20).foregroundStyle(Color.jade).frame(width: 36)
+                            Text(recipe.title.simplified).sized(D.Text.body, .semibold).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 4)
                         }
                         .frame(minHeight: D.Tap.button)
@@ -117,7 +117,7 @@ extension HomeView {
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, D.Space.edge)
-                if recipe.id != store.recipes.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                if recipe.id != store.recipes.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
     }
@@ -127,20 +127,20 @@ extension HomeView {
         VStack(spacing: 0) {
             ForEach(page.items) { item in
                 if item.head { menuHeading(item) } else { photoRow(item, ordering: page.kind == .menu) }
-                if item.id != page.items.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                if item.id != page.items.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
         .card()
-        Text("照片翻译可能有错。药和过敏的事，请再问人。").sized(17)
+        Text("照片翻译可能有错。药和过敏的事，请再问人。").sized(D.Text.body)
         english("Photo translation can be wrong. For medicine and allergies, ask someone too.")
     }
 
     @ViewBuilder func allergy(_ page: PhotoPage) -> some View {
         if !page.contains.isEmpty || !page.mayContain.isEmpty {
             VStack(alignment: .leading, spacing: D.Space.inline) {
-                if !page.contains.isEmpty { Text("含有：" + page.contains.joined(separator: "、")).sized(20, .heavy) }
-                if !page.mayContain.isEmpty { Text("可能含有：" + page.mayContain.joined(separator: "、")).sized(20, .bold) }
-                if store.showEnglish { Text("Allergy line on the label").sized(15) }
+                if !page.contains.isEmpty { Text("含有：" + page.contains.joined(separator: "、")).sized(D.Text.body, .semibold) }
+                if !page.mayContain.isEmpty { Text("可能含有：" + page.mayContain.joined(separator: "、")).sized(D.Text.body, .semibold) }
+                if store.showEnglish { Text("Allergy line on the label").sized(D.Text.small) }
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,8 +151,8 @@ extension HomeView {
 
     func menuHeading(_ item: PhotoItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(item.zh.isEmpty ? item.en : item.zh).sized(20, .heavy).foregroundStyle(Color.ring)
-            Text(item.en).sized(15).foregroundStyle(Color.ink.opacity(0.75))
+            Text(item.zh.isEmpty ? item.en : item.zh).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
+            Text(item.en).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, D.Space.edge)
@@ -165,10 +165,10 @@ extension HomeView {
         HStack(spacing: D.Space.gap) {
             Button { assistant.readAloud(item) } label: {
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text(item.zh.isEmpty ? item.en : item.zh).sized(20, .bold).multilineTextAlignment(.leading)
-                    if !item.zh.isEmpty && item.zh != item.en { Text(item.en).sized(17).foregroundStyle(Color.ink.opacity(0.75)).multilineTextAlignment(.leading) }
-                    if !item.note.isEmpty { Text(item.note).sized(17).multilineTextAlignment(.leading) }
-                    if !item.price.isEmpty { Text(item.price).sized(20, .heavy).foregroundStyle(Color.ring) }
+                    Text(item.zh.isEmpty ? item.en : item.zh).sized(D.Text.body, .semibold).multilineTextAlignment(.leading)
+                    if !item.zh.isEmpty && item.zh != item.en { Text(item.en).sized(D.Text.body).foregroundStyle(Color.ink.opacity(0.75)).multilineTextAlignment(.leading) }
+                    if !item.note.isEmpty { Text(item.note).sized(D.Text.body).multilineTextAlignment(.leading) }
+                    if !item.price.isEmpty { Text(item.price).sized(D.Text.body, .semibold).foregroundStyle(Color.ink) }
                 }
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button, alignment: .leading)
                 .contentShape(Rectangle())
@@ -196,9 +196,9 @@ extension HomeView {
         return VStack(spacing: D.Space.inset) {
             SpeechBubble(tail: .top) {
                 VStack(alignment: .leading, spacing: D.Space.gap) {
-                    if !line.hers { Text("对方说：").sized(17).foregroundStyle(Color.ink.opacity(0.75)) }
-                    Text(big).sized(28, .bold).lineSpacing(4)
-                    Text(small).sized(20).foregroundStyle(Color.ink.opacity(0.8))
+                    if !line.hers { Text("对方说：").sized(D.Text.body).foregroundStyle(Color.ink.opacity(0.75)) }
+                    Text(big).sized(D.Text.talk, .semibold).lineSpacing(4)
+                    Text(small).sized(D.Text.body).foregroundStyle(Color.ink.opacity(0.8))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -216,8 +216,8 @@ extension HomeView {
         return VStack(alignment: .leading, spacing: D.Space.gap) {
             HStack(spacing: D.Space.gap) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(stop.name.capitalized).sized(17, .semibold).lineLimit(2)
-                    Text("走路 \(stop.walk) min").sized(17)
+                    Text(stop.name.capitalized).sized(D.Text.note, .semibold).lineLimit(2)
+                    Text("走路 \(stop.walk) min").sized(D.Text.body)
                     english("\(stop.walk) min walk")
                 }
                 Spacer(minLength: 4)
@@ -240,10 +240,10 @@ extension HomeView {
         VStack(spacing: 0) {
             ForEach(buses) { bus in
                 HStack(spacing: D.Space.inset) {
-                    Text(bus.line).sized(20, .heavy)
-                    Text("往 " + bus.heading).sized(17).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(bus.line).sized(D.Text.body, .semibold)
+                    Text("往 " + bus.heading).sized(D.Text.body).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
-                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(20).foregroundStyle(Color.ink)
+                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(D.Text.body).foregroundStyle(Color.ink)
                 }
                 .frame(minHeight: D.Tap.button)
             }
@@ -264,7 +264,7 @@ extension HomeView {
 
     private func dayButton(_ words: String, _ meaning: String, on: Bool, go: @escaping () -> Void) -> some View {
         Button { if !on { go() } } label: {
-            Text(words).sized(17, .semibold)
+            Text(words).sized(D.Text.note, .semibold)
                 .foregroundStyle(on ? Color.white : Color.ink)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
@@ -281,21 +281,21 @@ extension HomeView {
             ForEach(hours) { hour in
                 HStack(spacing: D.Space.gap) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.time.simplified).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(hour.time.simplified).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.7)
                         english(hour.timeEn)
                     }
                     .frame(width: 108, alignment: .leading)
                     Image(systemName: hour.icon).sized(20).frame(width: 32)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.word.simplified).sized(20, hour.wet ? .bold : .regular).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(hour.word.simplified).sized(D.Text.body, hour.wet ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
                         english(hour.wordEn)
                     }
                     Spacer(minLength: 4)
-                    Text(hour.temp).sized(20, .heavy).foregroundStyle(Color.ink)
+                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                 }
                 .foregroundStyle(hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink)      // rain in blue
                 .frame(minHeight: D.Tap.button)
-                if hour.id != hours.last?.id { Rectangle().fill(DouDouTheme.celadon).frame(height: 1) }
+                if hour.id != hours.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
         .padding(.horizontal, D.Space.edge)
@@ -317,15 +317,15 @@ extension HomeView {
                 VStack(alignment: .leading, spacing: D.Space.line) {
                     HStack(spacing: D.Space.gap) {
                         Image(systemName: weather.icon).sized(28).foregroundStyle(DouDouTheme.busInk)
-                        Text(weather.now).sized(34, .heavy)
+                        Text(weather.now).sized(D.Text.title, .heavy)
                     }
-                    Text(weather.range).sized(20, .semibold)
-                    Text(weather.place).sized(17).foregroundStyle(D.quietInk)
+                    Text(weather.range).sized(D.Text.body, .semibold)
+                    Text(weather.place).sized(D.Text.body).foregroundStyle(D.quietInk)
                 }
                 Spacer(minLength: 0)
             }
             // 「记得带伞。」: what she should do about it, as his remark under the numbers
-            Text(assistant.say.simplified).sized(20).italic().foregroundStyle(Color.ink)
+            Text(assistant.say.simplified).sized(D.Text.body).italic().foregroundStyle(Color.ink)
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }
                 .accessibilityHint("按一下再听一次")
@@ -335,7 +335,7 @@ extension HomeView {
         .padding(D.Space.inset)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: D.Space.inline) {
-                Text("天气").sized(15, .bold)
+                Text("天气").sized(15, .semibold)
                 Image(systemName: "arrow.up.right").sized(13, .bold)
             }
             .foregroundStyle(Color.jade)

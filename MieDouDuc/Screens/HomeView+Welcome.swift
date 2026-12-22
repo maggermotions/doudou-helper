@@ -34,7 +34,7 @@ extension HomeView {
             let weekday = WeekName.short[((today.weekday ?? 1) - 1) % 7]
             Button { assistant.openMoon() } label: {
                 HStack(spacing: D.Space.gap) {
-                    Text(verbatim: "\(today.month ?? 1)月\(today.day ?? 1)日 \(weekday) · \(assistant.moonToday)").sized(17, .semibold)
+                    Text(verbatim: "\(today.month ?? 1)月\(today.day ?? 1)日 \(weekday) · \(assistant.moonToday)").sized(D.Text.note, .semibold)
                     Image(systemName: "chevron.right").sized(15, .bold).accessibilityHidden(true)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -81,8 +81,8 @@ extension HomeView {
         if let dose = store.waitingDose {
             Button { assistant.openDose(dose) } label: {
                 talkBubble(red: true) {
-                    Label("该吃药了", systemImage: "pills.fill").sized(20, .bold)
-                    Text(store.showEnglish ? "Tap to answer" : "按一下回答").sized(20, .semibold)
+                    Label("该吃药了", systemImage: "pills.fill").sized(D.Text.body, .semibold)
+                    Text(store.showEnglish ? "Tap to answer" : "按一下回答").sized(D.Text.body, .semibold)
                 }
                 .foregroundStyle(.white)
             }
@@ -94,26 +94,26 @@ extension HomeView {
             } label: {
                 talkBubble {
                     if store.muted {
-                        Text("都都静音了，会写给你看").sized(20, .semibold)
+                        Text("都都静音了，会写给你看").sized(D.Text.body, .semibold)
                     } else {
                         HStack(spacing: D.Space.inline) {
                             // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
-                            Text("咩～").sized(20, .heavy).foregroundStyle(Color.deepRed)
-                            Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(20, .semibold)
-                            Image(systemName: "heart.fill").sized(17).foregroundStyle(Color.ring)
+                            Text("咩～").sized(D.Text.body, .semibold).foregroundStyle(Color.deepRed)
+                            Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
+                            Image(systemName: "heart.fill").sized(17).foregroundStyle(Color.jade)
                         }
-                        Text("有咩帮到你？").sized(20, .semibold)
+                        Text("有咩帮到你？").sized(D.Text.body, .semibold)
                     }
                     // Looks like a button, so she knows the bubble can be pressed.
                     HStack(spacing: D.Space.inline) {
-                        Text(store.showEnglish ? "See the list" : "看都都的本领").sized(20, .bold)
+                        Text(store.showEnglish ? "See the list" : "看都都的本领").sized(D.Text.body, .semibold)
                         Image(systemName: "chevron.right").sized(17, .heavy)
                     }
                     .foregroundStyle(Color.jadeInk)
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
                     .background(Color.celadon, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                    .overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1.5))
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }
@@ -148,8 +148,8 @@ extension HomeView {
             if assistant.off.isEmpty { showFamily = true } else if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } label: {
             VStack(spacing: 0) {
-                Label(assistant.off.isEmpty ? "请家人检查药和闹钟" : "提醒关了，请家人打开", systemImage: "exclamationmark.triangle.fill").sized(20, .bold)
-                Text(assistant.off.isEmpty ? "For family: some saved data was lost" : "For family: turn on " + assistant.off.joined(separator: ", ")).sized(15)
+                Label(assistant.off.isEmpty ? "请家人检查药和闹钟" : "提醒关了，请家人打开", systemImage: "exclamationmark.triangle.fill").sized(D.Text.body, .semibold)
+                Text(assistant.off.isEmpty ? "For family: some saved data was lost" : "For family: turn on " + assistant.off.joined(separator: ", ")).sized(D.Text.small)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)

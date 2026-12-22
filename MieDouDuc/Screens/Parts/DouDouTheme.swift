@@ -2,16 +2,16 @@ import SwiftUI
 
 enum DouDouTextScale: CGFloat, CaseIterable, Identifiable {
     case standard = 1.0
-    case large = 1.18
-    case extraLarge = 1.35
+    case large = 1.1
+    case extraLarge = 1.25
 
     var id: CGFloat { rawValue }
 
     var label: String {
         switch self {
         case .standard: return "Standard (1.0×)"
-        case .large: return "Large (1.18×)"
-        case .extraLarge: return "XL (1.35×)"
+        case .large: return "Large (1.1×)"
+        case .extraLarge: return "XL (1.25×)"
         }
     }
 }
@@ -30,22 +30,20 @@ extension EnvironmentValues {
 enum DouDouTheme {
     // MARK: - Core Palette
     static let ink = Color(hex: 0x422114)
-    static let quietInk = Color(hex: 0x422114).opacity(0.74)
+    static let quietInk = Color(hex: 0x422114).opacity(0.75)
     static let cream = Color(hex: 0xFFFEF4)
     static let parchment = Color(hex: 0xFFF0D6)
 
     // MARK: - Warm Accents
     static let gold = Color(hex: 0xE3BA78)
-    static let goldLine = Color(hex: 0xB07A29)
 
     // MARK: - Jade Family
     static let jade = Color(hex: 0x056B5C)
     static let jadeInk = Color(hex: 0x05524A)
-    static let jadeEdge = Color(hex: 0x4A8B78)
     static let celadon = Color(hex: 0xD5E9DD)
-    static let press = Color(hex: 0xE4F1EA)
+    static let divider = Color(hex: 0xE9F4EE)        // list dividers only
 
-    // MARK: - Cinnabar / Alert Family (3 Allowed Uses Only)
+    // MARK: - Cinnabar / Alert Family (a fixed list of uses only; see STYLE.md)
     static let ring = Color(hex: 0xC73B33)
     static let softRed = Color(hex: 0xF9D5CB)
 
@@ -67,17 +65,17 @@ enum DouDouTheme {
 
     // MARK: - Radii, Spacing & Tap Targets
     static let cornerRadius: CGFloat = 8
-    static let tileCornerRadius: CGFloat = 22
+    static let tileCornerRadius: CGFloat = 18    // home tiles and speech bubbles
     static let rowHorizontalPadding: CGFloat = 12
     static let rowVerticalPadding: CGFloat = 8
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
-    static let minRowHeight: CGFloat = 56
+    static let minRowHeight: CGFloat = 48
     static let chipHeight: CGFloat = 42          // choice chips (Maggie 2026-12-20)
-    static let minTapTarget: CGFloat = 48
-    /// Smallest text anywhere (Chinese example lines, helper lines, captions). Never 13 or 14.
-    static let smallText: CGFloat = 15
-    static let talkButtonHeight: CGFloat = 88
+    static let minTapTarget: CGFloat = 44
+    /// Smallest text anywhere (second lines, example lines, captions).
+    static let smallText: CGFloat = 13
+    static let talkButtonHeight: CGFloat = 80
 
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)

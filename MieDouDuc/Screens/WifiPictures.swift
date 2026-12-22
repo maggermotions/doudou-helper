@@ -16,10 +16,10 @@ struct WifiPicture: View {
                 bar
                 content.padding(D.Space.inset).frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             }
-            .background(screen, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
-            .clipShape(RoundedRectangle(cornerRadius: 22))
-            Text("图画，只作参考").sized(15).foregroundStyle(Color.ink.opacity(0.7))
+            .background(screen, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+            Text("图画，只作参考").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.7))
         }
         .padding(.top, D.Space.gap)
         .accessibilityElement(children: .ignore)
@@ -30,35 +30,35 @@ struct WifiPicture: View {
 
     @ViewBuilder private var bar: some View {
         switch shot {
-        case 1: HStack { Text("主画面").sized(17, .bold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
+        case 1: HStack { Text("主画面").sized(D.Text.note, .semibold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         case 3: nav(back: "Settings", title: "Wi-Fi", ring: false)
         case 4: HStack {
-            Text("Cancel").sized(17).foregroundStyle(.blue)
+            Text("Cancel").sized(D.Text.body).foregroundStyle(.blue)
             Spacer()
-            Text("Enter Password").sized(17, .bold)
+            Text("Enter Password").sized(D.Text.note, .semibold)
             Spacer()
-            Text("Join").sized(17, .bold).foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: true))
+            Text("Join").sized(D.Text.note, .semibold).foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: true))
         }
         .padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         case 5: HStack {
-            HStack(spacing: D.Space.inline) { Image(systemName: "chevron.left").sized(15, .bold); Text("咩都得").sized(15, .bold) }
+            HStack(spacing: D.Space.inline) { Image(systemName: "chevron.left").sized(15, .bold); Text("咩都得").sized(15, .semibold) }
                 .foregroundStyle(.white).padding(.horizontal, D.Space.inset).padding(.vertical, D.Space.inline)
                 .background(Color.blue, in: Capsule()).modifier(Ring(on: true))
             Spacer()
-            Text("Wi-Fi").sized(17, .bold)
+            Text("Wi-Fi").sized(D.Text.note, .semibold)
             Spacer()
         }
         .padding(D.Space.inset).background { Rectangle().fill(Color.white) }
-        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(17, .bold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
+        default: HStack { Text(shot == 0 ? "咩都得" : "Settings").sized(D.Text.note, .semibold); Spacer() }.padding(D.Space.inset).background { Rectangle().fill(Color.white) }
         }
     }
 
     private func nav(back: String, title: String, ring: Bool) -> some View {
         HStack {
-            HStack(spacing: D.Space.line) { Image(systemName: "chevron.left").sized(17, .bold); Text(back).sized(17) }
+            HStack(spacing: D.Space.line) { Image(systemName: "chevron.left").sized(17, .bold); Text(back).sized(D.Text.body) }
                 .foregroundStyle(.blue).padding(.horizontal, D.Space.gap).padding(.vertical, D.Space.inline).modifier(Ring(on: ring))
             Spacer()
-            Text(title).sized(17, .bold)
+            Text(title).sized(D.Text.note, .semibold)
             Spacer()
             Color.clear.frame(width: 70, height: 1)
         }
@@ -76,14 +76,14 @@ struct WifiPicture: View {
         case 3:
             VStack(alignment: .leading, spacing: D.Space.gap) {
                 row("Wi-Fi", trailing: AnyView(Capsule().fill(Color.green).frame(width: 46, height: 28)), icon: nil, ring: false)
-                Text("Networks").sized(15).foregroundStyle(Color.ink.opacity(0.7))
+                Text("Networks").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.7))
                 row("Home-5G", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: nil, ring: false)
                 row("Cafe_Guest", trailing: AnyView(Image(systemName: "wifi").sized(17)), icon: nil, ring: true)
             }
         case 4:
             VStack(alignment: .leading, spacing: D.Space.gap) {
-                Text("Password for “Cafe_Guest”").sized(17, .semibold)
-                HStack { Image(systemName: "lock.fill").sized(17); Text("• • • • • • • •").sized(20, .bold); Spacer() }
+                Text("Password for “Cafe_Guest”").sized(D.Text.note, .semibold)
+                HStack { Image(systemName: "lock.fill").sized(17); Text("• • • • • • • •").sized(D.Text.body, .semibold); Spacer() }
                     .padding(D.Space.inset).background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
             }
         default:
@@ -101,7 +101,7 @@ struct WifiPicture: View {
             VStack(spacing: D.Space.line) {
                 Image(systemName: "gearshape.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 60, height: 60)
-                    .background(LinearGradient(colors: [Color(hex: 0xA9ADB4), Color(hex: 0x7D818A)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 14))
+                    .background(LinearGradient(colors: [Color(hex: 0xA9ADB4), Color(hex: 0x7D818A)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .modifier(Ring(on: true))
                 Text("Settings").sized(15, .semibold)
             }
@@ -112,7 +112,7 @@ struct WifiPicture: View {
     }
 
     private var blurredApp: some View {
-        RoundedRectangle(cornerRadius: 14).fill(Color.ink.opacity(0.25)).frame(width: 60, height: 60).blur(radius: 6).padding(.bottom, 22)
+        RoundedRectangle(cornerRadius: 14).fill(Color.ink.opacity(0.25)) // blur blob: a drawing, not a box.frame(width: 60, height: 60).blur(radius: 6).padding(.bottom, 22)
     }
 
     private func list(_ rows: [(String, Bool)], first: String = "") -> some View {
@@ -126,7 +126,7 @@ struct WifiPicture: View {
     private func row(_ words: String, trailing: AnyView, icon: String?, ring: Bool) -> some View {
         HStack(spacing: D.Space.gap) {
             if let icon { Image(systemName: icon).sized(17, .bold).foregroundStyle(.blue) }
-            Text(words).sized(17, .semibold)
+            Text(words).sized(D.Text.note, .semibold)
             Spacer()
             trailing
         }

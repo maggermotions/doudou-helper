@@ -280,6 +280,19 @@ extension Assistant {
                     AudioSession.release()
                     return
                 }
+            case .flightPicker(let plan, more: let more)?:
+                showFlight(plan, more: more)
+                speak(voice) { AudioSession.release() }
+                return
+            case .flightGo?:
+                if let kept = flightKept, brain.flight(kept)?.url.isEmpty == false {
+                    flight = kept
+                    searchFlights()
+                } else {
+                    showFlight(FlightPlan(), more: true)          // not all chosen yet: ask the next thing
+                    speak(voice) { AudioSession.release() }
+                }
+                return
             case .pauseTimers(let ids)?:
                 ids.forEach { actions.pauseTimer($0) }
             case .resumeTimers(let ids)?:
@@ -358,6 +371,8 @@ extension Assistant {
                 await tellSubway(lines, when: when, visit: thisVisit)
             case .money(amount: let amount, from: let from, to: let to)?:
                 await tellMoney(amount, from: from, to: to, visit: thisVisit)
+            case .rates?:
+                await tellRates(visit: thisVisit)
             case .goAhead?:
                 break
             case .shopping(dish: let dish, items: let items)?:

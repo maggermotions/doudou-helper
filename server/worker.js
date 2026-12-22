@@ -46,6 +46,7 @@ export default {
     const url = new URL(request.url), ask = name => url.searchParams.get(name) || '';
     if (url.pathname === '/think') return think(request, env);
     if (url.pathname === '/way') return way(request, ask('from'), ask('to'), env);
+    if (url.pathname === '/rate') return rate(request, ask('quotes'));
     if (!['/bus', '/near'].includes(url.pathname)) return answer({ ok: true, try: ['/bus?stop=308209', '/near?lat=40.7596&lon=-73.8301'] });
     if (!env.MTA_KEY) return answer({ error: 'Add the MTA key in Settings as a secret named MTA_KEY.' }, 500);
     if (tooMany(url.pathname, request, url.pathname === '/near' ? 60 : 120)) return answer({ error: 'Too many questions. Try again in a few minutes.' }, 429);
@@ -301,6 +302,36 @@ function read(json, stop) {
 // Minutes are worked out at the last moment, so a saved answer still counts down.
 function withMinutes(data) {
   return { stop: data.stop, name: data.name, buses: data.buses.filter(b => b.at > Date.now() - 30000).map(b => ({ line: b.line, to: b.to, min: Math.max(0, Math.floor((b.at - Date.now()) / 60000)) })) };
+}
+
+// Today's rates from 1 USD. Cached for 3 hours; falls back to frankfurter.dev if the first source fails.
+let rateCache = { at: 0, rates: null, date: '', source: '' };
+const RATE_CODES = /^[A-Z]{3}$/;
+async function rate(request, quotes) {
+  const wanted = quotes.split(',').map(x => x.trim().toUpperCase()).filter(x => RATE_CODES.test(x)).slice(0, 12);
+  if (!wanted.length) return answer({ error: 'Ask for currency codes, like quotes=CNY,HKD,SGD,JPY.' }, 400);
+  if (tooMany('/rate', request, 60)) return answer({ error: 'Too many questions. Try again in a few minutes.' }, 429);
+  if (!rateCache.rates || Date.now() - rateCache.at > 3 * 3600 * 1000) {
+    try {
+      const reply = await fetch('https://api.fxratesapi.com/latest');
+      const data = await reply.json();
+      if (!data || !data.rates || !data.rates.USD) throw new Error('no rates');
+      rateCache = { at: Date.now(), rates: data.rates, date: String(data.date || '').slice(0, 10), source: 'fxratesapi' };
+    } catch (problem) {
+      try {
+        const reply = await fetch('https://api.frankfurter.dev/v2/rates?base=USD');
+        const rows = await reply.json();
+        const rates = { USD: 1 };
+        for (const row of rows) rates[row.quote] = row.rate;
+        rateCache = { at: Date.now(), rates, date: String((rows[0] || {}).date || '').slice(0, 10), source: 'frankfurter' };
+      } catch (again) {
+        if (!rateCache.rates) return answer({ error: 'Rates are not available right now.' }, 503);
+      }
+    }
+  }
+  const out = {};
+  for (const code of wanted) if (rateCache.rates[code]) out[code] = rateCache.rates[code];
+  return answer({ base: 'USD', rates: out, date: rateCache.date, source: rateCache.source });
 }
 
 function answer(data, status = 200) {

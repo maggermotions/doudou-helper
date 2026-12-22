@@ -1,6 +1,8 @@
 import XCTest
 
-/// Screen tests. Run with ⌘U on an iPhone 15 or 16 SIMULATOR (not the real phone).
+/// Screen tests. Run with ⌘U on an iPhone SIMULATOR (not the real phone).
+/// GitHub runs only testHome, testAnswerAndTyping, testFeatureList and testAlarm (build.yml).
+/// The rest run on the Mac when their feature changes (README "Automatic builds").
 /// Each test saves pictures into the project's `_shots` folder, so the screens can be reviewed after every update,
 /// and checks a few rules from STYLE.md that a person would otherwise have to spot by eye.
 final class ScreenTests: XCTestCase {
@@ -54,20 +56,23 @@ final class ScreenTests: XCTestCase {
         sleep(3)          // he thinks and answers (muted, so no speech to wait for)
     }
 
-    /// STYLE.md rules a picture can't prove: nothing wider than the screen, nothing she can press smaller than 44 pt.
+    /// STYLE.md rules a picture can't prove: nothing wider than the screen, nothing she can press under 42 pt tall (the approved chip height) or 44 pt wide.
     func checkLayout(_ screen: String) {
         let window = app.windows.firstMatch.frame
+        // The iPhone's own controls are drawn by iOS and can't be resized: the navigation bar's buttons and a list's reorder handles.
+        let systemBar = app.navigationBars.buttons.allElementsBoundByIndex.map(\.frame)
         var small: [String] = [], outside: [String] = []
         for button in app.buttons.allElementsBoundByIndex where button.exists {
             let f = button.frame
             // A button that is gone or still sliding in has no frame; asking if it is hittable then fails the test.
             guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0, button.isHittable else { continue }
             let name = button.label.isEmpty ? button.identifier : button.label
-            if f.height < 43.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
+            if systemBar.contains(f) || name.hasPrefix("Reorder") { continue }
+            if f.height < 41.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
             if f.minX < window.minX - 1 || f.maxX > window.maxX + 1 { outside.append(name) }
         }
         XCTAssertTrue(outside.isEmpty, "[\(screen)] wider than the screen: \(outside)")
-        XCTAssertTrue(small.isEmpty, "[\(screen)] smaller than 44 pt: \(small)")
+        XCTAssertTrue(small.isEmpty, "[\(screen)] under 42 pt tall or 44 pt wide: \(small)")
         XCTAssertEqual(app.buttons.matching(identifier: "keyboard").count <= 1, true, "[\(screen)] more than one keyboard button")
     }
 
@@ -109,6 +114,16 @@ final class ScreenTests: XCTestCase {
         shot("04b-feature-list-go-out")
         XCTAssertTrue(app.staticTexts["天气"].exists, "天气 is not on the 去哪里 tab")
         checkLayout("feature list tab")
+    }
+
+    /// Mac only (not on GitHub): swiping sideways on the feature list turns the page. Try it on the phone too.
+    func testFeatureListSwipe() {
+        start()
+        say("你識做咩")
+        let goOut = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "去哪里")).firstMatch
+        XCTAssertTrue(goOut.waitForExistence(timeout: 3), "no 去哪里 tab in the feature list")
+        goOut.tap()
+        sleep(1)
         // Swiping sideways turns the page, like pressing the next tab.
         // A slow swipe from the middle of a row: many touch points, like a finger, so the CI simulator cannot miss it.
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "天气")).firstMatch
@@ -130,6 +145,27 @@ final class ScreenTests: XCTestCase {
         shot("05-calculator")
         for key in ["正数负数切换", "点", "0", "等于"] { XCTAssertTrue(app.buttons[key].exists, "calculator key missing: \(key)") }
         checkLayout("calculator")
+    }
+
+    /// Plane tickets, pressed all the way to 啱唔啱 (Google's page itself is not opened).
+    func testFlights() {
+        start()
+        say("搵機票")
+        shot("12-flight-where")
+        XCTAssertTrue(app.buttons["其他"].waitForExistence(timeout: 5), "no 其他 chip on the plane ticket card")
+        XCTAssertTrue(app.buttons["还没想好？看价钱找地方"].exists, "no way in without a city")
+        let city = app.buttons["广州"]
+        XCTAssertTrue(city.waitForExistence(timeout: 5), "no city chips on the plane ticket card")
+        city.tap()
+        sleep(1)
+        shot("12b-flight-month")
+        for words in ["3月", "1 人", "最便宜"] {
+            XCTAssertTrue(app.buttons[words].waitForExistence(timeout: 5), "no \(words) chip")
+            app.buttons[words].tap()
+            sleep(1)
+        }
+        shot("12c-flight-confirm")
+        XCTAssertTrue(app.buttons["啱，帮我找机票"].waitForExistence(timeout: 5), "the card did not reach 啱唔啱")
     }
 
     func testAlarm() {

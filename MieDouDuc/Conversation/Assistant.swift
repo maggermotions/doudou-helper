@@ -479,10 +479,13 @@ final class Assistant: ObservableObject {
     var tripsRest = Date.distantPast           // until then the map does it
     @Published var tripStep: Int?              // the step on screen
     @Published var alarmAsked: String?         // the wheels for an alarm, and what she said for it
+    @Published var flight: FlightPlan?         // the plane ticket card
+    var flightKept: FlightPlan?                // what she chose, so what she says next adds to it
     @Published var alarmEditing: SavedAlarm?   // the alarm those wheels change, if she is changing one
     @Published var undoOffer: UndoOffer?       // what she just deleted, for ten seconds
     @Published var timerOpen = false           // the wheels for setting a timer
     @Published var calculatorOpen = false      // the calculator
+    @Published var rateRows: [RateRow] = []    // today's four default rates
     @Published var torchOn = false             // the flashlight: a strip at the top turns it off from anywhere
     @Published var tool: PhoneTool?            // magnifier, QR scanner or photos, over everything
     @Published var messageDraft: MessageDraft? // a text she is about to send
@@ -518,6 +521,7 @@ final class Assistant: ObservableObject {
     }
 
     func show(_ words: String, en: String, buttons new: [ReplyButton] = []) {
+        rateRows = []
         say = words
         english = en
         marked = false
@@ -542,6 +546,7 @@ final class Assistant: ObservableObject {
         calculatorOpen = false
         alarmAsked = nil
         alarmEditing = nil
+        flight = nil
         tripStep = nil
         moon = nil
         listOpen = false

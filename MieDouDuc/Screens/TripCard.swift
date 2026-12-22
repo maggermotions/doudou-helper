@@ -9,13 +9,13 @@ struct TripCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Label(trip.to, systemImage: "mappin.and.ellipse").sized(17, .semibold).lineLimit(2)
+            Label(trip.to, systemImage: "mappin.and.ellipse").sized(D.Text.note, .semibold).lineLimit(2)
                 .accessibilityLabel("目的地：" + trip.to)
             VStack(spacing: 0) {
                 ForEach(trip.steps) { step in
                     Button { press(step) } label: { row(step) }.buttonStyle(RowPress())
                         .accessibilityAddTraits(step.id == now ? .isSelected : [])
-                    if step.id != trip.steps.last?.id { Rectangle().fill(EdgeStyle()).frame(height: 1).padding(.leading, 74) }
+                    if step.id != trip.steps.last?.id { Rectangle().fill(Color.divider).frame(height: 1).padding(.leading, 74) }
                 }
             }
             .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
@@ -28,9 +28,9 @@ struct TripCard: View {
         HStack(alignment: .top, spacing: D.Space.inset) {
             sign(step)
             VStack(alignment: .leading, spacing: D.Space.line) {
-                Text(step.show.simplified).sized(17, step.id == now ? .bold : .regular).lineSpacing(3)
-                if !step.time.isEmpty && !step.line.isEmpty { Text("大约 " + step.time.simplified + " 开").sized(15).opacity(0.8) }
-                if english { Text(step.english).sized(15).opacity(0.8) }
+                Text(step.show.simplified).sized(D.Text.body, step.id == now ? .semibold : .regular).lineSpacing(3)
+                if !step.time.isEmpty && !step.line.isEmpty { Text("大约 " + step.time.simplified + " 开").sized(D.Text.small).opacity(0.8) }
+                if english { Text(step.english).sized(D.Text.small).opacity(0.8) }
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
@@ -51,11 +51,11 @@ struct TripCard: View {
         } else {
             let number = UInt32(step.color, radix: 16) ?? 0x24527E
             let bright = Double((number >> 16) & 255) * 0.30 + Double((number >> 8) & 255) * 0.59 + Double(number & 255) * 0.11
-            Text(step.line).sized(step.line.count > 2 ? 15 : 20, .heavy).lineLimit(1).minimumScaleFactor(0.6)
+            Text(step.line).sized(step.line.count > 2 ? 15 : D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(bright > 165 ? Color.black : Color.white)
                 .padding(.horizontal, D.Space.inline)
                 .frame(width: step.line.count > 2 ? 48 : 44, height: step.line.count > 2 ? 32 : 44)
-                .background(Color(hex: number), in: RoundedRectangle(cornerRadius: step.line.count > 2 ? 10 : 22))
+                .background(Color(hex: number), in: RoundedRectangle(cornerRadius: D.Radius.box))
                 .frame(width: 48)
         }
     }
