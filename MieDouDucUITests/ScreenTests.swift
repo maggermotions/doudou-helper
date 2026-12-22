@@ -1,6 +1,8 @@
 import XCTest
 
-/// Screen tests. Run with ⌘U on an iPhone 15 or 16 SIMULATOR (not the real phone).
+/// Screen tests. Run with ⌘U on an iPhone SIMULATOR (not the real phone).
+/// GitHub runs only testHome, testAnswerAndTyping, testFeatureList and testGuide (build.yml).
+/// The rest run on the Mac when their feature changes (README "Automatic builds").
 /// Each test saves pictures into the project's `_shots` folder, so the screens can be reviewed after every update,
 /// and checks a few rules from STYLE.md that a person would otherwise have to spot by eye.
 final class ScreenTests: XCTestCase {
@@ -57,12 +59,15 @@ final class ScreenTests: XCTestCase {
     /// STYLE.md rules a picture can't prove: nothing wider than the screen, nothing she can press under 42 pt tall (the approved chip height) or 44 pt wide.
     func checkLayout(_ screen: String) {
         let window = app.windows.firstMatch.frame
+        // The iPhone's own controls are drawn by iOS and can't be resized: the navigation bar's buttons and a list's reorder handles.
+        let systemBar = app.navigationBars.buttons.allElementsBoundByIndex.map(\.frame)
         var small: [String] = [], outside: [String] = []
         for button in app.buttons.allElementsBoundByIndex where button.exists {
             let f = button.frame
             // A button that is gone or still sliding in has no frame; asking if it is hittable then fails the test.
             guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0, button.isHittable else { continue }
             let name = button.label.isEmpty ? button.identifier : button.label
+            if systemBar.contains(f) || name.hasPrefix("Reorder") { continue }
             if f.height < 41.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
             if f.minX < window.minX - 1 || f.maxX > window.maxX + 1 { outside.append(name) }
         }
@@ -109,6 +114,16 @@ final class ScreenTests: XCTestCase {
         shot("04b-feature-list-go-out")
         XCTAssertTrue(app.staticTexts["天气"].exists, "天气 is not on the 去哪里 tab")
         checkLayout("feature list tab")
+    }
+
+    /// Mac only (not on GitHub): swiping sideways on the feature list turns the page. Try it on the phone too.
+    func testFeatureListSwipe() {
+        start()
+        say("你識做咩")
+        let goOut = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "去哪里")).firstMatch
+        XCTAssertTrue(goOut.waitForExistence(timeout: 3), "no 去哪里 tab in the feature list")
+        goOut.tap()
+        sleep(1)
         // Swiping sideways turns the page, like pressing the next tab.
         // A slow swipe from the middle of a row: many touch points, like a finger, so the CI simulator cannot miss it.
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "天气")).firstMatch

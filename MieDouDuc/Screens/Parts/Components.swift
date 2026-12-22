@@ -72,6 +72,7 @@ struct NavTopBar<Trailing: View>: View {
                     .foregroundStyle(DouDouTheme.jade)
                     .frame(minHeight: DouDouTheme.minTapTarget * scale)
                     .padding(.horizontal, 2)
+                    .contentShape(Rectangle())          // the whole 44 pt row presses, not just the letters
                 }
                 .buttonStyle(.plain)
             }
