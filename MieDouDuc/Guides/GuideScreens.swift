@@ -61,7 +61,7 @@ struct GuideListView: View {
                     ListCard {
                         let all = guides.sorted
                         ForEach(all) { guide in
-                            ListRow(glyph: .system("list.number"), title: guide.title, subtitle: subtitle(guide), titleFontSize: 20, showChevron: true,
+                            ListRow(glyph: .system("list.number"), title: guide.title, subtitle: subtitle(guide), titleFontSize: 17, showChevron: true,
                                     showDivider: guide.id != all.last?.id, onTap: { path.append(.read(guide.id)) },
                                     spokenLabel: guide.title + (guide.isNew ? "，新" : "") + "，" + subtitle(guide)) {
                                 if guide.isNew { NewTag() }
@@ -160,7 +160,7 @@ struct GuideReaderView: View {
                 HStack(alignment: .center, spacing: D.Space.section) {
                     Image(evening ? "GooGooNight" : "GooGooReading").resizable().scaledToFit().frame(height: 110).accessibilityHidden(true)
                     SpeechBubble(tail: nil) {
-                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .bold).foregroundStyle(Color.ink)
+                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -214,7 +214,7 @@ struct GuideReaderView: View {
         VStack(spacing: D.Space.gap) {
             Spacer()
             Image("GoatLost").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
-            Text("这个做法暂时没有步骤").sized(D.Text.body, .bold).multilineTextAlignment(.center)
+            Text("这个做法暂时没有步骤").sized(D.Text.body, .semibold).multilineTextAlignment(.center)
             if store.showEnglish { Text("This guide has no visible steps.").sized(D.Text.small).foregroundStyle(D.quietInk) }
             Spacer()
             DouDouButton(variant: .plain, title: "返回", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
@@ -267,9 +267,9 @@ struct GuideStepCard: View {
             if !step.photos.isEmpty { PhotoCarousel(photos: step.photos, index: $photo) }
             Button(action: read) {
                 HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                    Text("\(number)").sized(D.Text.body, .bold).foregroundStyle(Color.ink)
+                    Text("\(number)").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                     VStack(alignment: .leading, spacing: D.Space.line) {
-                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .bold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
+                        Text(step.zh.isEmpty ? step.en : step.zh).sized(D.Text.body, .semibold).foregroundStyle(Color.ink).multilineTextAlignment(.leading)
                         if reading { Text("正在读…").sized(D.Text.small, .semibold).foregroundStyle(Color.jade) }
                     }
                     Spacer(minLength: 0)
@@ -303,7 +303,7 @@ struct GuideImportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: D.Space.gap) {
                         VStack(alignment: .leading, spacing: D.Space.line) {
-                            Text(guide.title).sized(D.Text.talk, .heavy)
+                            Text(guide.title).sized(D.Text.talk, .semibold)
                             Text("\(guide.visibleSteps.count) 步 · 相片 \(guide.photoCount) 张").sized(D.Text.note).foregroundStyle(D.quietInk)
                             if store.showEnglish { Text("Guide: \(guide.name) · \(guide.visibleSteps.count) steps").sized(D.Text.small).foregroundStyle(D.quietInk) }
                         }
@@ -331,7 +331,7 @@ struct GuideImportView: View {
             case .refused:
                 Spacer()
                 Image("GoatLost").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
-                Text("这个文件打不开").sized(D.Text.body, .bold)
+                Text("这个文件打不开").sized(D.Text.body, .semibold)
                 Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请家人再发一次。").sized(D.Text.small).foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
                 Spacer()
@@ -382,19 +382,19 @@ struct GuideModeSwitch: View {
         let shape = RoundedRectangle(cornerRadius: D.Radius.box)
         HStack(spacing: 0) {
             half("逐步", "Step by step", chosen: !all) { all = false }
-            Rectangle().fill(Color.jadeEdge).frame(width: 1)
+            Rectangle().fill(Color.jade).frame(width: 1)
             half("看全部", "See all", chosen: all) { all = true }
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Color.white)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(Color.jadeEdge, lineWidth: 1))
+        .overlay(shape.strokeBorder(Color.jade, lineWidth: 1))
     }
 
     private func half(_ title: String, _ meaning: String, chosen: Bool, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
             VStack(spacing: 0) {
-                Text(title).sized(D.Text.note, chosen ? .bold : .semibold)
+                Text(title).sized(D.Text.note, .semibold)
                 if english { Text(meaning).sized(D.Text.small) }
             }
             .foregroundStyle(chosen ? Color.white : Color.ink)

@@ -34,12 +34,12 @@ struct TimerStrip: View {
                 .frame(width: 38, height: 38)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(left > 0 ? clock(left) : "时间到了").sized(28, .heavy).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).opacity(paused ? 0.6 : 1)
-                    if !alarm.label.isEmpty { Text(alarm.label.simplified).sized(17).lineLimit(1) }
+                    Text(left > 0 ? clock(left) : "时间到了").sized(D.Text.talk, .semibold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).opacity(paused ? 0.6 : 1)
+                    if !alarm.label.isEmpty { Text(alarm.label.simplified).sized(D.Text.body).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
-                button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", paused ? Color.jade : Color.line) { assistant.toggleTimer(alarm) }
-                button("取消", "Cancel", Color.ring) { assistant.stopTimer(alarm) }
+                button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", Color.jade) { assistant.toggleTimer(alarm) }
+                button("取消", "Cancel", .white) { assistant.stopTimer(alarm) }
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.gap)
@@ -52,13 +52,14 @@ struct TimerStrip: View {
     private func button(_ words: String, _ meaning: String, _ color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text(words).sized(17, .heavy).lineLimit(1).minimumScaleFactor(0.7)
-                if english { Text(meaning).sized(15).lineLimit(1).minimumScaleFactor(0.7) }
+                Text(words).sized(D.Text.note, .semibold).lineLimit(1).minimumScaleFactor(0.7)
+                if english { Text(meaning).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(color == .white ? D.quietInk : .white)
             .frame(width: 66)
             .frame(minHeight: D.Tap.button)
             .background(color, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(color == .white ? Color.jade : color, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPress())

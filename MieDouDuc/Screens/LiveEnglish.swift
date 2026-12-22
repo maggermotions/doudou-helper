@@ -15,7 +15,7 @@ struct LiveEnglish: View {
 
     var body: some View {
         Text(english)
-            .sized(17)
+            .sized(D.Text.body)
             .foregroundStyle(Color.ink.opacity(0.8))
             .translationTask(languages) { session in
                 if let result = try? await session.translate(chinese.replacingOccurrences(of: "都都", with: "DouDou")) { english = result.targetText }

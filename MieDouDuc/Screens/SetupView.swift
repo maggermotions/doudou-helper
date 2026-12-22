@@ -30,11 +30,11 @@ struct SetupView: View {
                 Button("Finish later") { finish() }
             }
             .font(.body)
-            .tint(Color.ring)
+            .tint(Color.jade)
             .frame(minHeight: D.Tap.min)
             HStack(spacing: D.Space.gap) {
                 ForEach(0..<pages, id: \.self) { index in
-                    Capsule().fill(index <= page ? Color.ring : Color.gold.opacity(0.4)).frame(height: 5)
+                    Capsule().fill(index <= page ? Color.jade : Color.gold.opacity(0.4)).frame(height: 5)
                 }
             }
             .accessibilityHidden(true)
@@ -54,7 +54,7 @@ struct SetupView: View {
             .scrollDismissesKeyboard(.interactively)
             Button { if page == pages - 1 { finish() } else { page += 1 } } label: {
                 Text(page == pages - 1 ? "Done. Hand it to her" : "Next")
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                     .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
@@ -101,14 +101,14 @@ struct SetupView: View {
     // MARK: Pieces
 
     @ViewBuilder private func title(_ words: String, _ more: String) -> some View {
-        Text(words).font(.system(size: 28, weight: .bold))
+        Text(words).font(.system(size: 28, weight: .semibold))
         Text(more).font(.body)
     }
 
     private func line(_ icon: String, _ name: String, _ detail: String, ready: Bool?, bad: String = "Off") -> some View {
         HStack(spacing: D.Space.inset) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Color.ring)
-                .frame(width: 40, height: 40).background(Color.parchment, in: Circle())
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Color.jade)
+                .frame(width: 40, height: 40).background(Color.celadon, in: Circle())
             VStack(alignment: .leading, spacing: D.Space.line) {
                 Text(name).font(.body.weight(.semibold))
                 Text(detail).font(.subheadline)
@@ -306,7 +306,7 @@ struct SetupView: View {
         }
         card {
             Text("Try these with her").font(.body.weight(.semibold))
-            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.system(size: 20, weight: .semibold)).lineSpacing(6).padding(.vertical, D.Space.inline)
+            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.system(size: 17, weight: .regular)).lineSpacing(6).padding(.vertical, D.Space.inline)
             Text("Press the red button once to talk, and once more when finished. The gear at the top left opens these settings again.").font(.subheadline)
         }
     }

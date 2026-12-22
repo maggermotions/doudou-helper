@@ -58,28 +58,28 @@ struct CameraScreen: View {
                 Button { done(nil) } label: {
                     HStack(spacing: D.Space.inline) {
                         Image(systemName: "chevron.left").sized(17, .bold)
-                        Text("Back").sized(17, .bold)
+                        Text("Back").sized(D.Text.note, .semibold)
                     }
                     .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 Spacer()
                 PhotosPicker(selection: $chosen, matching: .images) {
-                    Text("从相册选").sized(20, .bold).foregroundStyle(Color.ring).frame(minHeight: D.Tap.min).contentShape(Rectangle())
+                    Text("从相册选").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).frame(minHeight: D.Tap.min).contentShape(Rectangle())
                 }
             }
             .buttonStyle(.plain)
             VStack(spacing: 0) {
-                Text("把字拍清楚").sized(28, .heavy)
-                Text("菜单、成分、招牌都可以").sized(20)
-                if store.showEnglish { Text("Menus, ingredients, signs").sized(15) }
+                Text("把字拍清楚").sized(D.Text.talk, .semibold)
+                Text("菜单、成分、招牌都可以").sized(D.Text.body)
+                if store.showEnglish { Text("Menus, ingredients, signs").sized(D.Text.small) }
             }
             ZStack {
                 RoundedRectangle(cornerRadius: D.Radius.box).fill(Color.ink)
                 if ready {
                     CameraPicture(eye: eye)
                 } else {
-                    Text("现在开不了镜头。请再试一次，或者从相册选。").sized(20, .bold).foregroundStyle(.white).multilineTextAlignment(.center).padding(D.Space.section)
+                    Text("现在开不了镜头。请再试一次，或者从相册选。").sized(D.Text.body, .semibold).foregroundStyle(.white).multilineTextAlignment(.center).padding(D.Space.section)
                 }
             }
             .aspectRatio(3.0 / 4.0, contentMode: .fit)
@@ -90,8 +90,8 @@ struct CameraScreen: View {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 28, weight: .medium))
                     VStack(spacing: 0) {
-                        Text(eye.busy ? "等一等…" : "拍照").sized(28, .heavy)
-                        if store.showEnglish { Text("Take the picture").sized(15) }
+                        Text(eye.busy ? "等一等…" : "拍照").sized(D.Text.talk, .semibold)
+                        if store.showEnglish { Text("Take the picture").sized(D.Text.small) }
                     }
                 }
                 .foregroundStyle(.white)

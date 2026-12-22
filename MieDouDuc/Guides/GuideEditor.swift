@@ -56,9 +56,10 @@ struct GuideEditView: View {
                 HStack {
                     Text(guide.name.isEmpty ? guide.title : guide.name)
                     Spacer()
-                    Button("Rename") { newName = guide.name; renaming = true }
-                        .buttonStyle(.borderless)
-                        .frame(minHeight: D.Tap.min)
+                    Button { newName = guide.name; renaming = true } label: {
+                        Text("Rename").frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
                 }
             }
             Section {

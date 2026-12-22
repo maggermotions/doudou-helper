@@ -16,7 +16,7 @@ struct TourCard: View {
             HStack(spacing: D.Space.gap) {
                 HStack(spacing: D.Space.inline) {
                     Image(systemName: "graduationcap.fill").sized(15, .bold)
-                    Text(english ? "新手指南 · Guide" : "新手指南").sized(15, .bold)
+                    Text(english ? "新手指南 · Guide" : "新手指南").sized(15, .semibold)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, D.Space.inset)
@@ -38,8 +38,8 @@ struct TourCard: View {
             HStack(alignment: .top, spacing: D.Space.inset) {
                 Image("GoatScholar").resizable().scaledToFit().frame(width: 64, height: 80).accessibilityHidden(true)          // DouDou in his scholar robes: this is the guide
                 VStack(alignment: .leading, spacing: D.Space.inline) {
-                    Text(step.show).sized(20, .bold).lineSpacing(3).multilineTextAlignment(.leading).lineLimit(nil).minimumScaleFactor(1).fixedSize(horizontal: false, vertical: true)          // as tall as the words need
-                    if english { Text(step.english).sized(15).foregroundStyle(D.quietInk).lineLimit(nil).fixedSize(horizontal: false, vertical: true) }
+                    Text(step.show).sized(D.Text.body, .semibold).lineSpacing(3).multilineTextAlignment(.leading).lineLimit(nil).minimumScaleFactor(1).fixedSize(horizontal: false, vertical: true)          // as tall as the words need
+                    if english { Text(step.english).sized(D.Text.small).foregroundStyle(D.quietInk).lineLimit(nil).fixedSize(horizontal: false, vertical: true) }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 0)
@@ -49,7 +49,7 @@ struct TourCard: View {
             HStack(spacing: D.Space.gap) {
                 if step.choice {
                     Button(action: decline) {
-                        Text("不要").sized(20, .bold).foregroundStyle(Color.ink)
+                        Text("不要").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                             .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
@@ -58,7 +58,7 @@ struct TourCard: View {
                     .accessibilityIdentifier("tourNo")
                 }
                 Button(action: next) {
-                    Text(step.button).sized(20, .bold).foregroundStyle(.white)
+                    Text(step.button).sized(D.Text.body, .semibold).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                         .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
                         .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))

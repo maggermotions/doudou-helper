@@ -85,7 +85,7 @@ struct WaitingDots: View {
             let time = moment.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) / 0.4
             HStack(spacing: D.Space.gap) {
                 ForEach(0..<3, id: \.self) { index in
-                    Circle().fill(Color.line).frame(width: 11, height: 11).opacity(still || Int(time) == index ? 1 : 0.3)
+                    Circle().fill(Color.gold).frame(width: 11, height: 11).opacity(still || Int(time) == index ? 1 : 0.3)
                 }
             }
         }
@@ -100,8 +100,8 @@ struct WaitLine: View {
 
     var body: some View {
         VStack(spacing: D.Space.inline) {
-            Text(long ? "还在找，请再等一下…" : "等一等，都都想一想…").sized(20, .bold)
-            if english { Text(long ? "Still looking…" : "One moment, DouDou is thinking…").sized(15).foregroundStyle(Color.ink.opacity(0.8)) }
+            Text(long ? "还在找，请再等一下…" : "等一等，都都想一想…").sized(D.Text.body, .semibold)
+            if english { Text(long ? "Still looking…" : "One moment, DouDou is thinking…").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8)) }
         }
         .task {
             try? await Task.sleep(for: .seconds(5))
