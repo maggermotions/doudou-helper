@@ -190,8 +190,13 @@ function openApp(s) {
   return reply('好,開 ' + a[1] + '。', 'Opening ' + a[1] + '.', { action: { type: 'open', url: a[2] } });
 }
 
+// "search the internet for ...", "上網搜 ...", "搜一下 ...": everything after the keyword is the Google query.
+var NET_SEARCH = /^(?:(?:please|can you|could you|hey|都都|幫我|唔該|請|请)\s*)*(?:(?:search|look ?up|find|google)(?: up)?(?: the)?\s+(?:internet|web|online|google)(?: for| about)?\s+|(?:google|谷歌)\s+(?!maps?\b|地圖|下)|(?:search(?: for)?|look ?up)\s+(?=.*\b(?:directions?|how to (?:get|go)|way to|bus|train|subway|transit)\b)|(?:上[網网]|[網网]上)(?:搜尋|搜索|搜|搵|查|找)(?:一下|下)?\s*|搜(?:尋|索)?(?:一下|下)\s*)(.+)$/i;
+function netQuery(s) { var m = String(s || '').trim().match(NET_SEARCH); return m ? searchQuery(m[1]) : ''; }
 function webSearch(s) {
   if (/^(?:都都|你|幫我|唔該|請|请|上網|上网|\s)*(?:找|搵|叫)?\s*(?:個|个|啲|些)?救兵(?:嚟|來|来|啦|喇|呀|啊|吧)*$/.test(s)) return reply('好!我叫救兵嚟幫手。你慢慢講,我哋一齊諗。', 'Okay! He calls for backup. The AI helps for her next few sentences. She can take her time.', { action: { type: 'assist' }, buttons: [{ label: '🎤 再講一次', text: '#listen' }, { label: '❓ 你識做咩', text: '你識做咩' }] });
+  var net = netQuery(s);
+  if (net) return reply('好,幫你上 Google 搵' + net + '。', 'Searching Google for: ' + net + '.', { action: { type: 'open', url: 'https://www.google.com/search?q=' + encodeURIComponent(net), recent: 'Google: ' + net } });
   var q = s.replace(/^(?:幫我|唔該|你|我想|上網| )*(?:搜尋|搜索|搜|查)(?:一下|下)?/, '').replace(/搵一下|查一下|幫我|唔該|我想|上網|[上喺]?\s*(?:google|谷歌)\s*(?:上面|度|下(?![晝午]))?|搵下|搵|查下|查|睇下|呀$|呢$/gi, '').replace(/(?:需)?要咩材料|用咩材料|有咩材料|咩材料|嘅材料/, ' 材料').replace(/\s+/g, ' ').trim();
   q = searchQuery(q);
   if (!q) return reply('你想搵啲咩呢?', 'What are you looking for?', { pending: { kind: 'web' } });
