@@ -485,6 +485,7 @@ final class Assistant: ObservableObject {
     @Published var undoOffer: UndoOffer?       // what she just deleted, for ten seconds
     @Published var timerOpen = false           // the wheels for setting a timer
     @Published var calculatorOpen = false      // the calculator
+    @Published var rateRows: [RateRow] = []    // today's four default rates
     @Published var torchOn = false             // the flashlight: a strip at the top turns it off from anywhere
     @Published var tool: PhoneTool?            // magnifier, QR scanner or photos, over everything
     @Published var messageDraft: MessageDraft? // a text she is about to send
@@ -520,6 +521,7 @@ final class Assistant: ObservableObject {
     }
 
     func show(_ words: String, en: String, buttons new: [ReplyButton] = []) {
+        rateRows = []
         say = words
         english = en
         marked = false
