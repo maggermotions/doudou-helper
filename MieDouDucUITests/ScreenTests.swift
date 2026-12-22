@@ -1,7 +1,7 @@
 import XCTest
 
 /// Screen tests. Run with ⌘U on an iPhone SIMULATOR (not the real phone).
-/// GitHub runs only testHome, testAnswerAndTyping, testFeatureList and testGuide (build.yml).
+/// GitHub runs only testHome, testAnswerAndTyping, testFeatureList and testAlarm (build.yml).
 /// The rest run on the Mac when their feature changes (README "Automatic builds").
 /// Each test saves pictures into the project's `_shots` folder, so the screens can be reviewed after every update,
 /// and checks a few rules from STYLE.md that a person would otherwise have to spot by eye.
