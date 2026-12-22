@@ -238,7 +238,7 @@ struct AbilitiesCard: View {
                 list
                     .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
-                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
+                    .background { CardBackground() }          // soft shadow on the box only, no outline
             }
         }
     }

@@ -87,7 +87,7 @@ struct WebScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
+        .background { CardBackground() }          // soft shadow on the box only, no outline
         .padding(.horizontal, -10)          // a little wider than the other cards: web pages need the room
     }
 }

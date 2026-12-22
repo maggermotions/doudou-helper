@@ -49,8 +49,7 @@ extension HomeView {
                     .padding(.horizontal, 4)
                     .padding(.vertical, D.Space.gap)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+                    .background { CardBackground() }          // an action button: the shadow is on its box, not its words
                     .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                 }
                 .buttonStyle(SoftPress())
@@ -92,8 +91,7 @@ extension HomeView {
             }
             .foregroundStyle(DouDouTheme.jade)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+            .background { CardBackground() }          // an action button: the shadow is on its box, not its words
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())

@@ -146,8 +146,7 @@ struct TalkBar: View {
                     VoiceBars(level: level, white: true).scaleEffect(0.42).frame(width: 72, height: 40)
                 } else {
                     Image(systemName: busy ? "hourglass" : listening ? (needsTap ? "stop.fill" : "waveform") : "mic.fill")
-                        .sized(D.Icon.large, .medium)
-                        .shadow(color: busy ? .clear : Color.deepRed.opacity(0.5), radius: 1.5, y: 1)
+                        .sized(D.Icon.large, .medium)          // no shadow on the mic: the button has depth, its words and icon don't
                 }
                 VStack(spacing: 0) {
                     Text(caption.0).sized(D.Text.talkButton, .bold).lineLimit(1).minimumScaleFactor(0.5)
