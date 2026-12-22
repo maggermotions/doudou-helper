@@ -72,8 +72,9 @@ struct TourCard: View {
         .padding(.bottom, D.Space.inset)
         .frame(maxWidth: .infinity, alignment: .leading)          // exactly the screen's width, never wider
         .fixedSize(horizontal: false, vertical: true)
-        .background(Color(hex: 0xDDF3EC), in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)          // its own colour, so it is plainly the guide
+        .background {          // its own colour, so it is plainly the guide; the shadow is on the box only, never on its words or buttons
+            RoundedRectangle(cornerRadius: D.Radius.box).fill(Color(hex: 0xDDF3EC)).shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)
+        }
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }
             if drag.translation.width < 0 { next() } else { back() }          // swipe left: next step; right: the one before

@@ -98,7 +98,16 @@ enum D {
 extension View {
     /// White card, 8 pt corners, with the soft shadow and no outline.
     func card() -> some View {
-        background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+        background { CardBackground() }
+    }
+}
+
+/// A white box whose soft shadow belongs to the box alone. A `.shadow` on the whole card would also shadow
+/// every word, pill and chip inside it, so the shadow always goes on this background shape instead.
+struct CardBackground: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: D.Radius.box)
+            .fill(Color.white)
             .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
     }
 }

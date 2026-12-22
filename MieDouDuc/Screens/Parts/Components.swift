@@ -156,8 +156,7 @@ struct GlanceableTile: View {
                 HStack(spacing: 8) {
                     glyph(colors)
                         .frame(width: 31 * scale, height: 31 * scale)
-                        .background(Color.white, in: Circle())
-                        .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
+                        .background(Color.white, in: Circle())          // flat: no shadow on the icon
                     Text(name)
                         .font(.system(size: D.Text.body * scale, weight: .semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
@@ -255,8 +254,8 @@ struct ListCard<Content: View>: View {
             content()
         }
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
-        .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+        .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))          // a pressed row follows the card's corners
+        .background { CardBackground() }          // the shadow is on the box only, never on the words inside
     }
 }
 

@@ -22,6 +22,7 @@ Three rules decide every case:
 1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade (or ink on white with a jade outline). Words on paper are ink on warm surfaces.
 2. **No colour alone.** Chosen = solid jade with white words, against white with a jade outline. No check marks on chosen chips or pills.
 3. **Raised only for identity.** The talk button, the 3 home tiles and DouDou's bubble have depth; everything else is flat.
+4. **No shadow on words, pills or choices.** Text, icons, status pills, chips and pick lists (days of the week, 1–4 次) never cast a shadow. Where a box has a soft shadow (white cards, the quiet white buttons), it goes on the box's own background shape (`CardBackground`, `.card()`), never on the whole view, or every word inside gets one too.
 
 | Colour | Code | Used for | Never |
 |---|---|---|---|
