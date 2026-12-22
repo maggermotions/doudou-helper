@@ -36,3 +36,6 @@ Every deploy sends the keys GitHub has to Cloudflare. A key GitHub doesn't have 
 
 Without it, anyone who finds the address can use the keys. Turn it on in this order, or the app is locked out:
 first give the app the token (build setting `WORKER_TOKEN`), install it on the phone, then add `APP_TOKEN` in GitHub and deploy.
+
+## /rate (currency)
+`/rate?quotes=CNY,HKD,SGD,JPY` returns today's rates from 1 USD, cached 3 hours. Source: api.fxratesapi.com, with frankfurter.dev as fallback. No key needed. Returns `{ base, rates, date, source }`.

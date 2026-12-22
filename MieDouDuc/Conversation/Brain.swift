@@ -92,6 +92,7 @@ enum Action {
     case saveShopping
     case subway([String], when: String)   // when: "" now, "tomorrow", "weekend", "tonight"
     case money(amount: Double, from: String, to: String)
+    case rates                            // the four default rates, as a table
     case taskTime                         // pick a date and time for the thing just written down
     case goAhead                          // open the trip he warned her about
     case city(add: Bool, WeatherQuestion)
@@ -601,6 +602,8 @@ final class Brain {
             return .guides
         case "subway":
             return .subway(a["lines"] as? [String] ?? [], when: a["when"] as? String ?? "")
+        case "rates":
+            return .rates
         case "money":
             return .money(amount: (a["amount"] as? NSNumber)?.doubleValue ?? 1, from: a["from"] as? String ?? "USD", to: a["to"] as? String ?? "CNY")
         case "taskTime":

@@ -60,7 +60,7 @@ struct EdgeStyle: ShapeStyle {
 /// The design values in one place (see STYLE.md). New screens use these names, never a fresh number.
 enum D {
     /// One corner for every box. Chips are `chip`; the home tiles keep their own softer `tile`; the talk button is a capsule.
-    enum Radius { static let box = DouDouTheme.cornerRadius, chip: CGFloat = 14, tile = DouDouTheme.tileCornerRadius }
+    enum Radius { static let box = DouDouTheme.cornerRadius, chip = DouDouTheme.cornerRadius, tile = DouDouTheme.tileCornerRadius }
     /// Smallest sizes she can press. Nothing she taps is under `min`.
     enum Tap {
         static let min = DouDouTheme.minTapTarget, button: CGFloat = 56, row: CGFloat = 64, emergency: CGFloat = 72, talk = DouDouTheme.talkButtonHeight

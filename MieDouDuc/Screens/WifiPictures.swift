@@ -16,9 +16,9 @@ struct WifiPicture: View {
                 bar
                 content.padding(D.Space.inset).frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             }
-            .background(screen, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
-            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .background(screen, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.ink.opacity(0.35), lineWidth: 3))
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
             Text("图画，只作参考").sized(15).foregroundStyle(Color.ink.opacity(0.7))
         }
         .padding(.top, D.Space.gap)
@@ -101,7 +101,7 @@ struct WifiPicture: View {
             VStack(spacing: D.Space.line) {
                 Image(systemName: "gearshape.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 60, height: 60)
-                    .background(LinearGradient(colors: [Color(hex: 0xA9ADB4), Color(hex: 0x7D818A)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 14))
+                    .background(LinearGradient(colors: [Color(hex: 0xA9ADB4), Color(hex: 0x7D818A)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .modifier(Ring(on: true))
                 Text("Settings").sized(15, .semibold)
             }
@@ -112,7 +112,7 @@ struct WifiPicture: View {
     }
 
     private var blurredApp: some View {
-        RoundedRectangle(cornerRadius: 14).fill(Color.ink.opacity(0.25)).frame(width: 60, height: 60).blur(radius: 6).padding(.bottom, 22)
+        RoundedRectangle(cornerRadius: 14).fill(Color.ink.opacity(0.25)) // blur blob: a drawing, not a box.frame(width: 60, height: 60).blur(radius: 6).padding(.bottom, 22)
     }
 
     private func list(_ rows: [(String, Bool)], first: String = "") -> some View {
