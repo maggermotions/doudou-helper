@@ -72,8 +72,8 @@ Family settings > **7. Things DouDou got wrong** > send the list to Claude. It s
 Every pull request and every push to `main` runs `.github/workflows/build.yml` on GitHub:
 
 - **rules** (Linux): `tests/run.js`, `contract.js`, `pending.js`, `tour.js`, `worker.js`, and the evals that should stay 100% right. `phrases8.js` and `phrases10.js` hold known gaps and are only reported.
-- **app** (macOS): builds the Xcode project for an iPhone simulator, then runs the four core screen tests: `testHome`, `testAnswerAndTyping`, `testFeatureList` and `testGuide`. The log, the test report and the `_shots` pictures are attached to the run under **Artifacts**. It is skipped when a change touches only docs, the server or the Node tests, because macOS minutes cost about ten times as much.
+- **app** (macOS): builds the Xcode project for an iPhone simulator, then runs the four core screen tests: `testHome`, `testAnswerAndTyping`, `testFeatureList` and `testAlarm`. The log, the test report and the `_shots` pictures are attached to the run under **Artifacts**. It is skipped when a change touches only docs, the server or the Node tests, because macOS minutes cost about ten times as much.
 
 A change is done when both are green.
 
-The other screen tests (alarm, timer, weather, to-do, calculator, flights, directions, how-to, and the feature-list swipe) stay in `MieDouDucUITests/ScreenTests.swift` but don't run on GitHub. Run the one for a feature on the Mac when that feature changes, or all of them (⌘U) before a big visual change, and look at the pictures in `_shots`.
+The other screen tests (guided tour, timer, weather, to-do, calculator, flights, directions, how-to, and the feature-list swipe) stay in `MieDouDucUITests/ScreenTests.swift` but don't run on GitHub. Run the one for a feature on the Mac when that feature changes, or all of them (⌘U) before a big visual change, and look at the pictures in `_shots`.
