@@ -101,7 +101,7 @@ struct WaitLine: View {
     var body: some View {
         VStack(spacing: D.Space.inline) {
             Text(long ? "还在找，请再等一下…" : "等一等，都都想一想…").sized(D.Text.body, .semibold)
-            if english { Text(long ? "Still looking…" : "One moment, DouDou is thinking…").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8)) }
+            if english { Text(long ? "Still looking…" : "One moment, DouDou is thinking…").sized(D.Text.small).foregroundStyle(D.quietInk) }
         }
         .task {
             try? await Task.sleep(for: .seconds(5))

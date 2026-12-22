@@ -29,7 +29,7 @@ struct TimerStrip: View {
                     Circle().trim(from: 0, to: min(1, left / max(1, alarm.timer ?? 1)))
                         .stroke(Color.jade, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Image(systemName: "timer").sized(17, .bold).foregroundStyle(Color.jade)
+                    Image(systemName: "timer").sized(D.Text.body, .bold).foregroundStyle(Color.jade)
                 }
                 .frame(width: 38, height: 38)
                 .accessibilityHidden(true)
@@ -43,8 +43,7 @@ struct TimerStrip: View {
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.gap)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1.5))
+            .card()          // white card, soft shadow, no outline
             .onChange(of: left) { if left == 0 { store.dropPastAlarms() } }
         }
     }

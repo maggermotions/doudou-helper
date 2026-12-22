@@ -15,8 +15,8 @@ struct TourCard: View {
         VStack(alignment: .leading, spacing: D.Space.inline) {
             HStack(spacing: D.Space.gap) {
                 HStack(spacing: D.Space.inline) {
-                    Image(systemName: "graduationcap.fill").sized(15, .bold)
-                    Text(english ? "新手指南 · Guide" : "新手指南").sized(15, .semibold)
+                    Image(systemName: "graduationcap.fill").sized(D.Text.heading, .medium)
+                    Text(english ? "新手指南 · Guide" : "新手指南").sized(D.Text.heading, .medium)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, D.Space.inset)
@@ -29,7 +29,7 @@ struct TourCard: View {
                 .accessibilityHidden(true)
                 Spacer(minLength: 4)
                 Button(action: skip) {
-                    Text("跳过").sized(15, .semibold).foregroundStyle(D.quietInk).frame(minWidth: 44, minHeight: D.Tap.min).contentShape(Rectangle())
+                    Text("跳过").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPress())
                 .accessibilityIdentifier("tourSkip")
@@ -106,7 +106,7 @@ struct TourGlow: ViewModifier {
     }
 }
 
-/// A plain jade triangle, point up.
+/// The pointer's triangle, point up.
 struct TourTriangle: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
@@ -118,7 +118,7 @@ struct TourTriangle: Shape {
     }
 }
 
-/// The guide's pointer: a jade triangle with a light green glow that pulses as it bobs. It glides from one button to the next as the guide moves on.
+/// The guide's pointer: a green triangle with a white 3 pt edge that bobs 20 pt. It glides from one button to the next as the guide moves on.
 struct TourHand: View {
     let points: [TourPoint]
     @Environment(\.accessibilityReduceMotion) private var still
@@ -139,11 +139,10 @@ struct TourHand: View {
                 let x = tipX + d * sin(phi) - sin(phi) * gap
                 let y = tipY - d * cos(phi) + cos(phi) * gap
                 TourTriangle()
-                    .fill(Color.jade)          // the guide card's own dark green, no white edge
+                    .fill(D.pointer)          // the guide's green pointer
+                    .overlay(TourTriangle().stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineJoin: .round)))          // white 3 pt edge
                     .frame(width: width, height: height)
                     .rotationEffect(.degrees(turn))
-                    .shadow(color: Color(hex: 0x8EE3B5).opacity(bob ? 0.95 : 0.45), radius: bob ? 16 : 7)          // a light green glow that pulses with the bounce
-                    .shadow(color: Color(hex: 0xB8F0D2).opacity(bob ? 0.9 : 0.4), radius: bob ? 7 : 3)          // and a brighter light-green halo close in
                     .position(x: min(max(x, 30), proxy.size.width - 30), y: y)
                     .animation(.easeInOut(duration: 0.6), value: r)
                     .animation(still ? nil : .easeInOut(duration: 0.45).repeatForever(autoreverses: true), value: bob)

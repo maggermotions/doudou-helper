@@ -54,7 +54,7 @@ struct SetupView: View {
             .scrollDismissesKeyboard(.interactively)
             Button { if page == pages - 1 { finish() } else { page += 1 } } label: {
                 Text(page == pages - 1 ? "Done. Hand it to her" : "Next")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.body.weight(.semibold))          // setup is for the family: iOS text styles
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                     .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
@@ -101,21 +101,21 @@ struct SetupView: View {
     // MARK: Pieces
 
     @ViewBuilder private func title(_ words: String, _ more: String) -> some View {
-        Text(words).font(.system(size: 28, weight: .semibold))
+        Text(words).font(.title.weight(.semibold))
         Text(more).font(.body)
     }
 
     private func line(_ icon: String, _ name: String, _ detail: String, ready: Bool?, bad: String = "Off") -> some View {
         HStack(spacing: D.Space.inset) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Color.jade)
-                .frame(width: 40, height: 40).background(Color.celadon, in: Circle())
+            Image(systemName: icon).font(.body).foregroundStyle(Color.jade)
+                .frame(width: D.Icon.disc, height: D.Icon.disc).background(Color.celadon, in: Circle())          // the one icon disc
             VStack(alignment: .leading, spacing: D.Space.line) {
                 Text(name).font(.body.weight(.semibold))
                 Text(detail).font(.subheadline)
             }
             Spacer(minLength: 4)
             if ready == true {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 24)).foregroundStyle(Color.jade).accessibilityLabel("Ready")
+                Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(Color.jade).accessibilityLabel("Ready")
             } else if ready == false {
                 Text(bad).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ring)
             }
@@ -219,7 +219,7 @@ struct SetupView: View {
             }
             .pickerStyle(.segmented)
             Text("今天想让都都做什么呢？")
-                .font(.system(size: TextSizes.points(20, store.textSize), weight: .semibold))
+                .sized(D.Text.body, .semibold)          // a sample of her text at the chosen step
                 .frame(maxWidth: .infinity, minHeight: D.Tap.row)
         }
         card {
@@ -306,7 +306,7 @@ struct SetupView: View {
         }
         card {
             Text("Try these with her").font(.body.weight(.semibold))
-            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.system(size: 17, weight: .regular)).lineSpacing(6).padding(.vertical, D.Space.inline)
+            Text("今日天气点呀？\n听朝七点叫我起身\n最近嘅油站喺边度？").font(.body).lineSpacing(6).padding(.vertical, D.Space.inline)
             Text("Press the red button once to talk, and once more when finished. The gear at the top left opens these settings again.").font(.subheadline)
         }
     }

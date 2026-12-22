@@ -40,7 +40,7 @@ struct PlacesList: View {
                     TextField("Phone", text: Binding(get: { place.phone ?? "" }, set: { place.phone = $0.isEmpty ? nil : $0 })).keyboardType(.phonePad).font(.subheadline)
                 }
                 Button { store.places.removeAll { $0.id == place.id } } label: {
-                    Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(Color.ring).frame(width: 44, height: 44).contentShape(Rectangle())
+                    Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(D.quietInk).frame(width: D.Tap.min, height: D.Tap.min).contentShape(Rectangle())          // delete is never red
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove " + place.name)

@@ -25,7 +25,7 @@ struct MedicineView: View {
     }
 
     @ViewBuilder private func english(_ words: String) -> some View {
-        if store.showEnglish { Text(words).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8)) }
+        if store.showEnglish { Text(words).sized(D.Text.small).foregroundStyle(D.quietInk) }
     }
 
     private func heading(_ words: String, _ meaning: String) -> some View {
@@ -50,9 +50,10 @@ struct MedicineView: View {
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 
-    private func big(_ words: String, _ meaning: String, fill: Color, text: Color = .white, compact: Bool = false, action: @escaping () -> Void) -> some View {
-        DouDouButton(variant: fill == Color.jade ? .solid : fill == .white ? .plain : .soft, title: words, meaning: store.showEnglish ? meaning : nil,
-                     minHeight: D.Tap.row, titleSize: 17, fillsWidth: !compact, action: action)
+    /// `.solid` do this, `.soft` add, `.plain` a way out. Every button is 44 pt tall.
+    private func big(_ words: String, _ meaning: String, _ variant: DouDouButtonVariant, compact: Bool = false, action: @escaping () -> Void) -> some View {
+        DouDouButton(variant: variant, title: words, meaning: store.showEnglish ? meaning : nil,
+                     minHeight: D.Tap.button, fillsWidth: !compact, action: action)
     }
 
     // MARK: The list
@@ -97,7 +98,7 @@ struct MedicineView: View {
                     HStack(spacing: D.Space.gap) {
                         Text("过去 7 天").sized(D.Text.note, .semibold)
                         if store.showEnglish { Text("Last 7 days").sized(D.Text.small) }
-                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                        Image(systemName: "chevron.right").sized(D.Icon.small, .semibold).accessibilityHidden(true)
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(Color.jade)
@@ -124,7 +125,7 @@ struct MedicineView: View {
                     .buttonStyle(.plain)
                 }
             }
-            big("＋ 加药", "Add a medicine", fill: Color.jade, compact: true) {
+            big("＋ 加药", "Add a medicine", .soft, compact: true) {
                 askDelete = false
                 assistant.editMedicine(MedReminder())
             }
@@ -178,7 +179,7 @@ struct MedicineView: View {
                         if let skipped = dose.record?.skipped, !skipped.isEmpty { Text("跳过：" + skipped.joined(separator: "、")).sized(D.Text.body, .semibold) }
                     }
                 }
-                big("按错了，改记录", "Pressed by mistake: change it", fill: Color.parchment, text: Color.ink) { assistant.clearDose(dose) }
+                big("按错了，改记录", "Pressed by mistake: change it", .plain) { assistant.clearDose(dose) }
             } else {
                 card {
                     VStack(spacing: 0) {
@@ -190,7 +191,7 @@ struct MedicineView: View {
                                 HStack(spacing: D.Space.inset) {
                                     if names.count > 1 {
                                         Image(systemName: picked.contains(med.name) ? "circle" : "checkmark.circle.fill")
-                                            .sized(28).foregroundStyle(picked.contains(med.name) ? Color.gold : Color.jade)
+                                            .sized(D.Icon.large).foregroundStyle(Color.jade)
                                     }
                                     VStack(alignment: .leading, spacing: D.Space.line) {
                                         Text(med.name).sized(D.Text.talk, .semibold).multilineTextAlignment(.leading)
@@ -205,13 +206,14 @@ struct MedicineView: View {
                         }
                     }
                 }
-                big(chosen.isEmpty ? "先选吃了哪种" : tookWords, "Took it", fill: chosen.isEmpty ? Color.parchment : Color.jade, text: chosen.isEmpty ? Color.ink.opacity(0.7) : .white) {
+                big(chosen.isEmpty ? "先选吃了哪种" : tookWords, "Took it", .solid) {
                     guard !chosen.isEmpty else { return }
                     picked = []
                     assistant.answerDose(dose, chosen, took: true)
                 }
-                big("等一下", "Later. He asks again in an hour", fill: .white, text: Color.ink) { assistant.laterDose(dose) }
-                big("这次跳过", "Skip this time", fill: .white, text: Color.ink) {
+                .disabled(chosen.isEmpty)          // fades to 40 % until she picks one
+                big("等一下", "Later. He asks again in an hour", .plain) { assistant.laterDose(dose) }
+                big("这次跳过", "Skip this time", .plain) {
                     picked = []
                     assistant.answerDose(dose, names, took: false)
                 }
@@ -264,10 +266,10 @@ struct MedicineView: View {
             Text("「没记录」是没有按，不一定是没吃。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
             english("No record means she didn't press, not that she missed it.")
             ShareLink(item: logText) {
-                Text("发给家人").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
+                Text("发给家人").sized(D.Text.body, .semibold).foregroundStyle(Color.jadeInk)          // a plain button: white, jade-ink words, jade line
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
@@ -329,7 +331,7 @@ struct MedicineView: View {
                     }
                 }
             }
-            big("＋ 再加一种，一起吃", "Another one, taken at the same time", fill: Color.parchment, text: Color.ink, compact: true) { assistant.draft?.meds.append(Medicine()) }
+            big("＋ 再加一种，一起吃", "Another one, taken at the same time", .soft, compact: true) { assistant.draft?.meds.append(Medicine()) }
 
             card {
                 VStack(alignment: .leading, spacing: D.Space.gap) {
@@ -357,7 +359,7 @@ struct MedicineView: View {
                                     .foregroundStyle(on ? Color.white : D.quietInk)
                                     .frame(width: 38, height: 38)
                                     .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1.5))
+                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1))
                                     .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                     .contentShape(Rectangle())
                             }
@@ -407,7 +409,7 @@ struct MedicineView: View {
             .padding(.horizontal, D.Space.inset)
             .frame(minHeight: D.Tap.button)
             .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1))
     }
 
     private func toggle(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {

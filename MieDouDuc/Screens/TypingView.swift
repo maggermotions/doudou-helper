@@ -26,11 +26,11 @@ struct TypingView: View {
                 .onSubmit { send() }
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
-                .background(Color.white, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1.5))
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: writing ? 2 : 1))          // a field: jade 1 pt, 2 pt while typing
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
-                Image(systemName: "arrow.up").sized(17, .bold)
+                Image(systemName: "arrow.up").sized(D.Text.body, .bold)
                     .foregroundStyle(.white)
                     .frame(width: D.Tap.button, height: D.Tap.button)
                     .background(Color.jade, in: Circle())
@@ -40,11 +40,11 @@ struct TypingView: View {
             .accessibilityIdentifier("send")
             }
             Button { assistant.talkInstead() } label: {
-                Image(systemName: "mic.fill").sized(17)
+                Image(systemName: "mic.fill").sized(D.Text.body)
                     .foregroundStyle(Color.jade)
                     .frame(width: D.Tap.button, height: D.Tap.button)
                     .background(Color.white, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.jade, lineWidth: 1.5))
+                    .overlay(Circle().strokeBorder(Color.jade, lineWidth: 1))
                     .contentShape(Circle())
             }
             .accessibilityLabel(foreign ? "Speak instead" : "改用说话")

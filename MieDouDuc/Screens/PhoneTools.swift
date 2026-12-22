@@ -12,13 +12,13 @@ private struct ToolBar: View {
         HStack {
             Button(action: close) {
                 HStack(spacing: D.Space.gap) {
-                    Image(systemName: "chevron.left").sized(20, .bold)
+                    Image(systemName: "chevron.left").sized(D.Text.body, .bold)
                     Text("返回").sized(D.Text.body, .semibold)
                 }
-                .foregroundStyle(Color.ink)
+                .foregroundStyle(Color.jadeInk)          // a plain button: white, jade-ink words, jade line, 8 pt corners
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.button)
-                .background(Color.white, in: Capsule()).overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1))
+                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box)).overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
             }
             .buttonStyle(SoftPress())
             Spacer()
@@ -38,7 +38,7 @@ private struct ToolButton: View {
     var body: some View {
         Button(action: press) {
             VStack(spacing: D.Space.inline) {
-                Image(systemName: icon).sized(28, .bold)
+                Image(systemName: icon).sized(D.Icon.large, .bold)
                 Text(words).sized(D.Text.note, .semibold)
             }
             .foregroundStyle(on ? Color.white : Color.ink)
