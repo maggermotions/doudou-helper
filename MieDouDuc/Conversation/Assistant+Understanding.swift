@@ -351,6 +351,8 @@ extension Assistant {
                 await tellSubway(lines, when: when, visit: thisVisit)
             case .money(amount: let amount, from: let from, to: let to)?:
                 await tellMoney(amount, from: from, to: to, visit: thisVisit)
+            case .rates?:
+                await tellRates(visit: thisVisit)
             case .goAhead?:
                 break
             case .shopping(dish: let dish, items: let items)?:
