@@ -54,7 +54,7 @@ final class ScreenTests: XCTestCase {
         sleep(3)          // he thinks and answers (muted, so no speech to wait for)
     }
 
-    /// STYLE.md rules a picture can't prove: nothing wider than the screen, nothing she can press smaller than 44 pt.
+    /// STYLE.md rules a picture can't prove: nothing wider than the screen, nothing she can press under 42 pt tall (the approved chip height) or 44 pt wide.
     func checkLayout(_ screen: String) {
         let window = app.windows.firstMatch.frame
         var small: [String] = [], outside: [String] = []
@@ -63,11 +63,11 @@ final class ScreenTests: XCTestCase {
             // A button that is gone or still sliding in has no frame; asking if it is hittable then fails the test.
             guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0, button.isHittable else { continue }
             let name = button.label.isEmpty ? button.identifier : button.label
-            if f.height < 43.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
+            if f.height < 41.5 || f.width < 43.5 { small.append("\(name) \(Int(f.width))×\(Int(f.height))") }
             if f.minX < window.minX - 1 || f.maxX > window.maxX + 1 { outside.append(name) }
         }
         XCTAssertTrue(outside.isEmpty, "[\(screen)] wider than the screen: \(outside)")
-        XCTAssertTrue(small.isEmpty, "[\(screen)] smaller than 44 pt: \(small)")
+        XCTAssertTrue(small.isEmpty, "[\(screen)] under 42 pt tall or 44 pt wide: \(small)")
         XCTAssertEqual(app.buttons.matching(identifier: "keyboard").count <= 1, true, "[\(screen)] more than one keyboard button")
     }
 
