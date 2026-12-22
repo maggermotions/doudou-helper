@@ -72,7 +72,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 |---|---|---|
 | Smallest press area | `D.Tap.min` | 44 |
 | Button (every button, answers included) | `D.Tap.button` | 44 tall |
-| List row (`ListRow`) | `D.Tap.row` | 48 |
+| List row (`ListRow`) | `D.Tap.row` | at least 48, with 12 (`inset`) above and below the words |
 | Choice chip | `D.Tap.chip` | 42 tall (the one exception to the 44 press area) |
 | Emergency / 911 | `D.Tap.emergency` | 72 |
 | Talk button | `D.Tap.talk` | 80, capsule; keyboard button (`D.Tap.keyboard`) is a 44 circle on its right |
