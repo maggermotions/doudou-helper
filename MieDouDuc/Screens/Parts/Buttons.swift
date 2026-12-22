@@ -28,7 +28,7 @@ struct ButtonPaper: View {
         switch rank {
         case .primary: DouDouTheme.jade
         case .emergency: DouDouTheme.ring
-        case .normal, .wayOut: DouDouTheme.jadeEdge
+        case .normal, .wayOut: DouDouTheme.jade
         }
     }
 }
@@ -77,17 +77,14 @@ struct ButtonFace {
     }
 }
 
-/// Every answer button gives a little when she presses it.
+/// Every answer button gets darker under her finger. It never shrinks.
 struct SoftPress: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var still
-
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .opacity(enabled ? 1 : D.disabled)          // a button that can't be used yet looks faded
-            .brightness(configuration.isPressed ? -0.07 : 0)
-            .scaleEffect(configuration.isPressed && !still ? 0.97 : 1)
+            .brightness(configuration.isPressed ? -0.12 : 0)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
@@ -107,7 +104,7 @@ struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             // Like iPhone's own lists: the whole row, edge to edge, fills while pressed; the card's rounded corners clip it.
-            .background { Rectangle().fill(Color(hex: 0xE4F1EA)).opacity(configuration.isPressed ? 1 : 0) }          // an explicit rectangle: the row's full width and height, never a rounded shape; the box clips the corners
+            .background { Rectangle().fill(Color.celadon).opacity(configuration.isPressed ? 1 : 0) }          // an explicit rectangle: the row's full width and height, never a rounded shape; the box clips the corners
             .animation(configuration.isPressed ? nil : .easeOut(duration: 0.25), value: configuration.isPressed)          // on at once, fades out like iOS
     }
 }
@@ -129,7 +126,7 @@ struct Lacquer: View {
     }
 }
 
-/// The v9 talk bar: a red capsule, 88 pt tall (see STYLE.md). One tap to talk; it also shows listening, thinking and the voice bars.
+/// The v9 talk bar: a red capsule, 80 pt tall (see STYLE.md). One tap to talk; it also shows listening, thinking and the voice bars.
 struct TalkBar: View {
     let phase: Assistant.Phase
     var opening = false         // the microphone isn't ready yet
@@ -156,8 +153,8 @@ struct TalkBar: View {
                         .shadow(color: busy ? .clear : Color.deepRed.opacity(0.5), radius: 1.5, y: 1)
                 }
                 VStack(spacing: 0) {
-                    Text(caption.0).sized(28, .heavy).lineLimit(1).minimumScaleFactor(0.5)
-                    if english { Text(caption.1).sized(17, .semibold).lineLimit(1).minimumScaleFactor(0.6) }
+                    Text(caption.0).sized(D.Text.talkButton, .bold).lineLimit(1).minimumScaleFactor(0.5)
+                    if english { Text(caption.1).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.6) }
                 }
                 .layoutPriority(1)
             }

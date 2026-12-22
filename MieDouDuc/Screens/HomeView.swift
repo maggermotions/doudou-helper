@@ -124,7 +124,7 @@ struct HomeView: View {
                 if assistant.aiNote {
                     VStack(spacing: D.Space.line) {
                         Text("AI 正在帮忙。现在请不要说个人或敏感的资料。").sized(15, .semibold)
-                        if store.showEnglish { Text("AI is helping now. Please don't share personal or sensitive information.").sized(15) }
+                        if store.showEnglish { Text("AI is helping now. Please don't share personal or sensitive information.").sized(D.Text.small) }
                     }
                     .foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
@@ -162,7 +162,7 @@ struct HomeView: View {
                 Button { assistant.startTyping() } label: {
                     Image(systemName: "keyboard").sized(22)
                     .foregroundStyle(Color.ink)
-                    .frame(width: 56, height: 56)
+                    .frame(width: D.Tap.keyboard, height: D.Tap.keyboard)
                     .background(Color.white, in: Circle())
                     .overlay(Circle().strokeBorder(.edge, lineWidth: 1))
                     .contentShape(Circle())
@@ -189,8 +189,8 @@ struct HomeView: View {
                 Button { assistant.torch(false) } label: {
                     HStack(spacing: D.Space.gap) {
                         Image(systemName: "flashlight.on.fill").sized(20, .bold)
-                        Text("手电筒开着 · 按这里关").sized(20, .bold)
-                        if store.showEnglish { Text("Flashlight on, tap to turn off").sized(15) }
+                        Text("手电筒开着 · 按这里关").sized(D.Text.body, .semibold)
+                        if store.showEnglish { Text("Flashlight on, tap to turn off").sized(D.Text.small) }
                     }
                     .foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
@@ -323,7 +323,7 @@ struct HomeView: View {
         Button { assistant.goBack() } label: {
             HStack(spacing: D.Space.inline) {
                 Image(systemName: "chevron.left").sized(17, .bold)
-                Text("Back").sized(17, .bold)
+                Text("Back").sized(D.Text.note, .semibold)
             }
             .foregroundStyle(Color.ink)
             .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
@@ -337,9 +337,9 @@ struct HomeView: View {
     var englishButton: some View {
         Button { store.showEnglish.toggle() } label: {
             Text("EN")
-                .sized(15, store.showEnglish ? .bold : .medium)
+                .sized(15, store.showEnglish ? .semibold : .medium)
                 .underline(store.showEnglish)
-                .foregroundStyle(store.showEnglish ? Color.ring : D.quietInk)
+                .foregroundStyle(store.showEnglish ? Color.jade : D.quietInk)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -351,7 +351,7 @@ struct HomeView: View {
     /// The small English line shown under the Chinese while EN is on.
     @ViewBuilder func english(_ words: String) -> some View {
         if store.showEnglish && !words.isEmpty {
-            Text(words).sized(15).foregroundStyle(Color.ink.opacity(0.8))
+            Text(words).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8))
         }
     }
 
@@ -359,8 +359,8 @@ struct HomeView: View {
     var saveButton: some View {
         Button { assistant.saveMedicine() } label: {
             VStack(spacing: 0) {
-                Text("保存").sized(20, .bold)
-                if store.showEnglish { Text("Save").sized(15) }
+                Text("保存").sized(D.Text.body, .semibold)
+                if store.showEnglish { Text("Save").sized(D.Text.small) }
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)

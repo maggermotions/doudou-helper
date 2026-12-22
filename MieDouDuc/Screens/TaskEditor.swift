@@ -21,22 +21,22 @@ struct TaskEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(28, .heavy)
+            Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(D.Text.talk, .semibold)
             TextField("例如：买牛奶", text: form.title)
-                .sized(20, .semibold)
+                .sized(D.Text.body, .semibold)
                 .focused($writing)
                 .submitLabel(.done)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.button)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1.5))
             HStack(spacing: D.Space.gap) {
                 choice("要提醒", "Remind me", on: form.wrappedValue.remind) { form.wrappedValue.remind = true }
                 choice("不用提醒", "No reminder", on: !form.wrappedValue.remind) { form.wrappedValue.remind = false }
             }
             if form.wrappedValue.remind { timing }
-            if past { Text("这个时间已经过了。请选晚一点的。").sized(17, .semibold).foregroundStyle(Color.ring) }
-            if !assistant.taskProblem.isEmpty { Text(assistant.taskProblem).sized(17, .semibold).foregroundStyle(Color.ring) }
+            if past { Text("这个时间已经过了。请选晚一点的。").sized(D.Text.note, .semibold).foregroundStyle(Color.ring) }
+            if !assistant.taskProblem.isEmpty { Text(assistant.taskProblem).sized(D.Text.note, .semibold).foregroundStyle(Color.ring) }
             if form.wrappedValue.id != nil { removing }
         }
         .onAppear { writing = form.wrappedValue.id == nil }
@@ -48,7 +48,7 @@ struct TaskEditor: View {
             AskToDelete(what: "「" + form.wrappedValue.title + "」", english: store.showEnglish) { assistant.deleteFromForm() } keep: { sure = false }
         } else {
             Button { sure = true } label: {
-                Text("删掉这件事").sized(17, .bold).foregroundStyle(Color.ring).frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
+                Text("删掉这件事").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
@@ -63,9 +63,9 @@ struct TaskEditor: View {
                 }
             }
             DatePicker("其他日子", selection: form.when, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
-                .sized(17)
+                .sized(D.Text.body)
                 .environment(\.locale, chinese)
-            Divider().overlay(Color.gold.opacity(0.5))
+            Divider().overlay(Color.divider)
             label("几点？", "What time?")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
                 ForEach(times, id: \.1) { time in
@@ -73,7 +73,7 @@ struct TaskEditor: View {
                 }
             }
             TimeOfDayWheels(date: form.when)          // the same sharp wheels as the alarm: AM / PM, not 24-hour
-            Divider().overlay(Color.gold.opacity(0.5))
+            Divider().overlay(Color.divider)
             label("要重复吗？", "Repeat?")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 2), spacing: D.Space.gap) {
                 ForEach(repeats, id: \.1) { choices in
@@ -89,8 +89,8 @@ struct TaskEditor: View {
 
     private func label(_ words: String, _ meaning: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(20, .bold)
-            if store.showEnglish { Text(meaning).sized(15) }
+            Text(words).sized(D.Text.body, .semibold)
+            if store.showEnglish { Text(meaning).sized(D.Text.small) }
         }
     }
 

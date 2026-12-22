@@ -25,12 +25,12 @@ struct MedicineView: View {
     }
 
     @ViewBuilder private func english(_ words: String) -> some View {
-        if store.showEnglish { Text(words).sized(15).foregroundStyle(Color.ink.opacity(0.8)) }
+        if store.showEnglish { Text(words).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8)) }
     }
 
     private func heading(_ words: String, _ meaning: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(20, .bold)
+            Text(words).sized(D.Text.body, .semibold)
             english(meaning)
             Spacer(minLength: 0)
         }
@@ -52,7 +52,7 @@ struct MedicineView: View {
 
     private func big(_ words: String, _ meaning: String, fill: Color, text: Color = .white, compact: Bool = false, action: @escaping () -> Void) -> some View {
         DouDouButton(variant: fill == Color.jade ? .solid : fill == .white ? .plain : .soft, title: words, meaning: store.showEnglish ? meaning : nil,
-                     minHeight: D.Tap.row, titleSize: 20, fillsWidth: !compact, action: action)
+                     minHeight: D.Tap.row, titleSize: 17, fillsWidth: !compact, action: action)
     }
 
     // MARK: The list
@@ -63,8 +63,8 @@ struct MedicineView: View {
             HStack(alignment: .bottom, spacing: D.Space.inset) {
                 Image("GoatMedicine").resizable().scaledToFit().frame(height: 112).accessibilityHidden(true).modifier(Hop(when: assistant.cheered))
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text("我的药").sized(28, .heavy)
-                    Text(today.isEmpty ? "今天没有要吃的药" : "今天记录了 \(today.filter { $0.left.isEmpty }.count)/\(today.count) 次").sized(17)
+                    Text("我的药").sized(D.Text.talk, .semibold)
+                    Text(today.isEmpty ? "今天没有要吃的药" : "今天记录了 \(today.filter { $0.left.isEmpty }.count)/\(today.count) 次").sized(D.Text.body)
                     english("My medicine")
                 }
                 .padding(.bottom, D.Space.inset)
@@ -80,8 +80,8 @@ struct MedicineView: View {
                         card {
                             HStack(spacing: D.Space.gap) {
                                 VStack(alignment: .leading, spacing: D.Space.line) {
-                                    Text(Self.clock(dose.minutes)).sized(20, .heavy)
-                                    Text(dose.reminder.meds.map { $0.name }.joined(separator: "、")).sized(17).multilineTextAlignment(.leading)
+                                    Text(Self.clock(dose.minutes)).sized(D.Text.body, .semibold)
+                                    Text(dose.reminder.meds.map { $0.name }.joined(separator: "、")).sized(D.Text.body).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 4)
                                 pill(dose)
@@ -95,8 +95,8 @@ struct MedicineView: View {
                 // A plain link: jade words and an arrow, no fill and no outline.
                 Button { assistant.showMedicine(.log) } label: {
                     HStack(spacing: D.Space.gap) {
-                        Text("过去 7 天").sized(17, .semibold)
-                        if store.showEnglish { Text("Last 7 days").sized(15) }
+                        Text("过去 7 天").sized(D.Text.note, .semibold)
+                        if store.showEnglish { Text("Last 7 days").sized(D.Text.small) }
                         Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
                         Spacer(minLength: 0)
                     }
@@ -112,12 +112,12 @@ struct MedicineView: View {
                         card {
                             HStack(spacing: D.Space.gap) {
                                 VStack(alignment: .leading, spacing: D.Space.line) {
-                                    Text(reminder.meds.map { $0.name }.joined(separator: " + ")).sized(20, .bold).multilineTextAlignment(.leading)
+                                    Text(reminder.meds.map { $0.name }.joined(separator: " + ")).sized(D.Text.body, .semibold).multilineTextAlignment(.leading)
                                     Text(when(reminder))
-                                        .sized(17).multilineTextAlignment(.leading)
+                                        .sized(D.Text.body).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 4)
-                                Text("改").sized(20, .bold).foregroundStyle(Color.jade)
+                                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
                             }
                         }
                     }
@@ -164,8 +164,8 @@ struct MedicineView: View {
             HStack(alignment: .bottom, spacing: D.Space.inset) {
                 Image("GoatMedicine").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text(title.0).sized(28, .heavy).minimumScaleFactor(0.8)
-                    Text(Self.clock(dose.minutes)).sized(20)
+                    Text(title.0).sized(D.Text.talk, .semibold).minimumScaleFactor(0.8)
+                    Text(Self.clock(dose.minutes)).sized(D.Text.body)
                     english(title.1)
                 }
                 .padding(.bottom, D.Space.inset)
@@ -174,8 +174,8 @@ struct MedicineView: View {
             if names.isEmpty {
                 card {
                     VStack(alignment: .leading, spacing: D.Space.gap) {
-                        if let took = dose.record?.took, !took.isEmpty { Text("✓ 吃了：" + took.joined(separator: "、")).sized(20, .bold) }
-                        if let skipped = dose.record?.skipped, !skipped.isEmpty { Text("跳过：" + skipped.joined(separator: "、")).sized(20, .bold) }
+                        if let took = dose.record?.took, !took.isEmpty { Text("✓ 吃了：" + took.joined(separator: "、")).sized(D.Text.body, .semibold) }
+                        if let skipped = dose.record?.skipped, !skipped.isEmpty { Text("跳过：" + skipped.joined(separator: "、")).sized(D.Text.body, .semibold) }
                     }
                 }
                 big("按错了，改记录", "Pressed by mistake: change it", fill: Color.parchment, text: Color.ink) { assistant.clearDose(dose) }
@@ -190,11 +190,11 @@ struct MedicineView: View {
                                 HStack(spacing: D.Space.inset) {
                                     if names.count > 1 {
                                         Image(systemName: picked.contains(med.name) ? "circle" : "checkmark.circle.fill")
-                                            .sized(28).foregroundStyle(picked.contains(med.name) ? Color.line : Color.jade)
+                                            .sized(28).foregroundStyle(picked.contains(med.name) ? Color.gold : Color.jade)
                                     }
                                     VStack(alignment: .leading, spacing: D.Space.line) {
-                                        Text(med.name).sized(28, .bold).multilineTextAlignment(.leading)
-                                        if !med.note.isEmpty { Text(med.note).sized(20).multilineTextAlignment(.leading) }
+                                        Text(med.name).sized(D.Text.talk, .semibold).multilineTextAlignment(.leading)
+                                        if !med.note.isEmpty { Text(med.note).sized(D.Text.body).multilineTextAlignment(.leading) }
                                     }
                                     Spacer(minLength: 0)
                                 }
@@ -240,31 +240,31 @@ struct MedicineView: View {
                     ForEach(pastDays, id: \.self) { day in
                         HStack(alignment: .top, spacing: D.Space.gap) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(dayName(day)).sized(20, .bold)
-                                Text(shortDate(day)).sized(15)
+                                Text(dayName(day)).sized(D.Text.body, .semibold)
+                                Text(shortDate(day)).sized(D.Text.small)
                             }
                             .frame(width: 58, alignment: .leading)
                             VStack(alignment: .leading, spacing: D.Space.gap) {
                                 let doses = store.doses(on: day)
-                                if doses.isEmpty { Text("—").sized(17) }
+                                if doses.isEmpty { Text("—").sized(D.Text.body) }
                                 ForEach(doses) { dose in
                                     HStack(spacing: D.Space.gap) {
                                         pill(dose, part: true)
-                                        Text(dose.reminder.meds.map { $0.name }.joined(separator: "、")).sized(17).lineLimit(2)
+                                        Text(dose.reminder.meds.map { $0.name }.joined(separator: "、")).sized(D.Text.body).lineLimit(2)
                                     }
                                 }
                             }
                             Spacer(minLength: 0)
                         }
                         .padding(.vertical, D.Space.gap)
-                        Divider().overlay(Color.gold.opacity(0.5))
+                        Divider().overlay(Color.divider)
                     }
                 }
             }
-            Text("「没记录」是没有按，不一定是没吃。").sized(17).frame(maxWidth: .infinity, alignment: .leading)
+            Text("「没记录」是没有按，不一定是没吃。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
             english("No record means she didn't press, not that she missed it.")
             ShareLink(item: logText) {
-                Text("发给家人").sized(20, .bold).foregroundStyle(Color.ink)
+                Text("发给家人").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.gold, lineWidth: 1.5))
@@ -297,9 +297,9 @@ struct MedicineView: View {
         let draft = Binding(get: { assistant.draft ?? MedReminder() }, set: { assistant.draft = $0 })
         return VStack(spacing: D.Space.gap) {
             VStack(alignment: .leading, spacing: D.Space.line) {
-                Text(assistant.draftSaid.isEmpty ? "可以按红色按钮说，例如：「钙片，每天晚上九点，饭后吃」。" : "听到：" + assistant.draftSaid).sized(17)
+                Text(assistant.draftSaid.isEmpty ? "可以按红色按钮说，例如：「钙片，每天晚上九点，饭后吃」。" : "听到：" + assistant.draftSaid).sized(D.Text.body)
                 english("Press the red button and say it, or type. Say more to add or fix. Say 对 to save.")
-                if !assistant.draftProblem.isEmpty { Text(assistant.draftProblem).sized(20, .bold).foregroundStyle(Color.ring) }
+                if !assistant.draftProblem.isEmpty { Text(assistant.draftProblem).sized(D.Text.body, .semibold).foregroundStyle(Color.ring) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(D.Space.inset)
@@ -312,12 +312,12 @@ struct MedicineView: View {
                             heading("药名", "Name, as on the label")
                             if draft.wrappedValue.meds.count > 1 {
                                 Button { assistant.draft?.meds.removeAll { $0.id == med.id } } label: {
-                                    Text("删掉").sized(17, .bold).foregroundStyle(Color.ring).frame(minWidth: 56, minHeight: D.Tap.min).contentShape(Rectangle())
+                                    Text("删掉").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(minWidth: 56, minHeight: D.Tap.min).contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
-                        field("照药瓶上写", text: $med.name, size: 20)
+                        field("照药瓶上写", text: $med.name, size: D.Text.body)
                         heading("要注意什么？", "Anything to watch for? Optional")
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: D.Space.gap)], spacing: D.Space.gap) {
                             ForEach(Self.chips, id: \.0) { chip in
@@ -325,7 +325,7 @@ struct MedicineView: View {
                                 toggle(chip.0, chip.1, on: on) { if on { med.notes.removeAll { $0 == chip.0 } } else { med.notes.append(chip.0) } }
                             }
                         }
-                        field("其他，例如：睡觉前吃", text: $med.other, size: 20)
+                        field("其他，例如：睡觉前吃", text: $med.other, size: D.Text.body)
                     }
                 }
             }
@@ -344,7 +344,7 @@ struct MedicineView: View {
                     heading("几点？", "What time?")
                     ForEach(draft.wrappedValue.times.indices, id: \.self) { index in
                         VStack(spacing: 0) {
-                            Text("第 \(index + 1) 次").sized(20)
+                            Text("第 \(index + 1) 次").sized(D.Text.body)
                             TimeOfDayWheels(date: time(index))          // the same sharp wheels as the alarm
                         }
                     }
@@ -353,11 +353,11 @@ struct MedicineView: View {
                         ForEach(0..<7, id: \.self) { day in
                             let on = draft.wrappedValue.days.contains(day)
                             Button { if on { assistant.draft?.days.removeAll { $0 == day } } else { assistant.draft?.days.append(day) } } label: {
-                                Text(Self.dayNames[day]).sized(17, .bold)
+                                Text(Self.dayNames[day]).sized(D.Text.note, .semibold)
                                     .foregroundStyle(on ? Color.white : D.quietInk)
                                     .frame(width: 38, height: 38)
                                     .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
+                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1.5))
                                     .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                     .contentShape(Rectangle())
                             }
@@ -367,7 +367,7 @@ struct MedicineView: View {
                     }
                 }
             }
-            Text("没回答的话，都都每小时再提醒一次，晚上 10 点后不吵你。").sized(17).frame(maxWidth: .infinity, alignment: .leading)
+            Text("没回答的话，都都每小时再提醒一次，晚上 10 点后不吵你。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
             english("No answer: he asks again every hour, and stays quiet after 10 pm.")
 
             if let id = assistant.draft?.id, store.medicines.contains(where: { $0.id == id }) {
@@ -378,7 +378,7 @@ struct MedicineView: View {
                     } keep: { askDelete = false }
                 } else {
                     Button { askDelete = true } label: {
-                        Text("删掉这个提醒").sized(17, .bold).foregroundStyle(Color.ring).frame(minHeight: D.Tap.button).contentShape(Rectangle())
+                        Text("删掉这个提醒").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(minHeight: D.Tap.button).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -407,7 +407,7 @@ struct MedicineView: View {
             .padding(.horizontal, D.Space.inset)
             .frame(minHeight: D.Tap.button)
             .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5))
     }
 
     private func toggle(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {

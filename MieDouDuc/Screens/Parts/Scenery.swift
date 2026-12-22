@@ -105,8 +105,8 @@ struct OpeningScreen: View {
                 .font(.system(size: 64, weight: .heavy))
                 .foregroundStyle(evening ? Color.deepRed : Color.ring)
             Text("都都助手 · 有求必应")
-                .sized(20, .bold)
-            if english { Text("DouDou, here to help").sized(17) }
+                .sized(D.Text.body, .semibold)
+            if english { Text("DouDou, here to help").sized(D.Text.body) }
             Spacer()
             Image("GoatOnCloud")
                 .resizable()
@@ -114,8 +114,8 @@ struct OpeningScreen: View {
                 .frame(maxWidth: 300, maxHeight: 350)
             Spacer()
             Text("随时随地，陪在您身边")
-                .sized(20, .bold)
-            if english { Text("Anytime, anywhere, by your side").sized(17) }
+                .sized(D.Text.body, .semibold)
+            if english { Text("Anytime, anywhere, by your side").sized(D.Text.body) }
             ZStack {
                 Circle()
                     .trim(from: 0, to: 0.75)

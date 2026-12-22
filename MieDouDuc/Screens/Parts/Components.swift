@@ -158,17 +158,17 @@ struct GlanceableTile: View {
                         .background(Color.white, in: Circle())
                         .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
                     Text(name)
-                        .font(.system(size: 17 * scale, weight: .bold))
+                        .font(.system(size: 17 * scale, weight: .semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(colors.name)
                 }
                 Spacer(minLength: 2)
                 if number.isEmpty {
-                    Text(value).font(.system(size: 20 * scale, weight: .heavy)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(value).font(.system(size: 17 * scale, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(number).font(.system(size: 34 * scale, weight: .heavy))
-                        Text(unit).font(.system(size: 20 * scale, weight: .bold))
+                        Text(unit).font(.system(size: 17 * scale, weight: .semibold))
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
@@ -274,7 +274,7 @@ struct IconDisc: View {
         let discSize = DouDouTheme.discBaseSize * scale
         ZStack {
             Circle()
-                .fill(DouDouTheme.celadon)
+                .fill(DouDouTheme.divider)
             glyph.image(size: 17 * scale, weight: .semibold)
                 .foregroundStyle(DouDouTheme.jade)
         }
@@ -366,7 +366,7 @@ struct ListRow<Trailing: View>: View {
                 if showChevron {
                     Image(systemName: "chevron.right")
                         .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
-                        .foregroundStyle(DouDouTheme.jadeEdge)
+                        .foregroundStyle(DouDouTheme.jade)
                 }
             }
             .padding(.horizontal, DouDouTheme.rowHorizontalPadding)
@@ -379,7 +379,7 @@ struct ListRow<Trailing: View>: View {
         .overlay(alignment: .bottom) {
             if showDivider {
                 Rectangle()
-                    .fill(DouDouTheme.celadon)
+                    .fill(DouDouTheme.divider)
                     .frame(height: 1)
                     .padding(.leading, dividerLeadingInset)
                     .padding(.trailing, DouDouTheme.rowHorizontalPadding)
@@ -407,7 +407,7 @@ struct DouDouFillPressStyle: ButtonStyle {
 struct DouDouRowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? DouDouTheme.press : Color.clear)          // the card behind supplies the white
+            .background(configuration.isPressed ? DouDouTheme.celadon : Color.clear)          // the card behind supplies the white
     }
 }
 
@@ -450,7 +450,7 @@ struct TabbedCard<Content: View>: View {
                 if index > 0 {
                     // Faint divider between tabs only: as tall as the icon + text area, centred, clear of the selected underline.
                     Rectangle()
-                        .fill(DouDouTheme.celadon)
+                        .fill(DouDouTheme.divider)
                         .frame(width: 1, height: 40 * scale)
                 }
                 Button(action: { if let onSelect { onSelect(index) } else { selectedIndex = index } }) {
@@ -458,7 +458,7 @@ struct TabbedCard<Content: View>: View {
                         Image(systemName: tab.icon)
                             .font(.system(size: 17 * scale, weight: .semibold))
                         Text(tab.name)
-                            .font(.system(size: 17 * scale, weight: isSelected ? .bold : .regular))
+                            .font(.system(size: 15 * scale, weight: isSelected ? .semibold : .regular))
                             .lineLimit(1)
                     }
                     .foregroundStyle(isSelected ? DouDouTheme.jade : DouDouTheme.quietInk)
@@ -468,7 +468,7 @@ struct TabbedCard<Content: View>: View {
                     .contentShape(Rectangle())
                     .overlay(alignment: .bottom) {
                         Rectangle()
-                            .fill(isSelected ? DouDouTheme.jade : DouDouTheme.celadon)
+                            .fill(isSelected ? DouDouTheme.jade : DouDouTheme.divider)
                             .frame(height: isSelected ? 2.5 : 1)
                     }
                 }
@@ -559,7 +559,7 @@ struct StatusPill: View {
     private var borderColor: Color {
         switch status {
         case .taken: return .clear
-        case .upcoming: return DouDouTheme.jadeEdge
+        case .upcoming: return DouDouTheme.jade
         case .missed: return DouDouTheme.ring
         case .skipped: return .clear
         }
@@ -647,7 +647,7 @@ struct DouDouButton: View {
     private var borderColor: Color {
         switch variant {
         case .solid: return DouDouTheme.jade
-        case .soft, .plain: return DouDouTheme.jadeEdge
+        case .soft, .plain: return DouDouTheme.jade
         case .emergencyCall: return DouDouTheme.ring
         }
     }
@@ -686,7 +686,7 @@ struct DouDouChip: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title)
-                    .font(.system(size: 17 * scale, weight: isChosen ? .bold : .semibold))
+                    .font(.system(size: 15 * scale, weight: isChosen ? .semibold : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let meaning, !meaning.isEmpty {
@@ -703,7 +703,7 @@ struct DouDouChip: View {
             .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
             .overlay(
                 RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
-                    .stroke(isChosen ? DouDouTheme.jade : DouDouTheme.jadeEdge, lineWidth: 1)
+                    .stroke(DouDouTheme.jade, lineWidth: 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
