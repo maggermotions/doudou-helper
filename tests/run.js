@@ -465,6 +465,20 @@ t('美國總統係邊個', /Searching Google/);
 t('google 下今日 Costco 幾點閂門', /Searching Google/, google('今日 Costco'));
 t('點解貓咪唔食嘢', /Searching Google/);
 t('感冒點算', /Searching Google/);
+// when she says google / search, it is a search, even if the words sound like directions
+for (const [q, w] of [['google how to get to Flushing', 'how to get to Flushing'], ['google bus to Flushing', 'bus to Flushing'], ['google 法拉盛 bus', '法拉盛 bus'], ['search for directions to JFK', 'directions to JFK'], ['look up how to go to JFK', 'how to go to JFK'], ['google go to the doctor', 'go to the doctor']]) t(q, /Searching Google for/, google(w));
+// the online helper turns her words into 上網搵 + the words; that is a search too, never directions
+for (const [q, w] of [['上網搵 bus to Flushing', 'bus to Flushing'], ['上網搵點樣去法拉盛', '點樣去法拉盛'], ['上網搵 how to get a passport', 'how to get a passport'], ['上網搵搭車去唐人街', '搭車去唐人街']]) {
+  t(q, /Searching Google for/, google(w));
+  t(q, /Right\?|Searching Google for/, r => !r.pending || r.pending.kind === 'guess' && r.pending.text === q, { ai: true });
+}
+const aiGuide = require('fs').readFileSync(require('path').join(__dirname, '../server/worker.js'), 'utf8');
+if (!/she wants a web search, even if the words sound like directions/.test(aiGuide)) { fail++; console.log('FAIL the AI guide must say google/search means a web search'); } else pass++;
+// ...while plain directions still open the map
+t('how do I get to Flushing', /transit, walking or driving/);
+t('bus to Flushing', /Google Maps/);
+// "search the internet for ..." and friends: the words after the keyword go to Google
+for (const [q, w] of [['search the internet for chicken soup', 'chicken soup'], ['Search the internet for best pizza near me', 'best pizza near me'], ['search for chicken soup', 'chicken soup'], ['search online for flu symptoms', 'flu symptoms'], ['search the web for lunar new year', 'lunar new year'], ['search Google for tai chi', 'tai chi'], ['look up chicken soup', 'chicken soup'], ['google chicken soup', 'chicken soup'], ['上網搜雞湯', '雞湯'], ['上网搜鸡汤', '鸡汤'], ['搜一下雞湯', '雞湯'], ['搜一下 chicken soup', 'chicken soup'], ['幫我搜一下雞湯食譜', '雞湯食譜'], ['上網搜尋感冒藥', '感冒藥']]) t(q, /Searching Google/, google(w));
 // but never when it's urgent, or someone is after her money
 for (const q of ['心口好痛點算', '我跌倒咗起唔到身點算', '唞唔到氣', '食錯藥點算', '屋企着火', 'chest pain', '救命']) t(q, /911/, r => !r.action);
 m('我胸口痛怎麼辦', /911/); m('我呼吸不到', /911/);

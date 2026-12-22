@@ -130,8 +130,8 @@ extension Assistant {
                 if idea.understood {
                     reply = idea
                     noEnglish = false
-                }
-            }
+                } else if !assisting { aiNote = false }          // the AI had nothing: no purple 都都
+            } else if !assisting { aiNote = false }
         }
         // He has an idea, but would search the map for nearly her whole sentence. The AI shortens it to what she is looking for.
         if reply.unsure {
@@ -146,13 +146,33 @@ extension Assistant {
                     first["helper"] = false
                     let tidy = await think(plain.traditional, first)
                     store.aiUses = Array(([AIUse(heard: text, suggested: plain, used: tidy.understood)] + store.aiUses).prefix(50))
-                    if tidy.understood { reply = tidy }
-                }
+                    if tidy.understood { reply = tidy } else if !assisting { aiNote = false }
+                } else if !assisting { aiNote = false }
             }
             if reply.unsure {                    // no help: the nearest places for his own guess
                 first = now
                 first["helper"] = false
                 reply = await think(text.traditional, first)
+            }
+        }
+        // Second look: when the rules chose directions or a map, the AI reads the sentence too. If it hears a web search ("google bus to Flushing"), he asks her instead of opening the map.
+        let mapPick: Bool = {
+            if Pending(reply.pending)?.kind == .mode { return true }
+            guard case .open(let link, _)? = reply.action else { return false }
+            let text = link.absoluteString
+            return text.contains("google.com/maps") || text.contains("maps.apple.com") || actions.transitLink(for: link) != nil
+        }()
+        if mapPick && reply.understood && askHelper && !named && !hushed && !aiNote && Date() > helperRests {
+            var plain: String?          // a quiet second look: 都都 only turns purple if the AI changes his mind
+            do { plain = try await actions.understand(heardAs) } catch { helperRests = Date().addingTimeInterval(180) }
+            guard visit == thisVisit else { return }
+            if let plain, plain.range(of: "^(?:上網|上网|搜)", options: .regularExpression) != nil {
+                var asIdea = now
+                asIdea["ai"] = true
+                asIdea["canFind"] = false
+                let idea = brain.think(plain.traditional, context: asIdea)
+                store.aiUses = Array(([AIUse(heard: heardAs.first ?? text, suggested: plain, used: idea.understood)] + store.aiUses).prefix(50))
+                if idea.understood { reply = idea; aiNote = true }
             }
         }
         guard visit == thisVisit else { return }      // she pressed Back: do nothing
