@@ -44,7 +44,7 @@ extension HomeView {
                 Button { assistant.run(person.text, shown: person.label) } label: {
                     VStack(spacing: 8) {
                         buttonIcon(person, ButtonFace(person.label), person.label)
-                        Text(person.label.simplified).sized(20, .bold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(person.label.simplified).sized(D.Text.body, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .padding(.horizontal, 4)
                     .padding(.vertical, D.Space.gap)
@@ -67,7 +67,7 @@ extension HomeView {
     func buttonRows(_ all: [ReplyButton]) -> [ButtonRow] {
         let single = all.map { ButtonRow(id: $0.id, buttons: [$0]) }
         guard all.count > 1, !all.contains(where: { !$0.card.isEmpty }) else { return single }
-        let font = UIFont.systemFont(ofSize: TextSizes.points(20, store.textSize), weight: .bold)
+        let font = UIFont.systemFont(ofSize: TextSizes.points(D.Text.body, store.textSize), weight: .semibold)
         let room = (buttonWidth - 12) / 2
         for button in all {
             let face = ButtonFace(button.label.simplified)
@@ -87,7 +87,7 @@ extension HomeView {
         Button { assistant.run(button.text, shown: face.words) } label: {
             HStack(spacing: 10) {
                 if !face.icon.isEmpty { Image(systemName: face.icon).font(.system(size: 20, weight: .bold)) }
-                Text(face.words).sized(20, .bold).lineLimit(1).minimumScaleFactor(0.8)
+                Text(face.words).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(DouDouTheme.jade)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
@@ -107,12 +107,12 @@ extension HomeView {
             HStack(spacing: left ? 14 : 10) {
                 buttonIcon(button, face, name)
                 VStack(alignment: left ? .leading : .center, spacing: 0) {
-                    Text(name).sized(small ? 17 : face.rank == .emergency ? 28 : 20, face.rank == .emergency ? .heavy : .bold)
+                    Text(name).sized(face.rank == .emergency && !small ? D.Text.talk : D.Text.body, .semibold)
                         .lineLimit(left && button.card.isEmpty ? 2 : 1)
                         .minimumScaleFactor(0.8)
                         .multilineTextAlignment(left ? .leading : .center)
-                    if !button.note.isEmpty { Text(button.note).sized(17).lineLimit(1).minimumScaleFactor(0.8).opacity(0.8) }
-                    if store.showEnglish && !button.english.isEmpty { Text(button.english).sized(15).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
+                    if !button.note.isEmpty { Text(button.note).sized(D.Text.body).lineLimit(1).minimumScaleFactor(0.8).opacity(0.8) }
+                    if store.showEnglish && !button.english.isEmpty { Text(button.english).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
                 }
             }
             .foregroundStyle(face.filled ? Color.white : Color.ink)
@@ -131,7 +131,7 @@ extension HomeView {
             if let data = assistant.actions.faces[button.label], let picture = UIImage(data: data) {
                 Image(uiImage: picture).resizable().scaledToFill().frame(width: 36, height: 36).clipShape(Circle()).accessibilityHidden(true)
             } else {
-                Text(String(name.prefix(1))).sized(17, .bold).foregroundStyle(DouDouTheme.jade)
+                Text(String(name.prefix(1))).sized(D.Text.note, .semibold).foregroundStyle(DouDouTheme.jade)
                     .frame(width: 36, height: 36).background(Color.white, in: Circle()).accessibilityHidden(true)
             }
         } else if button.card == "place" {

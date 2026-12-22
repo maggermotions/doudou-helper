@@ -156,7 +156,7 @@ struct FlightPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(english ? "From New York (JFK · LGA)" : "从纽约出发（JFK · LGA）").sized(17, .semibold).foregroundStyle(D.quietInk)
+            Text(english ? "From New York (JFK · LGA)" : "从纽约出发（JFK · LGA）").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk)
             if plan.anywhere { lookAround } else { chosen; question }
         }
         .padding(D.Space.inset)
@@ -177,9 +177,9 @@ struct FlightPicker: View {
 
     private func done(_ words: String, _ undo: @escaping (inout FlightPlan) -> Void) -> some View {
         HStack(spacing: D.Space.gap) {
-            Text("✓ " + words).sized(20, .bold).frame(maxWidth: .infinity, alignment: .leading)
+            Text("✓ " + words).sized(D.Text.body, .semibold).frame(maxWidth: .infinity, alignment: .leading)
             Button { change(undo) } label: {
-                Text("改").sized(20, .bold).foregroundStyle(Color.jade).frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
+                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
         }
@@ -224,18 +224,18 @@ struct FlightPicker: View {
     }
 
     @ViewBuilder private var cities: some View {
-        Text(english ? "Where to?" : "去哪里？").sized(20, .bold)
+        Text(english ? "Where to?" : "去哪里？").sized(D.Text.body, .semibold)
         if other {
             HStack(spacing: D.Space.gap) {
                 TextField("城市名", text: $city)
-                    .sized(20, .semibold)
+                    .sized(D.Text.body, .semibold)
                     .focused($writing)
                     .submitLabel(.done)
                     .onSubmit(typed)
                     .padding(.horizontal, D.Space.edge)
                     .frame(minHeight: D.Tap.button)
                     .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jadeEdge, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
                     .onAppear { writing = true }
                 DouDouChip(title: "好", meaning: english ? "OK" : nil, isChosen: true, fillsWidth: false, action: typed)
             }
@@ -246,7 +246,7 @@ struct FlightPicker: View {
                 }
                 DouDouChip(title: "其他", meaning: english ? "Other" : nil, isChosen: false) { other = true; typing() }
             }
-            DouDouButton(variant: .soft, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 20) {
+            DouDouButton(variant: .soft, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 change { $0.anywhere = true; $0.price = nil }
             }
         }
@@ -275,30 +275,30 @@ struct FlightPicker: View {
         if exact {
             calendar("出发日期", from: Date(), ahead: 0) { plan, day in plan.depart = day; plan.month = "" }
         } else {
-            Text(english ? "Which month?" : "几月去？").sized(20, .bold)
+            Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
             months(chosen: plan.month) { month in change { $0.month = month; $0.back = "" } }
-            DouDouButton(variant: .soft, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 20) { exact = true }
+            DouDouButton(variant: .soft, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 17) { exact = true }
         }
     }
 
     /// No place in mind.
     private var lookAround: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(english ? "Which month?" : "几月去？").sized(20, .bold)
+            Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
             months(chosen: ideaMonth) { ideaMonth = $0 }
-            Text(english ? "About how much?" : "大概几多钱？").sized(20, .bold)
-            Text("$\(Int(ideaPrice)) 以内").sized(28, .bold).frame(maxWidth: .infinity)
+            Text(english ? "About how much?" : "大概几多钱？").sized(D.Text.body, .semibold)
+            Text("$\(Int(ideaPrice)) 以内").sized(D.Text.talk, .semibold).frame(maxWidth: .infinity)
             Slider(value: $ideaPrice, in: 200...2000, step: 50) { Text("价钱") } minimumValueLabel: {
-                Text("$200").sized(15)
+                Text("$200").sized(D.Text.small)
             } maximumValueLabel: {
-                Text("$2,000").sized(15)
+                Text("$2,000").sized(D.Text.small)
             }
             .tint(Color.jade)
-            DouDouButton(variant: .solid, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 20) {
+            DouDouButton(variant: .solid, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 ideas(ideaMonth, Int(ideaPrice))
             }
             Button { change { $0.anywhere = false; $0.price = nil; $0.month = "" } } label: {
-                Text(english ? "I have a city" : "我想好地方了").sized(20, .bold).foregroundStyle(Color.jade)
+                Text(english ? "I have a city" : "我想好地方了").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
@@ -317,14 +317,14 @@ struct FlightPicker: View {
     private func calendar(_ title: String, from first: Date, ahead: Int, _ keep: @escaping (inout FlightPlan, String) -> Void) -> some View {
         let start = Calendar.current.startOfDay(for: first)
         return VStack(spacing: D.Space.gap) {
-            Text(title).sized(20, .bold).frame(maxWidth: .infinity, alignment: .leading)
+            Text(title).sized(D.Text.body, .semibold).frame(maxWidth: .infinity, alignment: .leading)
             DatePicker(title, selection: $day, in: start..., displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .tint(Color.jade)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
             DouDouButton(variant: .solid, title: FlightDay.shown(FlightDay.text(max(day, start))) + "，下一步", meaning: english ? "Next" : nil,
-                         minHeight: D.Tap.button, titleSize: 20) {
+                         minHeight: D.Tap.button, titleSize: 17) {
                 let chosen = FlightDay.text(max(day, start))
                 change { keep(&$0, chosen) }
             }
@@ -340,9 +340,9 @@ struct FlightPicker: View {
     private var confirm: some View {
         VStack(spacing: D.Space.gap) {
             Text(answer.known ? "只找直飞或转一次机。" : "这个城市只能照名字找，不能限转机次数。")
-                .sized(17, .semibold)
+                .sized(D.Text.note, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            DouDouButton(variant: .solid, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 20, action: search)
+            DouDouButton(variant: .solid, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         }
     }
 }

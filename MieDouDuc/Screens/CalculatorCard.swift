@@ -15,7 +15,7 @@ struct CalculatorCard: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             VStack(alignment: .trailing, spacing: D.Space.line) {
-                Text(line.isEmpty ? " " : line).sized(17).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
+                Text(line.isEmpty ? " " : line).sized(D.Text.body).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
                 Text(shown).sized(40, .bold, design: .rounded).lineLimit(1).minimumScaleFactor(0.4)
                     .accessibilityLabel(english ? "Shows \(shown)" : "显示 \(shown)")
             }
@@ -46,7 +46,7 @@ struct CalculatorCard: View {
 
     private func color(_ key: String) -> (back: Color, text: Color) {
         if key == "=" { return (Color.jade, .white) }
-        if ["÷", "×", "−", "+"].contains(key) { return (op == key && fresh ? Color.ink : Color.ring, .white) }
+        if ["÷", "×", "−", "+"].contains(key) { return (op == key && fresh ? Color.ink : Color.jade, .white) }
         if ["C", "⌫", "%", "±"].contains(key) { return (Color(hex: 0xE8DCC8), Color.ink) }
         return (Color.parchment, Color.ink)
     }

@@ -41,7 +41,7 @@ struct AlarmPicker: View {
         VStack(spacing: D.Space.gap) {
             HStack(spacing: 0) {
                 BigWheel(labels: (1...12).map(String.init), selection: Binding(get: { hour - 1 }, set: { hour = $0 + 1 }))
-                Text(":").sized(28, .bold)
+                Text(":").sized(D.Text.talk, .semibold)
                 BigWheel(labels: (0..<60).map { String(format: "%02d", $0) }, selection: $minute)
                 BigWheel(labels: ["AM", "PM"], selection: Binding(get: { late ? 1 : 0 }, set: { late = $0 == 1 }), size: 22)
             }
@@ -58,17 +58,17 @@ struct AlarmPicker: View {
                 }
             }
             TextField("名字，例如：起床（可以不写）", text: $name)
-                .sized(20, .semibold)
+                .sized(D.Text.body, .semibold)
                 .submitLabel(.done)
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jadeEdge, lineWidth: 1.5))
-            Text(words(alarm) + " 响").sized(20, .bold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5))
+            Text(words(alarm) + " 响").sized(D.Text.body, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             Button { save(alarm) } label: {
                 VStack(spacing: 0) {
-                    Text(start == nil ? "设闹钟" : "改闹钟").sized(20, .heavy)
-                    if english { Text(start == nil ? "Set alarm" : "Change alarm").sized(15) }
+                    Text(start == nil ? "设闹钟" : "改闹钟").sized(D.Text.body, .semibold)
+                    if english { Text(start == nil ? "Set alarm" : "Change alarm").sized(D.Text.small) }
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
@@ -113,7 +113,7 @@ struct AlarmPicker: View {
                 DatePicker("其他日子", selection: $onceDay, in: clock.startOfDay(for: Date())..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .labelsHidden()
-                    .tint(Color.ring)
+                    .tint(Color.jade)
                     .environment(\.locale, Locale(identifier: "zh-Hans"))
                     .onChange(of: onceDay) { withAnimation { calendar = false } }          // a day picked: the calendar folds away
             }
@@ -127,11 +127,11 @@ struct AlarmPicker: View {
     private func letter(_ day: Int) -> some View {
         let on = days.contains(day)
         return Button { if on { days.remove(day) } else { days.insert(day) } } label: {
-            Text(Self.letters[day]).sized(17, .bold)
+            Text(Self.letters[day]).sized(D.Text.note, .semibold)
                 .foregroundStyle(on ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
                 .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jadeEdge, lineWidth: 1.5))
+                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1.5))
                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                 .contentShape(Rectangle())
         }
@@ -211,7 +211,7 @@ struct TimeOfDayWheels: View {
     var body: some View {
         HStack(spacing: 0) {
             BigWheel(labels: (1...12).map(String.init), selection: Binding(get: { (parts.hour + 11) % 12 }, set: { set(hour: ($0 + 1) % 12 + (parts.hour >= 12 ? 12 : 0)) }))
-            Text(":").sized(28, .bold)
+            Text(":").sized(D.Text.talk, .semibold)
             BigWheel(labels: (0..<60).map { String(format: "%02d", $0) }, selection: Binding(get: { parts.minute }, set: { set(minute: $0) }))
             BigWheel(labels: ["AM", "PM"], selection: Binding(get: { parts.hour >= 12 ? 1 : 0 }, set: { set(hour: parts.hour % 12 + ($0 == 1 ? 12 : 0)) }), size: 22)
         }

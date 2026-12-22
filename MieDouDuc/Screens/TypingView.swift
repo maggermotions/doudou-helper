@@ -18,7 +18,7 @@ struct TypingView: View {
     var body: some View {
         HStack(spacing: D.Space.gap) {
             TextField(foreign ? "Type here" : "写给都都看", text: $words)
-                .sized(20)
+                .sized(D.Text.body)
                 .focused($writing)
                 .textContentType(.none)
                 .accessibilityIdentifier("typeField")          // no AutoFill chip over the bar
@@ -27,7 +27,7 @@ struct TypingView: View {
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(Color.white, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                .overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1.5))
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
                 Image(systemName: "arrow.up").sized(17, .bold)
@@ -44,7 +44,7 @@ struct TypingView: View {
                     .foregroundStyle(Color.jade)
                     .frame(width: D.Tap.button, height: D.Tap.button)
                     .background(Color.white, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.jadeEdge, lineWidth: 1.5))
+                    .overlay(Circle().strokeBorder(Color.jade, lineWidth: 1.5))
                     .contentShape(Circle())
             }
             .accessibilityLabel(foreign ? "Speak instead" : "改用说话")
