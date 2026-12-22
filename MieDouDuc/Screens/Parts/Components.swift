@@ -624,6 +624,7 @@ struct DouDouButton: View {
                 RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
                     .stroke(borderColor, lineWidth: 1)
             )
+            .background { if variant == .solid { SolidBackground(shape: RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)) } }          // solid jade: raised, the shadow on its box only
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
         .buttonStyle(DouDouFillPressStyle())

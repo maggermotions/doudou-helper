@@ -57,7 +57,7 @@ struct SetupView: View {
                     .font(.body.weight(.semibold))          // setup is for the family: iOS text styles
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                    .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
             }
             .buttonStyle(.plain)
             .padding(.bottom, D.Space.inset)

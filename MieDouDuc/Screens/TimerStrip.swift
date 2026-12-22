@@ -57,7 +57,7 @@ struct TimerStrip: View {
             .foregroundStyle(color == .white ? D.quietInk : .white)
             .frame(width: 66)
             .frame(minHeight: D.Tap.button)
-            .background(color, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .background { if color == Color.jade { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) } else { RoundedRectangle(cornerRadius: D.Radius.box).fill(color) } }
             .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(color == .white ? Color.jade : color, lineWidth: 1))
             .contentShape(Rectangle())
         }

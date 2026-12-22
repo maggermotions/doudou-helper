@@ -216,7 +216,7 @@ extension HomeView {
             }
             .foregroundStyle(color == nil ? Color.jadeInk : Color.white)          // plain: white, jade-ink, jade line; solid: jade, white
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(color ?? Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background { if color == Color.jade { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) } else { RoundedRectangle(cornerRadius: D.Radius.box).fill(color ?? Color.white) } }
             .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(color ?? Color.jade, lineWidth: 1))
         }
         .buttonStyle(DouDouFillPressStyle())          // pressed: darker fill, no shrink

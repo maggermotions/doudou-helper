@@ -364,7 +364,7 @@ struct HomeView: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
         }
         .buttonStyle(.plain)
         .padding(.top, D.Space.gap)

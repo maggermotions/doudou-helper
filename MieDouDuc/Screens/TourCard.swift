@@ -60,7 +60,7 @@ struct TourCard: View {
                 Button(action: next) {
                     Text(step.button).sized(D.Text.body, .semibold).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                        .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                        .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
                         .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                 }
                 .buttonStyle(SoftPress())

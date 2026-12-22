@@ -96,7 +96,7 @@ struct CameraScreen: View {
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.talk)          // big, but never bigger than the talk button
-                .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // a solid button: red is only for the talk button
+                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }          // a solid button: red is only for the talk button
                 .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                 .opacity(ready ? 1 : D.disabled)
             }
