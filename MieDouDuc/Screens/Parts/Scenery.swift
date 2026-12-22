@@ -102,7 +102,7 @@ struct OpeningScreen: View {
         VStack(spacing: 0) {
             Spacer()
             Text("咩都得")
-                .font(.system(size: 64, weight: .heavy))
+                .font(.system(size: 64, weight: .heavy))          // the opening screen's logo: art, not a text step
                 .foregroundStyle(evening ? Color.deepRed : Color.ring)
             Text("都都助手 · 有求必应")
                 .sized(D.Text.body, .semibold)
@@ -121,7 +121,7 @@ struct OpeningScreen: View {
                     .trim(from: 0, to: 0.75)
                     .stroke(Color.gold, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(turning ? 360 : 0))
-                Image(systemName: "heart.fill").sized(17).foregroundStyle(Color.gold)
+                Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.gold)
             }
             .frame(width: 40, height: 40)
             .padding(.top, D.Space.inset)

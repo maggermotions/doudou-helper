@@ -29,7 +29,7 @@ struct TaskEditor: View {
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.button)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
             HStack(spacing: D.Space.gap) {
                 choice("要提醒", "Remind me", on: form.wrappedValue.remind) { form.wrappedValue.remind = true }
                 choice("不用提醒", "No reminder", on: !form.wrappedValue.remind) { form.wrappedValue.remind = false }

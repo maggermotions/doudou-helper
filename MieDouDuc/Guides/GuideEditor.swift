@@ -292,7 +292,7 @@ struct GuideStepEditView: View {
                         .frame(minHeight: D.Tap.min)
                 }
                 .padding(D.Space.inset)
-                .background(D.alert.opacity(0.5), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))          // warm paper; yellow is the flashlight bar only
             }
         } header: {
             Text("Photos (up to 3)")

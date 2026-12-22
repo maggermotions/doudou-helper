@@ -10,7 +10,7 @@ extension Color {
     static let parchment = DouDouTheme.parchment
     static let gold = DouDouTheme.gold
     static let ring = DouDouTheme.ring     // the red of the title and button
-    static let deepRed = Color(red: 0.56, green: 0.13, blue: 0.11)  // the button while listening
+    static let deepRed = DouDouTheme.deepRed   // the talk button while listening; Wi-Fi and answer screen titles; the title after sunset
     static let ink = DouDouTheme.ink
     static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
     static let divider = DouDouTheme.divider   // between list rows
@@ -58,11 +58,12 @@ struct EdgeStyle: ShapeStyle {
 
 /// The design values in one place (see STYLE.md). New screens use these names, never a fresh number.
 enum D {
-    /// One corner for every box. Chips are `chip`; the home tiles keep their own softer `tile`; the talk button is a capsule.
+    /// 8 pt for every box (cards, buttons, chips, fields, alert bars); speech bubbles and home tiles 18; the talk button and pills are capsules.
     enum Radius { static let box = DouDouTheme.cornerRadius, chip = DouDouTheme.cornerRadius, tile = DouDouTheme.tileCornerRadius, bubble = DouDouTheme.tileCornerRadius }
     /// Smallest sizes she can press. Nothing she taps is under `min`.
     enum Tap {
-        static let min = DouDouTheme.minTapTarget, button: CGFloat = 44, row = DouDouTheme.minRowHeight, keyboard: CGFloat = 44, emergency: CGFloat = 72, talk = DouDouTheme.talkButtonHeight
+        static let min = DouDouTheme.minTapTarget, button = DouDouTheme.buttonHeight, row = DouDouTheme.minRowHeight, chip = DouDouTheme.chipHeight
+        static let keyboard = DouDouTheme.keyboardButton, emergency = DouDouTheme.emergencyHeight, talk = DouDouTheme.talkButtonHeight
     }
     /// Spacing on a 4 pt grid. Nothing is padded twice.
     enum Space {
@@ -74,7 +75,8 @@ enum D {
         static let section: CGFloat = 24  // full-page screens only (setup, camera, opening)
     }
     /// Round icon discs and the little icons beside words.
-    enum Icon { static let disc: CGFloat = 44, discSmall: CGFloat = 32, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
+    /// Icons beside words take the word's own `D.Text` step; icons on their own use these (all through `.sized`).
+    enum Icon { static let disc = DouDouTheme.discBaseSize, small: CGFloat = 15, regular: CGFloat = 22, large: CGFloat = 28 }
     /// The text steps (STYLE.md "Text"). Use with `.sized(D.Text.body, .semibold)`; never a point size of your own.
     enum Text {
         static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
@@ -82,15 +84,19 @@ enum D {
         static let talkButton: CGFloat = 21 // bold: the talk button's words
         static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
         static let note: CGFloat = 17       // semibold: dates, warnings
-        static let small = DouDouTheme.smallText   // 13 regular: second lines, example and English lines, captions
+        static let tab: CGFloat = 15        // tab names and chip words: semibold when chosen, else regular
+        static let heading: CGFloat = 14    // medium: headings above a card (GroupSection)
+        static let pill: CGFloat = 12       // semibold: status pills
+        static let small = DouDouTheme.smallText   // 13 regular: second lines, tile details, example and English lines, captions
     }
-    static let alert = Color(hex: 0xFFE7A3)          // the yellow of the undo bar and the flashlight bar
+    static let alert = DouDouTheme.alert             // the flashlight bar only
+    static let pointer = DouDouTheme.pointer         // the guide's green triangle pointer
     static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a button that can't be used
 }
 
 extension View {
-    /// White card, 12 round, with the v9 soft shadow and no outline.
+    /// White card, 8 pt corners, with the soft shadow and no outline.
     func card() -> some View {
         background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
             .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
@@ -115,7 +121,13 @@ struct Sized: ViewModifier {
     let weight: Font.Weight
     var design: Font.Design = .default
     @Environment(\.textSetting) private var setting
-    func body(content: Content) -> some View { content.font(.system(size: TextSizes.points(size, setting), weight: weight, design: design)) }
+    @Environment(\.sizeCategory) private var category
+    /// Size at Standard x her step (1.0 / 1.1 / 1.25) x the iPhone's own text size, clamped 0.9 to 1.55: the same scale the v9 components use.
+    func body(content: Content) -> some View {
+        let step = DouDouTextScale.allCases[min(2, max(0, setting))].rawValue
+        let scale = DouDouScaleResolver.effectiveScale(userScale: step, sizeCategory: category)
+        return content.font(.system(size: (size * scale).rounded(), weight: weight, design: design))
+    }
 }
 
 extension View {

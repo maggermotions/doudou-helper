@@ -35,7 +35,7 @@ extension HomeView {
             Button { assistant.openMoon() } label: {
                 HStack(spacing: D.Space.gap) {
                     Text(verbatim: "\(today.month ?? 1)月\(today.day ?? 1)日 \(weekday) · \(assistant.moonToday)").sized(D.Text.note, .semibold)
-                    Image(systemName: "chevron.right").sized(15, .bold).accessibilityHidden(true)
+                    Image(systemName: "chevron.right").sized(D.Icon.small, .bold).accessibilityHidden(true)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(Color.ink)
@@ -98,22 +98,22 @@ extension HomeView {
                     } else {
                         HStack(spacing: D.Space.inline) {
                             // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
-                            Text("咩～").sized(D.Text.body, .semibold).foregroundStyle(Color.deepRed)
+                            Text("咩～").sized(D.Text.body, .semibold)          // ink like his other words; red is a short fixed list
                             Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
-                            Image(systemName: "heart.fill").sized(17).foregroundStyle(Color.jade)
+                            Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.jade)
                         }
                         Text("有咩帮到你？").sized(D.Text.body, .semibold)
                     }
                     // Looks like a button, so she knows the bubble can be pressed.
                     HStack(spacing: D.Space.inline) {
                         Text(store.showEnglish ? "See the list" : "看都都的本领").sized(D.Text.body, .semibold)
-                        Image(systemName: "chevron.right").sized(17, .heavy)
+                        Image(systemName: "chevron.right").sized(D.Text.body, .heavy)
                     }
                     .foregroundStyle(Color.jadeInk)
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
-                    .background(Color.celadon, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1.5))
+                    .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))          // a soft button: 8 pt corners
+                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }
@@ -134,7 +134,7 @@ extension HomeView {
             .frame(minWidth: 281)
             .background {
                 if red {
-                    BubbleShape(tail: .bottom).fill(Color.ring).shadow(color: Color(hex: 0xA8281F).opacity(0.3), radius: 6, y: 4)
+                    BubbleShape(tail: .bottom).fill(Color.ring).shadow(color: DouDouTheme.talkShadow, radius: 6, y: 4)
                 } else {
                     GoldenGlow(shape: BubbleShape(tail: .bottom))
                 }

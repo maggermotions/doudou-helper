@@ -157,7 +157,7 @@ struct FamilyView: View {
                         Text("XL").tag(2)
                     }
                     .pickerStyle(.segmented)
-                    Text("今天想让都都做什么呢？").font(.system(size: TextSizes.points(20, store.textSize), weight: .semibold))
+                    Text("今天想让都都做什么呢？").sized(D.Text.body, .semibold)
                 } header: {
                     Text("Text size")
                 } footer: {

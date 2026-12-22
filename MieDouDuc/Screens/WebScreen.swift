@@ -30,7 +30,7 @@ struct WebScreen: View {
         let kept = store.recipes.contains { $0.url == page.current.absoluteString }
         return Button { assistant.toggleRecipe(page) } label: {
             HStack(spacing: D.Space.gap) {
-                Image(systemName: kept ? "bookmark.fill" : "bookmark").sized(20, .semibold).foregroundStyle(Color.jade)
+                Image(systemName: kept ? "bookmark.fill" : "bookmark").sized(D.Icon.regular, .semibold).foregroundStyle(Color.jade)
                 VStack(spacing: 0) {
                     Text(kept ? "已收藏" : "收藏").sized(D.Text.note, .semibold)
                     if english { Text(kept ? "Saved" : "Save").sized(D.Text.small).opacity(0.8) }
@@ -48,7 +48,7 @@ struct WebScreen: View {
     private var openOutside: some View {
         Button { UIApplication.shared.open(page.current) } label: {
             HStack(spacing: D.Space.gap) {
-                if page.google { Image("GoogleG").resizable().scaledToFit().frame(width: 24, height: 24).accessibilityHidden(true) } else { Image(systemName: "arrow.up.right.square").sized(20, .semibold) }
+                if page.google { Image("GoogleG").resizable().scaledToFit().frame(width: 24, height: 24).accessibilityHidden(true) } else { Image(systemName: "arrow.up.right.square").sized(D.Icon.regular, .semibold) }
                 VStack(spacing: 0) {
                     Text(page.google ? "打开 Google" : page.youtube ? "打开 YouTube" : "用浏览器看").sized(D.Text.note, .semibold).lineLimit(1).minimumScaleFactor(0.8)
                     if english { Text(page.google ? "Open in Google" : page.youtube ? "Open the YouTube app" : "Open in the browser").sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
