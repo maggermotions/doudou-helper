@@ -26,7 +26,7 @@ Three rules decide every case:
 
 | Colour | Code | Used for | Never |
 |---|---|---|---|
-| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, 打给女儿 📞 call button, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow | delete, cancel, icons, prices, chosen/on states, progress |
+| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, 打给女儿 📞 call button, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, icons, prices, chosen/on states, progress |
 | Deep red | `Color.deepRed` #8F211C | the talk button while listening; screen titles on the Wi-Fi and answer pages; the title after sunset | |
 | Jade | `Color.jade` #056B5C | solid buttons, chosen chips, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of every control (button, chip, field) | decoration, containers |
 | Celadon | `Color.celadon` #D5E9DD | soft button fill, icon disc, done pill, pressed list row | text other than `jadeInk` |
