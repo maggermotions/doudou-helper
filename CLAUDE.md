@@ -13,7 +13,9 @@ A voice-first iPhone helper for Maggie's mom, an older Cantonese speaker. Code i
 ## Working with Maggie
 
 - **Never merge until she says "merge it"** (or asks you to merge in other words) for that PR.
-- Push every commit with `[skip ci]` and say in the PR that GitHub checks were skipped, until she says otherwise.
+- **Checks run before each commit, not on GitHub** (she is out of CI minutes). Once per clone, run `sh scripts/setup-hooks.sh`; the pre-commit hook then runs the secret check, the rules tests and the style check. It needs Node; if it says none ran, say so. Don't use `--no-verify`.
+- The Mac build is too slow for a hook: run `sh scripts/xcode-check.sh` on her Mac before asking to merge a Swift change.
+- Keep `[skip ci]` on every commit so GitHub runs nothing, and say so in the PR.
 - Say what is untested. Swift can't be compiled in the cloud; a Mac build is needed.
 - She can't read Chinese. When you quote screen text to her, give the English meaning and Cantonese pronunciation.
 - Use Sonnet on medium effort for build work.
