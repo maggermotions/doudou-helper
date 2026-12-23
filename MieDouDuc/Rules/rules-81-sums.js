@@ -104,6 +104,21 @@ function shoes(text) {
 var MONEY = [['美金|美元|美刀|\\busd\\b|\\b(?:us )?dollars?\\b', 'USD', '美金', '美元'], ['人民幣|人民币|人仔|\\brmb\\b|\\bcny\\b|\\byuan\\b', 'CNY', '人民幣', '人民幣'], ['港幣|港币|港元|港紙|港纸|\\bhkd\\b|hong kong dollars?', 'HKD', '港幣', '港幣'], ['台幣|台币|新台幣|\\btwd\\b|\\bntd?\\b', 'TWD', '台幣', '台幣'],
   ['加幣|加币|加元|加拿大元|\\bcad\\b|canadian dollars?', 'CAD', '加幣', '加幣'], ['歐元|欧元|\\beuros?\\b|\\beur\\b', 'EUR', '歐元', '歐元'], ['英鎊|英镑|\\bgbp\\b|british pounds?', 'GBP', '英鎊', '英鎊'], ['日圓|日元|日圆|\\byen\\b|\\bjpy\\b', 'JPY', '日圓', '日圓'], ['澳幣|澳币|澳元|\\baud\\b', 'AUD', '澳幣', '澳幣'],
   ['新加坡幣|新加坡币|新加坡元|坡幣|坡币|新幣|新币|\\bsgd\\b|singapore dollars?', 'SGD', '新加坡幣', '新加坡幣']];
+// An amount of US dollars and nothing else, said while the currency table is up: "五十蚊美金", "$50", "show me fifty dollars". Null for anything else.
+function dollarsSaid(text) {
+  var t = String(text || '').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/[。.？?！!，,\s]+$/, '').trim(), was;
+  do { was = t; t = t.replace(/^(?:let'?s (?:see|try)(?: this)?(?: as)?|can (?:i|you) (?:see|show)(?: me)?|show(?: me)?|see|what about|how about|what if(?: it'?s)?|make (?:it|that)|change (?:it |this )?to|convert|try|us|um+|uh+|睇睇|睇下|看看|看一下|換|换|改做|改成|變做|变成|如果係|如果是|如果|我想睇|我想看|咁|那)\s*/, '').replace(/\s*(?:呢|呀|啊|啦|please)$/, ''); } while (t !== was);
+  var UNIT = '(?:\\s*(?:蚊|塊錢|塊|块钱|块|元))?\\s*(?:美金|美元|美刀|u\\.?s\\.?(?:\\s*(?:dollars?|d))?|dollars?|bucks?)|\\s*(?:蚊|塊錢|塊|块钱|块)';
+  var m = t.match(new RegExp('^(\\$|＄|美金|usd)?\\s*(\\d+(?:\\.\\d+)?|[零一二兩两三四五六七八九十百千萬万]+|(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a|hundred|thousand)[\\s-]*)+)(' + UNIT + ')?$'));
+  if (!m || !(m[1] || m[3])) return null;
+  var n = /^[a-z]/.test(m[2]) ? englishNumber(m[2]) : plainNumber(m[2]);
+  return n > 0 && n < 1e9 ? n : null;
+}
+function englishNumber(words) {
+  var N = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }, total = 0, part = 0;
+  words.split(/[\s-]+/).filter(Boolean).forEach(function (w) { if (w === 'hundred') part = (part || 1) * 100; else if (w === 'thousand') { total += (part || 1) * 1000; part = 0; } else part += N[w]; });
+  return total + part;
+}
 function money(text) {
   var t = String(text || '').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1'), found = [];
   if (/記低|寫低|提我|叫我|過數|匯俾|轉賬|轉錢/.test(t)) return null;
@@ -112,6 +127,8 @@ function money(text) {
   MONEY.forEach(function (c) { var m = (c[1] === 'USD' ? plain : t).match(new RegExp(c[0])); if (m) found.push({ c: c, at: m.index }); });
   found.sort(function (a, b) { return a.at - b.at; });
   var asks = /幾多|多少|等於|等于|即係|換|换|兌|兑|匯率|汇率|\bto\b|\binto\b|\bin\b|\brate\b|=/.test(t);
+  // "what is the conversion for euros", "how much is a euro", but not "where can I exchange euros"
+  if (!/\bwhere\b/.test(t) && /\bconver(?:t|sion)|\bexchange\b|\bcurrency\b|\bhow much (?:is|are)\b|\bworth\b|\bvalue of\b/.test(t)) asks = true;
   var alone = found.length && new RegExp('^\\s*(?:' + found[0].c[0] + ')\\s*[？?。]?\\s*$').test(t);
   if (!found.length || !(asks || alone)) return null;
   var m = t.match(/(\d+(?:\.\d+)?)\s*(萬|万|千|百)?|([零一二兩两三四五六七八九十百千萬万]+)(?=\s*(?:蚊|元|塊|块|個|美|人|港|台|加|歐|欧|英|日|澳|rmb|usd|hkd))/), n = !m ? 1 : m[1] ? +m[1] * ({ 萬: 10000, 万: 10000, 千: 1000, 百: 100 }[m[2]] || 1) : plainNumber(m[3]);

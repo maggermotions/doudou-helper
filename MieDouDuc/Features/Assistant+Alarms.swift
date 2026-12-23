@@ -101,7 +101,7 @@ extension Assistant {
                 }
                 guard visit == thisVisit else { return }
                 tell(there ? "呢個鬧鐘已經有喇，\(aloud)會響。" : old != nil ? "改好喇，\(aloud)會響。" : "較好喇，\(aloud)會響。", there ? "這個鬧鐘已經有了，\(when)會響。" : old != nil ? "改好了，\(when)會響。" : "設好了，\(when)會響。", en: there ? "That alarm is already set." : old != nil ? "Alarm changed." : "Alarm set.")
-                buttons = [ReplyButton(label: "⏰ 看闹钟", text: "我有咩鬧鐘", english: "See the alarms")]
+                await openList()          // the new alarm, with all the others
             } catch {
                 guard visit == thisVisit else { return }
                 couldNot("鬧鐘未較到。", "鬧鐘沒有設好。", en: "The alarm wasn't set. Allow Alarms for this app in Settings.")

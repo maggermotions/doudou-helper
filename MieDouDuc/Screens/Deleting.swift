@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The one way anything is deleted: the same question and the same two buttons, on every screen.
+/// The one way anything is deleted: the same question, Delete and Cancel, on every screen.
 struct AskToDelete: View {
     let what: String                   // 「牛奶」, 这个闹钟
     let english: Bool
@@ -10,10 +10,8 @@ struct AskToDelete: View {
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text("删掉" + what + "？").sized(D.Text.body, .semibold).multilineTextAlignment(.leading)
-            HStack(spacing: D.Space.gap) {
-                DouDouButton(look: .delete, title: "删掉", glyph: .system("trash"), meaning: english ? "Delete" : nil, action: delete)
-                DouDouButton(look: .main, title: "不删", meaning: english ? "Keep it" : nil, action: keep)
-            }
+            DouDouButton(look: .delete, title: "删掉", glyph: .system("trash"), meaning: english ? "Delete" : nil, action: delete)
+            CancelButton(english: english, action: keep)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
