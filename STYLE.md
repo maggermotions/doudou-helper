@@ -1,135 +1,158 @@
-# 咩都得 / MieDouDuc style guide
+# 咩都得 DouDou style guide
+
+This file is a copy of the DouDou design system (https://claude.ai/artifact/BZTvoCGEk5ixSLC4dJXkmT), which is the one source of truth. If the two ever differ, the design system wins; fix this file and the code to match it.
+
+咩都得 (Mie Dou Duc) is an iPhone voice helper for an older, mainly Cantonese-speaking mom. 都都 (DouDou) the goat does tasks; 咕咕 (Goo Goo) the goose does translation, reading text, the almanac and the how-tos. One big red talk button; voice in, Cantonese voice out; simplified Chinese on screen.
+
+In code the values live in `Screens/Parts/DouDouTheme.swift`, `Screens/Parts/Theme.swift` (`D.Space`, `D.Tap`, `D.Radius`, `D.Icon`, `D.Text`, `Color.` names) and `Screens/Parts/Components.swift`. Use those names, never a bare number.
 
 ## The idea
 
-Surface the smartphone's common, useful features to an elderly lady who isn't tech- or English-savvy: intuitive, inviting, carried by a cast of cute characters (都都, 咕咕). **Don't reinvent the wheel.** Where iPhone already has a pattern she may have seen (Clock's day letters, Sunday-first weeks, the Weather app, Reminders), follow it; change it only when it's genuinely hard for her.
+Surface the phone's useful features to an older lady who isn't tech- or English-savvy: intuitive, inviting, carried by cute characters. **Don't reinvent the wheel.** Where iPhone already has a pattern she may know (Clock's day letters, Sunday-first weeks, Weather, Reminders), follow it. One tap to talk, never press-and-hold; listening stops after 3 s of quiet. Confirm before acting (「啱唔啱?」).
 
-Big text, big targets, no wasted space. When in doubt, check this file before adding padding.
+## Words
 
-The numbers live in code as `D.Space`, `D.Tap`, `D.Radius` and `D.Icon` in `Screens/Parts/Theme.swift`. Use those names, never a bare number (CI lint flags them). The design system artifact carries the same table.
+- On screen: simplified standard written Chinese. Spoken: Cantonese (Mandarin by setting). Her quoted words in 「」 may stay Cantonese.
+- English words she knows stay English: Back, Google, YouTube, Bus, min, To-Dos, Settings, Subway, °F. Days on screen: Mon, Tue… (spoken 星期一). English lines only with the EN toggle.
+- Short and kind. Medicine: read the exact words, never summarise a dose, offer to send the photo to Maggie.
 
-## v9 system (`DouDouTheme` + `Parts/Components.swift`), being adopted screen by screen
+## Colour: one meaning each (Day)
 
-v9 is the single source of truth for new and migrated screens. Tokens: `Parts/DouDouTheme.swift`. Components: `Parts/Components.swift` (NavTopBar, BubbleText inside `SpeechBubble(tail:)`, GlanceableTile, GroupSection, ListCard, IconDisc, ListRow, TabbedCard, StatusPill, DouDouButton, DouDouChip, UndoAlertBar, TalkBar). `D.Radius.box`, `D.Radius.tile`, `D.Tap.min`, `D.Tap.talk`, `D.quietInk`, `TileColors` and the `Color.ink/jade/ring/...` names now read their values from `DouDouTheme`, so there is one set of numbers; the other `D.` names (spacing, the 72 emergency target, icon sizes) have no v9 equivalent yet and stay. `TextSizes.points` is size x the step scale (no table). The settings steps are labelled Standard / Large / XL.
+Three rules decide every case:
+1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade (or ink on white with a jade outline). Words on paper are ink on warm surfaces.
+2. **No colour alone.** Chosen = solid jade with white words, against white with a jade outline. No check marks on chosen chips or pills.
+3. **Raised only for identity.** The talk button, the 3 home tiles and DouDou's bubble have depth; everything else is flat.
+4. **Shadows: boxes only.** White cards and the quiet white buttons have a soft shadow (`CardBackground`, `.card()`); solid jade buttons have a jade shadow (`SolidBackground`); the talk button and the home tiles keep their own depth. Text, icons (the pencil included), status pills, chips and pick lists (days of the week, 1–4 次) never cast a shadow. A shadow always goes on the box's own background shape, never on the whole view, or every word inside gets one too.
 
-Where this app differs from the raw v9 contract (decided by Maggie):
-- Choice chips 42 pt tall, talk button 80 pt. Standard gap 10 pt.
-- Speech bubbles and home tiles have 18 pt corners; every other box 8.
-- Text steps are Standard 1.0 / Large 1.1 / XL 1.25. Final scale = step x iOS text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`).
-- White list cards (feature list, trips, web, `.card()`) use the v9 soft shadow, no outline. Read-only warm paper cards and bubbles keep the gold line.
-- Alarm wheels use fixed 26 pt (hour, minute) and 22 pt (AM/PM) text: scaled text is taller than the wheel's rows and the picker shrinks it, which blurs it. Time pickers use a US locale so they show AM/PM.
-- Night is out of scope for this guide.
+| Colour | Code | Used for | Never |
+|---|---|---|---|
+| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, 打给女儿 📞 call button, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, icons, prices, chosen/on states, progress |
+| Deep red | `Color.deepRed` #8F211C | the talk button while listening; screen titles on the Wi-Fi and answer pages; the title after sunset | |
+| Jade | `Color.jade` #056B5C | solid buttons, chosen chips, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of every control (button, chip, field) | decoration, containers |
+| Celadon | `Color.celadon` #D5E9DD | soft button fill, icon disc, done pill, pressed list row | text other than `jadeInk` |
+| Jade ink | `Color.jadeInk` #05524A | text on celadon and on plain white buttons | |
+| Divider | `Color.divider` #E9F4EE | list dividers only (between white and the pressed row) | any fill or button |
+| Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
+| Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
+| Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
+| Green pointer | `D.pointer` #1FB854 | the guide's triangle pointer | anything else |
+| Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
-## Spacing (`D.Space`), a 4 pt grid
+Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
 
-| Name | Points | Use it for |
-|---|---|---|
-| `line` | 2 | Between lines of text in one label (a Chinese line and the line under it). |
-| `inline` | 4 | Inside one thing: icon to word, chip contents. Never between two blocks. |
-| `gap` | 10 | Between siblings: cards, buttons, chips, rows. |
-| `inset` | 12 | Padding inside a card or bubble; between groups. |
-| `edge` | 16 | Screen side margin, set once on the main screen. Side padding of bubbles, pills and fields. |
-| `section` | 24 | Full-page screens only (setup, camera, opening). Never on the answer page. |
-
-Rules:
-- **Pad once.** A container and its child never both pad the same side. A negative padding means something above pads twice.
-- **Bubbles hug their words.** No minimum heights: a one-line answer is a one-line bubble.
-- **One gap above the red button.** The last row of content sits `edge` (16) above the talk row; on home the tiles do too.
-- **No status text over the red button.** The button's own caption says what to do.
-- **Side by side beats stacked.** Only stack when the words don't fit.
-- Not spacing, so they stay numbers with a comment: drawing offsets, stroke insets, the sleeping "z"s, mascot art sizes.
-
-## Tap targets and sizes (`D.Tap`, `D.Icon`)
-
-| Name | Points | Use it for |
-|---|---|---|
-| `Tap.min` | 44 | The smallest anything she can press. Never smaller. |
-| `Tap.button` | 44 | Every button: answers, save, start. |
-| `Tap.row` | 48 | List rows and the bigger buttons. |
-| `Tap.keyboard` | 44 | The round keyboard button right of the talk button. |
-| `Tap.emergency` | 72 | 911 / emergency buttons. |
-| `Tap.talk` | 80 | The red talk button. Always the biggest thing on screen. |
-| `Icon.disc` / `discSmall` | 44 / 32 | Round icon discs: feature list / list columns and tiles. |
-| `Icon.small` / `regular` / `large` | 15 / 22 / 28 | Chevrons / keyboard and mic / check circles and weather. |
-
-Choice chips are 42 pt tall.
-
-## Corners (`D.Radius`)
-
-`box` 8 for every box: cards, buttons, chips, fields, alert bars. `bubble` and `tile` 18, for speech bubbles and the three home tiles. The talk button and status pills are capsules; icon discs are round.
-
-## Colour roles
-
-- **Jade** (`Color.jade`) is the one "do this / chosen" colour and the one outline: start and save buttons (solid), the chosen chip or tab, links, 改, icons. Add buttons are soft: `Color.celadon` fill, `Color.jadeInk` text, jade outline. Unchosen chips are white with a jade outline.
-- **Red** (`Color.ring`) is a fixed list: the 咩都得 title, the talk button, the 打给女儿 call button, the missed pill and undo bar outline, and the photo-guide arrow. Never delete, cancel, icons, prices or chosen states. Delete is a plain row or button in quiet ink.
-- List dividers are `Color.divider` (#E9F4EE). A pressed row fills with celadon.
-- States: a pressed button gets darker and never shrinks; a button that can't be used yet fades to `D.disabled` (0.4).
-- Ink on white never fainter than `D.quietInk` (ink at 75%). Text on celadon is `jadeInk`.
+Night: out of scope for this guide.
 
 ## Text
 
-All sizes go through `.sized(D.Text.x, weight)`, so her text-size setting grows them.
+Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.25, then times the iPhone's own text size, clamped 0.9 to 1.55 (`DouDouScaleResolver`, used by `.sized` and by every component). Mom's phone will be Large or XL.
 
-| Token | Size | Weight | Use |
-|---|---|---|---|
-| title | 34 | heavy | 咩都得 and the big numbers |
-| talk | 28 | semibold | Screen titles |
-| talkButton | 21 | bold | The talk button's words |
-| body | 17 | semibold / regular | Button labels, row titles / DouDou's words, her own words |
-| note | 17 | semibold | Dates, warnings |
-| small | 13 | regular | Second lines, example sentences in 「」, English lines, captions |
+| Step | Code | Size | Weight | Use |
+|---|---|---|---|---|
+| title | `D.Text.title` | 34 | heavy | 咩都得 and the big numbers (37°F) |
+| talk | `D.Text.talk` | 28 | semibold | screen titles |
+| talk button | `D.Text.talkButton` (`TalkBar`) | 21 | bold | the talk button's words |
+| tab / chip | `D.Text.tab` (`TabbedCard`, `DouDouChip`) | 15 | semibold when chosen, else regular | tab names, chip words |
+| heading | `D.Text.heading` (`GroupSection`) | 14 | medium | headings above a card |
+| pill | `D.Text.pill` (`StatusPill`) | 12 | semibold | status pills |
+| body | `D.Text.body` | 17 | semibold / regular | buttons, row titles (semibold); DouDou's words and her own words (regular) |
+| note | `D.Text.note` | 17 | semibold | dates, warnings |
+| small | `D.Text.small` | 13 | regular | second lines, tile details, example sentences 「」, English lines, captions |
 
-Tabs and chips are 15 pt, semibold when chosen.
+- Every size goes through `.sized(D.Text.x, weight)`; say which token each text uses. Never a size of your own.
+- An icon beside words takes the words' step; an icon on its own uses `D.Icon.small` 15, `regular` 22 or `large` 28, also through `.sized`.
+- Exceptions: the alarm wheels use fixed 26 / 22 pt (scaled text blurs in the wheel); editor screens (for Maggie: Family settings, setup, guide editor) are plain iOS `Form`s in English with iOS text styles.
+- A long answer stays 17 and scrolls; it never shrinks.
 
-- Anything she has to tap has a 44 pt press area, even when its words are small. A long answer stays 17 and scrolls; it never shrinks.
-- Screen text is simplified standard written Chinese. Speech is Cantonese. Her own quoted words in 「」 may stay Cantonese.
-- English words she knows stay English: Back, Google, YouTube, bus, min, To-Dos, Settings, Subway.
+## Spacing (`D.Space`, 4 pt grid)
 
-## Days of the week
+line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card or bubble) · edge 16 (screen side margin; the gap above the talk row, home tiles included) · section 24 (full-page screens only).
 
-On screen, English short forms (she reads them on her phone): Mon, Tue… in lists and summaries; single letters S M T W T F S, Sunday first like her iPhone's Clock and Calendar, in the alarm day picker (38-pt circles in 44-pt tap areas, full names as accessibility labels). Quick choices in Chinese: 一次 · 每天 · 周一至五 · 周末. Spoken: always Chinese (星期一).
+## Sizes (`D.Tap`, `D.Icon`)
+
+| What | Code | Size |
+|---|---|---|
+| Smallest press area | `D.Tap.min` | 44 |
+| Button (every button, answers included) | `D.Tap.button` | 44 tall |
+| List row (`ListRow`) | `D.Tap.row` | at least 48, with 12 (`inset`) above and below the words |
+| Choice chip | `D.Tap.chip` | 42 tall (the one exception to the 44 press area) |
+| Emergency / 911 | `D.Tap.emergency` | 72 |
+| Talk button | `D.Tap.talk` | 80, capsule; keyboard button (`D.Tap.keyboard`) is a 44 circle on its right |
+| Icon disc | `D.Icon.disc` | 32, celadon with jade mark |
+
+## Corners (`D.Radius`)
+
+**8 pt for every box** (`box`): cards, buttons, chips, fields, alert bars. **Speech bubbles and home tiles 18** (`bubble`, `tile`). Talk button and status pills are capsules; icon discs are circles. A card's corners clip everything inside it.
+
+## Components and their states
+
+| Component | Look | Pressed | Chosen | Disabled |
+|---|---|---|---|---|
+| `DouDouButton .solid` | jade fill, white words | darker fill, no shrink | — | 40 % |
+| `.soft` (add, 看都都的本领) | celadon, jade-ink words, jade line | darker fill | — | 40 % |
+| `.plain` (a way out, Google, 删掉/不删) | white, jade-ink, jade line | darker fill | — | 40 % |
+| `.emergencyCall` (📞) | red | darker fill | — | — |
+| `DouDouChip` | white, ink, jade line | darker fill | solid jade, white words, no check mark | 40 % |
+| `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
+| `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
+| `StatusPill` | 吃了 celadon · 还没到 white + outline · 没记录 soft red + red line | — | — | — |
+| `SpeechBubble` | white, gold line, warm glow, tail to the speaker | — | — | — |
+| `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
+| `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
+| Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |
+
+Delete is never red: a plain row or button in quiet ink, which asks once with a plain iOS alert (No is the bold cancel button).
+
+Headings sit above a card, outside it, at 14. Look for a component before building a view; build a missing one once, in a shared file.
 
 ## Feature list (都都的本领)
 
-The tab row and the list are one white card (8 pt corners, soft shadow, no outline). The five tabs are its top: the chosen one is jade with a jade underline, the others plain words. Five tabs, all visible, in one row: 常用 · 查一查 · 去哪里 · 提醒 · 消遣, each a list of rows with an example. Always opens on 常用. Tap a tab, or swipe clearly sideways: the page slides across like turning a page. Each page ends with 「下一组：<next tab> →」; 常用 ends with 「找不到？直接问都都」.
+One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on 常用. Tap a tab or swipe sideways; the page slides like turning a page. Each page ends with 「下一组：<next> →」; 常用 ends with 「找不到？直接问都都」. Six 常用 rows chosen by recent use (starters 天气, Bus, 打电话, 闹钟, 带路, 看照片).
+
+## Days of the week
+
+Mon, Tue… in lists; S M T W T F S, Sunday first, in the alarm picker (full names for VoiceOver). Quick choices 一次 · 每天 · 周一至五 · 周末.
+
+## Guide pointer and photo arrow
+
+Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, tip touches the button and bounces 20 pt. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
+
+## Design check before any UI change
+
+1. Mock the whole component first (all states, icons, example lines), get a yes, then code.
+2. One thing = one container: one outline (or none), one corner radius, children clipped.
+3. Pressed state fits the thing exactly: rows fill edge to edge, buttons in their own shape.
+4. Chosen vs not chosen obvious without colour alone.
+5. Gestures work over the whole thing, buttons included.
+6. States in the component: normal, pressed, chosen, disabled.
+7. Tokens only. 8. Check it on screen (simulator or CI screenshots) and say what was not checked.
+
+## Layout rules
+
+- **Pad once.** A container and its child never both pad the same side. A negative padding means something above pads twice.
+- **Bubbles hug their words.** No minimum heights: a one-line answer is a one-line bubble.
+- **One gap above the talk button.** The last row of content sits `edge` (16) above the talk row; on home the tiles do too.
+- **No status text over the talk button.** The button's own caption says what to do.
+- **Side by side beats stacked.** Only stack when the words don't fit.
+- **One container per thing.** One outline (or none), one corner radius, children clipped to it. No loose shapes on top of other shapes.
+- **Pressed states fit the thing.** A list row fills edge to edge, clipped by its card. A button highlights in its own shape.
+- **Chosen vs not chosen** is obvious without colour alone: solid fill against white with an outline, never a tint of the same colour.
+- **Gestures work over the whole thing,** including buttons (swipe over a row, not just the gaps).
+- **Not spacing:** drawing offsets, stroke insets, the sleeping "z"s and mascot art sizes stay as numbers, with a comment.
+
+## Reusing components
+
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.solid` do this, `.soft` add, `.plain` a way out); `SpeechBubble` or `GuideWords` for words on warm paper.
+2. Build a new one only when none fits, once, in a shared file.
+3. Tap areas are at least 44 pt, even when the picture is small.
+4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.
 
 ## Data we keep
 
 Only what a feature needs, on her phone only; never sent to the AI helper or the server.
-- 常用: for each feature, a count and the last date it was used (feature names only, never her words). Recent uses count more (half weight every 2 weeks). The six shown change at most once a day; before she has used much, the starters are 天气, Bus, 打电话, 闹钟, 带路, 看照片. No pins, no settings.
+- 常用: for each feature, a count and the last date it was used (feature names only, never her words). The six shown change at most once a day.
 - 最近帮你做了: her last 10 actions (no medicine, no private sentences).
 - Steps: read from Health when she asks; nothing stored.
 
-## Guide pointer
+## Characters
 
-A green triangle (`#1FB854`) with a white 3 pt edge, 34 × 40. Its tip touches the button's edge and bounces 20 pt.
-
-## Design check before any UI change (do this every time, don't wait to be told)
-
-1. **Mock first, in the real container.** Show a mockup of the whole component (all states, e.g. first/middle/last tab), get a yes, then code. Include every part: icons, example lines, dividers.
-2. **Think in containers.** One thing = one container: one outline, one corner radius, children clipped to it. No loose shapes sitting on top of other shapes. When unsure, copy the standard pattern (iOS segmented control, Material tabs, iOS grouped list).
-3. **Every tappable thing has a pressed state that fits it exactly.** A list row highlights edge to edge across the full row (it is clipped by the container's corners). A button highlights in its own shape. Never a highlight with its own random shape, inset or radius.
-4. **Chosen vs not chosen must be obvious without colour alone** and at arm's length: strong contrast between the two fills, and not a tint of the same colour.
-5. **Gestures work everywhere on the thing they act on**, including over buttons (swipe over a row, not just the gaps).
-6. **States:** normal, pressed, disabled (0.4), chosen. Check each one in the mockup.
-7. **Tokens only** (`D.Space`, `D.Radius`, `D.Tap`, colours in Theme.swift). No bare numbers.
-8. **Check it on screen before saying it's done**: look at the simulator or CI screenshots; say plainly what was not checked.
-
-## v9 components on screens (2026-12-20)
-In use: `TabbedCard` (feature list; v9 look plus icons and swipe, the screen animates the page), `GlanceableTile` (home tiles, with hills and clouds), `TalkBar` (our capsule, 80 pt), `ListRow` + `IconDisc` (feature list, Lately), `DouDouButton` (medicine and Setup buttons), `DouDouChip` (EN, alarm and task choices), `StatusPill`, `UndoAlertBar`. Not used yet: `NavTopBar`, `GroupSection`.
-
-## Reusing components and the style contract (2026-12-21)
-
-The style contract is `Parts/DouDouTheme.swift` + `Parts/Theme.swift` (the `D.` tokens) + `Parts/Components.swift` (v9 components). Before writing a new view:
-
-1. **Look for a component first.** Top row: `NavTopBar` (or `GuideTopBar`, which adds the title). Lists: `ListCard` + `ListRow` (+ `IconDisc`). Buttons: `DouDouButton` (`.solid` = do this, `.soft` = add, `.plain` = a way out). Words on warm paper: `SpeechBubble`, or `GuideWords` for read-only text. Only build a new one when none fits, and then build it once, in a shared file, and reuse it.
-2. **Tokens, not numbers.** Text uses only the steps `D.Text.title/talk/talkButton/body/note/small` with `.sized` (never a point size of your own: the text-size setting must grow it). The one exception is edit mode (Maggie, 2026-12-21): its forms use the standard iOS text styles (`.body`, `.subheadline`, `.footnote`) and no contract text tokens. Spacing `D.Space`, sizes `D.Tap` / `D.Icon`, corners `D.Radius`, colours from `DouDouTheme` / `Color.` names, text through `.sized(points, weight)`. A number that is drawing, not layout (an arrow's shape, a blur), stays a number with a comment.
-3. **Tap areas are at least 44 pt** (`D.Tap.min`), even when the picture is small: give the icon a 44 pt frame and `contentShape`. The UI tests check every button.
-4. **Red only for the title, the talk button and the call button** (and the existing alerts). Delete is never red: it is a plain row in quiet ink, and it asks once with a plain iOS alert (`.alert`, No as the `.cancel` button so it is bold).
-5. **Two audiences.** Screens Mom uses are Chinese, big, `.sized` text and v9 components. Editor screens (for whoever edits, mostly Maggie) are plain iOS `Form`s in English with system fonts; they share their pieces (`QuietRow`, `WordChips`, `guideEditorStyle()`), so every editor screen looks the same.
-6. **States in the component, not the screen.** Pressed, chosen and disabled (`D.disabled`) live in the component, so every screen that uses it gets them.
-7. **One container per thing.** A two-part switch (`GuideModeSwitch`) is one box with one outline; the chosen half fills edge to edge and is clipped by the box's corners.
-
-### 做法 (photo guides) parts, in `Guides/`
-- `GuideParts.swift`: `GuideBackground`, `GuideTopBar`, `GuideIconButton` (the pencil), `GuideWords`, `PulsingArrow` (red arrow + soft 10% circle, still with Reduce Motion), `GuidePhotoView` (4:3, arrow placed relative to the picture), `PhotoCarousel` (dots with ◀ ▶ only for 2 or 3 photos; no counter), `QuietRow`, `WordChips`, `WrapLayout`.
-- Reading screens (`GuideScreens.swift`) use the v9 components; editor screens (`GuideEditor.swift`) use the editor pieces above.
+DouDou appears in one pose per moment (Assets › Mascots): on his cloud at home, listening with gold rings, thinking, sorry, scholar, traveller, with notes, chef, abacus, asleep 11 pm to 6 am, AI armour. Goo Goo reads scrolls for how-tos and holds the compass for the almanac (a lantern at night).

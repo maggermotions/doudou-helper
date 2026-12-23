@@ -15,8 +15,8 @@ struct CalculatorCard: View {
     var body: some View {
         VStack(spacing: D.Space.gap) {
             VStack(alignment: .trailing, spacing: D.Space.line) {
-                Text(line.isEmpty ? " " : line).sized(D.Text.body).opacity(0.7).lineLimit(1).minimumScaleFactor(0.5)
-                Text(shown).sized(40, .bold, design: .rounded).lineLimit(1).minimumScaleFactor(0.4)
+                Text(line.isEmpty ? " " : line).sized(D.Text.body).foregroundStyle(D.quietInk).lineLimit(1).minimumScaleFactor(0.5)
+                Text(shown).sized(D.Text.title, .heavy, design: .rounded).lineLimit(1).minimumScaleFactor(0.4)
                     .accessibilityLabel(english ? "Shows \(shown)" : "显示 \(shown)")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -27,10 +27,11 @@ struct CalculatorCard: View {
                 HStack(spacing: D.Space.gap) {
                     ForEach(row, id: \.self) { key in
                         Button { press(key) } label: {
-                            Text(key).sized(30, .bold, design: .rounded)
+                            Text(key).sized(D.Text.talk, .semibold, design: .rounded)
                                 .foregroundStyle(color(key).text)
                                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                 .background(color(key).back, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))          // every key is a control: one jade outline
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(SoftPress())
@@ -46,9 +47,10 @@ struct CalculatorCard: View {
 
     private func color(_ key: String) -> (back: Color, text: Color) {
         if key == "=" { return (Color.jade, .white) }
-        if ["÷", "×", "−", "+"].contains(key) { return (op == key && fresh ? Color.ink : Color.jade, .white) }
-        if ["C", "⌫", "%", "±"].contains(key) { return (Color(hex: 0xE8DCC8), Color.ink) }
-        return (Color.parchment, Color.ink)
+        // Chosen operator: solid jade with white words; the others soft celadon, like DouDouButton .soft. Digits are plain white keys.
+        if ["÷", "×", "−", "+"].contains(key) { return op == key && fresh ? (Color.jade, .white) : (Color.celadon, Color.jadeInk) }
+        if ["C", "⌫", "%", "±"].contains(key) { return (Color.celadon, Color.jadeInk) }
+        return (Color.white, Color.ink)
     }
 
     private func spoken(_ key: String) -> String {

@@ -45,7 +45,12 @@ enum DouDouTheme {
 
     // MARK: - Cinnabar / Alert Family (a fixed list of uses only; see STYLE.md)
     static let ring = Color(hex: 0xC73B33)
+    static let deepRed = Color(hex: 0x8F211C)        // talk button while listening; Wi-Fi and answer titles; title after sunset
     static let softRed = Color(hex: 0xF9D5CB)
+
+    // MARK: - Single-use colours
+    static let pointer = Color(hex: 0x1FB854)        // the guide's green triangle pointer
+    static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
 
     // MARK: - Glanceable Tile Palettes
     static let busTop = Color(hex: 0xF6FAFD)
@@ -67,18 +72,22 @@ enum DouDouTheme {
     static let cornerRadius: CGFloat = 8
     static let tileCornerRadius: CGFloat = 18    // home tiles and speech bubbles
     static let rowHorizontalPadding: CGFloat = 12
-    static let rowVerticalPadding: CGFloat = 8
+    static let rowVerticalPadding: CGFloat = 12      // inset: 12 above and below the words in a list row
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
     static let minRowHeight: CGFloat = 48
-    static let chipHeight: CGFloat = 42          // choice chips (Maggie 2026-12-20)
+    static let chipHeight: CGFloat = 42          // choice chips: the one exception to the 44 pt press area
     static let minTapTarget: CGFloat = 44
+    static let buttonHeight: CGFloat = 44        // every button, answers included
+    static let emergencyHeight: CGFloat = 72     // 911 / emergency
+    static let keyboardButton: CGFloat = 44      // round keyboard button beside the talk button
     /// Smallest text anywhere (second lines, example lines, captions).
     static let smallText: CGFloat = 13
     static let talkButtonHeight: CGFloat = 80
 
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)
+    static let buttonShadow = Color(hex: 0x05524A).opacity(0.30)      // under solid jade buttons only
     static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
     static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
 }

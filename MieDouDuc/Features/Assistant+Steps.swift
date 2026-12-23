@@ -103,7 +103,7 @@ struct StepsView: View {
         let most = max(1, card.days.map(\.steps).max() ?? 1)
         VStack(alignment: .leading, spacing: D.Space.gap) {
             HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
-                Image(systemName: "figure.walk").sized(28).foregroundStyle(Color.jade)
+                Image(systemName: "figure.walk").sized(D.Icon.large).foregroundStyle(Color.jade)
                 Text((card.days.indices.contains(shown) ? card.days[shown].steps : 0).formatted(.number)).sized(D.Text.title, .heavy)
                     .contentTransition(.numericText())
                 Text("步").sized(D.Text.body, .semibold)
@@ -137,7 +137,7 @@ struct StepsView: View {
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(on ? Color.jade : Color.jade.opacity(0.3))
                                 .frame(height: max(4, 70 * CGFloat(day.steps) / CGFloat(most)))
-                            Text(WeekName.short[(Calendar.current.component(.weekday, from: day.date) - 1) % 7]).sized(13, on ? .bold : .regular)
+                            Text(WeekName.short[(Calendar.current.component(.weekday, from: day.date) - 1) % 7]).sized(D.Text.small, on ? .semibold : .regular)
                                 .foregroundStyle(on ? Color.ink : D.quietInk)
                         }
                         .frame(maxWidth: .infinity, minHeight: 92, alignment: .bottom)

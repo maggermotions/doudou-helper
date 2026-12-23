@@ -34,7 +34,7 @@ struct MoonCard: View {
                 arrow("chevron.right", "下个月", 1)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.line), count: 7), spacing: D.Space.inline) {
-                ForEach(WeekName.short, id: \.self) { Text($0).sized(15, .semibold).foregroundStyle(Color.ink.opacity(0.7)) }
+                ForEach(WeekName.short, id: \.self) { Text($0).sized(D.Text.small).foregroundStyle(D.quietInk) }
                 ForEach(0..<month.lead, id: \.self) { space in Color.clear.frame(height: 1).id("space\(space)") }
                 ForEach(month.days) { day in square(day) }
             }
@@ -42,7 +42,7 @@ struct MoonCard: View {
                 VStack(spacing: D.Space.line) {
                     Text(verbatim: "\(month.month)月\(picked.id)日").sized(D.Text.body)
                     Text(picked.whole).sized(D.Text.body, .semibold).multilineTextAlignment(.center)
-                    if english { Text(picked.english).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75)) }
+                    if english { Text(picked.english).sized(D.Text.small).foregroundStyle(D.quietInk) }
                     if !picked.luck.goodWords.isEmpty { luckLine("宜", picked.luck.goodWords, picked.luck.goodEnglish, Color.jade) }
                     if !picked.luck.badWords.isEmpty { luckLine("忌", picked.luck.badWords, picked.luck.badEnglish, Color.ink) }
                     if !picked.luck.clash.isEmpty { luckLine("冲", "属\(picked.luck.clash)的人，大事改天做", "\(picked.luck.clashEnglish) years: leave big things for another day", Color.ink) }
@@ -67,13 +67,13 @@ struct MoonCard: View {
     private func luckLine(_ mark: String, _ words: String, _ translated: String, _ color: Color) -> some View {
         HStack(alignment: .top, spacing: D.Space.gap) {
             Text(mark).sized(D.Text.note, .semibold).foregroundStyle(.white)
-                .frame(minWidth: 30, minHeight: 30)
+                .frame(minWidth: D.Icon.disc, minHeight: D.Icon.disc)          // a round mark, not a button
                 .background(color, in: Circle())
             VStack(alignment: .leading, spacing: 0) {
                 Text(words).sized(D.Text.note, .semibold)
-                if english { Text(translated).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75)) }
+                if english { Text(translated).sized(D.Text.small).foregroundStyle(D.quietInk) }
             }
-            .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: D.Icon.disc, alignment: .leading)
         }
         .padding(.top, D.Space.inline)
         .accessibilityElement(children: .combine)
@@ -106,8 +106,8 @@ struct MoonCard: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            Text("传统说法，每本通胜不同，只供参考").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75)).multilineTextAlignment(.center)
-            if english { Text("Tradition. Almanacs differ, so just a guide.").sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.75)) }
+            Text("传统说法，每本通胜不同，只供参考").sized(D.Text.small).foregroundStyle(D.quietInk).multilineTextAlignment(.center)
+            if english { Text("Tradition. Almanacs differ, so just a guide.").sized(D.Text.small).foregroundStyle(D.quietInk) }
         }
         .padding(.top, D.Space.inline)
     }
@@ -117,8 +117,8 @@ struct MoonCard: View {
             chosen = nil
             turn(by)
         } label: {
-            Image(systemName: icon).sized(20, .bold).foregroundStyle(Color.jade)
-                .frame(width: 52, height: 48)
+            Image(systemName: icon).sized(D.Icon.regular, .bold).foregroundStyle(Color.jade)
+                .frame(width: D.Tap.row, height: D.Tap.row)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -133,14 +133,14 @@ struct MoonCard: View {
         return Button { chosen = day.id } label: {
             VStack(spacing: 0) {
                 Text(verbatim: "\(day.id)").sized(D.Text.body, .semibold).foregroundStyle(now ? Color.white : Color.ink)
-                Text(day.feast.isEmpty ? day.moon : day.feast).sized(15, special ? .semibold : .regular)
+                Text(day.feast.isEmpty ? day.moon : day.feast).sized(D.Text.small)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                    .foregroundStyle(now ? Color.white : special ? Color.jade : Color.ink.opacity(0.75))
+                    .foregroundStyle(now ? Color.white : special ? Color.jade : D.quietInk)
             }
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(now ? Color.jade : good ? Color.jade.opacity(0.16) : Color.clear, in: RoundedRectangle(cornerRadius: D.Radius.chip))
+            .background(now ? Color.jade : good ? Color.celadon : Color.clear, in: RoundedRectangle(cornerRadius: D.Radius.chip))
             .overlay(alignment: .topTrailing) {
-                if good { Image(systemName: "checkmark.circle.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.white, Color.jade).offset(x: 2, y: -3) }
+                if good { Image(systemName: "checkmark.circle.fill").sized(D.Icon.small, .bold).foregroundStyle(.white, Color.jade).offset(x: 2, y: -3) }
             }
             .overlay { if mine && !now { RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5) } }
             .contentShape(Rectangle())

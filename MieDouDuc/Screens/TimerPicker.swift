@@ -40,7 +40,7 @@ struct TimerPicker: View {
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())

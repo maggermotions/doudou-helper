@@ -25,7 +25,7 @@ extension HomeView {
                 .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.gold.opacity(0.6), lineWidth: 1))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(Color.ink.opacity(0.85))
+        .foregroundStyle(D.quietInk)
     }
 
     /// While she writes: he waits above, and the writing bar is at the bottom of the same screen.
@@ -67,7 +67,7 @@ extension HomeView {
                 .frame(minWidth: 220)
             }
             .zIndex(1)                    // the rings pass behind it
-            if !assistant.heard.isEmpty { herBubble(assistant.heard, size: 22).id("heard") }
+            if !assistant.heard.isEmpty { herBubble(assistant.heard).id("heard") }
             goat(assistant.aiNote ? "GoatAI" : "GoatListening", height: 270)          // big DouDou in his glowing rings; one size, so the page doesn't jump when she starts talking
                 .background { VoiceGlow(level: assistant.micLevel) }
         }
@@ -239,7 +239,7 @@ extension HomeView {
             english(assistant.english)
             if store.showEnglish && !assistant.heard.isEmpty && !assistant.tapped && assistant.interpreted == nil {
                 Button { assistant.markWrong() } label: {
-                    Text(assistant.marked ? "Saved for fixing" : "Not what I meant").sized(15, .semibold).underline(!assistant.marked)
+                    Text(assistant.marked ? "Saved for fixing" : "Not what I meant").sized(D.Text.small).underline(!assistant.marked)
                         .foregroundStyle(assistant.marked ? Color.jade : D.quietInk)
                         .frame(minHeight: D.Tap.min)
                         .contentShape(Rectangle())
@@ -252,16 +252,16 @@ extension HomeView {
 
     var herWords: some View { herBubble(assistant.heard) }
 
-    func herBubble(_ said: String, size: CGFloat = 20) -> some View {
+    func herBubble(_ said: String) -> some View {
         VStack(alignment: .leading, spacing: D.Space.line) {
-            Text(said.simplified).sized(size)
+            Text(said.simplified).sized(D.Text.body)          // her own words: body, regular
             if store.showEnglish && assistant.phase != .listening && !said.isEnglish {
                 LiveEnglish(chinese: assistant.plainChinese(said)).id(said)
             }
         }
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.inset)
-            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.bubble))          // her words are a speech bubble: 18 pt corners
             .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

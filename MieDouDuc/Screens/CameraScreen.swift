@@ -57,8 +57,8 @@ struct CameraScreen: View {
             HStack {
                 Button { done(nil) } label: {
                     HStack(spacing: D.Space.inline) {
-                        Image(systemName: "chevron.left").sized(17, .bold)
-                        Text("Back").sized(D.Text.note, .semibold)
+                        Image(systemName: "chevron.left").sized(D.Text.body, .bold)
+                        Text("Back").sized(D.Text.body, .semibold)
                     }
                     .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
                     .contentShape(Rectangle())
@@ -88,17 +88,17 @@ struct CameraScreen: View {
             Button { eye.take() } label: {
                 HStack(spacing: D.Space.inset) {
                     Image(systemName: "camera.fill")
-                        .font(.system(size: 28, weight: .medium))
+                        .sized(D.Icon.large, .medium)
                     VStack(spacing: 0) {
                         Text(eye.busy ? "等一等…" : "拍照").sized(D.Text.talk, .semibold)
                         if store.showEnglish { Text("Take the picture").sized(D.Text.small) }
                     }
                 }
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 92)
-                .background { Lacquer(dark: false) }
-                .contentShape(Capsule())
-                .opacity(ready ? 1 : 0.45)
+                .frame(maxWidth: .infinity, minHeight: D.Tap.talk)          // big, but never bigger than the talk button
+                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }          // a solid button: red is only for the talk button
+                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                .opacity(ready ? 1 : D.disabled)
             }
             .buttonStyle(.plain)
             .disabled(!ready)
