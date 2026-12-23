@@ -159,6 +159,7 @@ extension HomeView {
                 Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
             }
             .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, also for a single alarm
             .frame(minHeight: D.Tap.button)
             .contentShape(Rectangle())
         }
