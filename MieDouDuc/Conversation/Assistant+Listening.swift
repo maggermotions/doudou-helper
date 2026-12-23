@@ -192,7 +192,7 @@ extension Assistant {
         }
         words += store.mandarin ? ["打电话给妈妈", "打电话给", "视频", "我的收藏", "帮我翻译"] : ["打電話俾阿媽", "打電話俾", "打俾阿媽", "同阿媽視像", "去阿媽屋企", "我嘅收藏", "英文點講", "有冇嘢要提我", "幫我翻譯"]
         words += store.places.map { $0.name }
-        words += ["Uber", "Costco", "Target", "Walgreens", "CVS", "YouTube", "Google", "WeChat", "Flushing", "Main Street", "bus", "subway", "appointment", "email", "order", "coupon", "recipe", "library", "Medicare", "FaceTime"]
+        words += ["Uber", "Costco", "Chase", "like", "Target", "Walgreens", "CVS", "YouTube", "Google", "WeChat", "Flushing", "Main Street", "bus", "subway", "appointment", "email", "order", "coupon", "recipe", "library", "Medicare", "FaceTime"]
         words += knownPeople.prefix(12).compactMap { ($0["names"] as? [String])?.first }
         words += knownPhones.prefix(40).compactMap { ($0["names"] as? [String])?.first }
         var seen = Set<String>()

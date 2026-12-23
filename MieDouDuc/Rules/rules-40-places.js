@@ -134,6 +134,8 @@ function mapsTalk(text, ctx) {
   if (who.all.length) return addressOf(who.all[0]);
   if (familyGroup(who.name) >= 0 || nameOnly(who.name, ctx)) return go(who.name + ' house', null, null, ctx);       // never look a person up on Google
   if (/最近|附近|自己|唔知|不知|我哋|我們|嗰個|\b(?:nearest|closest|near(?:by)?|around)\b/i.test(m[1])) return null;
+  // "Chase Bank 喺邊度": a bank or pharmacy with its own name. Search for that one, not any of them.
+  if (/^(?!(?:the|a|an|any|some|good|nice|great|cheap) )[A-Z][A-Za-z0-9'&.]*(?: [A-Z][A-Za-z0-9'&.]*)* (?:[Bb]ank|[Pp]harmacy)$/.test(m[1].trim())) return nearReply(m[1].trim(), m[1].trim() + ' near me', m[1].trim());
   if (needOf(m[1]) || needOf(m[1].replace(/^(?:(?:an?|the|some|any|good|nice|great|cheap) )+/i, ''))) return /[一-鿿]/.test(m[1]) ? null : nearInEnglish(m[1]);      // "where is the bathroom": the nearest one
   if (/^(?:my|me|i|he|she|it|they|you|we|this|that|everyone|he's|bus|the bus)\b|^(?:我|你|佢|他|她|呢|這|那|嗰|架|巴士|bus)/i.test(m[1])) return null;
   return placeSearch(m[1].replace(/^(?:the|a|an) /i, '').trim());
@@ -181,6 +183,9 @@ function nearby(s) {
   if (!q) return reply('你想搵啲咩呢?', 'What are you looking for?', { pending: { kind: 'near' } });
   var need = needOf(q);
   if (/^[A-Z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)+$/.test(q) && need) return nearReply(q, q + ' near me', q);      // "Chase bank": that one, not any bank
+  // "Chase銀行", "chase 銀行": an English name with a Chinese kind of place after it. Keep the name, or it finds any bank.
+  var brand = need && q.match(/^([A-Za-z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)*) ?[一-鿿]{2,4}$/);
+  if (brand && !/^(?:the|a|an|my)$/i.test(brand[1])) return nearReply(q, brand[1] + ' ' + need[2] + ' near me', q);
   if (need) return nearReply(need[1], need[2] + ' near me', need[2]);
   var r = reply('好,幫你搵附近嘅' + q + '。', 'Searching Google Maps for nearby: ' + q + '.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' 附近'), recent: '附近 ' + q } });
   r.unsure = !/[A-Za-z]/.test(q) ? q.length > 5 : q.split(' ').length > 3;          // still a sentence, not a place: worth asking the online helper
