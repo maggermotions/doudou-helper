@@ -119,12 +119,13 @@ function money(text) {
   if (!to) to = from[1] === 'USD' ? MONEY[1] : MONEY[0];
   return reply('等等,我睇下今日嘅匯率。', 'Checking today\'s rate.', { action: { type: 'money', amount: n, from: from[1], to: to[1] }, pose: 'GoatNotes' });
 }
-// { amount, from, to, rate, mandarin } in, his words out
+// { amount, from, to, rate, mandarin, month, day } in, his words out. month and day only for a saved rate from an earlier day.
 function moneyJSON(json) {
   var q = JSON.parse(json), name = function (code, j) { return MONEY.filter(function (c) { return c[1] === code; })[0][2 + j]; }, sum1 = q.amount * q.rate, show = function (x) { return x >= 1000 ? String(Math.round(x)) : String(Math.round(x * 100) / 100); };
   var small = q.rate >= 0.1 ? String(Math.round(q.rate * 100) / 100) : String(Math.round(q.rate * 10000) / 10000), lead = function (j) { return show(q.amount) + ' ' + name(q.from, j) + (j ? '大約是 ' : '大約係 ') + show(sum1) + ' ' + name(q.to, j) + '。'; };
-  var yue = lead(0) + (q.amount === 1 ? '' : '今日匯率係 1 兌 ' + small + '。') + '銀行同找換店會少少唔同。', zh = lead(1) + (q.amount === 1 ? '' : '今天匯率是 1 兌 ' + small + '。') + '銀行和換錢店會有一點不同。';
-  return JSON.stringify({ say: punctuate(q.mandarin ? zh : yue), show: punctuate(zh), en: show(q.amount) + ' ' + q.from + ' = about ' + show(sum1) + ' ' + q.to + ' (1 = ' + small + '). Banks charge a little more.', icon: 'dollarsign.circle', buttons: [] });
+  var old = q.month ? q.month + '月' + q.day + '號' : '', one = q.amount === 1 ? '' : ',1 兌 ' + small;
+  var yue = lead(0) + (old ? '呢個係 ' + old + '嘅匯率' + one + '。' : q.amount === 1 ? '' : '今日匯率係 1 兌 ' + small + '。') + '銀行同找換店會少少唔同。', zh = lead(1) + (old ? '這是 ' + old + '的匯率' + one + '。' : q.amount === 1 ? '' : '今天匯率是 1 兌 ' + small + '。') + '銀行和換錢店會有一點不同。';
+  return JSON.stringify({ say: punctuate(q.mandarin ? zh : yue), show: punctuate(zh), en: show(q.amount) + ' ' + q.from + ' = about ' + show(sum1) + ' ' + q.to + ' (1 = ' + small + ').' + (old ? ' Saved rate from ' + q.month + '/' + q.day + '.' : '') + ' Banks charge a little more.', icon: 'dollarsign.circle', buttons: [] });
 }
 function tidyNumber(n) { return String(Math.round(n * 100) / 100); }
 function sum(text) {
