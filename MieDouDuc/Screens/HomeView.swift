@@ -87,6 +87,11 @@ struct HomeView: View {
             let anchor: UnitPoint = typingAmount ? .top : .bottom          // after 好: the whole table again, above the talk button
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: anchor) } }
         }
+        // An amount she said or typed below: the whole table stays in view.
+        .onChange(of: assistant.rateAmount) {
+            guard !assistant.rateRows.isEmpty else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: .bottom) } }
+        }
         // The alarm and timer open low on the page: bring their big button into view.
         // The plane ticket card: its question into view, from the top.
         .onChange(of: assistant.flight) {
