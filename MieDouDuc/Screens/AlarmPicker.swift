@@ -15,8 +15,6 @@ struct AlarmPicker: View {
     @State private var name = ""           // what it is for, such as 起床
     @State private var calendar = false    // the big calendar under the day row is open
 
-    private static let weekOrder = [0, 1, 2, 3, 4, 5, 6]          // Sunday first, like the Clock and Calendar on her US iPhone
-    private static let dayNames = WeekName.short
     private static let quick: [(String, String, Set<Int>)] = [
         ("一次", "Once", []), ("每天", "Every day", [0, 1, 2, 3, 4, 5, 6]), ("周一至五", "Mon–Fri", [1, 2, 3, 4, 5]), ("周末", "Sat & Sun", [0, 6])
     ]
@@ -51,9 +49,7 @@ struct AlarmPicker: View {
                     once
                 } else {
                     // Letter circles, Sunday first, like Apple's Clock: only once it repeats.
-                    HStack(spacing: D.Space.inline) {
-                        ForEach(Self.weekOrder, id: \.self) { day in letter(day) }
-                    }
+                    DayCircles(isOn: { days.contains($0) }, press: { day in if days.contains(day) { days.remove(day) } else { days.insert(day) } })
                     .transition(.opacity)
                 }
             }
@@ -65,17 +61,7 @@ struct AlarmPicker: View {
                 .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
                 .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1))
             Text(words(alarm) + " 响").sized(D.Text.body, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
-            Button { save(alarm) } label: {
-                VStack(spacing: 0) {
-                    Text(start == nil ? "设闹钟" : "改闹钟").sized(D.Text.body, .semibold)
-                    if english { Text(start == nil ? "Set alarm" : "Change alarm").sized(D.Text.small) }
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(SoftPress())
+            DouDouButton(look: .main, title: start == nil ? "设闹钟" : "改闹钟", meaning: english ? (start == nil ? "Set alarm" : "Change alarm") : nil) { save(alarm) }
         }
         .padding(D.Space.inset)
         .card()
@@ -118,26 +104,6 @@ struct AlarmPicker: View {
                     .onChange(of: onceDay) { withAnimation { calendar = false } }          // a day picked: the calendar folds away
             }
         }
-    }
-
-    private static let letters = ["S", "M", "T", "W", "T", "F", "S"]
-    private static let fullNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-
-    /// One day: a 38-pt circle in a 44-pt tap area.
-    private func letter(_ day: Int) -> some View {
-        let on = days.contains(day)
-        return Button { if on { days.remove(day) } else { days.insert(day) } } label: {
-            Text(Self.letters[day]).sized(D.Text.note, .semibold)
-                .foregroundStyle(on ? Color.white : D.quietInk)
-                .frame(width: 38, height: 38)
-                .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1))
-                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPress())
-        .accessibilityLabel(Self.fullNames[day])
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func choice(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {

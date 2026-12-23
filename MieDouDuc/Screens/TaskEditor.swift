@@ -47,10 +47,7 @@ struct TaskEditor: View {
         if sure {
             AskToDelete(what: "「" + form.wrappedValue.title + "」", english: store.showEnglish) { assistant.deleteFromForm() } keep: { sure = false }
         } else {
-            Button { sure = true } label: {
-                Text("删掉这件事").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            DeleteLink(words: "删掉这件事") { sure = true }
         }
     }
 

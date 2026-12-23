@@ -112,8 +112,7 @@ extension HomeView {
                     .foregroundStyle(Color.jadeInk)
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
-                    .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))          // a soft button: 8 pt corners
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
+                    .background(Color.paleJade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // the look of ButtonFill(.other): the whole bubble is the button
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }

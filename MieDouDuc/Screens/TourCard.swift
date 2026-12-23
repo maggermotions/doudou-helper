@@ -48,22 +48,10 @@ struct TourCard: View {
             .onTapGesture(perform: again)
             HStack(spacing: D.Space.gap) {
                 if step.choice {
-                    Button(action: decline) {
-                        Text("不要").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
-                            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-                    }
-                    .buttonStyle(SoftPress())
+                    DouDouButton(look: .other, title: "不要", action: decline)
                     .accessibilityIdentifier("tourNo")
                 }
-                Button(action: next) {
-                    Text(step.button).sized(D.Text.body, .semibold).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                        .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-                        .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-                }
-                .buttonStyle(SoftPress())
+                DouDouButton(look: .main, title: step.button, action: next)
                 .accessibilityIdentifier("tourNext")
             }
         }

@@ -68,7 +68,7 @@ struct GuideListView: View {
                             }
                         }
                     }
-                    DouDouButton(variant: .soft, title: "新做法", glyph: .system("plus"), meaning: store.showEnglish ? "New guide" : nil, fillsWidth: false) {
+                    AddButton(noun: "新做法", meaning: store.showEnglish ? "New guide" : nil, spoken: "加新做法", look: .other) {
                         path.append(.new)
                     }
                     .accessibilityIdentifier("guideNew")
@@ -76,7 +76,7 @@ struct GuideListView: View {
                 .padding(.horizontal, D.Space.edge)
                 .padding(.vertical, D.Space.gap)
             }
-            DouDouButton(variant: .solid, title: "完成", meaning: store.showEnglish ? "Done" : nil, minHeight: D.Tap.button, action: close)
+            DouDouButton(look: .main, title: "完成", meaning: store.showEnglish ? "Done" : nil, minHeight: D.Tap.button, action: close)
                 .padding(.horizontal, D.Space.edge)
                 .padding(.bottom, D.Space.gap)
         }
@@ -170,7 +170,7 @@ struct GuideReaderView: View {
                         if drag.translation.width < -40 { go(to: i + 1, of: steps.count) } else if drag.translation.width > 40 { go(to: i - 1, of: steps.count) }
                     })
                 if step.opensSettings == true {
-                    DouDouButton(variant: .soft, title: "Open Settings", glyph: .system("gearshape.fill"), minHeight: D.Tap.button) {
+                    DouDouButton(look: .other, title: "Open Settings", glyph: .system("gearshape.fill"), minHeight: D.Tap.button) {
                         stopReading()
                         guides.route = nil
                         assistant.run("開wifi設定", shown: "Open Settings")
@@ -181,13 +181,13 @@ struct GuideReaderView: View {
             .padding(.horizontal, D.Space.edge)
         }
         HStack(spacing: D.Space.gap) {
-            DouDouButton(variant: .plain, title: "上一步", glyph: .system("chevron.left"), minHeight: D.Tap.button) { go(to: i - 1, of: steps.count) }
+            DouDouButton(look: .other, title: "上一步", glyph: .system("chevron.left"), minHeight: D.Tap.button) { go(to: i - 1, of: steps.count) }
                 .disabled(i == 0)
                 .opacity(i == 0 ? D.disabled : 1)          // stays in its place on the first step
-            DouDouButton(variant: .plain, title: reading == step.id ? "正在读…" : "读给我听", glyph: .system("speaker.wave.2.fill"), minHeight: D.Tap.button) {
+            DouDouButton(look: .other, title: reading == step.id ? "正在读…" : "读给我听", glyph: .system("speaker.wave.2.fill"), minHeight: D.Tap.button) {
                 read(step)
             }
-            DouDouButton(variant: .solid, title: last ? "完成" : "下一步", glyph: last ? .system("checkmark") : .system("chevron.right"), minHeight: D.Tap.button) {
+            DouDouButton(look: .main, title: last ? "完成" : "下一步", glyph: last ? .system("checkmark") : .system("chevron.right"), minHeight: D.Tap.button) {
                 if last { back() } else { go(to: i + 1, of: steps.count) }
             }
             .accessibilityIdentifier("guideNext")
@@ -217,7 +217,7 @@ struct GuideReaderView: View {
             Text("这个做法暂时没有步骤").sized(D.Text.body, .semibold).multilineTextAlignment(.center)
             if store.showEnglish { Text("This guide has no visible steps.").sized(D.Text.small).foregroundStyle(D.quietInk) }
             Spacer()
-            DouDouButton(variant: .plain, title: "返回", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
+            DouDouButton(look: .other, title: "返回", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
         }
         .padding(D.Space.edge)
     }
@@ -323,8 +323,8 @@ struct GuideImportView: View {
                     .padding(.horizontal, D.Space.edge)
                 }
                 HStack(spacing: D.Space.gap) {
-                    DouDouButton(variant: .plain, title: "唔要", minHeight: D.Tap.button) { answer(false) }
-                    DouDouButton(variant: .solid, title: "啱，加入", minHeight: D.Tap.button) { answer(true) }
+                    DouDouButton(look: .other, title: "唔要", minHeight: D.Tap.button) { answer(false) }
+                    DouDouButton(look: .main, title: "啱，加入", minHeight: D.Tap.button) { answer(true) }
                 }
                 .padding(.horizontal, D.Space.edge)
                 .padding(.bottom, D.Space.gap)
@@ -335,7 +335,7 @@ struct GuideImportView: View {
                 Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请家人再发一次。").sized(D.Text.small).foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
                 Spacer()
-                DouDouButton(variant: .solid, title: "好", minHeight: D.Tap.button) { answer(false) }
+                DouDouButton(look: .main, title: "好", minHeight: D.Tap.button) { answer(false) }
                     .padding(.horizontal, D.Space.edge)
                     .padding(.bottom, D.Space.gap)
             }

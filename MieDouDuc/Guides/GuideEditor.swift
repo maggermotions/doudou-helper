@@ -23,7 +23,7 @@ struct GuideEditView: View {
             if let guide = guides.guide(id) {
                 GuideTopBar(title: "Edit: " + (guide.name.isEmpty ? guide.title : guide.name), back: { path.removeLast() })
                 form(guide)
-                DouDouButton(variant: .solid, title: "Done", minHeight: D.Tap.button) { path.removeLast() }
+                DouDouButton(look: .main, title: "Done", minHeight: D.Tap.button) { path.removeLast() }
                     .accessibilityIdentifier("guideEditDone")
                     .padding(.horizontal, D.Space.edge)
                     .padding(.bottom, D.Space.gap)
@@ -207,7 +207,7 @@ struct GuideStepEditView: View {
                 }
             }
             .guideEditorStyle()
-            DouDouButton(variant: .solid, title: "Save", minHeight: D.Tap.button, action: save)
+            DouDouButton(look: .main, title: "Save", minHeight: D.Tap.button, action: save)
                 .padding(.horizontal, D.Space.edge)
                 .padding(.bottom, D.Space.gap)
         }
@@ -425,8 +425,8 @@ struct GuidePhotoEditView: View {
                 .padding(.horizontal, D.Space.edge)
             }
             HStack(spacing: D.Space.gap) {
-                DouDouButton(variant: .plain, title: "Cancel", minHeight: D.Tap.button) { finish(.cancel) }
-                DouDouButton(variant: .solid, title: "Done", minHeight: D.Tap.button) { finish(.keep(photo)) }
+                DouDouButton(look: .other, title: "Cancel", minHeight: D.Tap.button) { finish(.cancel) }
+                DouDouButton(look: .main, title: "Done", minHeight: D.Tap.button) { finish(.keep(photo)) }
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.bottom, D.Space.gap)
@@ -485,11 +485,10 @@ struct NewGuideView: View {
             }
             .guideEditorStyle()
             HStack(spacing: D.Space.gap) {
-                DouDouButton(variant: .plain, title: "Cancel", minHeight: D.Tap.button) { path.removeLast() }
-                DouDouButton(variant: .solid, title: "Save", minHeight: D.Tap.button, action: save)
+                DouDouButton(look: .other, title: "Cancel", minHeight: D.Tap.button) { path.removeLast() }
+                DouDouButton(look: .main, title: "Save", minHeight: D.Tap.button, action: save)
                     .accessibilityIdentifier("guideSave")
                     .disabled(!ready)
-                    .opacity(ready ? 1 : D.disabled)
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.bottom, D.Space.gap)
