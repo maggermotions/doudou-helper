@@ -59,24 +59,22 @@ struct RateTable: View {
         }
     }
 
+    /// The field fills the box, so a tap anywhere in it brings up the number pad. The "$" is part of its words.
     private var numberBox: some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: 0)
-            Text("$").sized(D.Text.talk, .semibold)
-            TextField(Self.plain(last), text: $typed)
-                .sized(D.Text.talk, .semibold)
-                .keyboardType(.decimalPad)
-                .focused($writing)
-                .fixedSize()
-                .accessibilityLabel("美元数目")
-                .accessibilityIdentifier("dollars")
-        }
-        .padding(.horizontal, D.Space.gap)
-        .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))          // one-off: the same outline as the other fields
-        .contentShape(Rectangle())
-        .onTapGesture { writing = true }
-        .onChange(of: typed) { if typed.count > 9 { typed = String(typed.prefix(9)) } }
+        TextField("$" + Self.plain(last), text: Binding(
+            get: { typed.isEmpty ? "" : "$" + typed },
+            set: { typed = String($0.filter { $0.isNumber || $0 == "." || $0 == "," }.prefix(9)) }))
+            .sized(D.Text.talk, .semibold)
+            .multilineTextAlignment(.trailing)
+            .keyboardType(.decimalPad)
+            .focused($writing)
+            .accessibilityLabel("美元数目")
+            .accessibilityIdentifier("dollars")
+            .padding(.horizontal, D.Space.gap)
+            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))          // one-off: the same outline as the other fields
+            .contentShape(Rectangle())
+            .onTapGesture { writing = true }
     }
 
     private static func plain(_ value: Double) -> String {
