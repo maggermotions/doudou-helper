@@ -9,13 +9,15 @@ extension HomeView {
     /// Save and cancel of the reminder form, always in view.
     var taskButtons: some View {
         let form = assistant.taskForm ?? TaskDraft()
-        return HStack(spacing: D.Space.gap) {
-            smallButton(form.id == nil ? "取消" : "不改", form.id == nil ? "Cancel" : "Keep as it was", .other) { assistant.taskForm = nil }
+        return VStack(spacing: D.Space.gap) {
             smallButton(assistant.savingTask ? "等一等…" : "保存", "Save", .main) {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 assistant.saveTask()
             }
             .disabled(!form.ready || assistant.savingTask)
+            CancelDeleteRow(what: "「" + form.title + "」", spoken: "删掉这件事", english: store.showEnglish, asking: $droppingTask,
+                            cancel: { assistant.taskForm = nil },
+                            delete: form.id == nil ? nil : { assistant.deleteFromForm() })
         }
         .padding(.top, D.Space.gap)
         .padding(.bottom, D.Space.inset)
@@ -176,24 +178,20 @@ extension HomeView {
                 changing = nil
                 assistant.change(alarm, to: picked)
             }
-            CancelButton(english: store.showEnglish) { changing = nil; dropping = false }
+            CancelDeleteRow(what: "这个闹钟", spoken: "删掉这个闹钟", english: store.showEnglish, asking: $dropping) {
+                changing = nil
+                dropping = false
+            } delete: {
+                changing = nil
+                dropping = false
+                assistant.delete(alarm)
+            }
             // A day she switched off can be switched back on.
             ForEach((alarm.skips ?? []).filter { $0 >= Calendar.current.startOfDay(for: Date()) }, id: \.self) { day in
                 smallButton(skipWords(day) + "照响", "Ring again", .other) {
                     changing = nil
                     assistant.ringAgain(alarm, on: day)
                 }
-            }
-            if dropping {
-                AskToDelete(what: "这个闹钟", english: store.showEnglish) {
-                    changing = nil
-                    dropping = false
-                    assistant.delete(alarm)
-                } keep: { dropping = false }
-                .padding(.top, D.Space.section)
-            } else {
-                DeleteLink(words: "删掉这个闹钟") { dropping = true }
-                .padding(.top, D.Space.section)          // well clear of Cancel: two plain words must not be mixed up
             }
         }
         .padding(D.Space.inset)

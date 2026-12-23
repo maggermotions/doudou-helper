@@ -60,7 +60,7 @@ struct QuietPress: ButtonStyle {
     }
 }
 
-/// The way out of anything she opens: 取消 in words only, directly under the main button. It changes nothing.
+/// The way out of anything she opens: ✕ and 取消 with no box, directly under the main button. It changes nothing.
 struct CancelButton: View {
     let english: Bool
     let action: () -> Void
@@ -68,7 +68,11 @@ struct CancelButton: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text("取消").sized(D.Text.body, .semibold)
+                HStack(spacing: D.Space.inline) {
+                    Image(systemName: "xmark").accessibilityHidden(true)
+                    Text("取消")
+                }
+                .sized(D.Text.body, .semibold)
                 if english { Text("Cancel").sized(D.Text.small) }
             }
             .foregroundStyle(Color.jade)

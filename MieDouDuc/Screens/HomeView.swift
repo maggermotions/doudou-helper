@@ -16,6 +16,7 @@ struct HomeView: View {
     @State var removingRecipe: String?       // the kept recipe whose ✕ she pressed (its address)
     @State var changing: UUID?         // the alarm she pressed
     @State var dropping = false        // sure about deleting it?
+    @State var droppingTask = false    // sure about deleting the to-do that is open?
     @State var addingAlarm = false     // the wheels for a new alarm, opened from the list
     @State var newTime = Date()
     @State var typingAmount = false     // the number pad is up for the currency box
@@ -97,6 +98,7 @@ struct HomeView: View {
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: .bottom) } }
         }
         // Alarm wheels opened in the list: up to the top, so 设闹钟 and 取消 aren't under the talk button.
+        .onChange(of: assistant.taskForm?.id) { droppingTask = false }          // a fresh form never starts on the delete question
         .onChange(of: addingAlarm || changing != nil) {
             guard addingAlarm || changing != nil else { return }
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("alarmForm", anchor: .top) } }
