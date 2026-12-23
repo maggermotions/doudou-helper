@@ -12,6 +12,7 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 
 ## She can always back out
 
+- **Every action has two different exits:** a yes that goes ahead (Set, Save, Add, Delete) and a way out. A step with only a yes is not finished.
 - Every action she opens (add, change, a form, a question) has one plain **取消 (Cancel)**, always in the same place: directly under the main button.
 - Cancel closes it and changes nothing. Only the main button (Save, Set, Add) or Delete changes anything.
 - Cancel is words only, no box.
