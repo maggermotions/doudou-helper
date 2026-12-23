@@ -3,7 +3,7 @@ import Foundation
 /// One row of the rate table: the currency's name and code, and what 1 US dollar buys.
 struct RateRow: Identifiable {
     let code: String      // CNY, HKD, EUR...: shown small, in English
-    let name: String      // 人民幣 (or 人民币 in Mandarin)
+    let name: String      // 人民币: on screen, so simplified
     let rate: Double      // units of this currency for 1 US dollar
     let updated: Date     // when the phone last fetched it
     var id: String { code }
@@ -19,17 +19,15 @@ struct RateRow: Identifiable {
 }
 
 extension Assistant {
-    /// Every currency a row can show: Cantonese name, Mandarin name.
-    static let rateNames: [String: (yue: String, zh: String)] = [
-        "CNY": ("人民幣", "人民币"), "HKD": ("港幣", "港币"), "SGD": ("新加坡幣", "新加坡币"), "JPY": ("日圓", "日元"),
-        "EUR": ("歐元", "欧元"), "GBP": ("英鎊", "英镑"), "TWD": ("台幣", "台币"), "CAD": ("加幣", "加币"), "AUD": ("澳幣", "澳币")
-    ]
+    /// Every currency a row can show, as written on screen (simplified, whatever she speaks).
+    static let rateNames = ["CNY": "人民币", "HKD": "港币", "SGD": "新加坡币", "JPY": "日元",
+                            "EUR": "欧元", "GBP": "英镑", "TWD": "台币", "CAD": "加币", "AUD": "澳币"]
     /// The four she sees by default, in order.
     static let rateCodes = ["CNY", "HKD", "SGD", "JPY"]
 
     func rateRow(_ code: String, rates: [String: Double], updated: Date) -> RateRow? {
         guard let rate = rates[code], rate > 0, let name = Assistant.rateNames[code] else { return nil }
-        return RateRow(code: code, name: store.mandarin ? name.zh : name.yue, rate: rate, updated: updated)
+        return RateRow(code: code, name: name, rate: rate, updated: updated)
     }
 
     /// Shows the four-row table: today's rates, or with no internet the last ones saved. Nothing is read aloud:
