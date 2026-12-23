@@ -174,7 +174,7 @@ function inEnglish(text, ctx) {
   if (/you ?tube/i.test(x) && searchWords(x)) return youTube(x);
   if (/^how (?:to|do i|do you|can i) (?:make|cook|bake|use|fix|clean|wash|turn|set up|open)\b/i.test(x)) return youTube(x.replace(/^how do (?:i|you) |^how can i /i, 'how to '));
   if (WEATHER.test(x)) return weather(x, ctx);
-  if ((m = x.match(/^(?!.*\bhow\b.*\b(?:use|make|cook)\b).*?\b(?:bus|train|subway|transit|take me|go|going|get|directions?|drive|walk|uber|taxi|cab)\b.*?\bto (?!go|get|take)(?:the )?(.+)$/i))) {
+  if ((m = x.match(/^(?!.*\bhow\b.*\b(?:use|make|cook)\b).*?\b(?:bus|train|subway|transit|take me|go|going|get|directions?|drive|walk|uber|taxi|cab)\b.*?\bto (?!go|get|take)(?:the )?(.+)$/i)) && !(/^i\b/i.test(x) && !/\b(?:how|take me|directions?|uber|taxi|cab|bus|train|subway|drive|walk|ride|home)\b/i.test(x))) {
     var mode = /uber|taxi|cab/i.test(x) ? 'uber' : /drive|driving/i.test(x) ? 'driving' : /walk/i.test(x) ? 'walking' : /bus|train|subway|transit/i.test(x) ? 'transit' : null;
     return go(/^(?:my )?(?:home|house)$/i.test(m[1]) ? '屋企' : m[1].replace(/ by (?:bus|train|subway|car|uber|taxi)$/i, ''), mode, null, ctx);
   }

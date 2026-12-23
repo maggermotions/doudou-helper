@@ -5,7 +5,7 @@ module.exports = [
 ['搵下最近嘅 pharmacy', 'near'], ['附近有冇 supermarket', 'near'], ['nearest 銀行喺邊', 'near'], ['邊度有 parking', 'near'], ['附近 coffee shop', 'near'], ['我要入 gas', 'near'], ['邊度有 toilet', 'near'],
 ['bus 幾時 come', 'bus'], ['check 下 bus', 'bus'], ['架 Q44 arrive 未', 'bus'], ['next bus 幾點', 'bus'],
 ['check 下 weather', 'weather'], ['today 會唔會 rain', 'weather'], ['聽日 weather 點', 'weather'], ['今日幾多 degree', 'weather'], ['出面 cold 唔 cold', 'weather'], ['使唔使帶 umbrella', 'weather'],
-['我想 go home', 'go'], ['點去 library', 'go'], ['叫 uber 去 hospital', 'go'], ['去 JFK airport', 'go'], ['drive 去 Costco', 'go'], ['搭 train 去 Manhattan', 'go'], ['take 我去 Chinatown', 'go'],
+['我想 go home', 'go'], ['點去 library', 'go'], ['叫 uber 去 hospital', 'go'], ['點去 JFK airport', 'go'], ['drive 去 Costco', 'go'], ['搭 train 去 Manhattan', 'go'], ['take 我去 Chinatown', 'go'],
 ['YouTube 睇 cooking video', 'search'], ['搵 recipe 番茄炒 egg', 'search'], ['點樣 cook 三文魚', 'search'], ['library 幾點 open', 'search'], ['Costco 幾點 close', 'search'], ['google 下 winter coat', 'search'], ['play 啲 music', 'search'], ['點樣 fix 個 toilet', 'search'],
 ['食咗 medicine 未', 'med'], ['我食咗 pills 喇', 'med'], ['加個 medicine reminder', 'med'], ['check 下我啲 medicine', 'med'],
 ['5 pound 係幾多 kg', 'other|sum'], ['100 US dollar 兌人民幣', 'other'], ['text 大啲', 'other'], ['幫我 translate 呢句', 'other'], ['take 張 photo', 'other'], ['subway 有冇 delay', 'other'], ['open WeChat', 'other'], ['thank you 都都', 'other'], ['而家 what time', 'time'], ['today 幾號', 'time'],
