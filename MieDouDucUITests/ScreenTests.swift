@@ -172,6 +172,7 @@ final class ScreenTests: XCTestCase {
         start()
         say("設鬧鐘")
         shot("06-alarm")
+        XCTAssertTrue(app.buttons["取消"].waitForExistence(timeout: 3), "no way out of the alarm wheels")
         checkLayout("alarm")
         let weekdays = app.buttons["周一至五"]
         if weekdays.waitForExistence(timeout: 3) {

@@ -127,8 +127,9 @@ extension HomeView {
                 if !assistant.cityWeather.isEmpty { cityCard }
                 if let steps = assistant.steps { StepsView(card: steps).id(steps.asked) }
                 if !assistant.rateRows.isEmpty {
-                    RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish)
+                    RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish) { typingAmount = $0 }
                         .id(assistant.rateRows.map(\.code).joined() + String(assistant.rateAmount))          // a new ask starts the box again
+                        .id("rates")
                 }
                 if assistant.recipesOpen { recipeCard }
                 if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }
@@ -141,7 +142,7 @@ extension HomeView {
                 }
                 if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }
                 if assistant.timerOpen { TimerPicker(english: store.showEnglish, presets: timerPresets.map { ($0.label.simplified, $0.text) }, preset: { assistant.run($0.1, shown: $0.0) }) { assistant.startTimer($0) }.id("picker") }
-                if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { assistant.run(item.start, shown: item.name) } } }
+                if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { item.opensList ? assistant.showList() : assistant.run(item.start, shown: item.name) } } }
                 if let moon = assistant.moon { MoonCard(month: moon, english: store.showEnglish, turn: { assistant.turnMoon(by: $0) }, find: { assistant.showGoodDays($0) }) }
                 if let weather = assistant.weather {
                     VStack(spacing: D.Space.inline) {          // the day buttons sit right on the hours they switch
@@ -160,11 +161,14 @@ extension HomeView {
     }
 
     func alarmWheels(_ asked: String) -> some View {
-        AlarmPicker(asked: asked, english: store.showEnglish, start: assistant.alarmEditing) { alarm in
-            let when = assistant.alarmWords(alarm)
-            return when.day + " " + when.time
-        } save: { alarm in
-            assistant.pickAlarm(alarm, asked: asked)
+        VStack(spacing: D.Space.gap) {
+            AlarmPicker(asked: asked, english: store.showEnglish, start: assistant.alarmEditing) { alarm in
+                let when = assistant.alarmWords(alarm)
+                return when.day + " " + when.time
+            } save: { alarm in
+                assistant.pickAlarm(alarm, asked: asked)
+            }
+            CancelButton(english: store.showEnglish) { assistant.showList() }
         }
     }
 

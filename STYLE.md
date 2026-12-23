@@ -10,6 +10,14 @@ In code the values live in `Screens/Parts/DouDouTheme.swift`, `Screens/Parts/The
 
 Surface the phone's useful features to an older lady who isn't tech- or English-savvy: intuitive, inviting, carried by cute characters. **Don't reinvent the wheel.** Where iPhone already has a pattern she may know (Clock's day letters, Sunday-first weeks, Weather, Reminders), follow it. One tap to talk, never press-and-hold; listening stops after 3 s of quiet. Confirm before acting (「啱唔啱?」).
 
+## She can always back out
+
+- **Every action has two different exits:** a yes that goes ahead (Set, Save, Add, Delete) and a way out. A step with only a yes is not finished.
+- Every action she opens (add, change, a form, a question) has one plain **取消 (Cancel)**, always in the same place: directly under the main button.
+- Cancel closes it and changes nothing. Only the main button (Save, Set, Add) or Delete changes anything.
+- Cancel is words only, no box.
+- Never use "Keep" (不改, 不删, 不加) or "Back" for this job. The top-left Back is for moving between screens.
+
 ## Words
 
 - On screen: simplified standard written Chinese. Spoken: Cantonese (Mandarin by setting). Her quoted words in 「」 may stay Cantonese.
@@ -17,6 +25,8 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 - Short and kind. Medicine: read the exact words, never summarise a dose, offer to send the photo to Maggie.
 
 ## Colour: one meaning each (Day)
+
+**Dark jade is for important actions** (Maggie, 2026-12-23): anything she most needs to find and press is solid `Color.jade` with white words, for example the home bubble's 看都都的本领 button and the calculator's ÷ × − + =.
 
 Three rules decide every case:
 1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade or pale jade. Words on paper are ink on warm surfaces.
@@ -94,12 +104,13 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Emergency: `.emergency` (911 and 988 only) | red, white words, 72 tall | deep red fill | — | — |
 | `AddButton` | a ring with a plus, then only the noun; Main or Other | as its look | — | — |
 | `DeleteLink`, see others | words only, no box: quiet ink with a trash can; jade with a › | pale jade box | — | — |
+| Cancel (取消): `CancelButton` | words only, no box: jade semibold, English line under it, full width, 44 tall | pale jade box | — | — |
 | `DouDouChip` | white, jade-ink words, jade line | celadon fill (chosen: `jadeInk` fill) | solid jade, white words, no check mark | 40 % |
 | `DayCircles` | 38 circles S M T W T F S in 44 press areas, coloured as chips | as chips | as chips | 40 % |
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
 | `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
 | `StatusPill` | 吃了 celadon · 还没到 white + outline · 没记录 soft red + red line | — | — | — |
-| `SpeechBubble` | white, gold line, warm glow, tail to the speaker | — | — | — |
+| `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is warm cream `parchment` by day, as is the calculator's number display) | — | — | — |
 | `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
 | Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |
@@ -112,7 +123,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 - **Answers under DouDou:** two sit side by side (a 911 or 988 button always has its own row). With three or more, the suggested one gets its own row and the others share rows of two. They stack only when the words don't fit. "See others" is jade words with a ›.
 - **Not part of the button set** (they keep their own look): the talk button, home tiles, calculator keys, the flashlight and magnifier tool buttons, the recent-people cards, and iPhone rows in editor screens.
 - **Calling family is jade.** Only 911 and 988 are red.
-- **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, 不删 (Keep it) is the main button.
+- **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, with 取消 (Cancel) under it in words only.
 
 ### Headings
 
@@ -155,7 +166,7 @@ Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, ti
 
 ## Reusing components
 
-1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which is words only), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
 2. Build a new one only when none fits, once, in a shared file.
 3. Tap areas are at least 44 pt, even when the picture is small.
 4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.

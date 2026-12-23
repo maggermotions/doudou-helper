@@ -195,6 +195,21 @@ extension Assistant {
             reply.say = reply.say.replacingOccurrences(of: "Google Maps", with: "Apple Maps")
         }
         if noEnglish { meaning = "He couldn't translate that. Download English in Family settings, or try simpler words." }
+        // An amount said over the currency table: the table stays and its box changes. With one currency he also says the sum.
+        if case .amount(let dollars)? = reply.action, !rateRows.isEmpty {
+            saidBefore = heard
+            replied = true
+            if rateRows.count == 1 {
+                await tellOneRate(dollars, to: rateRows[0].code, visit: thisVisit)
+                guard visit == thisVisit, !rateRows.isEmpty else { return }          // no rate: he has already said so
+                speak(voice) { AudioSession.release() }
+            } else {
+                rateAmount = dollars
+                phase = .idle
+                AudioSession.release()
+            }
+            return
+        }
         let answered = followUp
         if medScreen == nil && !listOpen { keepTurn() }
         if wasGuess && assistOn && reply.understood && reply.pending == nil { assistLeft = 0; aiLog = []; aiNote = false }          // she agreed to what he suggested: the help is done
@@ -373,6 +388,8 @@ extension Assistant {
                 await tellMoney(amount, from: from, to: to, visit: thisVisit)
             case .rates?:
                 await tellRates(visit: thisVisit)
+            case .amount?:
+                break                                   // done above, over the table
             case .goAhead?:
                 break
             case .shopping(dish: let dish, items: let items)?:
@@ -484,6 +501,7 @@ extension Assistant {
             } + GuideStore.shared.forRules          // 做法 photo guides: a trigger word opens the guide
         ]
         if let pending { c["pending"] = pending }
+        if !rateRows.isEmpty { c["rates"] = true }          // an amount alone now means dollars for the table
         if let trip { c["trip"] = ["steps": trip.steps.map { $0.say }, "shows": trip.steps.map { $0.show }] as [String: Any] }
         if let lastAlarm, Date().timeIntervalSince(lastAlarm.at) < 120 { c["last"] = lastAlarm.id.uuidString }
         if let lastBus, Date().timeIntervalSince(lastBus.at) < 900 { c["lastBus"] = ["line": lastBus.line, "near": lastBus.near] as [String: Any] }

@@ -31,7 +31,7 @@ struct CalculatorCard: View {
                                 .foregroundStyle(color(key).text)
                                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                                 .background(color(key).back, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))          // every key is a control: one jade outline
+                                .overlay { if color(key).back == Color.white { RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1) } }          // only the white number keys need an outline
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(SoftPress())
@@ -47,8 +47,8 @@ struct CalculatorCard: View {
 
     private func color(_ key: String) -> (back: Color, text: Color) {
         if key == "=" { return (Color.jade, .white) }
-        // Chosen operator: solid jade with white words; the others soft celadon. Digits are plain white keys.
-        if ["÷", "×", "−", "+"].contains(key) { return op == key && fresh ? (Color.jade, .white) : (Color.celadon, Color.jadeInk) }
+        // The sums are solid jade like "="; the one just pressed turns celadon so she can see it. Digits are plain white keys.
+        if ["÷", "×", "−", "+"].contains(key) { return op == key && fresh ? (Color.celadon, Color.jadeInk) : (Color.jade, .white) }
         if ["C", "⌫", "%", "±"].contains(key) { return (Color.celadon, Color.jadeInk) }
         return (Color.white, Color.ink)
     }

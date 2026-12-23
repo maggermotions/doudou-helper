@@ -18,6 +18,7 @@ struct HomeView: View {
     @State var dropping = false        // sure about deleting it?
     @State var addingAlarm = false     // the wheels for a new alarm, opened from the list
     @State var newTime = Date()
+    @State var typingAmount = false     // the number pad is up for the currency box
     @State var pageHeight: CGFloat = 400      // how tall his answer is, so the buttons sit right under it
     @State var buttonWidth: CGFloat = 350
     @State var evening = false         // after sunset: the purple sky
@@ -80,6 +81,21 @@ struct HomeView: View {
         .onChange(of: assistant.calculatorOpen) {
             guard assistant.calculatorOpen else { return }
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("calculator", anchor: .bottom) } }
+        }
+        // Typing an amount: the table goes to the top, so the rates and 好 sit above the number pad.
+        .onChange(of: typingAmount) {
+            let anchor: UnitPoint = typingAmount ? .top : .bottom          // after 好: the whole table again, above the talk button
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: anchor) } }
+        }
+        // An amount she said or typed below: the whole table stays in view.
+        .onChange(of: assistant.rateAmount) {
+            guard !assistant.rateRows.isEmpty else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: .bottom) } }
+        }
+        // Alarm wheels opened in the list: up to the top, so 设闹钟 and 取消 aren't under the talk button.
+        .onChange(of: addingAlarm || changing != nil) {
+            guard addingAlarm || changing != nil else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("alarmForm", anchor: .top) } }
         }
         // The alarm and timer open low on the page: bring their big button into view.
         // The plane ticket card: its question into view, from the top.
@@ -206,7 +222,7 @@ struct HomeView: View {
             }
             if editing { taskButtons }
             if assistant.medScreen == .edit && assistant.phase != .listening && assistant.phase != .thinking { saveButton }
-            if assistant.typing { TypingView() } else if !editing { redButton }
+            if assistant.typing { TypingView() } else if !editing && !typingAmount { redButton }          // hidden while she types an amount, so it doesn't cover the rates
         }
         .padding(.horizontal, D.Space.edge)
         .background { CloudSky(home: waiting, falling: falling) }
