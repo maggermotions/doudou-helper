@@ -172,6 +172,13 @@ function think(text, ctx) {
   if (!ctx.pending || ctx.pending.quiet) { var did = didTalk(text, ctx); if (did) return did; }
   // A question he didn't really ask ("要重複" is only a button): anything else she says is something new.
   if (ctx.pending && ctx.pending.quiet && !quietAnswer(text, ctx.pending)) ctx = Object.assign({}, ctx, { pending: null });
+  var forget = FORGET.test(topicWords(text)) && freshTopic(ctx);
+  if (forget && !ctx.pending) return reply('好,算喇。', 'OK, never mind.', { done: true, topic: null });
+  // A follow-up to what she was just talking about, before any looser reading of the words.
+  if (!URGENT.test(text) && !SCAM.test(text) && !/救命/.test(text)) {
+    var next = followUp(text, ctx);
+    if (next) { if (next.pending && !next.pending.again) next.pending.again = { say: next.say, en: next.en, buttons: next.buttons }; return next; }
+  }
   var r = decide(text, ctx), p = ctx.pending;
   // In the middle of a how-to she may set a timer or ask the weather. He remembers which step she was on.
   var place = p && (p.kind === 'steps' ? p : p.steps);
@@ -186,6 +193,8 @@ function think(text, ctx) {
   r = askWhere(nearHere(r, text, ctx), text, ctx);
   if (r.lost && p && p.again) return reply('我聽唔清楚。' + p.again.say, 'Did not catch that. ' + p.again.en, { pending: p, buttons: p.again.buttons, lost: true });
   if (r.pending && !r.pending.again) r.pending.again = { say: r.say, en: r.en, buttons: r.buttons };
+  var note = forget ? null : topicOf(r, text, ctx);
+  if (forget) r.topic = null; else if (note) { note.at = ctx.now; r.topic = note; }
   return r;
 }
 

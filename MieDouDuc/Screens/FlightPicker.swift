@@ -19,6 +19,19 @@ struct FlightPlan: Equatable {
         return facts
     }
 
+    /// The same choices as the note the rules keep for follow-ups: only what she has chosen.
+    var topic: [String: Any] {
+        var trip: [String: Any] = ["to": to]
+        if !depart.isEmpty { trip["depart"] = depart }
+        if !back.isEmpty { trip["back"] = back }
+        if !month.isEmpty { trip["ym"] = month }
+        if !sort.isEmpty { trip["sort"] = sort }
+        if let oneWay { trip["oneWay"] = oneWay }
+        if let people { trip["people"] = people }
+        if let price { trip["price"] = price }
+        return ["of": "trip", "f": trip, "at": Date().timeIntervalSince1970 * 1000]
+    }
+
     /// What she just said, over what was already chosen.
     func adding(_ new: FlightPlan) -> FlightPlan {
         var plan = self

@@ -45,6 +45,7 @@
 		7181C1DB7435DDC80D844881 /* rules-42-buses.js in Resources */ = {isa = PBXBuildFile; fileRef = 93C19D2EC374B7735588CF6C /* rules-42-buses.js */; };
 		DE9C9C2649264BA291DC1DF5 /* rules-43-trips.js in Resources */ = {isa = PBXBuildFile; fileRef = DD86F1637D4B4FE5B8882706 /* rules-43-trips.js */; };
 		A0A0A0A0A0A0A0A0A0A0F006 /* rules-44-phone.js in Resources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F005 /* rules-44-phone.js */; };
+		A0A0A0A0A0A0A0A0A0A0F046 /* rules-45-followups.js in Resources */ = {isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0A0F045 /* rules-45-followups.js */; };
 		8237104BD55D97C9D3B6C3B8 /* rules-50-lunar.js in Resources */ = {isa = PBXBuildFile; fileRef = 26F28A012584A60F38B406AD /* rules-50-lunar.js */; };
 		BFBA4354F413689379CD7BD4 /* rules-51-weather.js in Resources */ = {isa = PBXBuildFile; fileRef = 69C8FFBAC906CE8319FAD19A /* rules-51-weather.js */; };
 		A52A52A52A52A52A52A52A02 /* rules-52-almanac.js in Resources */ = {isa = PBXBuildFile; fileRef = A52A52A52A52A52A52A52A01 /* rules-52-almanac.js */; };
@@ -194,6 +195,7 @@
 		93C19D2EC374B7735588CF6C /* rules-42-buses.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-42-buses.js"; sourceTree = "<group>"; };
 		DD86F1637D4B4FE5B8882706 /* rules-43-trips.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-43-trips.js"; sourceTree = "<group>"; };
 		A0A0A0A0A0A0A0A0A0A0F005 /* rules-44-phone.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-44-phone.js"; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A0A0F045 /* rules-45-followups.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-45-followups.js"; sourceTree = "<group>"; };
 		26F28A012584A60F38B406AD /* rules-50-lunar.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-50-lunar.js"; sourceTree = "<group>"; };
 		69C8FFBAC906CE8319FAD19A /* rules-51-weather.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-51-weather.js"; sourceTree = "<group>"; };
 		A52A52A52A52A52A52A52A01 /* rules-52-almanac.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rules-52-almanac.js"; sourceTree = "<group>"; };
@@ -406,6 +408,7 @@
 				93C19D2EC374B7735588CF6C /* rules-42-buses.js */,
 				DD86F1637D4B4FE5B8882706 /* rules-43-trips.js */,
 				A0A0A0A0A0A0A0A0A0A0F005 /* rules-44-phone.js */,
+				A0A0A0A0A0A0A0A0A0A0F045 /* rules-45-followups.js */,
 				26F28A012584A60F38B406AD /* rules-50-lunar.js */,
 				69C8FFBAC906CE8319FAD19A /* rules-51-weather.js */,
 				A52A52A52A52A52A52A52A01 /* rules-52-almanac.js */,
@@ -619,6 +622,7 @@
 				7181C1DB7435DDC80D844881 /* rules-42-buses.js in Resources */,
 				DE9C9C2649264BA291DC1DF5 /* rules-43-trips.js in Resources */,
 				A0A0A0A0A0A0A0A0A0A0F006 /* rules-44-phone.js in Resources */,
+				A0A0A0A0A0A0A0A0A0A0F046 /* rules-45-followups.js in Resources */,
 				8237104BD55D97C9D3B6C3B8 /* rules-50-lunar.js in Resources */,
 				BFBA4354F413689379CD7BD4 /* rules-51-weather.js in Resources */,
 				A52A52A52A52A52A52A52A02 /* rules-52-almanac.js in Resources */,
