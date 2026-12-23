@@ -1131,5 +1131,15 @@ for (const q of ['俾個like你', '俾個 like 你呀', '比個like你', '畀個
   same('提我買豆豆', '提我買豆豆');
 }
 
+// "check下" (check ha): an English verb in a Cantonese sentence
+t('天氣check下', /Checking the weather/);
+t('check一check天氣', /Checking the weather/);
+t('個鬧鐘check下', /alarm\(s\)/);
+t('check下幾點', /11:30/);
+t('藥check下', /./, r => !/Not understood/.test(r.en));
+t('匯率check下', /./, r => !/Not understood/.test(r.en));
+t('地鐵check下', /./, r => !/Not understood/.test(r.en));
+t('幫我check下Chase銀行喺邊度', /./, r => /query=chase%20bank/i.test(r.action.url));
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

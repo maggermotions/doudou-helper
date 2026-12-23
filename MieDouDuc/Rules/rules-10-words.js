@@ -51,6 +51,10 @@ function clean(text) {
     .replace(/現在|宜家|依家|而家/g, '而家')
     .replace(/(\d)\s+(?=[點:個分])/g, '$1')
     .replace(/\s+/g, ' ').trim()
+    // "check下" (check ha, "have a check") is her 睇下: the English verb in a Cantonese sentence.
+    .replace(/\bche(?:ck|k) ?(?:一 ?che(?:ck|k)\b|下|吓|ha(?![a-z]))/gi, '睇下')
+    // A topic with only "have a look" beside it asks the plain question about that topic.
+    .replace(/^(?:幫我|唔該)?(?:睇下(匯率|地鐵|藥|幾點)|(匯率|地鐵|藥|幾點)睇下)$/, function (all, a, b) { return { '匯率': '匯率幾多', '地鐵': '地鐵有冇事', '藥': '我嘅藥', '幾點': '而家幾點' }[a || b]; })
     // His name comes out as other doubled words that sound alike (刀刀, "knife knife"). Only where she would be calling him.
     .replace(/^((?:喂|hey) ?)?(?:刀刀|叨叨|多多|到到|豆豆|兜兜|倒倒|道道|逗逗|斗斗|d(?:o|ou|oh) ?d(?:o|ou|oh)(?![a-z]))(?!謝|谢|指教|少)/i, '$1都都')
     .replace(/(多謝|多谢|謝謝|谢谢|唔該|唔该|你好|早晨|早唞|拜拜) ?(?:刀刀|叨叨|多多|到到|豆豆|兜兜|倒倒|道道|逗逗|斗斗)$/, '$1都都')
