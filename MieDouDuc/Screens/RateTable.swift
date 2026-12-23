@@ -1,27 +1,92 @@
 import SwiftUI
 
-/// The four default rates as ONE table: one white box, one outline, hairlines between rows.
+/// The rates as ONE table: one white box, "USD =" and a number box on top, hairlines between rows,
+/// and under it, small, when the rates were fetched. She types any amount and every row follows.
 struct RateTable: View {
     let rows: [RateRow]
+    let english: Bool
+    @State private var typed: String
+    @State private var last: Double          // shown again if she leaves the box empty
+    @FocusState private var writing: Bool
+
+    init(rows: [RateRow], amount: Double, english: Bool) {
+        self.rows = rows
+        self.english = english
+        _typed = State(initialValue: Self.plain(amount))
+        _last = State(initialValue: amount)
+    }
+
+    private var amount: Double { Double(typed.replacingOccurrences(of: ",", with: ".")) ?? last }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                if index > 0 { Divider().overlay(Color.divider) }
+        VStack(spacing: D.Space.inline) {
+            VStack(spacing: 0) {
                 HStack(spacing: D.Space.inline) {
-                    Text(row.name).sized(D.Text.body)
-                    Text(row.code).sized(D.Text.small).foregroundStyle(.secondary)
-                    Spacer()
-                    Text(row.shown).sized(D.Text.body, .semibold)
+                    Text("USD =").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
+                    numberBox
                 }
                 .padding(.horizontal, D.Space.inset)
-                .frame(minHeight: D.Tap.min)
+                .padding(.vertical, D.Space.line)
+                ForEach(rows) { row in
+                    Divider().overlay(Color.divider)
+                    HStack(spacing: D.Space.inline) {
+                        Text(row.name).sized(D.Text.body)
+                        Text(row.code).sized(D.Text.small).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(row.shown(for: amount)).sized(D.Text.body, .semibold)
+                    }
+                    .padding(.horizontal, D.Space.inset)
+                    .frame(minHeight: D.Tap.min)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.vertical, D.Space.line)
+            .card()          // white box with the soft shadow and no outline, like every other card
+            if writing {          // the number pad has no Done key of its own
+                DouDouButton(look: .main, title: "好", meaning: english ? "Done" : nil) { writing = false }
+            }
+            if let updated = rows.first?.updated {
+                Text("汇率更新：" + Self.stamp.string(from: updated)).sized(D.Text.small).foregroundStyle(D.quietInk)
             }
         }
-        .padding(.vertical, D.Space.line)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        .accessibilityElement(children: .combine)
+        .onChange(of: writing) {
+            if writing {          // tapping the box clears it, so she just types the new number
+                last = amount
+                typed = ""
+            } else if Double(typed.replacingOccurrences(of: ",", with: ".")) == nil {
+                typed = Self.plain(last)
+            }
+        }
     }
+
+    private var numberBox: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Text("$").sized(D.Text.talk, .semibold)
+            TextField(Self.plain(last), text: $typed)
+                .sized(D.Text.talk, .semibold)
+                .keyboardType(.decimalPad)
+                .focused($writing)
+                .fixedSize()
+                .accessibilityLabel("美元数目")
+                .accessibilityIdentifier("dollars")
+        }
+        .padding(.horizontal, D.Space.gap)
+        .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))          // one-off: the same outline as the other fields
+        .contentShape(Rectangle())
+        .onTapGesture { writing = true }
+        .onChange(of: typed) { if typed.count > 9 { typed = String(typed.prefix(9)) } }
+    }
+
+    private static func plain(_ value: Double) -> String {
+        value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US")))
+    }
+
+    private static let stamp: DateFormatter = {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "zh_Hans_CN")
+        format.dateFormat = "M月d日 ah:mm"          // 12月23日 上午9:05
+        return format
+    }()
 }

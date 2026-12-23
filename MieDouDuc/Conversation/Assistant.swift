@@ -486,7 +486,8 @@ final class Assistant: ObservableObject {
     @Published var undoOffer: UndoOffer?       // what she just deleted, for ten seconds
     @Published var timerOpen = false           // the wheels for setting a timer
     @Published var calculatorOpen = false      // the calculator
-    @Published var rateRows: [RateRow] = []    // today's four default rates
+    @Published var rateRows: [RateRow] = []    // the currency screen: the four default rates, or the one she named
+    var rateAmount: Double = 1                 // the US dollars she asked about
     @Published var torchOn = false             // the flashlight: a strip at the top turns it off from anywhere
     @Published var tool: PhoneTool?            // magnifier, QR scanner or photos, over everything
     @Published var messageDraft: MessageDraft? // a text she is about to send
@@ -605,7 +606,7 @@ final class Assistant: ObservableObject {
         speech += 1
         afterSpeech = next
         let this = speech
-        if store.muted && !evenIfMuted {
+        if words.isEmpty || (store.muted && !evenIfMuted) {      // nothing to say: a screen that is only for reading
             speaker.stop()
             Task {
                 if next != nil { try? await Task.sleep(for: .seconds(1.2)) }      // time to read it
