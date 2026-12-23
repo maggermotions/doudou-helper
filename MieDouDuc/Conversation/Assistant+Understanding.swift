@@ -116,10 +116,12 @@ extension Assistant {
             let asked = heardAs.contains { $0.range(of: "google|youtube|谷歌|油管|搜|上網|上网|search", options: [.regularExpression, .caseInsensitive]) != nil }
             weakWeb = weakWeb || ((host.contains("google.") || host.contains("youtube.")) && !asked)
         }
-        if (!reply.understood || weakWeb) && store.smart && !translating && !named && !hushed && Date() > helperRests {
+        if (!reply.understood || weakWeb) && store.smart && !translating && !hushed && Date() > helperRests {
             var plain: String?
             aiNote = true
-            do { plain = try await actions.understand(heardAs, recent: assisting ? recentLines(except: heardAs) : []) } catch { helperRests = Date().addingTimeInterval(180) }      // busy: don't keep her waiting each time
+            let masked = actions.masking(heardAs)          // contacts' names stay here: the AI sees "Person A"
+            do { plain = try await actions.understand(masked.words, recent: assisting ? recentLines(except: heardAs) : [], about: actions.masking([about(topic)]).words[0]) } catch { helperRests = Date().addingTimeInterval(180) }      // busy: don't keep her waiting each time
+            for (stand, name) in masked.names { plain = plain?.replacingOccurrences(of: stand, with: name) }
             if let plain {
                 guard visit == thisVisit else { return }
                 var asIdea = now
@@ -176,6 +178,7 @@ extension Assistant {
             }
         }
         guard visit == thisVisit else { return }      // she pressed Back: do nothing
+        if reply.forgetTopic { topic = nil } else if let next = reply.topic { topic = next }
         misses = reply.understood ? 0 : misses + 1
         if reply.understood { store.noteUse(reply.kind) }          // 常用
         if assistOn && reply.understood { assistLeft -= 1; assistUntil = Date().addingTimeInterval(300) }          // only sentences he understood use up the AI's help, so a few misses don't end it
@@ -501,6 +504,7 @@ extension Assistant {
             } + GuideStore.shared.forRules          // 做法 photo guides: a trigger word opens the guide
         ]
         if let pending { c["pending"] = pending }
+        if let topic { c["topic"] = topic }
         if !rateRows.isEmpty { c["rates"] = true }          // an amount alone now means dollars for the table
         if let trip { c["trip"] = ["steps": trip.steps.map { $0.say }, "shows": trip.steps.map { $0.show }] as [String: Any] }
         if let lastAlarm, Date().timeIntervalSince(lastAlarm.at) < 120 { c["last"] = lastAlarm.id.uuidString }
@@ -510,6 +514,26 @@ extension Assistant {
 }
 
 extension Assistant {
+    /// The note in a few words for the AI, while it is still fresh. No numbers or names beyond the subject itself.
+    func about(_ note: [String: Any]?) -> String {
+        guard let note, let kind = note["of"] as? String, let at = note["at"] as? Double,
+              Date().timeIntervalSince1970 * 1000 - at < 600_000 else { return "" }
+        let trip = note["f"] as? [String: Any] ?? [:]
+        let parts: [String?]
+        switch kind {
+        case "trip":          // the month only: a full date looks like a long number, which stays on the phone
+            let day = (trip["depart"] ?? trip["ym"]) as? String ?? ""
+            let month = day.split(separator: "-").dropFirst().first.flatMap { Int($0) }
+            parts = ["a trip", trip["to"] as? String, month.map { "in \($0)月" }]
+        case "meal": parts = ["cooking", note["dish"] as? String]
+        case "weather": parts = ["the weather", note["place"] as? String]
+        case "place": parts = ["a place", note["name"] as? String]
+        case "money": parts = ["changing money", note["from"] as? String, note["to"] as? String]
+        default: parts = []
+        }
+        return parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     /// The last few lines of the conversation for the AI, newest last. Private or name-bearing lines never leave the phone.
     func recentLines(except now: [String]) -> [String] {
         var lines: [String] = []

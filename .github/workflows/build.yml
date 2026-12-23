@@ -59,6 +59,8 @@ jobs:
           node-version: 22
       - name: Rule scenarios (tests/run.js)
         run: node tests/run.js
+      - name: Follow-up conversations (tests/followups.js)
+        run: node tests/followups.js
       - name: Reply fields the Swift app reads (tests/contract.js)
         run: node tests/contract.js
       - name: Question kinds match Brain.swift (tests/pending.js)

@@ -120,6 +120,21 @@ extension Actions {
         }
     }
 
+    /// The same sentences with her contacts' names swapped for "Person A", "Person B"… and the names to put back.
+    func masking(_ sentences: [String]) -> (words: [String], names: [String: String]) {
+        var words = sentences, names: [String: String] = [:]
+        let all = (peopleNames + withoutAddress.flatMap { $0.prefix(3) }).filter { $0.count >= 2 }.sorted { $0.count > $1.count }
+        for name in all {
+            // English names only as whole words: "Al" is not in "also".
+            let pattern = name.isEnglish ? "\\b" + NSRegularExpression.escapedPattern(for: name) + "\\b" : NSRegularExpression.escapedPattern(for: name)
+            guard words.contains(where: { $0.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }) else { continue }
+            let stand = "Person " + String(Character(UnicodeScalar(UInt8(65 + min(names.count, 25)))))
+            names[stand] = name
+            words = words.map { $0.replacingOccurrences(of: pattern, with: stand, options: [.regularExpression, .caseInsensitive]) }
+        }
+        return (words, names)
+    }
+
     /// The names alone, so he hears them right.
     var peopleNames: [String] { people.flatMap { $0["names"] as? [String] ?? [] } }
 }

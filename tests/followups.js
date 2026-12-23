@@ -35,6 +35,7 @@ t('another city', ['三月去廣州嘅機票，兩個人', '#back', '咁香港�
 t('weather there', [trip, '#back', '嗰邊天氣點呀'], r => a(r).type === 'weather' && a(r).place === '廣州');
 t('airport', [trip, '#back', '去機場點去'], r => r.pending.kind === 'mode' && /JFK/.test(r.pending.dest));
 t('tickets or hotel', [trip, '#back', '那酒店呢', '#back', '幾錢呀'], r => r.buttons.length === 2);
+t('tickets keeps the trip', [trip, '#back', '那酒店呢', '#back', '幾錢呀', '機票'], r => a(r).type === 'flightPicker' && a(r).to === '廣州');
 t('dim sum asks where', [trip, '#back', '我想去飲茶'], r => r.buttons.length === 2 && !r.action);
 t('dim sum there', [trip, '#back', '我想去飲茶', '廣州'], r => /飲茶 廣州/.test(url(a(r))));
 t('dim sum nearby', [trip, '#back', '我想去飲茶', '附近'], r => /google\.com\/maps/.test(url(a(r))) && !/廣州/.test(url(a(r))));

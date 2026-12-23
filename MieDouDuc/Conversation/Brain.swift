@@ -166,6 +166,8 @@ struct Reply {
     var pending: [String: Any]?
     var buttons: [ReplyButton]
     var understood = true
+    var topic: [String: Any]?       // what this answer was about, kept for a follow-up
+    var forgetTopic = false
     var list = false      // show her to-do list
     var pose = ""         // which picture of him goes with it
     var unsure = false    // a search that still holds most of her sentence
@@ -255,7 +257,7 @@ final class Brain {
         let buttons = (root["buttons"] as? [[String: Any]] ?? []).map {
             ReplyButton(label: $0["label"] as? String ?? "", text: $0["text"] as? String ?? "", english: $0["en"] as? String ?? "", note: $0["note"] as? String ?? "", card: $0["card"] as? String ?? "", row: $0["row"] as? Bool ?? false, soft: $0["soft"] as? Bool ?? false)
         }
-        return Reply(
+        var reply = Reply(
             say: root["say"] as? String ?? "",
             show: root["show"] as? String ?? root["say"] as? String ?? "",
             en: root["en"] as? String ?? "",
@@ -268,6 +270,9 @@ final class Brain {
             unsure: root["unsure"] as? Bool ?? false,
             kind: Brain.kind(root["action"] as? [String: Any], list: root["list"] as? Bool ?? false)
         )
+        reply.topic = root["topic"] as? [String: Any]
+        reply.forgetTopic = root["topic"] is NSNull
+        return reply
     }
 
     /// The feature behind a reply, in a word: no words of hers, just which feature.
