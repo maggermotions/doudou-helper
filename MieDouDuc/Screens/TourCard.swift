@@ -73,7 +73,7 @@ struct TourCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)          // exactly the screen's width, never wider
         .fixedSize(horizontal: false, vertical: true)
         .background {          // its own colour, so it is plainly the guide; the shadow is on the box only, never on its words or buttons
-            RoundedRectangle(cornerRadius: D.Radius.box).fill(Color(hex: 0xDDF3EC)).shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)
+            RoundedRectangle(cornerRadius: D.Radius.box).fill(Color(hex: 0xDDF3EC)).shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)  // one-off: to become the card shadow in the visual step
         }
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }

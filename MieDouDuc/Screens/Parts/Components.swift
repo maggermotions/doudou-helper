@@ -197,7 +197,7 @@ struct GlanceableTile: View {
             .clipShape(shape)
             .overlay(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius - 2).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(2))
             .overlay(shape.strokeBorder(colors.edge, lineWidth: 1))
-            .background(shape.fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
+            .background(shape.fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))  // one-off: home tile depth
     }
 
     @ViewBuilder private func scenery(_ colors: TileColors) -> some View {

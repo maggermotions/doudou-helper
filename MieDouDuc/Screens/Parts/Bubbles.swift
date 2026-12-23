@@ -13,7 +13,7 @@ struct GoldenGlow<Outline: Shape>: View {
     var body: some View {
         shape
             .fill(Color.white)
-            .shadow(color: evening ? Color(hex: 0xCEBEF6).opacity(0.95) : Color(hex: 0xF2B85C).opacity(0.6), radius: evening ? 12 : 10, y: 1)
+            .shadow(color: evening ? Color(hex: 0xCEBEF6).opacity(0.95) : Color(hex: 0xF2B85C).opacity(0.6), radius: evening ? 12 : 10, y: 1)  // one-off: DouDou's bubble glow
             .overlay { shape.stroke(LinearGradient(colors: evening ? [Color(hex: 0xDDD2F5), Color(hex: 0xCDBDEE)] : [Color(hex: 0xE3C384), Color(hex: 0xD3A355)], startPoint: .top, endPoint: .bottom), lineWidth: 1.5) }
     }
 }

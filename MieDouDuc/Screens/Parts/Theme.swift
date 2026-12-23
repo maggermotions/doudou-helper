@@ -5,6 +5,73 @@ import Translation
 import UIKit
 import WebKit
 
+// MARK: - Design tokens: every value lives in this file. tests/tokens.js checks them against design/tokens.json (the style guide).
+
+enum DouDouTheme {
+    // MARK: - Core Palette
+    static let ink = Color(hex: 0x422114)
+    static let quietInk = Color(hex: 0x422114).opacity(0.75)
+    static let cream = Color(hex: 0xFFFEF4)
+    static let parchment = Color(hex: 0xFFF0D6)
+
+    // MARK: - Warm Accents
+    static let gold = Color(hex: 0xE3BA78)
+
+    // MARK: - Jade Family
+    static let jade = Color(hex: 0x056B5C)
+    static let jadeInk = Color(hex: 0x05524A)
+    static let celadon = Color(hex: 0xD5E9DD)
+    static let divider = Color(hex: 0xE9F4EE)        // list dividers only
+
+    // MARK: - Cinnabar / Alert Family (a fixed list of uses only; see STYLE.md)
+    static let ring = Color(hex: 0xC73B33)
+    static let deepRed = Color(hex: 0x8F211C)        // talk button while listening; Wi-Fi and answer titles; title after sunset
+    static let softRed = Color(hex: 0xF9D5CB)
+
+    // MARK: - Single-use colours
+    static let pointer = Color(hex: 0x1FB854)        // the guide's green triangle pointer
+    static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
+
+    // MARK: - Glanceable Tile Palettes
+    static let busTop = Color(hex: 0xF6FAFD)
+    static let busBottom = Color(hex: 0xD3E3F1)
+    static let busBorder = Color(hex: 0xA9C4DC)
+    static let busInk = Color(hex: 0x24527E)
+
+    static let weatherTop = Color(hex: 0xFFFAEC)
+    static let weatherBottom = Color(hex: 0xFBE0A9)
+    static let weatherBorder = Color(hex: 0xE3BA78)
+    static let weatherInk = Color(hex: 0x7A4A00)
+
+    static let todoTop = Color(hex: 0xF4FBF8)
+    static let todoBottom = Color(hex: 0xC9E5DA)
+    static let todoBorder = Color(hex: 0x9CCABB)
+    static let todoInk = Color(hex: 0x075C4E)
+
+    // MARK: - Radii, Spacing & Tap Targets
+    static let cornerRadius: CGFloat = 8
+    static let tileCornerRadius: CGFloat = 18    // home tiles and speech bubbles
+    static let rowHorizontalPadding: CGFloat = 12
+    static let rowVerticalPadding: CGFloat = 12      // inset: 12 above and below the words in a list row
+    static let rowSpacing: CGFloat = 10
+    static let discBaseSize: CGFloat = 32
+    static let minRowHeight: CGFloat = 48
+    static let chipHeight: CGFloat = 42          // choice chips: the one exception to the 44 pt press area
+    static let minTapTarget: CGFloat = 44
+    static let buttonHeight: CGFloat = 44        // every button, answers included
+    static let emergencyHeight: CGFloat = 72     // 911 / emergency
+    static let keyboardButton: CGFloat = 44      // round keyboard button beside the talk button
+    /// Smallest text anywhere (second lines, example lines, captions).
+    static let smallText: CGFloat = 13
+    static let talkButtonHeight: CGFloat = 80
+
+    // MARK: - Shadows
+    static let cardShadow = Color(hex: 0x422114).opacity(0.13)
+    static let buttonShadow = Color(hex: 0x05524A).opacity(0.30)      // under solid jade buttons only
+    static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
+    static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
+}
+
 extension Color {
     static let cream = DouDouTheme.cream
     static let parchment = DouDouTheme.parchment
@@ -81,7 +148,7 @@ enum D {
     enum Text {
         static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
         static let talk: CGFloat = 28       // semibold: screen titles
-        static let talkButton: CGFloat = 21 // bold: the talk button's words
+        static let talkButton: CGFloat = 24 // bold: the talk button's words
         static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
         static let note: CGFloat = 17       // semibold: dates, warnings
         static let tab: CGFloat = 15        // tab names and chip words: semibold when chosen, else regular
@@ -89,6 +156,8 @@ enum D {
         static let pill: CGFloat = 12       // semibold: status pills
         static let small = DouDouTheme.smallText   // 13 regular: second lines, tile details, example and English lines, captions
     }
+    /// Two box shadows, one for white boxes and one for solid jade buttons (colours: DouDouTheme.cardShadow, buttonShadow).
+    enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1, buttonRadius: CGFloat = 3, buttonY: CGFloat = 2 }
     static let alert = DouDouTheme.alert             // the flashlight bar only
     static let pointer = DouDouTheme.pointer         // the guide's green triangle pointer
     static let quietInk = DouDouTheme.quietInk
@@ -106,7 +175,7 @@ extension View {
 struct SolidBackground<S: Shape>: View {
     let shape: S
     var body: some View {
-        shape.fill(Color.jade).shadow(color: DouDouTheme.buttonShadow, radius: 3, x: 0, y: 2)
+        shape.fill(Color.jade).shadow(color: DouDouTheme.buttonShadow, radius: D.Shadow.buttonRadius, x: 0, y: D.Shadow.buttonY)
     }
 }
 
@@ -116,7 +185,7 @@ struct CardBackground: View {
     var body: some View {
         RoundedRectangle(cornerRadius: D.Radius.box)
             .fill(Color.white)
-            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+            .shadow(color: DouDouTheme.cardShadow, radius: D.Shadow.cardRadius, x: 0, y: D.Shadow.cardY)
     }
 }
 

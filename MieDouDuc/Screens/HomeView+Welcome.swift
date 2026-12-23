@@ -134,7 +134,7 @@ extension HomeView {
             .frame(minWidth: 281)
             .background {
                 if red {
-                    BubbleShape(tail: .bottom).fill(Color.ring).shadow(color: DouDouTheme.talkShadow, radius: 6, y: 4)
+                    BubbleShape(tail: .bottom).fill(Color.ring).shadow(color: DouDouTheme.talkShadow, radius: 6, y: 4)  // one-off: red welcome bubble depth
                 } else {
                     GoldenGlow(shape: BubbleShape(tail: .bottom))
                 }
