@@ -263,12 +263,12 @@ extension HomeView {
                     .foregroundStyle(Color.ink)
                     .accessibilityElement(children: .combine)
                 }
-                .frame(minHeight: D.Tap.button)
+                .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, as in every list row
+                .frame(minHeight: D.Tap.row)
                 if bus.id != buses.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the 1 pt list divider
             }
         }
         .padding(.horizontal, D.Space.edge)
-        .padding(.vertical, D.Space.gap)
         .card()
     }
 
