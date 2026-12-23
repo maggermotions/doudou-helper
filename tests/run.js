@@ -169,7 +169,7 @@ t('dou dou what time is it', /It is/); t('hello doudou what time is it', /It is/
 t('買豆豆', /Saved to Reminders: 買豆豆/); t('多多少錢', /多多少錢/);
 // negative numbers and decimals, said out loud
 t('負五加三', /-5 \+ 3 = -2/); t('負三乘負四', /= 12/); t('negative 5 plus 3', /= -2/); t('minus 5 plus 3', /= -2/); t('10減負3', /= 13/); t('負零點五加一', /= 0.5/); t('三點五加二', /= 5.5/);
-const PHONE_HOWTO = { id: '00000000-0000-0000-0000-0000000000A1', title: '用都都', keywords: ['點用都都','點樣用都都','都都點用','都都點樣用','點用咩都得','咩都得點用','how to use doudou','use doudou','怎么用都都'], steps: ['按一下红色按钮，等他听，然后说出你想问的。','说完，再按一下红色按钮，或者说「唔该」。','想打字，按红色按钮旁边的键盘图案。','想看都都会做什么，按「看都都的本领」。','主页还有 Bus、天气、To-Dos 三个按钮，按一下就看到。','听不懂的时候，说「搵救兵」，请 AI 帮忙。不要说个人或敏感的资料。','想再看一次新手指南，说「教我点用都都」。'] };
+const PHONE_HOWTO = { id: '00000000-0000-0000-0000-0000000000A1', title: '用都都', keywords: ['點用都都','點樣用都都','都都點用','都都點樣用','點用咩都得','咩都得點用','how to use doudou','use doudou','怎么用都都'], steps: ['按一下红色按钮，等他听，然后说出你想问的。','说完，再按一下红色按钮，或者说「唔该」。','想打字，按红色按钮旁边的键盘图案。','想看都都会做什么，按「看都都的本领」。','主页还有 Bus、天气、To-Do 三个按钮，按一下就看到。','听不懂的时候，说「搵救兵」，请 AI 帮忙。不要说个人或敏感的资料。','想再看一次新手指南，说「教我点用都都」。'] };
 // Photo guides from 做法 (Guides.swift): saying the name or a trigger word opens the guide's own screen.
 const WASHER = { howtos: [{ id: 'g1', title: '洗衣机', keywords: ['洗衣机', '洗衫'], steps: ['把衣服放进洗衣机', '按绿色的按钮'], guide: true }] };
 for (const q of ['點用洗衣機', '洗衫', '我想洗衫', '洗衣機點用', '教我點用洗衣機']) t(q, /Opening the photo guide: 洗衣机/, r => r.action.type === 'guide' && r.action.id === 'g1' && r.pose === 'GooGooScrolls' && !r.pending, WASHER);

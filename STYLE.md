@@ -76,7 +76,7 @@ Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.2
 
 ## Spacing (`D.Space`, 4 pt grid)
 
-line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card or bubble) · edge 16 (screen side margin; the gap above the talk row, home tiles included) · section 24 (full-page screens only).
+line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card or bubble) · edge 16 (screen side margin; the gap above the talk row, except home, which uses 48) · section 24 (full-page screens only).
 
 ## Sizes (`D.Tap`, `D.Icon`)
 
@@ -155,7 +155,9 @@ Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, ti
 
 - **Pad once.** A container and its child never both pad the same side. A negative padding means something above pads twice.
 - **Bubbles hug their words.** No minimum heights: a one-line answer is a one-line bubble.
-- **One gap above the talk button.** The last row of content sits `edge` (16) above the talk row; on home the tiles do too.
+- **One gap above the talk button.** The last row of content sits `edge` (16) above the talk row. Home is the exception: its tiles sit `D.Home.talkGap` (48) above it.
+- **Home, bottom up** (Maggie, 2026-12-23): talk button; 48; the three tiles, `D.Home.tileHeight` (128); 12 to 都都, who takes whatever room is left (never under `goatMin`); 12; the bubble. The greeting is always two lines, muted too, so nothing jumps.
+- **Home tiles keep one text size** at every text setting. The title is centred at the top; the number, or the words in its place, stands `D.Home.tileValueFoot` (40) above the bottom in all three; the place or English line hangs under it. Titles: Bus, 天气, To-Do.
 - **No status text over the talk button.** The button's own caption says what to do.
 - **Side by side beats stacked.** Only stack when the words don't fit.
 - **One container per thing.** One outline (or none), one corner radius, children clipped to it. No loose shapes on top of other shapes.

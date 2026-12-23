@@ -68,6 +68,13 @@ enum DouDouTheme {
     static let smallText: CGFloat = 13
     static let talkButtonHeight: CGFloat = 80
 
+    // MARK: - Home screen
+    static let tileHeight: CGFloat = 128         // the three home tiles
+    static let tileValueFoot: CGFloat = 40       // from a tile's bottom up to the foot of its number
+    static let homeTalkGap: CGFloat = 48         // home only: tiles to the talk button
+    static let goatMinHeight: CGFloat = 190      // 都都 takes what room is left, between these two
+    static let goatMaxHeight: CGFloat = 400
+
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)
     static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
@@ -134,6 +141,11 @@ enum D {
     enum Tap {
         static let min = DouDouTheme.minTapTarget, button = DouDouTheme.buttonHeight, row = DouDouTheme.minRowHeight, chip = DouDouTheme.chipHeight
         static let keyboard = DouDouTheme.keyboardButton, emergency = DouDouTheme.emergencyHeight, talk = DouDouTheme.talkButtonHeight
+    }
+    /// The home screen's fixed places (STYLE.md "Home").
+    enum Home {
+        static let tileHeight = DouDouTheme.tileHeight, tileValueFoot = DouDouTheme.tileValueFoot, talkGap = DouDouTheme.homeTalkGap
+        static let goatMin = DouDouTheme.goatMinHeight, goatMax = DouDouTheme.goatMaxHeight
     }
     /// Spacing on a 4 pt grid. Nothing is padded twice.
     enum Space {

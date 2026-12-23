@@ -21,6 +21,9 @@ struct HomeView: View {
     @State var typingAmount = false     // the number pad is up for the currency box
     @State var pageHeight: CGFloat = 400      // how tall his answer is, so the buttons sit right under it
     @State var buttonWidth: CGFloat = 350
+    @State var pageRoom: CGFloat = 0          // the height between the title and the talk button, for the home screen
+    @State var headHeight: CGFloat = 0
+    @State var tilesHeight: CGFloat = 0
     @State var evening = false         // after sunset: the purple sky
     @State var sleepy = false          // 11 PM to 6 AM: 都都 asleep on his cloud, unless a medicine waits
     @State var opening = true          // the picture shown for a moment when the app starts
@@ -75,6 +78,7 @@ struct HomeView: View {
         .padding(.horizontal, -D.Space.edge)          // full width, so outlines and glows aren't trimmed at the sides
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageRoom = $0 }
         // The newest answer comes into view; what was said before is just above it.
         .onChange(of: assistant.say) { if !assistant.turns.isEmpty { withAnimation { page.scrollTo("now", anchor: .top) } } }
         // The calculator opens low on the page: bring all of its keys, the bottom row with the minus and the point included, into view.

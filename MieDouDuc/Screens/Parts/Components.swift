@@ -133,8 +133,6 @@ enum GlanceableTileKind {
 
 /// Soft porcelain button: icon and name on top, the number big, its unit small, a detail underneath, faint hills or clouds at the bottom.
 struct GlanceableTile: View {
-    @Environment(\.douDouScale) private var userScale
-    @Environment(\.sizeCategory) private var sizeCategory
     let kind: GlanceableTileKind
     let icon: String
     let name: String
@@ -143,46 +141,53 @@ struct GlanceableTile: View {
     var wide = false                          // two lines for the detail
     var onTap: (() -> Void)? = nil
 
-    private var scale: CGFloat {
-        DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
-    }
+    /// One size whatever the text setting says (hers or the iPhone's), so the three numbers always line up (Maggie, 2026-12-23).
+    private var scale: CGFloat { 1 }
 
     var body: some View {
         let colors = kind.colors
         let number = String(value.prefix { $0.isNumber || $0 == "-" })
         let unit = String(value.dropFirst(number.count)).trimmingCharacters(in: .whitespaces)
         Button(action: { onTap?() }) {
-            VStack(spacing: 2) {
-                HStack(spacing: 8) {
-                    glyph(colors)
-                        .frame(width: 31 * scale, height: 31 * scale)
-                        .background(Color.white, in: Circle())          // flat: no shadow on the icon
-                    Text(name)
-                        .font(.system(size: D.Text.body * scale, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(colors.name)
-                }
-                Spacer(minLength: 2)
-                if number.isEmpty {
-                    Text(value).font(.system(size: D.Text.body * scale, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(number).font(.system(size: D.Text.title * scale, weight: .heavy))
-                        Text(unit).font(.system(size: D.Text.body * scale, weight: .semibold))
+            HStack(spacing: D.Space.inline * 2) {
+                glyph(colors)
+                    .frame(width: 31 * scale, height: 31 * scale)
+                    .background(Color.white, in: Circle())          // flat: no shadow on the icon
+                Text(name)
+                    .font(.system(size: D.Text.body * scale, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(colors.name)
+            }
+            .padding(.horizontal, D.Space.inline * 2)
+            .padding(.top, D.Space.edge)
+            .frame(maxWidth: .infinity, minHeight: D.Home.tileHeight, maxHeight: D.Home.tileHeight, alignment: .top)
+            // The number (or the words in its place) stands on one line in all three tiles.
+            .overlay(alignment: .bottom) {
+                Group {
+                    if number.isEmpty {
+                        Text(value).font(.system(size: D.Text.body * scale, weight: .semibold))
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {
+                            Text(number).font(.system(size: D.Text.title * scale, weight: .heavy))
+                            Text(unit).font(.system(size: D.Text.body * scale, weight: .semibold))
+                        }
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .padding(.horizontal, D.Space.inline * 2)
+                .alignmentGuide(.bottom) { $0[.firstTextBaseline] + D.Home.tileValueFoot }
+            }
+            // The place or the English line hangs under it, and never moves it.
+            .overlay(alignment: .bottom) {
                 Text(detail)
                     .font(.system(size: D.Text.small * scale, weight: .regular))
                     .multilineTextAlignment(.center).lineLimit(wide ? 2 : 1).minimumScaleFactor(0.7)
                     .foregroundStyle(colors.detail)
+                    .padding(.horizontal, D.Space.inline * 2)
+                    .alignmentGuide(.bottom) { $0[.top] + D.Home.tileValueFoot - D.Space.inline }
             }
             .foregroundStyle(colors.value)
-            .padding(.horizontal, 8)
-            .padding(.top, 16)
-            .padding(.bottom, 12)
-            .frame(maxWidth: .infinity, minHeight: 132)
             .background { porcelain(colors) }
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius))
         }
