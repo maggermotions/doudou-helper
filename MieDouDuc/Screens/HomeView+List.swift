@@ -133,7 +133,7 @@ extension HomeView {
                 addingAlarm = false
                 assistant.addAlarm(picked)
             }
-            smallButton("不加", "Cancel", .other) { addingAlarm = false }
+            CancelButton(english: store.showEnglish) { addingAlarm = false }
         }
     }
 
@@ -175,7 +175,7 @@ extension HomeView {
                 changing = nil
                 assistant.change(alarm, to: picked)
             }
-            smallButton("不改", "Keep", .other) { changing = nil }
+            CancelButton(english: store.showEnglish) { changing = nil; dropping = false }
             // A day she switched off can be switched back on.
             ForEach((alarm.skips ?? []).filter { $0 >= Calendar.current.startOfDay(for: Date()) }, id: \.self) { day in
                 smallButton(skipWords(day) + "照响", "Ring again", .other) {
@@ -189,10 +189,10 @@ extension HomeView {
                     dropping = false
                     assistant.delete(alarm)
                 } keep: { dropping = false }
-                .padding(.top, D.Space.gap)
+                .padding(.top, D.Space.section)
             } else {
                 DeleteLink(words: "删掉这个闹钟") { dropping = true }
-                .padding(.top, D.Space.gap)
+                .padding(.top, D.Space.section)          // well clear of Cancel: two plain words must not be mixed up
             }
         }
         .padding(D.Space.inset)
