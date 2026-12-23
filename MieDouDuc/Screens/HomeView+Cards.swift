@@ -347,7 +347,7 @@ extension HomeView {
             .padding(.trailing, D.Space.inset)
             .accessibilityLabel("打开 Weather app")
         }
-        .card()          // white, soft shadow, no outline (v9)
+        .card(fill: DouDouTheme.weatherCardFill)          // 65% white, soft shadow, no outline
         .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 }
