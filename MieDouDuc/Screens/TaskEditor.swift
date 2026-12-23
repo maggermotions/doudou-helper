@@ -17,7 +17,6 @@ struct TaskEditor: View {
     private let repeats: [(String, String, String)] = [("只一次", "", "Once"), ("每天", "daily", "Every day"), ("每个星期", "weekly", "Every week"), ("每个月", "monthly", "Every month")]
     private var chinese: Locale { Locale(identifier: "zh-Hans") }
     private var past: Bool { form.wrappedValue.past }
-    @State private var sure = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
@@ -37,18 +36,8 @@ struct TaskEditor: View {
             if form.wrappedValue.remind { timing }
             if past { Text("这个时间已经过了。请选晚一点的。").sized(D.Text.note, .semibold).foregroundStyle(Color.ring) }
             if !assistant.taskProblem.isEmpty { Text(assistant.taskProblem).sized(D.Text.note, .semibold).foregroundStyle(Color.ring) }
-            if form.wrappedValue.id != nil { removing }
         }
         .onAppear { writing = form.wrappedValue.id == nil }
-    }
-
-    /// At the very bottom, and only after a second press.
-    @ViewBuilder private var removing: some View {
-        if sure {
-            AskToDelete(what: "「" + form.wrappedValue.title + "」", english: store.showEnglish) { assistant.deleteFromForm() } keep: { sure = false }
-        } else {
-            DeleteLink(words: "删掉这件事") { sure = true }
-        }
     }
 
     private var timing: some View {

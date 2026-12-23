@@ -33,6 +33,7 @@ enum DouDouTheme {
 
     // MARK: - Single-use colours
     static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
+    static let weatherCardFill = Color(hex: 0xFFFFFF).opacity(0.65)   // the weather answer card only: the sky shows through
 
     // MARK: - Glanceable Tile Palettes
     static let busTop = Color(hex: 0xF6FAFD)
@@ -190,17 +191,18 @@ enum D {
 
 extension View {
     /// White card, 8 pt corners, with the soft shadow and no outline.
-    func card() -> some View {
-        background { CardBackground() }
+    func card(fill: Color = .white) -> some View {
+        background { CardBackground(fill: fill) }
     }
 }
 
 /// A white box whose soft shadow belongs to the box alone. A `.shadow` on the whole card would also shadow
 /// every word, pill and chip inside it, so the shadow always goes on this background shape instead.
 struct CardBackground: View {
+    var fill = Color.white
     var body: some View {
         RoundedRectangle(cornerRadius: D.Radius.box)
-            .fill(Color.white)
+            .fill(fill)
             .shadow(color: DouDouTheme.cardShadow, radius: D.Shadow.cardRadius, x: 0, y: D.Shadow.cardY)
     }
 }

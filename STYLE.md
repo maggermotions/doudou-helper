@@ -13,9 +13,9 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 ## She can always back out
 
 - **Every action has two different exits:** a yes that goes ahead (Set, Save, Add, Delete) and a way out. A step with only a yes is not finished.
-- Every action she opens (add, change, a form, a question) has one plain **取消 (Cancel)**, always in the same place: directly under the main button.
+- Every action she opens (add, change, a form, a question) has one plain **✕ 取消 (Cancel)**, always in the same place: directly under the main button. Where it can also be deleted, 取消 (left) and 删掉 (right) share that one row (`CancelDeleteRow`).
 - Cancel closes it and changes nothing. Only the main button (Save, Set, Add) or Delete changes anything.
-- Cancel is words only, no box.
+- Cancel is its ✕ and words, no box.
 - Never use "Keep" (不改, 不删, 不加) or "Back" for this job. The top-left Back is for moving between screens.
 
 ## Words
@@ -43,7 +43,8 @@ Three rules decide every case:
 | Not available | `DouDouTheme.offFill` #ECECEA, `offWords` #6B625C | a pale button that can't be used yet | anything else |
 | Jade ink | `Color.jadeInk` #05524A | words on pale buttons and on chips that are not chosen; the main button while pressed | |
 | Divider | `Color.divider` #E9F4EE | list dividers (between white and the pressed row) | |
-| Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
+| Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** (except the bus minutes number, semibold) | red or jade numbers |
+| White at 65% | `weather-card` | the weather answer card only, so the sky shows through | any other card |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
@@ -103,7 +104,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Emergency: `.emergency` (911 and 988 only) | red, white words, 72 tall | deep red fill | — | — |
 | `AddButton` | a ring with a plus, then only the noun; Main or Other | as its look | — | — |
 | `DeleteLink`, see others | words only, no box: quiet ink with a trash can; jade with a › | pale jade box | — | — |
-| Cancel (取消): `CancelButton` | words only, no box: jade semibold, English line under it, full width, 44 tall | pale jade box | — | — |
+| Cancel (取消): `CancelButton` | no box: ✕ and words in jade semibold, English line under it, full width, 44 tall | pale jade box | — | — |
 | `DouDouChip` | white, jade-ink words, jade line | celadon fill (chosen: `jadeInk` fill) | solid jade, white words, no check mark | 40 % |
 | `DayCircles` | 38 circles S M T W T F S in 44 press areas, coloured as chips | as chips | as chips | 40 % |
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
@@ -122,7 +123,8 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 - **Answers under DouDou:** two sit side by side (a 911 or 988 button always has its own row). With three or more, the suggested one gets its own row and the others share rows of two. They stack only when the words don't fit. "See others" is jade words with a ›.
 - **Not part of the button set** (they keep their own look): the talk button, home tiles, calculator keys, the flashlight and magnifier tool buttons, the recent-people cards, and iPhone rows in editor screens.
 - **Calling family is jade.** Only 911 and 988 are red.
-- **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, with 取消 (Cancel) under it in words only.
+- **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, with ✕ 取消 (Cancel) under it, no box.
+- **Cancel and Delete in one row** (`CancelDeleteRow`): under the main button of an alarm or to-do she is changing, ✕ 取消 on the left and 删掉 on the right, `gap` between. 删掉 asks in the same place, 取消 still on the left.
 
 ### Headings
 
@@ -167,7 +169,7 @@ Guide pointer: a white glove, first finger up (`TourGlove`, `D.Hand`): ink outli
 
 ## Reusing components
 
-1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which is words only), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which has no box), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out (`CancelDeleteRow` where it can also be deleted), `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
 2. Build a new one only when none fits, once, in a shared file.
 3. Tap areas are at least 44 pt, even when the picture is small.
 4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.

@@ -256,13 +256,19 @@ extension HomeView {
                     Text(bus.line).sized(D.Text.body, .semibold)
                     Text("往 " + bus.heading).sized(D.Text.body).lineLimit(2).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
-                    Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes) min").sized(D.Text.body).foregroundStyle(Color.ink)
+                    HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {          // the number stands out; "min" stays regular
+                        Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes)").sized(D.Text.body, .semibold)
+                        if bus.minutes >= 1 { Text("min").sized(D.Text.body) }
+                    }
+                    .foregroundStyle(Color.ink)
+                    .accessibilityElement(children: .combine)
                 }
-                .frame(minHeight: D.Tap.button)
+                .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, as in every list row
+                .frame(minHeight: D.Tap.row)
+                if bus.id != buses.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the 1 pt list divider
             }
         }
         .padding(.horizontal, D.Space.edge)
-        .padding(.vertical, D.Space.gap)
         .card()
     }
 
@@ -347,7 +353,7 @@ extension HomeView {
             .padding(.trailing, D.Space.inset)
             .accessibilityLabel("打开 Weather app")
         }
-        .card()          // white, soft shadow, no outline (v9)
+        .card(fill: DouDouTheme.weatherCardFill)          // 65% white, soft shadow, no outline
         .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 }
