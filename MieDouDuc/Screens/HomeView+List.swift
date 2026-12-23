@@ -106,13 +106,13 @@ extension HomeView {
             heading("闹钟", "Alarms", top: false)
             AddButton(noun: "闹钟", meaning: store.showEnglish ? "Add alarm" : nil, spoken: "加闹钟", look: addLook) { changing = nil; addingAlarm.toggle() }
         }
-        if addingAlarm { alarmAdder }
+        if addingAlarm { alarmAdder.id("alarmForm") }
         if alarms.isEmpty {
             Text("没有闹钟。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(spacing: 0) {
                 ForEach(alarms) { alarm in
-                    if changing == alarm.id { alarmEditor(alarm) } else { alarmRow(alarm) }
+                    if changing == alarm.id { alarmEditor(alarm).id("alarmForm") } else { alarmRow(alarm) }
                     if alarm.id != alarms.last?.id { Divider().overlay(Color.divider) }
                 }
             }
