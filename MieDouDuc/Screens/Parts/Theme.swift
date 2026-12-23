@@ -184,7 +184,7 @@ struct CardBackground: View {
     }
 }
 
-/// The fill of a chip that is not chosen: white by day, pale lavender after sunset.
+/// The fill of a text field: white by day, pale lavender after sunset.
 struct ChipStyle: ShapeStyle {
     func resolve(in environment: EnvironmentValues) -> Color { environment.evening ? Color(hex: 0xF3EEF8) : Color.white }
 }

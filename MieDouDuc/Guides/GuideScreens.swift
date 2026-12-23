@@ -182,8 +182,7 @@ struct GuideReaderView: View {
         }
         HStack(spacing: D.Space.gap) {
             DouDouButton(look: .other, title: "上一步", glyph: .system("chevron.left"), minHeight: D.Tap.button) { go(to: i - 1, of: steps.count) }
-                .disabled(i == 0)
-                .opacity(i == 0 ? D.disabled : 1)          // stays in its place on the first step
+                .disabled(i == 0)          // greys out, and stays in its place on the first step
             DouDouButton(look: .other, title: reading == step.id ? "正在读…" : "读给我听", glyph: .system("speaker.wave.2.fill"), minHeight: D.Tap.button) {
                 read(step)
             }

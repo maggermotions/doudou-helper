@@ -16,7 +16,6 @@ extension HomeView {
                 assistant.saveTask()
             }
             .disabled(!form.ready || assistant.savingTask)
-            .opacity(form.ready ? 1 : 0.45)
         }
         .padding(.top, D.Space.gap)
         .padding(.bottom, D.Space.inset)
