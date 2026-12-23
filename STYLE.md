@@ -104,7 +104,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Emergency: `.emergency` (911 and 988 only) | red, white words, 72 tall | deep red fill | — | — |
 | `AddButton` | a ring with a plus, then only the noun; Main or Other | as its look | — | — |
 | `DeleteLink`, see others | words only, no box: quiet ink with a trash can; jade with a › | pale jade box | — | — |
-| Cancel (取消) | words only, no box: jade semibold, English line under it, full width, 44 tall | pale jade box | — | — |
+| Cancel (取消): `CancelButton` | words only, no box: jade semibold, English line under it, full width, 44 tall | pale jade box | — | — |
 | `DouDouChip` | white, jade-ink words, jade line | celadon fill (chosen: `jadeInk` fill) | solid jade, white words, no check mark | 40 % |
 | `DayCircles` | 38 circles S M T W T F S in 44 press areas, coloured as chips | as chips | as chips | 40 % |
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
@@ -166,7 +166,7 @@ Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, ti
 
 ## Reusing components
 
-1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which is words only), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which is words only), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
 2. Build a new one only when none fits, once, in a shared file.
 3. Tap areas are at least 44 pt, even when the picture is small.
 4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.
