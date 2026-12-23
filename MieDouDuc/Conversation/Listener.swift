@@ -64,6 +64,14 @@ final class Listener {
         "thanks": "(?:thank you|謝謝|谢谢|多謝|多谢|唔該|唔该|(?:就)?(?:係|系)咁)(?:[喇啦了呀啊])?"
     ]
 
+    /// His name comes out as other doubled words that sound alike (刀刀, "knife knife"). Put it back, only where she would be calling him.
+    static func withHisName(_ words: String) -> String {
+        let alike = "(?:刀刀|叨叨|多多|到到|豆豆|兜兜|倒倒|道道|逗逗|斗斗)"
+        return words
+            .replacingOccurrences(of: "^((?:喂|hey)[ ，,]?)?(?:" + alike + "|d(?:o|ou|oh) ?d(?:o|ou|oh)(?![a-z]))(?!謝|谢|指教|少)", with: "$1都都", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "(多謝|多谢|謝謝|谢谢|唔該|唔该|你好|早晨|早唞|拜拜)[ ，,]?" + alike + "([。.!！]?)$", with: "$1都都$2", options: .regularExpression)
+    }
+
     /// Her words without the closing word, or nil when she hasn't said it. It only counts at the very end, after something else.
     static func withoutClosing(_ words: String, _ closing: String) -> String? {
         guard let pattern = closings[closing] ?? (closing.isEmpty ? nil : closings["thanks"]),
@@ -113,7 +121,7 @@ final class Listener {
     func finish() {
         guard running else { return }
         stopAudio()
-        onFinish?(Listener.withoutClosing(text, closing) ?? text)
+        onFinish?(Listener.withHisName(Listener.withoutClosing(text, closing) ?? text))
     }
 
     func cancel() { stopAudio() }
@@ -172,7 +180,7 @@ final class Listener {
             let task = other.recognitionTask(with: request) { result, error in
                 if let result, result.isFinal {
                     let words = result.bestTranscription.formattedString
-                    answer.give(Listener.withoutClosing(words, closing) ?? words)
+                    answer.give(Listener.withHisName(Listener.withoutClosing(words, closing) ?? words))
                 } else if error != nil {
                     answer.give("")
                 }
@@ -221,7 +229,7 @@ final class Listener {
             let others = (result?.transcriptions ?? []).dropFirst().prefix(5).map { $0.formattedString }
             DispatchQueue.main.async {
                 guard let self, self.round == thisRound, self.running else { return }
-                if !others.isEmpty && self.earlier.isEmpty { self.guesses = others.map { Listener.withoutClosing($0, self.closing) ?? $0 } }
+                if !others.isEmpty && self.earlier.isEmpty { self.guesses = others.map { Listener.withHisName(Listener.withoutClosing($0, self.closing) ?? $0) } }
                 if let heard, !heard.isEmpty { self.hear(heard, endsPiece: endsPiece) }
                 if isFinal {
                     // A pause ended this piece. When she is the one who decides, keep listening.
@@ -238,7 +246,7 @@ final class Listener {
         // After a pause, iOS may start over with only the new words, or may repeat the old ones.
         current = !earlier.isEmpty && heard.hasPrefix(earlier) ? String(heard.dropFirst(earlier.count)) : heard
         if text != before {
-            onPartial?(text)
+            onPartial?(Listener.withHisName(text))
             if Listener.withoutClosing(text, closing) != nil {
                 wait(0.8) { $0.finish() }           // unless more words follow: "講完電話"
             } else if mode == .tapToFinish {
