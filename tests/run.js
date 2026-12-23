@@ -1148,5 +1148,11 @@ for (const q of ['可唔可以check下天氣', '你可唔可以check下今日天
 for (const [said, want] of [['你可唔可以上網幫我搵下蘿蔔糕食譜', '蘿蔔糕食譜'], ['你可以上網幫我查下紅藍卡嗎', '紅藍卡'], ['可唔可以上google幫我搵xyz', 'xyz'], ['可唔可以去網上幫我搜索太極班', '太極班'], ['你能不能上网帮我搜一下流感疫苗', '流感疫苗'], ['can you go on the internet and help me search for flu shot', 'flu shot'], ['上網幫我搵下啲關於糖尿病嘅嘢', '糖尿病']])
   t(said, /./, r => decodeURIComponent(r.action.url).endsWith('search?q=' + want));
 
+// a long ramble with the request at the end: only the thing itself
+for (const [said, want] of [['好啦，今日我想整啲蘿蔔糕，你可唔可以俾啲食譜我睇下', '蘿蔔糕'], ['我今日想煮蘿蔔糕呀你有冇食譜俾我睇下', '蘿蔔糕'], ['okay today I want to make some turnip cake. Can you show me some recipes?', 'turnip cake'], ['聽日個女返嚟食飯，我想煲湯俾佢飲，你幫我搵下有咩湯水食譜', '湯水']])
+  t(said, /Video or written recipe/, r => r.en.endsWith('recipe? ' + want));
+t('我個膝頭哥呢幾日好痛呀，你可唔可以幫我上網查下點解', /./, r => decodeURIComponent(r.action.url).endsWith('search?q=膝頭哥痛 點解'));
+t('今日天氣咁凍，我想織條頸巾俾個孫，有冇片教下我', /./, r => decodeURIComponent(r.action.url).endsWith('search_query=織頸巾'));
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
