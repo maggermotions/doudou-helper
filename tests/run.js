@@ -1111,5 +1111,11 @@ for (const [q, name] of [['去医院坐什么车', '醫院'], ['去醫院坐什�
   same('Main Street 喎', 'Main Street');
 }
 
+// "Chase銀行喺邊度": the English name of the bank stays in the map search
+for (const q of ['Chase銀行喺邊度', 'chase 銀行喺邊度呀', 'Chase Bank 喺邊度', 'Chase银行在哪里', '最近嘅Chase銀行喺邊']) t(q, /./, r => /query=chase%20bank/i.test(r.action.url));
+
+// "俾個like你" is praise, like a thumbs up. A request to Like something is not.
+for (const q of ['俾個like你', '俾個 like 你呀', '比個like你', '畀個讚你', '给你点赞'.replace('点赞', '个赞'), '俾個like']) t(q, /Thank you/);
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
