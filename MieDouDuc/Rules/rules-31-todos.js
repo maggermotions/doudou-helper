@@ -170,9 +170,11 @@ function readList(ctx, day) {
   var left = (ctx.doses || []).filter(function (d) { return (d.left || []).length; }).length, pills = left && (!start || (start.getTime() <= ctx.now + 1 || name === '今日')) ? '今日仲有藥未食。' : '';
   var extra = { list: true, buttons: [] };          // the list has its own ＋ 加一件 beside 要做的事
   if (!some.length) return reply((name || '清單上面') + '冇嘢要做。' + pills + (start && t.length ? '清單上面仲有' + countWord(t.length) + '樣嘢。' : ''), (start ? 'Nothing to do then. ' : 'The to-do list is empty. ') + (t.length && start ? t.length + ' on the whole list.' : ''), extra);
-  var top = some.slice(0, 6);
-  return reply((name ? name + '有' : '你有') + countWord(some.length) + '樣嘢要做:' + top.map(function (x) { var w = whenOf(x, ctx.now); if (name && w.indexOf(name) === 0) w = w.slice(name.length); return (w ? w + ',' : '') + x.title; }).join(';') + (some.length > 6 ? ';仲有其他。' : '。') + pills,
-    some.length + ' to do: ' + top.map(function (x) { return x.title; }).join('; ') + (some.length > 6 ? '; and more.' : '.'), extra);
+  // More than 3: say only how many. She can ask for the list, or look at the screen.
+  if (some.length > 3) return reply((name ? name + '有' : '你有') + countWord(some.length) + '樣嘢要做。' + pills, some.length + ' to do.', extra);
+  var top = some.slice(0, 3);
+  return reply((name ? name + '有' : '你有') + countWord(some.length) + '樣嘢要做:' + top.map(function (x) { var w = whenOf(x, ctx.now); if (name && w.indexOf(name) === 0) w = w.slice(name.length); return (w ? w + ',' : '') + x.title; }).join(';') + '。' + pills,
+    some.length + ' to do: ' + top.map(function (x) { return x.title; }).join('; ') + '.', extra);
 }
 // "有冇嘢要提我?", "我聽日有咩做?", "is there anything I should remember?" The question is made of nothing but these words.
 var ASK_ZH = /都都|話(?:俾|畀|給)我(?:知|聽)|[讀講說念](?:返|出嚟|出來|下|俾|畀|給)*(?:我)?(?:聽)?|告訴我|幫我|唔該|請|可唔可以|可不可以|而家|現在|等陣|等下|跟住|之後|接住|今個|呢個|這個|下個|有冇|有無|有沒有|係咪|是不是|會唔會|得唔得閒?|唔好|不要|唔記得|冇記|忘記|忘了|記住|記得|記低|提醒事項|提醒|提示|提|事項|清單|安排|節目|計劃|行程|得閒|有空|需要|應該|未做|要做|什麼|乜嘢|咩嘢|任何|其他|所有|全部|幾多|星期|禮拜|週|事情|東西|要|想|做|有|冇|沒|仲|還|咩|乜|啲|些|嘢|野|事|約|好|咗|了|未|冇|係|是|嘅|的|樣|件|個|我|你|呀|啊|嗎|呢|㗎|架|喇|啦|睇|下|吓|今|\s/g;
