@@ -30,7 +30,7 @@ extension HomeView {
                 tile("checklist", "To-Do", assistant.taskCount == 0 ? "看一看" : "\(assistant.taskCount) 项", "To-do list", colors: .todo) { assistant.run("睇清單", shown: "看清单") }
             }
             .id("tourTiles")
-            .modifier(TourGlow(on: assistant.tourTarget == .tiles, arrow: .above))
+            .modifier(TourGlow(on: assistant.tourTarget == .tiles))
             .padding(.top, D.Space.inset)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tilesHeight = $0 }
         }
@@ -116,7 +116,7 @@ extension HomeView {
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
                     .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // the look of ButtonFill(.main): the whole bubble is the button
-                    .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
+                    .modifier(TourGlow(on: assistant.tourTarget == .list))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }
                 .foregroundStyle(Color.ink)

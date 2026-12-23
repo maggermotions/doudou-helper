@@ -32,7 +32,6 @@ enum DouDouTheme {
     static let softRed = Color(hex: 0xF9D5CB)
 
     // MARK: - Single-use colours
-    static let pointer = Color(hex: 0x1FB854)        // the guide's green triangle pointer
     static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
 
     // MARK: - Glanceable Tile Palettes
@@ -75,10 +74,16 @@ enum DouDouTheme {
     static let goatMinHeight: CGFloat = 190      // 都都 takes what room is left, between these two
     static let goatMaxHeight: CGFloat = 400
 
+    // MARK: - Guide pointer (the glove)
+    static let handHeight: CGFloat = 40
+    static let handRing: CGFloat = 22
+    static let handLine: CGFloat = 1.5
+
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)
     static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
     static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
+    static let handShadow = Color(hex: 0x422114).opacity(0.30)
 }
 
 extension Color {
@@ -142,6 +147,11 @@ enum D {
         static let min = DouDouTheme.minTapTarget, button = DouDouTheme.buttonHeight, row = DouDouTheme.minRowHeight, chip = DouDouTheme.chipHeight
         static let keyboard = DouDouTheme.keyboardButton, emergency = DouDouTheme.emergencyHeight, talk = DouDouTheme.talkButtonHeight
     }
+    /// The guide's glove pointer (STYLE.md "Guide pointer").
+    enum Hand {
+        static let size = CGSize(width: DouDouTheme.handHeight * 57 / 79, height: DouDouTheme.handHeight)          // the drawing's 57 x 79
+        static let ring = DouDouTheme.handRing, line = DouDouTheme.handLine
+    }
     /// The home screen's fixed places (STYLE.md "Home").
     enum Home {
         static let tileHeight = DouDouTheme.tileHeight, tileValueFoot = DouDouTheme.tileValueFoot, talkGap = DouDouTheme.homeTalkGap
@@ -174,7 +184,6 @@ enum D {
     /// The one box shadow, for white boxes that hold things (colour: DouDouTheme.cardShadow). Buttons are flat.
     enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1 }
     static let alert = DouDouTheme.alert             // the flashlight bar only
-    static let pointer = DouDouTheme.pointer         // the guide's green triangle pointer
     static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a main button that can't be used
 }

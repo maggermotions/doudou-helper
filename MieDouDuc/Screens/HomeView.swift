@@ -178,7 +178,7 @@ struct HomeView: View {
         HStack(spacing: D.Space.gap) {
             TalkBar(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
                 .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
-                .modifier(TourGlow(on: talkPointed, arrow: .above))
+                .modifier(TourGlow(on: talkPointed))
             if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking
                 Button { assistant.startTyping() } label: {
                     Image(systemName: "keyboard").sized(D.Icon.regular)
@@ -193,7 +193,7 @@ struct HomeView: View {
                 .opacity(assistant.phase == .thinking ? 0.45 : 1)
                 .accessibilityLabel("打字")
                 .accessibilityIdentifier("keyboard")
-                .modifier(TourGlow(on: assistant.tourTarget == .keyboard, arrow: .above))
+                .modifier(TourGlow(on: assistant.tourTarget == .keyboard))
             }
         }
         .padding(.top, D.Space.edge)
@@ -351,7 +351,7 @@ struct HomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
+        .modifier(TourGlow(on: assistant.tourTarget == .back))
     }
 
     /// Small and plain: it's for the family, not for her. Jade and underlined while on. The area to press stays big.

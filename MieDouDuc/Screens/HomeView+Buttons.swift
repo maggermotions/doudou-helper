@@ -121,7 +121,7 @@ extension HomeView {
             .frame(maxWidth: .infinity, minHeight: tall, alignment: left ? .leading : .center)
         }
         .buttonStyle(ButtonFill(face.look))
-        .modifier(TourGlow(on: button.text == "開wifi設定" && assistant.wifiStep != nil, arrow: .above))          // the guide's arrow points at Open Settings on the last Wi-Fi step
+        .modifier(TourGlow(on: button.text == "開wifi設定" && assistant.wifiStep != nil))          // the guide's arrow points at Open Settings on the last Wi-Fi step
     }
 
     @ViewBuilder func buttonIcon(_ button: ReplyButton, _ face: ButtonFace, _ name: String) -> some View {

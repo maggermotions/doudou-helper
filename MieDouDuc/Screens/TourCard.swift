@@ -73,10 +73,9 @@ struct TourCard: View {
     }
 }
 
-/// Where the guide is pointing: the button's frame and which side the hand sits on. It is drawn once, at the very top of the screen, so nothing covers it.
+/// Where the guide is pointing: the button's frame. The hand is drawn once, at the very top of the screen, so nothing covers it.
 struct TourPoint: Equatable {
     let frame: Anchor<CGRect>
-    let above: Bool
 }
 
 struct TourPointKey: PreferenceKey {
@@ -86,59 +85,78 @@ struct TourPointKey: PreferenceKey {
 
 /// Marks a real button the guide points at. Nothing is drawn on the button itself.
 struct TourGlow: ViewModifier {
-    enum Arrow { case above, below }
     let on: Bool
-    let arrow: Arrow
 
     func body(content: Content) -> some View {
-        content.anchorPreference(key: TourPointKey.self, value: .bounds) { on ? [TourPoint(frame: $0, above: arrow == .above)] : [] }
+        content.anchorPreference(key: TourPointKey.self, value: .bounds) { on ? [TourPoint(frame: $0)] : [] }
     }
 }
 
-/// The pointer's triangle, point up.
-struct TourTriangle: Shape {
+/// A white glove with the first finger up, like a computer's pointing hand. Our own drawing, on a 57 x 79 grid with the fingertip at (21, 0).
+struct TourGlove: Shape {
     func path(in rect: CGRect) -> Path {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + (x + 21) / 57 * rect.width, y: rect.minY + y / 79 * rect.height) }
         var p = Path()
-        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.move(to: at(-6, 6))
+        p.addCurve(to: at(6, 6), control1: at(-6, -2), control2: at(6, -2))          // fingertip
+        p.addLine(to: at(6, 24))
+        p.addCurve(to: at(17, 27), control1: at(8, 19), control2: at(17, 20))          // three curled fingers
+        p.addCurve(to: at(27, 31), control1: at(19, 23), control2: at(27, 24))
+        p.addCurve(to: at(36, 37), control1: at(30, 28), control2: at(36, 30))
+        p.addLine(to: at(36, 46))
+        p.addCurve(to: at(27, 68), control1: at(36, 58), control2: at(29, 64))
+        p.addLine(to: at(-1, 68))
+        p.addCurve(to: at(-17, 44), control1: at(-4, 60), control2: at(-12, 52))
+        p.addCurve(to: at(-8, 37), control1: at(-21, 37), control2: at(-13, 31))          // thumb
+        p.addLine(to: at(-6, 40))
         p.closeSubpath()
+        p.addRoundedRect(in: CGRect(origin: at(-3, 68), size: CGSize(width: 32 / 57 * rect.width, height: 11 / 79 * rect.height)), cornerSize: CGSize(width: 2, height: 2))          // one-off: the cuff, on the drawing grid
+        for (x, top, bottom) in [(6.0, 24.0, 35.0), (17, 27, 37), (27, 31, 39)] {          // between the curled fingers
+            p.move(to: at(x, top))
+            p.addLine(to: at(x, bottom))
+        }
         return p
     }
 }
 
-/// The guide's pointer: a green triangle with a white 3 pt edge that bobs 20 pt. It glides from one button to the next as the guide moves on.
+/// The guide's pointer: the glove glides to each button and clicks it now and then, a thin ring showing round the fingertip while it does.
 struct TourHand: View {
     let points: [TourPoint]
     @Environment(\.accessibilityReduceMotion) private var still
-    @State private var bob = false
+    @State private var pressed = false
 
     var body: some View {
         GeometryReader { proxy in
             if let point = points.first {
                 let r = proxy[point.frame]
-                // Pointing up at a button above it, down at a button below it. The tip touches the button's edge, then bounces away and back.
-                let turn: Double = point.above ? 180 : 0          // clockwise from pointing up
-                let phi = turn * .pi / 180
-                let width: CGFloat = 34, height: CGFloat = 40
-                let d = -height / 2          // the tip is above the triangle's centre
-                let gap: CGFloat = bob ? -4 : 16          // closest: the tip pushes 4 pt into the button, so it clearly touches it
-                let tipX = r.midX
-                let tipY = point.above ? r.minY : r.maxY
-                let x = tipX + d * sin(phi) - sin(phi) * gap
-                let y = tipY - d * cos(phi) + cos(phi) * gap
-                TourTriangle()
-                    .fill(D.pointer)          // the guide's green pointer
-                    .overlay(TourTriangle().stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineJoin: .round)))          // white 3 pt edge
-                    .frame(width: width, height: height)
-                    .rotationEffect(.degrees(turn))
-                    .position(x: min(max(x, 30), proxy.size.width - 30), y: y)
-                    .animation(.easeInOut(duration: 0.6), value: r)
-                    .animation(still ? nil : .easeInOut(duration: 0.45).repeatForever(autoreverses: true), value: bob)
-                    .accessibilityHidden(true)
+                let size = D.Hand.size
+                // The fingertip rests low on the button, so the words stay readable.
+                let tip = CGPoint(x: r.midX, y: r.maxY - min(r.height / 4, D.Space.gap))
+                ZStack {
+                    if pressed || still {
+                        Circle().stroke(Color.ink, lineWidth: D.Hand.line)
+                            .frame(width: D.Hand.ring, height: D.Hand.ring)
+                            .position(tip)
+                    }
+                    TourGlove()
+                        .fill(Color.white)
+                        .overlay(TourGlove().stroke(Color.ink, style: StrokeStyle(lineWidth: D.Hand.line, lineCap: .round, lineJoin: .round)))
+                        .frame(width: size.width, height: size.height)
+                        .shadow(color: DouDouTheme.handShadow, radius: D.Shadow.cardRadius, x: D.Hand.line, y: D.Hand.line)          // one-off: the pointer's own shadow, as in her recording
+                        .position(x: tip.x + size.width * (0.5 - 21 / 57), y: tip.y + size.height / 2)
+                }
+                .animation(.easeInOut(duration: 0.6), value: r)
+                .accessibilityHidden(true)
             }
         }
         .allowsHitTesting(false)
-        .task { guard !still else { return }; bob = true }
+        .task {
+            while !still && !Task.isCancelled {          // click, then rest
+                try? await Task.sleep(for: .seconds(1))
+                pressed = true
+                try? await Task.sleep(for: .seconds(0.2))
+                pressed = false
+            }
+        }
     }
 }

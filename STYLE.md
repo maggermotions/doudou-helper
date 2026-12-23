@@ -46,7 +46,6 @@ Three rules decide every case:
 | Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
-| Green pointer | `D.pointer` #1FB854 | the guide's triangle pointer | anything else |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
 Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
@@ -139,7 +138,7 @@ Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarm
 
 ## Guide pointer and photo arrow
 
-Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, tip touches the button and bounces 20 pt. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
+Guide pointer: a white glove, first finger up (`TourGlove`, `D.Hand`): ink outline 1.5 pt, soft shadow down and right, 40 pt tall. The fingertip rests low on the button; now and then a thin 22 pt ring shows round it for 0.2 s (steady with Reduce Motion). It glides to the next button. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
 
 ## Design check before any UI change
 
