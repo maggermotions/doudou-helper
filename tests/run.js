@@ -1091,5 +1091,25 @@ for (const [q, name] of [['去医院坐什么车', '醫院'], ['去醫院坐什�
 ['坐咩車返屋企', '搭乜返屋企', '點搭車返屋企', '點樣坐車返屋企', '點樣可以返屋企', '怎麼才能回家', '如何回家'].forEach(q => t(q, /./, r => isWay(r)));
 ['個女幾時返屋企', '返咗屋企喇'].forEach(noWay);
 
+// filler words in English, Cantonese and Mandarin are dropped before the rules look
+{
+  const { clean } = require('../tests/load.js');
+  const same = (said, want) => { const got = clean(said); got === want ? pass++ : (fail++, console.log('FAIL clean', said, 'got', got, 'want', want)); };
+  same('um 聽日天氣點呀', '聽日天氣點');
+  same('uh 打電話俾阿媽啦', '打電話俾阿媽');
+  same('嗱 聽日叫我起身喎', '聽日叫我起身');
+  same('那個, 明天天氣怎麼樣啊', '聽日天氣點樣');
+  same('嗯', '嗯');
+  same('呀', '呀');
+  same('啱呀', '啱');
+  same('提我聽日飲茶呀喎', '提我聽日飲茶');
+  same('my number', 'my number');
+  // English place names, the usual mix, stay as she said them
+  same('um 去 Costco 呀', '去 Costco');
+  same('帶我去Trader Joe\'s啦', '帶我去Trader Joe\'s');
+  same('Costco 幾點開門啊', 'Costco 幾點開門');
+  same('Main Street 喎', 'Main Street');
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
