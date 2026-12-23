@@ -1117,5 +1117,19 @@ for (const q of ['Chase銀行喺邊度', 'chase 銀行喺邊度呀', 'Chase Bank
 // "俾個like你" is praise, like a thumbs up. A request to Like something is not.
 for (const q of ['俾個like你', '俾個 like 你呀', '比個like你', '畀個讚你', '给你点赞'.replace('点赞', '个赞'), '俾個like']) t(q, /Thank you/);
 
+// his name heard as other doubled words
+{
+  const { clean } = require('../tests/load.js');
+  const same = (said, want) => { const got = clean(said); got === want ? pass++ : (fail++, console.log('FAIL name', said, 'got', got, 'want', want)); };
+  same('刀刀', '都都');
+  same('刀刀，聽日天氣點呀', '聽日天氣點');
+  same('多多 聽日天氣點', '聽日天氣點');
+  same('do do', '都都');
+  same('多謝刀刀', '多謝都都');
+  same('多多謝', '多多謝');
+  same('donut', 'donut');
+  same('提我買豆豆', '提我買豆豆');
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

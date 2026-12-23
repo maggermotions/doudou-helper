@@ -51,6 +51,9 @@ function clean(text) {
     .replace(/現在|宜家|依家|而家/g, '而家')
     .replace(/(\d)\s+(?=[點:個分])/g, '$1')
     .replace(/\s+/g, ' ').trim()
+    // His name comes out as other doubled words that sound alike (刀刀, "knife knife"). Only where she would be calling him.
+    .replace(/^((?:喂|hey) ?)?(?:刀刀|叨叨|多多|到到|豆豆|兜兜|倒倒|道道|逗逗|斗斗|d(?:o|ou|oh) ?d(?:o|ou|oh)(?![a-z]))(?!謝|谢|指教|少)/i, '$1都都')
+    .replace(/(多謝|多谢|謝謝|谢谢|唔該|唔该|你好|早晨|早唞|拜拜) ?(?:刀刀|叨叨|多多|到到|豆豆|兜兜|倒倒|道道|逗逗|斗斗)$/, '$1都都')
     .replace(/^(?:喂 ?)?都都(?:呀|啊)? ?(?=.)/, '')          // "都都,聽朝七點…": calling him by name
     .replace(/^(?:喂 ?)?咩都得(?:呀|啊|[,，、 ])\s*(?=.)/, '')           // and by his full name, only when something follows: "咩都得，今日天氣點"
     // Fillers that carry no meaning, in English, Cantonese and Mandarin. Never the whole sentence: 嗯 alone means yes.
