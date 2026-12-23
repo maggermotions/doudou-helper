@@ -37,5 +37,9 @@ Every deploy sends the keys GitHub has to Cloudflare. A key GitHub doesn't have 
 Without it, anyone who finds the address can use the keys. Turn it on in this order, or the app is locked out:
 first give the app the token (build setting `WORKER_TOKEN`), install it on the phone, then add `APP_TOKEN` in GitHub and deploy.
 
+The app reads the token from `MieDouDuc/Secrets.xcconfig`, which stays on the Mac (it is in `.gitignore`).
+To make it: copy `MieDouDuc/Secrets.example.xcconfig` to `MieDouDuc/Secrets.xcconfig` and put the token after `WORKER_TOKEN =`.
+No quotes, and the token must not contain `//` or `$`. Then rebuild and install the app.
+
 ## /rate (currency)
 `/rate?quotes=CNY,HKD,SGD,JPY` returns today's rates from 1 USD, cached 3 hours. Source: api.fxratesapi.com, with frankfurter.dev as fallback. No key needed. Returns `{ base, rates, date, source }`.

@@ -1,0 +1,5 @@
+// Build settings for the app. Committed; holds no secrets.
+// The helper server's password (WORKER_TOKEN, sent as X-App-Token) lives in Secrets.xcconfig beside this file.
+// That file is in .gitignore, so it stays on the Mac. Copy Secrets.example.xcconfig to make it.
+// "#include?" means: use it if it is there, build without it if not (CI and fresh clones send no token).
+#include? "Secrets.xcconfig"

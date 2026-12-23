@@ -24,3 +24,6 @@ _shots/
 _shots_before*/
 _to_delete/
 Mie Dou Duc Images/
+
+# The helper server's password, kept only on the Mac (see MieDouDuc/Secrets.example.xcconfig)
+MieDouDuc/Secrets.xcconfig
