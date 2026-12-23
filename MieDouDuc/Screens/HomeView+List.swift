@@ -156,9 +156,10 @@ extension HomeView {
                     Text(words.day).sized(D.Text.body).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
+                Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改")
             }
             .padding(.horizontal, D.Space.edge)
+            .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, also for a single alarm
             .frame(minHeight: D.Tap.button)
             .contentShape(Rectangle())
         }
@@ -214,7 +215,7 @@ extension HomeView {
             Button { assistant.toggleDone(item) } label: {
                 HStack(spacing: D.Space.gap) {
                     Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                        .sized(D.Icon.large)
+                        .sized(D.Icon.regular)     // Apple's own circle, at the size of the words beside it
                         .foregroundStyle(Color.jade)
                     VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(item.title.simplified)
@@ -235,7 +236,7 @@ extension HomeView {
             .buttonStyle(.plain)
             .accessibilityLabel(item.title.simplified + (item.done ? "，完成了" : "，按一下就完成"))
             Button { assistant.editTask(item) } label: {
-                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
+                Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改")
                     .frame(width: D.Tap.min, height: D.Tap.button)
                     .contentShape(Rectangle())
             }
