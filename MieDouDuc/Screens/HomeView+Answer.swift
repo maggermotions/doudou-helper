@@ -127,8 +127,9 @@ extension HomeView {
                 if !assistant.cityWeather.isEmpty { cityCard }
                 if let steps = assistant.steps { StepsView(card: steps).id(steps.asked) }
                 if !assistant.rateRows.isEmpty {
-                    RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish)
+                    RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish) { typingAmount = $0 }
                         .id(assistant.rateRows.map(\.code).joined() + String(assistant.rateAmount))          // a new ask starts the box again
+                        .id("rates")
                 }
                 if assistant.recipesOpen { recipeCard }
                 if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }

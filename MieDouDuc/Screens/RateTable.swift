@@ -5,13 +5,15 @@ import SwiftUI
 struct RateTable: View {
     let rows: [RateRow]
     let english: Bool
+    var onTyping: (Bool) -> Void = { _ in }          // the number pad is up or down
     @State private var typed: String
     @State private var last: Double          // shown again if she leaves the box empty
     @FocusState private var writing: Bool
 
-    init(rows: [RateRow], amount: Double, english: Bool) {
+    init(rows: [RateRow], amount: Double, english: Bool, onTyping: @escaping (Bool) -> Void = { _ in }) {
         self.rows = rows
         self.english = english
+        self.onTyping = onTyping
         _typed = State(initialValue: Self.plain(amount))
         _last = State(initialValue: amount)
     }
@@ -49,7 +51,9 @@ struct RateTable: View {
                 Text("汇率更新：" + Self.stamp.string(from: updated)).sized(D.Text.small).foregroundStyle(D.quietInk)
             }
         }
+        .onDisappear { onTyping(false) }
         .onChange(of: writing) {
+            onTyping(writing)
             if writing {          // tapping the box clears it, so she just types the new number
                 last = amount
                 typed = ""
