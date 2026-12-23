@@ -112,6 +112,8 @@ function money(text) {
   MONEY.forEach(function (c) { var m = (c[1] === 'USD' ? plain : t).match(new RegExp(c[0])); if (m) found.push({ c: c, at: m.index }); });
   found.sort(function (a, b) { return a.at - b.at; });
   var asks = /幾多|多少|等於|等于|即係|換|换|兌|兑|匯率|汇率|\bto\b|\binto\b|\bin\b|\brate\b|=/.test(t);
+  // "what is the conversion for euros", "how much is a euro", but not "where can I exchange euros"
+  if (!/\bwhere\b/.test(t) && /\bconver(?:t|sion)|\bexchange\b|\bcurrency\b|\bhow much (?:is|are)\b|\bworth\b|\bvalue of\b/.test(t)) asks = true;
   var alone = found.length && new RegExp('^\\s*(?:' + found[0].c[0] + ')\\s*[？?。]?\\s*$').test(t);
   if (!found.length || !(asks || alone)) return null;
   var m = t.match(/(\d+(?:\.\d+)?)\s*(萬|万|千|百)?|([零一二兩两三四五六七八九十百千萬万]+)(?=\s*(?:蚊|元|塊|块|個|美|人|港|台|加|歐|欧|英|日|澳|rmb|usd|hkd))/), n = !m ? 1 : m[1] ? +m[1] * ({ 萬: 10000, 万: 10000, 千: 1000, 百: 100 }[m[2]] || 1) : plainNumber(m[3]);
