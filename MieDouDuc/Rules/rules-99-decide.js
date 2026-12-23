@@ -164,7 +164,7 @@ function isThing(x) { if (/^(?:油|gas)$/i.test(x)) return false; if (!HAN_THING
 function say2(say, en) { return function () { return reply(say, en); }; }
 var REPHRASE = [
   // "Chase銀行喺邊度", "chase bank 喺邊度": where is that one bank. Keep the English name, or it finds any bank.
-  [/^(?!(?:the|my|a|an) )([A-Za-z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)*?) ?(銀行|银行|bank) ?(?:喺邊度?|喺哪|在哪裡?|在哪里|在哪兒?)(?:呀|啊)?$/i, function (m) { return /^(?:food|blood|power|river)$/i.test(m[1]) ? null : nearReply(m[1] + ' 銀行', m[1] + ' bank near me', m[1] + ' bank'); }],
+  [/^(?:(?:幫我|唔該) ?)*(?:(?:che(?:ck|k)|睇) ?下 ?)?(?!(?:the|my|a|an) )([A-Za-z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)*?) ?(銀行|银行|bank) ?(?:喺邊度?|喺哪|在哪裡?|在哪里|在哪兒?)(?:呀|啊)?$/i, function (m) { return /^(?:food|blood|power|river)$/i.test(m[1]) ? null : nearReply(m[1] + ' 銀行', m[1] + ' bank near me', m[1] + ' bank'); }],
   // alarms
   [/^i (?:need|have|want|got) to be up (?:at|by|around) (.+)$/i, 'wake me up at $1'],
   [/^(?:i (?:need|have|want|got) to |i gotta )?(?:get|wake) up (?:at|by|around) (.+)$/i, 'wake me up at $1'], [/^(?:start a )?count ?down(?: for| from)? (.+)$/i, 'timer $1'], [/^(?:an? )?alarm (?!for|at|change)(.+)$/i, 'set alarm $1'],
