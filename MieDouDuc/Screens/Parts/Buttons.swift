@@ -150,7 +150,7 @@ struct TalkBar: View {
                         .sized(D.Icon.large, .medium)          // no shadow on the mic: the button has depth, its words and icon don't
                 }
                 VStack(spacing: 0) {
-                    Text(caption.0).sized(D.Text.talkButton, .bold).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(caption.0).sized(D.Text.talkButton, .semibold).lineLimit(1).minimumScaleFactor(0.5)
                     if english { Text(caption.1).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.6) }
                 }
                 .layoutPriority(1)
