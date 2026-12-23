@@ -10,13 +10,12 @@ extension HomeView {
     var taskButtons: some View {
         let form = assistant.taskForm ?? TaskDraft()
         return HStack(spacing: D.Space.gap) {
-            smallButton(form.id == nil ? "取消" : "不改", form.id == nil ? "Cancel" : "Keep as it was", nil) { assistant.taskForm = nil }
-            smallButton(assistant.savingTask ? "等一等…" : "保存", "Save", Color.jade) {
+            smallButton(form.id == nil ? "取消" : "不改", form.id == nil ? "Cancel" : "Keep as it was", .other) { assistant.taskForm = nil }
+            smallButton(assistant.savingTask ? "等一等…" : "保存", "Save", .main) {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 assistant.saveTask()
             }
             .disabled(!form.ready || assistant.savingTask)
-            .opacity(form.ready ? 1 : 0.45)
         }
         .padding(.top, D.Space.gap)
         .padding(.bottom, D.Space.inset)
@@ -55,7 +54,7 @@ extension HomeView {
             alarmSection
             HStack(alignment: .center) {
                 heading("要做的事", "To do", top: false)
-                addButton("加一件") { assistant.newTask() }
+                AddButton(noun: "提醒", meaning: store.showEnglish ? "Add reminder" : nil, spoken: "加提醒", look: addLook) { assistant.newTask() }
             }
             if assistant.todos.isEmpty {
                 Text(assistant.todosHidden ? "现在看不到清单。等一下再试一次。" : "没有要做的事。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
@@ -105,7 +104,7 @@ extension HomeView {
     @ViewBuilder var alarmSection: some View {
         HStack(alignment: .center) {
             heading("闹钟", "Alarms", top: false)
-            addButton("加闹钟") { changing = nil; addingAlarm.toggle() }
+            AddButton(noun: "闹钟", meaning: store.showEnglish ? "Add alarm" : nil, spoken: "加闹钟", look: addLook) { changing = nil; addingAlarm.toggle() }
         }
         if addingAlarm { alarmAdder }
         if alarms.isEmpty {
@@ -121,14 +120,8 @@ extension HomeView {
         }
     }
 
-    func addButton(_ words: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(words, systemImage: "plus").sized(D.Text.body, .semibold).foregroundStyle(Color.jadeInk)
-                .padding(.horizontal, D.Space.edge).frame(minHeight: D.Tap.min)
-                .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box)).overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1)).contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        }
-        .buttonStyle(.plain)
-    }
+    /// Adding is the main thing on this page, until an alarm is open with its own main button.
+    var addLook: ButtonLook { addingAlarm || changing != nil || removing != nil ? .other : .main }
 
     /// The same wheels as changing an alarm, for a new one.
     var alarmAdder: some View {
@@ -140,7 +133,7 @@ extension HomeView {
                 addingAlarm = false
                 assistant.addAlarm(picked)
             }
-            smallButton("不加", "Cancel", nil) { addingAlarm = false }
+            smallButton("不加", "Cancel", .other) { addingAlarm = false }
         }
     }
 
@@ -182,10 +175,10 @@ extension HomeView {
                 changing = nil
                 assistant.change(alarm, to: picked)
             }
-            smallButton("不改", "Keep", nil) { changing = nil }
+            smallButton("不改", "Keep", .other) { changing = nil }
             // A day she switched off can be switched back on.
             ForEach((alarm.skips ?? []).filter { $0 >= Calendar.current.startOfDay(for: Date()) }, id: \.self) { day in
-                smallButton(skipWords(day) + "照响", "Ring again", Color.jade) {
+                smallButton(skipWords(day) + "照响", "Ring again", .other) {
                     changing = nil
                     assistant.ringAgain(alarm, on: day)
                 }
@@ -198,28 +191,15 @@ extension HomeView {
                 } keep: { dropping = false }
                 .padding(.top, D.Space.gap)
             } else {
-                Button { dropping = true } label: {
-                    Text("删掉这个闹钟").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                DeleteLink(words: "删掉这个闹钟") { dropping = true }
                 .padding(.top, D.Space.gap)
             }
         }
         .padding(D.Space.inset)
     }
 
-    func smallButton(_ words: String, _ meaning: String, _ color: Color?, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(D.Text.body, .semibold)
-                if store.showEnglish { Text(meaning).sized(D.Text.small) }
-            }
-            .foregroundStyle(color == nil ? Color.jadeInk : Color.white)          // plain: white, jade-ink, jade line; solid: jade, white
-            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background { if color == Color.jade { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) } else { RoundedRectangle(cornerRadius: D.Radius.box).fill(color ?? Color.white) } }
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(color ?? Color.jade, lineWidth: 1))
-        }
-        .buttonStyle(DouDouFillPressStyle())          // pressed: darker fill, no shrink
+    func smallButton(_ words: String, _ meaning: String, _ look: ButtonLook, action: @escaping () -> Void) -> some View {
+        DouDouButton(look: look, title: words, meaning: store.showEnglish ? meaning : nil, action: action)
     }
 
     var todosLeft: Int { assistant.todos.filter { !$0.done }.count }

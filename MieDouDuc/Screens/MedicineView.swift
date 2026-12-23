@@ -11,6 +11,7 @@ struct MedicineView: View {
     @EnvironmentObject private var store: Store
     @State private var picked: Set<String> = []        // the ones she says she took
     @State private var askDelete = false
+    @State private var removingMed: UUID?          // the medicine in the form she pressed 删掉 on
 
     private static let chips = [("饭后吃", "With food"), ("空腹吃", "Empty stomach"), ("多喝水", "Plenty of water"), ("不要喝酒", "No alcohol"), ("不要吃西柚", "No grapefruit")]
     private static let dayNames = WeekName.short
@@ -50,10 +51,9 @@ struct MedicineView: View {
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
     }
 
-    /// `.solid` do this, `.soft` add, `.plain` a way out. Every button is 44 pt tall.
-    private func big(_ words: String, _ meaning: String, _ variant: DouDouButtonVariant, compact: Bool = false, action: @escaping () -> Void) -> some View {
-        DouDouButton(variant: variant, title: words, meaning: store.showEnglish ? meaning : nil,
-                     minHeight: D.Tap.button, fillsWidth: !compact, action: action)
+    /// `.main` do this, `.other` everything else.
+    private func big(_ words: String, _ meaning: String, _ look: ButtonLook, action: @escaping () -> Void) -> some View {
+        DouDouButton(look: look, title: words, meaning: store.showEnglish ? meaning : nil, action: action)
     }
 
     // MARK: The list
@@ -125,7 +125,7 @@ struct MedicineView: View {
                     .buttonStyle(.plain)
                 }
             }
-            big("＋ 加药", "Add a medicine", .soft, compact: true) {
+            AddButton(noun: "药", meaning: store.showEnglish ? "Add a medicine" : nil, spoken: "加药", fillsWidth: true) {
                 askDelete = false
                 assistant.editMedicine(MedReminder())
             }
@@ -179,7 +179,7 @@ struct MedicineView: View {
                         if let skipped = dose.record?.skipped, !skipped.isEmpty { Text("跳过：" + skipped.joined(separator: "、")).sized(D.Text.body, .semibold) }
                     }
                 }
-                big("按错了，改记录", "Pressed by mistake: change it", .plain) { assistant.clearDose(dose) }
+                big("按错了，改记录", "Pressed by mistake: change it", .other) { assistant.clearDose(dose) }
             } else {
                 card {
                     VStack(spacing: 0) {
@@ -206,16 +206,18 @@ struct MedicineView: View {
                         }
                     }
                 }
-                big(chosen.isEmpty ? "先选吃了哪种" : tookWords, "Took it", .solid) {
+                big(chosen.isEmpty ? "先选吃了哪种" : tookWords, "Took it", .main) {
                     guard !chosen.isEmpty else { return }
                     picked = []
                     assistant.answerDose(dose, chosen, took: true)
                 }
                 .disabled(chosen.isEmpty)          // fades to 40 % until she picks one
-                big("等一下", "Later. He asks again in an hour", .plain) { assistant.laterDose(dose) }
-                big("这次跳过", "Skip this time", .plain) {
-                    picked = []
-                    assistant.answerDose(dose, names, took: false)
+                HStack(alignment: .top, spacing: D.Space.gap) {          // the main answer has its own row, the others share one
+                    big("等一下", "Ask in 1 hour", .other) { assistant.laterDose(dose) }
+                    big("这次跳过", "Skip this time", .other) {
+                        picked = []
+                        assistant.answerDose(dose, names, took: false)
+                    }
                 }
             }
         }
@@ -266,12 +268,10 @@ struct MedicineView: View {
             Text("「没记录」是没有按，不一定是没吃。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
             english("No record means she didn't press, not that she missed it.")
             ShareLink(item: logText) {
-                Text("发给家人").sized(D.Text.body, .semibold).foregroundStyle(Color.jadeInk)          // a plain button: white, jade-ink words, jade line
+                Text("发给家人").sized(D.Text.body, .semibold)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ButtonFill(.other))
         }
     }
 
@@ -313,11 +313,14 @@ struct MedicineView: View {
                         HStack {
                             heading("药名", "Name, as on the label")
                             if draft.wrappedValue.meds.count > 1 {
-                                Button { assistant.draft?.meds.removeAll { $0.id == med.id } } label: {
-                                    Text("删掉").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(minWidth: 56, minHeight: D.Tap.min).contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
+                                DeleteLink(words: "删掉", fillsWidth: false) { removingMed = med.id }
                             }
+                        }
+                        if removingMed == med.id {
+                            AskToDelete(what: "这个药", english: store.showEnglish) {
+                                removingMed = nil
+                                assistant.draft?.meds.removeAll { $0.id == med.id }
+                            } keep: { removingMed = nil }
                         }
                         field("照药瓶上写", text: $med.name, size: D.Text.body)
                         heading("要注意什么？", "Anything to watch for? Optional")
@@ -331,7 +334,8 @@ struct MedicineView: View {
                     }
                 }
             }
-            big("＋ 再加一种，一起吃", "Another one, taken at the same time", .soft, compact: true) { assistant.draft?.meds.append(Medicine()) }
+            AddButton(noun: "另一种药，一起吃", meaning: store.showEnglish ? "Another one, taken at the same time" : nil, spoken: "再加一种，一起吃", look: .other) { assistant.draft?.meds.append(Medicine()) }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             card {
                 VStack(alignment: .leading, spacing: D.Space.gap) {
@@ -351,22 +355,9 @@ struct MedicineView: View {
                         }
                     }
                     heading("哪几天？", "Which days?")
-                    HStack(spacing: D.Space.inline) {
-                        ForEach(0..<7, id: \.self) { day in
-                            let on = draft.wrappedValue.days.contains(day)
-                            Button { if on { assistant.draft?.days.removeAll { $0 == day } } else { assistant.draft?.days.append(day) } } label: {
-                                Text(Self.dayNames[day]).sized(D.Text.note, .semibold)
-                                    .foregroundStyle(on ? Color.white : D.quietInk)
-                                    .frame(width: 38, height: 38)
-                                    .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                                    .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1))
-                                    .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(SoftPress())
-                            .accessibilityAddTraits(on ? .isSelected : [])
-                        }
-                    }
+                    DayCircles(isOn: { draft.wrappedValue.days.contains($0) }, press: { day in
+                        if draft.wrappedValue.days.contains(day) { assistant.draft?.days.removeAll { $0 == day } } else { assistant.draft?.days.append(day) }
+                    })
                 }
             }
             Text("没回答的话，都都每小时再提醒一次，晚上 10 点后不吵你。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
@@ -379,10 +370,7 @@ struct MedicineView: View {
                         assistant.deleteMedicine(id)
                     } keep: { askDelete = false }
                 } else {
-                    Button { askDelete = true } label: {
-                        Text("删掉这个提醒").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk).frame(minHeight: D.Tap.button).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    DeleteLink(words: "删掉这个提醒") { askDelete = true }
                 }
             }
         }

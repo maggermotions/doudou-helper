@@ -48,22 +48,10 @@ struct TourCard: View {
             .onTapGesture(perform: again)
             HStack(spacing: D.Space.gap) {
                 if step.choice {
-                    Button(action: decline) {
-                        Text("不要").sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
-                            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-                    }
-                    .buttonStyle(SoftPress())
+                    DouDouButton(look: .other, title: "不要", action: decline)
                     .accessibilityIdentifier("tourNo")
                 }
-                Button(action: next) {
-                    Text(step.button).sized(D.Text.body, .semibold).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                        .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-                        .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
-                }
-                .buttonStyle(SoftPress())
+                DouDouButton(look: .main, title: step.button, action: next)
                 .accessibilityIdentifier("tourNext")
             }
         }
@@ -73,7 +61,7 @@ struct TourCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)          // exactly the screen's width, never wider
         .fixedSize(horizontal: false, vertical: true)
         .background {          // its own colour, so it is plainly the guide; the shadow is on the box only, never on its words or buttons
-            RoundedRectangle(cornerRadius: D.Radius.box).fill(Color(hex: 0xDDF3EC)).shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)
+            RoundedRectangle(cornerRadius: D.Radius.box).fill(Color(hex: 0xDDF3EC)).shadow(color: Color.black.opacity(0.18), radius: 8, y: 4)  // one-off: to become the card shadow in the visual step
         }
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             guard abs(drag.translation.width) > abs(drag.translation.height) * 1.5 else { return }

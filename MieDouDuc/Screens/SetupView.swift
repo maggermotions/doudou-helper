@@ -55,11 +55,9 @@ struct SetupView: View {
             Button { if page == pages - 1 { finish() } else { page += 1 } } label: {
                 Text(page == pages - 1 ? "Done. Hand it to her" : "Next")
                     .font(.body.weight(.semibold))          // setup is for the family: iOS text styles
-                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ButtonFill(.main))
             .padding(.bottom, D.Space.inset)
         }
         .padding(.horizontal, D.Space.section)
@@ -132,7 +130,7 @@ struct SetupView: View {
     }
 
     private func action(_ words: String, solid: Bool = false, _ press: @escaping () -> Void) -> some View {
-        DouDouButton(variant: solid ? .solid : .soft, title: words, minHeight: D.Tap.button, action: press)
+        DouDouButton(look: solid ? .main : .other, title: words, minHeight: D.Tap.button, action: press)
     }
 
     private func openSettings() {

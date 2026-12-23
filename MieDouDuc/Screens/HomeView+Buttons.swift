@@ -29,7 +29,7 @@ extension HomeView {
             if !faces.isEmpty { recentRow(faces) }
             ForEach(rows) { row in
                 HStack(spacing: D.Space.gap) {
-                    ForEach(row.buttons) { button in if button.soft { softButton(button, ButtonFace(button.label.simplified)) } else { answerButton(button, stacked: row.buttons.count == 1 && choices.count > 1, small: (assistant.wifiStep != nil && button.text == "下一步")) } }
+                    ForEach(row.buttons) { button in if button.soft { softButton(button, ButtonFace(button.label.simplified)) } else { answerButton(button, stacked: choices.count > 1 && rows.allSatisfy { $0.buttons.count == 1 }, small: (assistant.wifiStep != nil && button.text == "下一步")) } }
                 }
             }
         }
@@ -68,45 +68,47 @@ extension HomeView {
         guard all.count > 1, !all.contains(where: { !$0.card.isEmpty }) else { return single }
         let font = UIFont.systemFont(ofSize: TextSizes.points(D.Text.body, store.textSize), weight: .semibold)
         let room = (buttonWidth - 12) / 2
-        for button in all {
+        // One clear suggestion among three or more: it gets a row of its own, and the others share. Two answers sit side by side.
+        let lead = all.count > 2 ? all.first { ButtonFace($0.label.simplified).leads } : all.first { ButtonFace($0.label.simplified).look == .emergency }
+        let others = all.filter { $0.id != lead?.id }
+        for button in others {
             let face = ButtonFace(button.label.simplified)
             let words = (face.words as NSString).size(withAttributes: [.font: font]).width
             let icon: CGFloat = face.icon.isEmpty && !face.google ? 0 : iconSize + 10
             if words + icon + 28 > room { return single }
         }
-        return stride(from: 0, to: all.count, by: 2).map { start in
-            ButtonRow(id: all[start].id, buttons: Array(all[start..<min(start + 2, all.count)]))
+        let pairs = stride(from: 0, to: others.count, by: 2).map { start in
+            ButtonRow(id: others[start].id, buttons: Array(others[start..<min(start + 2, others.count)]))
         }
+        return (lead.map { [ButtonRow(id: $0.id, buttons: [$0])] } ?? []) + pairs
     }
 
     /// The one icon disc (32 pt), grown by her text-size setting like the words beside it.
     var iconSize: CGFloat { TextSizes.points(D.Icon.disc, store.textSize) }
 
-    /// White with a soft shadow and jade words: the quiet "see others" button under the people.
+    /// Jade words and a ›, no box: "see others" under the people.
     func softButton(_ button: ReplyButton, _ face: ButtonFace) -> some View {
         Button { assistant.run(button.text, shown: face.words) } label: {
-            HStack(spacing: D.Space.gap) {
-                if !face.icon.isEmpty { Image(systemName: face.icon).sized(D.Text.body, .bold) }
+            HStack(spacing: D.Space.inline) {
                 Text(face.words).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: "chevron.right").sized(D.Icon.small, .semibold).accessibilityHidden(true)
             }
             .foregroundStyle(DouDouTheme.jade)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background { CardBackground() }          // an action button: the shadow is on its box, not its words
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(QuietPress())
     }
 
     func answerButton(_ button: ReplyButton, stacked: Bool, small: Bool = false) -> some View {
         let face = ButtonFace(button.label.simplified)
         let name = button.card == "person" ? button.label : face.words
-        let left = stacked && face.rank != .emergency
-        let tall: CGFloat = face.rank == .emergency && !small ? D.Tap.emergency : D.Tap.button          // every button is 44 pt; 911 and the call button 72
+        let left = stacked && face.look != .emergency
+        let tall: CGFloat = face.look == .emergency && !small ? D.Tap.emergency : D.Tap.button          // every button is 44 pt; 911 and 988 are 72
         return Button { assistant.run(button.text, shown: name) } label: {
             HStack(spacing: left ? D.Space.inset : D.Space.gap) {
                 buttonIcon(button, face, name)
                 VStack(alignment: left ? .leading : .center, spacing: 0) {
-                    Text(name).sized(face.rank == .emergency && !small ? D.Text.talk : D.Text.body, .semibold)
+                    Text(name).sized(face.look == .emergency && !small ? D.Text.talk : D.Text.body, .semibold)
                         .lineLimit(left && button.card.isEmpty ? 2 : 1)
                         .minimumScaleFactor(0.8)
                         .multilineTextAlignment(left ? .leading : .center)
@@ -114,14 +116,11 @@ extension HomeView {
                     if store.showEnglish && !button.english.isEmpty { Text(button.english).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
                 }
             }
-            .foregroundStyle(face.filled ? Color.white : Color.jadeInk)          // soft and plain buttons: jade-ink words
             .padding(.horizontal, small ? D.Space.inline : left ? D.Space.edge : D.Space.gap)
             .padding(.vertical, button.card.isEmpty ? D.Space.gap : D.Space.inline)
             .frame(maxWidth: .infinity, minHeight: tall, alignment: left ? .leading : .center)
-            .background { ButtonPaper(rank: face.rank) }
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(ButtonFill(face.look))
         .modifier(TourGlow(on: button.text == "開wifi設定" && assistant.wifiStep != nil, arrow: .above))          // the guide's arrow points at Open Settings on the last Wi-Fi step
     }
 
@@ -142,7 +141,7 @@ extension HomeView {
                 .background(Color.white, in: Circle())
                 .accessibilityHidden(true)
         } else if !face.icon.isEmpty {
-            let size = face.rank == .emergency ? D.Tap.min : iconSize          // the 72 pt call button carries a bigger disc
+            let size = face.look == .emergency ? D.Tap.min : iconSize          // the 72 pt emergency button carries a bigger disc
             Image(systemName: face.icon).font(.system(size: size * 0.53, weight: .bold)).foregroundStyle(face.mark)          // the mark is half the disc, so it grows with it
                 .frame(width: size, height: size).background(face.circle, in: Circle())
         }

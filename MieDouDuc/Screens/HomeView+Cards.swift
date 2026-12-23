@@ -63,7 +63,7 @@ extension HomeView {
                     if item.id != assistant.shopping.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
                 }
             }
-            smallButton("加入清单", "Save to the list", Color.jade) { assistant.saveShopping() }
+            smallButton("加入清单", "Save to the list", .main) { assistant.saveShopping() }
         }
     }
 
@@ -204,8 +204,8 @@ extension HomeView {
             }
             HStack(spacing: D.Space.inset) {
                 // The red button is for her own next sentence.
-                smallButton(line.hers ? "再说一次" : "再听一次", "Again", nil) { assistant.sayAgain() }
-                smallButton(line.hers ? "听对方说" : "请对方再说", line.hers ? "Their turn" : "Ask them again", Color.jade) { assistant.hearThem() }
+                smallButton(line.hers ? "再说一次" : "再听一次", "Again", .other) { assistant.sayAgain() }
+                smallButton(line.hers ? "听对方说" : "请对方再说", line.hers ? "Their turn" : "Ask them again", .main) { assistant.hearThem() }
             }
         }
     }
@@ -253,7 +253,7 @@ extension HomeView {
         .card()
     }
 
-    /// 今天 | 明天 above the hours: two small buttons, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
+    /// 今天 | 明天 above the hours: two chips, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
     func weatherDays(_ weather: WeatherCard) -> some View {
         HStack(spacing: D.Space.gap) {
             dayButton("今天", "Today", on: weather.day == 0) { assistant.run(weather.asked + "今日天氣", shown: "") }
@@ -263,17 +263,8 @@ extension HomeView {
     }
 
     private func dayButton(_ words: String, _ meaning: String, on: Bool, go: @escaping () -> Void) -> some View {
-        Button { if !on { go() } } label: {
-            Text(words).sized(D.Text.note, .semibold)
-                .foregroundStyle(on ? Color.white : Color.ink)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.min)
-                .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
-        }
-        .buttonStyle(SoftPress())
+        DouDouChip(title: words, meaning: store.showEnglish ? meaning : nil, isChosen: on, fillsWidth: false) { if !on { go() } }
         .accessibilityLabel(words + "的天气")
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     func hourList(_ hours: [HourRow]) -> some View {

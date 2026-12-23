@@ -90,20 +90,7 @@ struct MoonCard: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 4), spacing: D.Space.gap) {
                 ForEach(Self.deeds, id: \.0) { deed in
                     let on = month.want == deed.0
-                    Button { find(on ? "" : deed.0) } label: {
-                        VStack(spacing: 0) {
-                            Text(deed.1).sized(D.Text.note, .semibold)
-                            if english { Text(deed.2).sized(D.Text.small) }
-                        }
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .foregroundStyle(on ? Color.white : Color.ink)
-                        .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-                        .background(on ? Color.jade : Color.white, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                        .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(on ? Color.jade : Color.jade, lineWidth: 1))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    DouDouChip(title: deed.1, meaning: english ? deed.2 : nil, isChosen: on) { find(on ? "" : deed.0) }
                 }
             }
             Text("传统说法，每本通胜不同，只供参考").sized(D.Text.small).foregroundStyle(D.quietInk).multilineTextAlignment(.center)
