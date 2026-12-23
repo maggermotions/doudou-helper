@@ -106,7 +106,12 @@ extension HomeView {
                 } else if assistant.pose == "GooGooScrolls" {
                     gooGoo("咕咕教你", "Goo Goo's How-to", picture: evening ? "GooGooNight" : "GooGooReading")
                 } else if !assistant.rateRows.isEmpty {
-                    answerWords(D.Text.body)          // no bubble or picture: the rate table below says it all
+                    goat("GoatMoney", height: 220).frame(maxWidth: .infinity)          // one-off: the money picture's size
+                    if assistant.rateRows.count > 1 {
+                        answerWords(D.Text.body, centered: true)          // no bubble: the table below says it all
+                    } else {
+                        SpeechBubble(tail: .top) { answerWords(D.Text.body) }          // the one she asked for, said aloud
+                    }
                 } else if assistant.weather != nil {
                     // the weather card below carries his face and words
                 } else if assistant.say.count > [80, 60, 40][min(2, max(0, store.textSize))] {          // a long answer gets the whole width
@@ -121,7 +126,10 @@ extension HomeView {
                 if let weather = assistant.weather { weatherCard(weather) }
                 if !assistant.cityWeather.isEmpty { cityCard }
                 if let steps = assistant.steps { StepsView(card: steps).id(steps.asked) }
-                if !assistant.rateRows.isEmpty { RateTable(rows: assistant.rateRows) }
+                if !assistant.rateRows.isEmpty {
+                    RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish)
+                        .id(assistant.rateRows.map(\.code).joined() + String(assistant.rateAmount))          // a new ask starts the box again
+                }
                 if assistant.recipesOpen { recipeCard }
                 if let trip = assistant.trip, let step = assistant.tripStep { TripCard(trip: trip, now: step, english: store.showEnglish) { assistant.goToStep($0) } }
                 if let asked = assistant.alarmAsked { alarmWheels(asked).id("picker") }
@@ -230,11 +238,11 @@ extension HomeView {
         }
     }
 
-    func answerWords(_ size: CGFloat) -> some View {
+    func answerWords(_ size: CGFloat, centered: Bool = false) -> some View {
         // The question, and the bus after this one, get their own line.
         let words = assistant.say.simplified.replacingOccurrences(of: "，对不对？", with: "。\n对不对？").replacingOccurrences(of: "。下一班", with: "。\n下一班")
-        return VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(words).sized(size).lineSpacing(5)
+        return VStack(alignment: centered ? .center : .leading, spacing: D.Space.gap) {
+            Text(words).sized(size).lineSpacing(5).multilineTextAlignment(centered ? .center : .leading)
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }          // press his words to hear them again
                 .accessibilityHint("按一下再听一次")
@@ -249,7 +257,7 @@ extension HomeView {
                 .buttonStyle(.plain)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
     }
 
     var herWords: some View { herBubble(assistant.heard) }

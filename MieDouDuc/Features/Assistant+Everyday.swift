@@ -183,6 +183,7 @@ extension Assistant {
     }
 
     func tellMoney(_ amount: Double, from: String, to: String, visit thisVisit: Int) async {
+        if from == "USD" && to != "USD" { return await tellOneRate(amount, to: to, visit: thisVisit) }
         let found = try? await actions.exchangeRate(from: from, to: to)
         guard visit == thisVisit else { return }
         var facts: [String: Any] = ["amount": amount, "from": from, "to": to, "rate": found?.rate ?? 0, "mandarin": store.mandarin]
