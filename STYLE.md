@@ -18,6 +18,8 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 
 ## Colour: one meaning each (Day)
 
+**Dark jade is for important actions** (Maggie, 2026-12-23): anything she most needs to find and press is solid `Color.jade` with white words, for example the home bubble's 看都都的本领 button and the calculator's ÷ × − + =.
+
 Three rules decide every case:
 1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade or pale jade. Words on paper are ink on warm surfaces.
 2. **No colour alone.** Chosen = solid jade with white words, against white with a jade outline. No check marks on chosen chips or pills.
