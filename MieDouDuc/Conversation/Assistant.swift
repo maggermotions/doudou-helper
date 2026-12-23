@@ -380,6 +380,7 @@ final class Assistant: ObservableObject {
         TaskRepeat.lunar = brain.lunarDays(420)
         actions.syncTimers()
         actions.watchTimers()
+        Task { _ = await actions.usdRates() }          // once a day, so money works later with no internet
         Task {
             await actions.restoreAlarms()
             await actions.readPeople(now: true)

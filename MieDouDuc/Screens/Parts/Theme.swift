@@ -81,7 +81,7 @@ enum D {
     enum Text {
         static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
         static let talk: CGFloat = 28       // semibold: screen titles
-        static let talkButton: CGFloat = 21 // bold: the talk button's words
+        static let talkButton: CGFloat = 24 // bold: the talk button's words
         static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
         static let note: CGFloat = 17       // semibold: dates, warnings
         static let tab: CGFloat = 15        // tab names and chip words: semibold when chosen, else regular

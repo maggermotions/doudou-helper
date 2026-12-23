@@ -50,7 +50,7 @@ Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.2
 |---|---|---|---|---|
 | title | `D.Text.title` | 34 | heavy | 咩都得 and the big numbers (37°F) |
 | talk | `D.Text.talk` | 28 | semibold | screen titles |
-| talk button | `D.Text.talkButton` (`TalkBar`) | 21 | bold | the talk button's words |
+| talk button | `D.Text.talkButton` (`TalkBar`) | 24 | bold | the talk button's words |
 | tab / chip | `D.Text.tab` (`TabbedCard`, `DouDouChip`) | 15 | semibold when chosen, else regular | tab names, chip words |
 | heading | `D.Text.heading` (`GroupSection`) | 14 | medium | headings above a card |
 | pill | `D.Text.pill` (`StatusPill`) | 12 | semibold | status pills |
