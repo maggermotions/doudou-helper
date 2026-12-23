@@ -725,7 +725,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   for (const q of ['open google maps', 'google maps', '打開 Google Maps', '開 google map']) t(q, /Opening Google Maps\./, r => url(r) === 'https://www.google.com/maps', P);
   for (const q of ['google maps to Elmhurst hospital', 'use google maps to go to Elmhurst hospital', '用 Google Maps 去 Elmhurst hospital', '幫我用google map去Elmhurst hospital', 'map to Elmhurst hospital']) t([q, 'drive'], /by car/, r => D(r, 'Elmhurst hospital'), P);
   for (const q of ['show me Target on google maps', 'find Target on map', 'where is Target', 'address of Target', 'Target 喺邊', 'Target地址', '用google map搵Target', '喺地圖搵 Target']) t(q, /Finding on Google Maps: Target/, r => url(r).includes('/maps/search') && url(r).endsWith('query=Target'), P);
-  for (const q of ["take me to Amy's house", '去阿May屋企', '帶我去 Amy 屋企', 'I want to go to Amy house', '帶我去 amy chan 度', 'directions to Amy', '去阿May家']) t([q, '揸車'], /by car/, r => D(r, '41-60 Main St, Flushing'), P);
+  for (const q of ["take me to Amy's house", '去阿May屋企', '帶我去 Amy 屋企', 'take me to Amy house', '帶我去 amy chan 度', 'directions to Amy', '去阿May家']) t([q, '揸車'], /by car/, r => D(r, '41-60 Main St, Flushing'), P);
   t(['去陳醫生度', '搭車'], /transit/, r => D(r, '136-20 38th Ave'), P); t(['去陈医生那里', '搭車'], /./, null, P); t(['directions to Dr. Chan', 'Uber'], /Uber/, r => url(r).includes('136-20 38th Ave'), P);
   // recipes: watch, read, keep
   t('蒸魚嘅食譜', /Video or written/, r => r.buttons.length === 3, P); t('recipe for steamed fish', /Video or written recipe\? steamed fish/, r => r.buttons.length === 2, P); t('我想學整蛋撻', /Video or written/, null, P); t('i want to cook fried rice', /Video or written/, null, P);
@@ -1066,6 +1066,17 @@ const NAMES = ['Flushing', 'Jackson Heights', 'Long Island City', 'Elmhurst', 'C
 const WAYS = [n => '點去 ' + n, n => n + ' 點去', n => '帶我去 ' + n, n => n + ' 點行', n => '怎麼去 ' + n];
 const want = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 NAMES.forEach((n, i) => { const q = WAYS[i % WAYS.length](n); t(q, /./, r => r.en.includes(n) && (isWay(r) || /nearby/.test(r.en))); });
+
+// From the independent review.
+['搭地鐵7號線去法拉盛', '搭 7 train 去 Manhattan', '搭7號車去法拉盛', '搭七號線去時代廣場', '坐公交車去法拉盛', '坐公交去法拉盛', '坐哪路車去法拉盛', '邊架車去唐人街', '去唐人街搭幾號車'].forEach(q => t(q, /./, r => isWay(r)));
+['我應該點去', '而家點去'].forEach(q => t(q, /Where would you like to go/));
+for (const [q, name] of [['請問圖書館點去', '圖書館'], ['圖書館我點去', '圖書館'], ['Costco 我想知點去', 'Costco'], ['Flushing 嗰邊點去', 'Flushing'], ['Jackson Heights 喺邊點去', 'Jackson Heights'], ['去 Flushing 怎麼坐車', 'Flushing'], ['去 Flushing 點樣搭車', 'Flushing'], ['去 Flushing 搭咩車好', 'Flushing'], ['Jackson Heights 點樣搭車去', 'Jackson Heights'], ['Flushing 搭咩車去', 'Flushing']])
+  t(q, /./, r => isWay(r) && (r.en.includes('To ' + name + ':') || r.en.includes('to ' + name + ' ')));
+['i want to go to Costco', 'i need to go to the hospital', "I don't want to go to the hospital", '我唔返屋企食飯', '佢唔返屋企', '我啱啱返屋企', '個孫幾時返屋企', '返屋企好攰', '聽日叫個女返屋企食飯', '點行山先唔會傷膝頭', '老人家點行樓梯安全', '點搭車最平', '個鐘點行得咁快', '旅行路線好靚', '送我到而家都未收到', '聽日去 Boston 坐幾耐飛機', '搭車去唐人街好攰', '行路去公園好舒服', '開車去 Boston 好遠', '個仔帶我去咗飲茶', '阿女尋日帶我去睇醫生好攰', '去完醫院幾耐可以食嘢'].forEach(noWay);
+t('Flushing 附近有冇壽司餐廳', /sushi near Flushing/);
+t('Flushing 附近有冇粵菜餐廳', /cantonese restaurant near Flushing/);
+for (const [q, name] of [['邊間 Costco 最近呀', 'Costco'], ['最近嗰間 Chase 喺邊度', 'Chase'], ['離我最近嘅 H Mart 喺邊', 'H Mart']]) t(q, new RegExp('nearby: ' + name + '\\.'));
+['帶我返屋企', '我唔識返屋企', '我搵唔到路返屋企', '返屋企幾耐'].forEach(q => t(q, /./, r => isWay(r)));
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
