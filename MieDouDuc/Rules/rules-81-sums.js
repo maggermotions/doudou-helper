@@ -102,14 +102,18 @@ function shoes(text) {
 
 // ---------- money ----------
 var MONEY = [['美金|美元|美刀|\\busd\\b|\\b(?:us )?dollars?\\b', 'USD', '美金', '美元'], ['人民幣|人民币|人仔|\\brmb\\b|\\bcny\\b|\\byuan\\b', 'CNY', '人民幣', '人民幣'], ['港幣|港币|港元|港紙|港纸|\\bhkd\\b|hong kong dollars?', 'HKD', '港幣', '港幣'], ['台幣|台币|新台幣|\\btwd\\b|\\bntd?\\b', 'TWD', '台幣', '台幣'],
-  ['加幣|加币|加元|加拿大元|\\bcad\\b|canadian dollars?', 'CAD', '加幣', '加幣'], ['歐元|欧元|\\beuros?\\b|\\beur\\b', 'EUR', '歐元', '歐元'], ['英鎊|英镑|\\bgbp\\b|british pounds?', 'GBP', '英鎊', '英鎊'], ['日圓|日元|日圆|\\byen\\b|\\bjpy\\b', 'JPY', '日圓', '日圓'], ['澳幣|澳币|澳元|\\baud\\b', 'AUD', '澳幣', '澳幣']];
+  ['加幣|加币|加元|加拿大元|\\bcad\\b|canadian dollars?', 'CAD', '加幣', '加幣'], ['歐元|欧元|\\beuros?\\b|\\beur\\b', 'EUR', '歐元', '歐元'], ['英鎊|英镑|\\bgbp\\b|british pounds?', 'GBP', '英鎊', '英鎊'], ['日圓|日元|日圆|\\byen\\b|\\bjpy\\b', 'JPY', '日圓', '日圓'], ['澳幣|澳币|澳元|\\baud\\b', 'AUD', '澳幣', '澳幣'],
+  ['新加坡幣|新加坡币|新加坡元|坡幣|坡币|新幣|新币|\\bsgd\\b|singapore dollars?', 'SGD', '新加坡幣', '新加坡幣']];
 function money(text) {
   var t = String(text || '').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1'), found = [];
   if (/記低|寫低|提我|叫我|過數|匯俾|轉賬|轉錢/.test(t)) return null;
-  MONEY.forEach(function (c) { var m = t.match(new RegExp(c[0])); if (m && !(c[1] === 'USD' && /hong kong|canadian/.test(t))) found.push({ c: c, at: m.index }); });
+  // "Hong Kong dollars" is not also US dollars. Blanked with spaces, so where each word sits stays the same.
+  var plain = t.replace(/(?:hong kong|canadian|singapore|australian) dollars?/g, function (w) { return w.replace(/./g, ' '); });
+  MONEY.forEach(function (c) { var m = (c[1] === 'USD' ? plain : t).match(new RegExp(c[0])); if (m) found.push({ c: c, at: m.index }); });
   found.sort(function (a, b) { return a.at - b.at; });
   var asks = /幾多|多少|等於|等于|即係|換|换|兌|兑|匯率|汇率|\bto\b|\binto\b|\bin\b|\brate\b|=/.test(t);
-  if (!found.length || !asks) return null;
+  var alone = found.length && new RegExp('^\\s*(?:' + found[0].c[0] + ')\\s*[？?。]?\\s*$').test(t);
+  if (!found.length || !(asks || alone)) return null;
   var m = t.match(/(\d+(?:\.\d+)?)\s*(萬|万|千|百)?|([零一二兩两三四五六七八九十百千萬万]+)(?=\s*(?:蚊|元|塊|块|個|美|人|港|台|加|歐|欧|英|日|澳|rmb|usd|hkd))/), n = !m ? 1 : m[1] ? +m[1] * ({ 萬: 10000, 万: 10000, 千: 1000, 百: 100 }[m[2]] || 1) : plainNumber(m[3]);
   if (!n) return null;
   var from = found[0].c, to = found[1] && found[1].c;
@@ -119,12 +123,13 @@ function money(text) {
   if (!to) to = from[1] === 'USD' ? MONEY[1] : MONEY[0];
   return reply('等等,我睇下今日嘅匯率。', 'Checking today\'s rate.', { action: { type: 'money', amount: n, from: from[1], to: to[1] }, pose: 'GoatNotes' });
 }
-// { amount, from, to, rate, mandarin } in, his words out
+// { amount, from, to, rate, mandarin, month, day } in, his words out. month and day only for a saved rate from an earlier day.
 function moneyJSON(json) {
   var q = JSON.parse(json), name = function (code, j) { return MONEY.filter(function (c) { return c[1] === code; })[0][2 + j]; }, sum1 = q.amount * q.rate, show = function (x) { return x >= 1000 ? String(Math.round(x)) : String(Math.round(x * 100) / 100); };
   var small = q.rate >= 0.1 ? String(Math.round(q.rate * 100) / 100) : String(Math.round(q.rate * 10000) / 10000), lead = function (j) { return show(q.amount) + ' ' + name(q.from, j) + (j ? '大約是 ' : '大約係 ') + show(sum1) + ' ' + name(q.to, j) + '。'; };
-  var yue = lead(0) + (q.amount === 1 ? '' : '今日匯率係 1 兌 ' + small + '。') + '銀行同找換店會少少唔同。', zh = lead(1) + (q.amount === 1 ? '' : '今天匯率是 1 兌 ' + small + '。') + '銀行和換錢店會有一點不同。';
-  return JSON.stringify({ say: punctuate(q.mandarin ? zh : yue), show: punctuate(zh), en: show(q.amount) + ' ' + q.from + ' = about ' + show(sum1) + ' ' + q.to + ' (1 = ' + small + '). Banks charge a little more.', icon: 'dollarsign.circle', buttons: [] });
+  var old = q.month ? q.month + '月' + q.day + '號' : '', one = q.amount === 1 ? '' : ',1 兌 ' + small;
+  var yue = lead(0) + (old ? '呢個係 ' + old + '嘅匯率' + one + '。' : q.amount === 1 ? '' : '今日匯率係 1 兌 ' + small + '。') + '銀行同找換店會少少唔同。', zh = lead(1) + (old ? '這是 ' + old + '的匯率' + one + '。' : q.amount === 1 ? '' : '今天匯率是 1 兌 ' + small + '。') + '銀行和換錢店會有一點不同。';
+  return JSON.stringify({ say: punctuate(q.mandarin ? zh : yue), show: punctuate(zh), en: show(q.amount) + ' ' + q.from + ' = about ' + show(sum1) + ' ' + q.to + ' (1 = ' + small + ').' + (old ? ' Saved rate from ' + q.month + '/' + q.day + '.' : '') + ' Banks charge a little more.', icon: 'dollarsign.circle', buttons: [] });
 }
 function tidyNumber(n) { return String(Math.round(n * 100) / 100); }
 function sum(text) {

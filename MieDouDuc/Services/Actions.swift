@@ -31,10 +31,6 @@ final class Actions {
     var medicineWork: Task<Void, Never>?      // the latest round, for whoever must wait until it's done
     var medicineRound = 0
 
-    // MARK: Exchange rates (frankfurter.dev: free, no key; central bank rates, updated daily)
-
-    var rates: [String: (rate: Double, at: Date)] = [:]
-
     // MARK: Subway changes (the MTA's public list, no key needed)
 
     var subwayFeed: (text: String, at: Date)?
