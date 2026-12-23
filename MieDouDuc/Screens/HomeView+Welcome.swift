@@ -99,18 +99,14 @@ extension HomeView {
                 if assistant.tourStep == Tour.listStep { assistant.openListForTour() } else { assistant.run("你識做咩", shown: "都都会做什么？") }          // the guide opens it and moves on
             } label: {
                 talkBubble {
-                    if store.muted {
-                        Text("都都静音了").sized(D.Text.body, .semibold)          // two lines, like with sound on, so muting moves nothing
-                        Text("会写给你看").sized(D.Text.body, .semibold)
-                    } else {
-                        HStack(spacing: D.Space.inline) {
-                            // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
-                            Text("咩～").sized(D.Text.body, .semibold)          // ink like his other words; red is a short fixed list
-                            Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
-                            Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.jade)
-                        }
-                        Text("有咩帮到你？").sized(D.Text.body, .semibold)
+                    // The same greeting muted or not, so nothing changes or moves; the speaker button shows that he is muted.
+                    HStack(spacing: D.Space.inline) {
+                        // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
+                        Text("咩～").sized(D.Text.body, .semibold)          // ink like his other words; red is a short fixed list
+                        Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
+                        Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.jade)
                     }
+                    Text("有咩帮到你？").sized(D.Text.body, .semibold)
                     // Looks like a button, so she knows the bubble can be pressed.
                     HStack(spacing: D.Space.inline) {
                         Text(store.showEnglish ? "See the list" : "看都都的本领").sized(D.Text.body, .semibold)
@@ -126,7 +122,7 @@ extension HomeView {
                 .foregroundStyle(Color.ink)
             }
             .buttonStyle(SoftPress())
-            .accessibilityLabel(store.muted ? "都都静音了。按一下，看都都的本领" : (dozing ? "夜喇，早啲瞓。" : "都都喺度，") + "有咩帮到你？按一下，看都都的本领")
+            .accessibilityLabel((dozing ? "夜喇，早啲瞓。" : "都都喺度，") + "有咩帮到你？按一下，看都都的本领")
         }
     }
 
