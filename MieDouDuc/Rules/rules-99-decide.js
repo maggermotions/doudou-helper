@@ -111,6 +111,39 @@ function suggested(sentence, ctx) {
   if ((r.pending && r.pending.kind === 'confirm') || (!r.action && !r.pending) || (r.action && /^(?:weather|bus|subway|time|money)$/.test(r.action.type))) return r;
   return reply('你係咪想講:「' + sentence + '」?', 'He thinks she meant: ' + sentence + '. Right?', { pending: { kind: 'guess', text: sentence }, buttons: YES_NO });
 }
+// A long ramble with a request at the end ("好啦，今日我想整啲蘿蔔糕，你可唔可以俾啲食譜我睇下"): just the thing, said briefly.
+// null for anything else, so short sentences and other jobs are handled as before.
+function condensed(text) {
+  var x = String(text || '').trim();
+  var clauses = x.split(/[，,。.？?！!]+/).map(function (c) { return c.trim(); }).filter(Boolean);
+  if (x.length < 14 || /提我|提醒|鬧鐘|打電話|打俾|清單|記低|remind|alarm|\bcall\b/i.test(x)) return null;
+  var recipe = /食譜|菜譜|做法|\brecipes?\b/i.test(x), video = /(?:有冇|搵|睇)[^，。,.]{0,6}片|片教|影片|視頻|youtube|\bvideos?\b/i.test(x), web = /上網|網上|google|\bsearch\b/i.test(x);
+  if (!recipe && !video && !web) return null;
+  // Only rambles: more than one part, or she starts by telling him about her day.
+  if (clauses.length < 2 && !/^(?:好啦|我今日|今日我|聽日|ok(?:ay)?\b|so\b|today\b)/i.test(x)) return null;
+  var english = !/[\u4e00-\u9fff]/.test(x), dish = '', m;
+  if (english) {
+    m = x.match(/\b(?:make|cook|bake|knit|fix|plant|learn(?: how)? to (?:make|cook|bake))\s+(?:(?:some|a|an|the|my)\s+)?([a-z' -]+?)(?=\s*(?:[.,?!]|$|\b(?:for|today|tonight|tomorrow|and|but)\b))/i);
+    return m && (recipe || video) ? (video ? m[0].trim() + ' video on youtube' : m[1].trim() + ' recipe') : null;
+  }
+  // "有咩湯水食譜": the kind of recipe is named right there.
+  m = recipe && x.match(/(?:有咩|有冇|搵下|搵|啲)\s*([\u4e00-\u9fff]{2,6}?)(?:嘅)?(?:食譜|菜譜)/);
+  var kind = m ? m[1].replace(/^(?:有咩|有冇|啲|下)+/, '') : '';
+  if (kind.length > 1 && !/俾|畀|給|我|你|睇|啲/.test(kind)) return kind + '食譜';
+  var made = x.match(/(整|煮|煲|蒸|焗|炒|燉|炆|織|種|修)(?:啲|個|條|件|煲|碟|一個|一條)?\s*([\u4e00-\u9fff]{1,7}?)(?=$|[^\u4e00-\u9fff]|呀|啊|啦|喇|俾|畀|給|食|飲|你|可|有|唔|幫)/);
+  if (made) {
+    dish = made[2].length < 2 || /織|種|修/.test(made[1]) ? made[1] + made[2] : made[2];
+    if (recipe) return dish + '食譜';
+    if (video) return '上youtube搵' + (/織|種|修/.test(made[1]) ? dish : '整' + dish);
+    return null;
+  }
+  // "膝頭哥好痛…上網查下點解": the question points back at what she said first.
+  if (web && clauses.length > 1 && /(?:點解|咩原因|點算|點樣好)(?:呀|啊)?$/.test(x)) {
+    var about = clauses[0].replace(/^(?:好啦|我想問|我)(?:個|嘅)?/, '').replace(/呢幾日|今日|尋日|最近|好|咁|呀|啊|啦|喇/g, '').trim(), why = x.match(/(點解|咩原因|點算|點樣好)(?:呀|啊)?$/)[1];
+    return about.length > 1 ? '上網搵' + about + ' ' + why : null;
+  }
+  return null;
+}
 // She didn't say where to look: a video, or words on Google? A plain question goes straight to Google.
 var SAID_WHERE = /宜|忌|youtube|google|谷歌|上網|網上|影片|視頻|片|視像|睇|看|聽|唱|\b(?:video|clip|watch|listen|movie|song|show|online|web|internet)\b/i;
 var QUESTION = /^(?:who|what|when|where|why|which|is|are|was|were|do|does|did|can|will|how (?:much|many|old|long|far|tall|big|often))\b|邊個|幾時|幾點|點解|為什麼|係咩|係乜|咩意思|係咪|嗎$|幾多|食得|邊度|有冇|得唔得|可唔可以|幾錢/i;
@@ -163,6 +196,8 @@ var HAN_THINGS = null;
 function isThing(x) { if (/^(?:油|gas)$/i.test(x)) return false; if (!HAN_THINGS) HAN_THINGS = new RegExp('^(?:啲|個|包|樽|罐|盒)?(?:' + THINGS.map(function (t) { return t[1]; }).join('|') + '|醬油|衛生紙|鹽|肥皂|垃圾膠袋)$'); return HAN_THINGS.test(x) || !!inChineseThing(x); }
 function say2(say, en) { return function () { return reply(say, en); }; }
 var REPHRASE = [
+  // "Chase銀行喺邊度", "chase bank 喺邊度": where is that one bank. Keep the English name, or it finds any bank.
+  [/^(?:(?:幫我|唔該) ?)*(?:(?:che(?:ck|k)|睇) ?下 ?)?(?!(?:the|my|a|an) )([A-Za-z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)*?) ?(銀行|银行|bank) ?(?:喺邊度?|喺哪|在哪裡?|在哪里|在哪兒?)(?:呀|啊)?$/i, function (m) { return /^(?:food|blood|power|river)$/i.test(m[1]) ? null : nearReply(m[1] + ' 銀行', m[1] + ' bank near me', m[1] + ' bank'); }],
   // alarms
   [/^i (?:need|have|want|got) to be up (?:at|by|around) (.+)$/i, 'wake me up at $1'],
   [/^(?:i (?:need|have|want|got) to |i gotta )?(?:get|wake) up (?:at|by|around) (.+)$/i, 'wake me up at $1'], [/^(?:start a )?count ?down(?: for| from)? (.+)$/i, 'timer $1'], [/^(?:an? )?alarm (?!for|at|change)(.+)$/i, 'set alarm $1'],
@@ -206,7 +241,7 @@ var REPHRASE = [
   [/^(?:我)?(?:唔記得|忘記了?|忘了)(?:咗)?(?:食|吃)藥$/, 'my medicine'],
   // sums, pictures, small talk
   [/^(?:sale |it'?s )?(\d+) ?(?:%|percent) off (?:of |on )?\$?(\d+(?:\.\d+)?)(?: dollars?| bucks?)?$/i, function (m) { var pay = Math.round(m[2] * (100 - m[1])) / 100; return reply('減 ' + m[1] + '% 之後係 ' + tidyNumber(pay) + ' 蚊。', m[2] + ' with ' + m[1] + '% off = ' + tidyNumber(pay) + '.'); }],
-  [/^(?:都都|你|請問|唔該|,| )*(?:仲|還)?(?:識|會|可以|能|能夠|得)?(?:幫(?:到)?我(?:做|手|忙)?(?:到)?(?:啲|些)?(?:咩|乜|什麼)|(?:識|會|能)(?:做)?(?:啲|些)?(?:咩|乜|什麼)|有(?:啲|些)?(?:咩|乜|什麼)(?:用|功能|本事)|(?:點|怎麼|怎樣)(?:樣)?幫(?:到)?我)(?:嘢|事|東西|忙|手|㗎|呀|啊|呢|嘅|的)*$|^(?:so )?(?:how|what) (?:else )?(?:can|could|do) you (?:help|do|know)(?: me)?(?: with| do| for me)?$|^what are you (?:good )?for$|^(?:show|list|tell) (?:me )?(?:everything|all)(?: that)?(?: the things)? you can do$/i, function () { return help(); }], [/^(?:我)?(?:想|要)(?:看|觀看)(?!醫生|牙|病|清單|天氣|餐牌|菜單|農曆|唔|不)(.{2,12})$/, '我想睇$1'], [/^help me$|^help$|^(?:幫助|幫手|幫幫我|幫下我|點用|點樣用|使用方法|說明)(?:呀|啊)?$/i, function () { return help(); }], [/^(?:錯咗?|唔係|唔啱|不是|不對)(?:喇|呀|啊|咗|了)*$/, function () { return reply('唔好意思,我聽錯咗。再講一次俾我聽呀。', 'Sorry, he heard it wrong. She can say it again.', { buttons: SAY_AGAIN }); }], [/^never ?mind$/i, say2('好,算喇。', 'OK, never mind.')], [/^(?:你)?(?:真係|真|好|咁)(?:叻|勁|乖|聰明|得意|好人|棒)(?:呀|啊)?$|^(?:you(?:'re| are) (?:so |very )?(?:good|great|smart|cute|awesome)|good (?:job|boy)|great job|nice)$/i, say2('多謝讚賞!', 'Thank you!')],
+  [/^(?:都都|你|請問|唔該|,| )*(?:仲|還)?(?:識|會|可以|能|能夠|得)?(?:幫(?:到)?我(?:做|手|忙)?(?:到)?(?:啲|些)?(?:咩|乜|什麼)|(?:識|會|能)(?:做)?(?:啲|些)?(?:咩|乜|什麼)|有(?:啲|些)?(?:咩|乜|什麼)(?:用|功能|本事)|(?:點|怎麼|怎樣)(?:樣)?幫(?:到)?我)(?:嘢|事|東西|忙|手|㗎|呀|啊|呢|嘅|的)*$|^(?:so )?(?:how|what) (?:else )?(?:can|could|do) you (?:help|do|know)(?: me)?(?: with| do| for me)?$|^what are you (?:good )?for$|^(?:show|list|tell) (?:me )?(?:everything|all)(?: that)?(?: the things)? you can do$/i, function () { return help(); }], [/^(?:我)?(?:想|要)(?:看|觀看)(?!醫生|牙|病|清單|天氣|餐牌|菜單|農曆|唔|不)(.{2,12})$/, '我想睇$1'], [/^help me$|^help$|^(?:幫助|幫手|幫幫我|幫下我|點用|點樣用|使用方法|說明)(?:呀|啊)?$/i, function () { return help(); }], [/^(?:錯咗?|唔係|唔啱|不是|不對)(?:喇|呀|啊|咗|了)*$/, function () { return reply('唔好意思,我聽錯咗。再講一次俾我聽呀。', 'Sorry, he heard it wrong. She can say it again.', { buttons: SAY_AGAIN }); }], [/^never ?mind$/i, say2('好,算喇。', 'OK, never mind.')], [/^(?:你)?(?:真係|真|好|咁)(?:叻|勁|乖|聰明|得意|好人|棒)(?:呀|啊)?$|^(?:我)?(?:俾|畀|比|給|给)(?:你)? ?(?:一)?[個个]? ?(?:like|讚|赞|贊)(?: ?(?:你|俾你|畀你|給你|给你|呀|啊|喇|啦|咧|嚟))*$|^(?:you(?:'re| are) (?:so |very )?(?:good|great|smart|cute|awesome)|good (?:job|boy)|great job|nice)$/i, say2('多謝讚賞!', 'Thank you!')],
   [/^(?:split|divide) \$?(\d+(?:\.\d+)?) (?:by|between|among|into|with) (\d+)(?: people| ways)?$/i, '$1除以$2'], [/^(?:take )?(?:an? )?(?:photo|picture) of (?:this|the|my|a)\b.*$|^scan (?:this|the|a)\b.*$/i, 'take a picture'],
   [/^(?:bye|goodbye|bye ?bye|see you|good ?night)$|^(?:拜拜|再見|早唞)(?:呀|啦|喇|都都)*$/i, say2('拜拜!有嘢就撳個紅色掣。', 'Bye! Press the red button any time.')], [/^how(?:'s it going| are you)(?: today| doing)?$|^你好嗎$|^你(?:點呀|今日點)$/i, say2('我好好呀,多謝!想我幫你做咩呢?', 'Fine, thank you! What can he do for her?')],
   [/^(?:what(?:'s| is) your name|who are you)$|^你(?:叫|係|是)(?:咩|乜|什麼|邊)(?:名|名字|人|個|位|誰)*(?:呀|啊)?$|^你是誰$|^請問你(?:係|是)(?:邊位|誰)(?:呀|啊)?$|^你(?:係|是)?(?:叫)?(?:都都|咩都得)(?:呀|啊|嗎|㗎)?$/i, say2('我叫咩都得,你叫我都都就得。我係一隻山羊。', 'He is Mie Dou Duc, a goat. She can call him DouDou.')],
@@ -326,6 +361,7 @@ function decide(text, ctx) {
     if (mine.length && findTimes(meant).length) return editAlarm('改做' + (findTimes(meant).length > 1 && /係/.test(meant) ? meant.slice(meant.lastIndexOf('係') + 1) : meant.replace(/^(?:唔係|唔啱|錯咗?|聽錯咗?|改做)(?:呀|啊)?[ ,]*係?/, '')), ctx, mine);
     if (mine.length) return cancelAlarms('', ctx, mine);
   }
+  if (!ctx.pending && !ctx.condensed) { var short1 = condensed(text); if (short1) return decide(short1, Object.assign({}, ctx, { condensed: true })); }
   if (!alarming && !ctx.noted && !ctx.mapped && !ctx.lunar && !ctx.pending) { var skip1 = phoneTalk(text, ctx) || flightTalk(text, ctx) || skipTalk(text, ctx) || moonTask(text, ctx) || unwell(text) || whereIsIt(text, ctx); if (skip1) return skip1; var eat1 = wantsToEat(text); if (eat1) return eat1; var luck1 = termTalk(text, ctx) || clashTalk(text, ctx) || almanacTalk(text, ctx); if (luck1) return luck1; var moon1 = lunarTalk(text, ctx); if (moon1) { if (/農曆|初|係/.test(moon1.say) && (!moon1.action || moon1.action.type === 'moon')) moon1.written = moon1.written || moonWritten(moon1.say); return moon1; } }
   if (!alarming && !ctx.noted && !ctx.mapped) { var asked = askList(text, ctx) || whenTalk(text, ctx); if (asked) return asked; var gone0 = dropTalk(text, ctx); if (gone0) return gone0; var keep = remindTalk(text, ctx); if (keep) return keep; }
   if (!ctx.mapped && !alarming && !FREE_WORDS.test((ctx.pending || {}).kind || '')) { var ring = callTalk(text, ctx); if (ring) return ring; var food = recipes(text, ctx); if (food) return food; }

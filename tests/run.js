@@ -1091,5 +1091,68 @@ for (const [q, name] of [['去医院坐什么车', '醫院'], ['去醫院坐什�
 ['坐咩車返屋企', '搭乜返屋企', '點搭車返屋企', '點樣坐車返屋企', '點樣可以返屋企', '怎麼才能回家', '如何回家'].forEach(q => t(q, /./, r => isWay(r)));
 ['個女幾時返屋企', '返咗屋企喇'].forEach(noWay);
 
+// filler words in English, Cantonese and Mandarin are dropped before the rules look
+{
+  const { clean } = require('../tests/load.js');
+  const same = (said, want) => { const got = clean(said); got === want ? pass++ : (fail++, console.log('FAIL clean', said, 'got', got, 'want', want)); };
+  same('um 聽日天氣點呀', '聽日天氣點');
+  same('uh 打電話俾阿媽啦', '打電話俾阿媽');
+  same('嗱 聽日叫我起身喎', '聽日叫我起身');
+  same('那個, 明天天氣怎麼樣啊', '聽日天氣點樣');
+  same('嗯', '嗯');
+  same('呀', '呀');
+  same('啱呀', '啱');
+  same('提我聽日飲茶呀喎', '提我聽日飲茶');
+  same('my number', 'my number');
+  // English place names, the usual mix, stay as she said them
+  same('um 去 Costco 呀', '去 Costco');
+  same('帶我去Trader Joe\'s啦', '帶我去Trader Joe\'s');
+  same('Costco 幾點開門啊', 'Costco 幾點開門');
+  same('Main Street 喎', 'Main Street');
+}
+
+// "Chase銀行喺邊度": the English name of the bank stays in the map search
+for (const q of ['Chase銀行喺邊度', 'chase 銀行喺邊度呀', 'Chase Bank 喺邊度', 'Chase银行在哪里', '最近嘅Chase銀行喺邊']) t(q, /./, r => /query=chase%20bank/i.test(r.action.url));
+
+// "俾個like你" is praise, like a thumbs up. A request to Like something is not.
+for (const q of ['俾個like你', '俾個 like 你呀', '比個like你', '畀個讚你', '给你点赞'.replace('点赞', '个赞'), '俾個like']) t(q, /Thank you/);
+
+// his name heard as other doubled words
+{
+  const { clean } = require('../tests/load.js');
+  const same = (said, want) => { const got = clean(said); got === want ? pass++ : (fail++, console.log('FAIL name', said, 'got', got, 'want', want)); };
+  same('刀刀', '都都');
+  same('刀刀，聽日天氣點呀', '聽日天氣點');
+  same('多多 聽日天氣點', '聽日天氣點');
+  same('do do', '都都');
+  same('多謝刀刀', '多謝都都');
+  same('多多謝', '多多謝');
+  same('donut', 'donut');
+  same('提我買豆豆', '提我買豆豆');
+}
+
+// "check下" (check ha): an English verb in a Cantonese sentence
+t('天氣check下', /Checking the weather/);
+t('check一check天氣', /Checking the weather/);
+t('個鬧鐘check下', /alarm\(s\)/);
+t('check下幾點', /11:30/);
+t('藥check下', /./, r => !/Not understood/.test(r.en));
+t('匯率check下', /./, r => !/Not understood/.test(r.en));
+t('地鐵check下', /./, r => !/Not understood/.test(r.en));
+t('幫我check下Chase銀行喺邊度', /./, r => /query=chase%20bank/i.test(r.action.url));
+
+// "can you check ha the weather": the polite words are not a place
+for (const q of ['可唔可以check下天氣', '你可唔可以check下今日天氣呀', '可以check下聽日天氣嗎', '可唔可以幫我check下聽日會唔會落雨', '可唔可以check ha天氣']) t(q, /./, r => /^Checking the weather\.$/.test(r.en) && !r.action.place);
+
+// a long "can you go on the internet and search for …": only the thing itself is searched
+for (const [said, want] of [['你可唔可以上網幫我搵下蘿蔔糕食譜', '蘿蔔糕食譜'], ['你可以上網幫我查下紅藍卡嗎', '紅藍卡'], ['可唔可以上google幫我搵xyz', 'xyz'], ['可唔可以去網上幫我搜索太極班', '太極班'], ['你能不能上网帮我搜一下流感疫苗', '流感疫苗'], ['can you go on the internet and help me search for flu shot', 'flu shot'], ['上網幫我搵下啲關於糖尿病嘅嘢', '糖尿病']])
+  t(said, /./, r => decodeURIComponent(r.action.url).endsWith('search?q=' + want));
+
+// a long ramble with the request at the end: only the thing itself
+for (const [said, want] of [['好啦，今日我想整啲蘿蔔糕，你可唔可以俾啲食譜我睇下', '蘿蔔糕'], ['我今日想煮蘿蔔糕呀你有冇食譜俾我睇下', '蘿蔔糕'], ['okay today I want to make some turnip cake. Can you show me some recipes?', 'turnip cake'], ['聽日個女返嚟食飯，我想煲湯俾佢飲，你幫我搵下有咩湯水食譜', '湯水']])
+  t(said, /Video or written recipe/, r => r.en.endsWith('recipe? ' + want));
+t('我個膝頭哥呢幾日好痛呀，你可唔可以幫我上網查下點解', /./, r => decodeURIComponent(r.action.url).endsWith('search?q=膝頭哥痛 點解'));
+t('今日天氣咁凍，我想織條頸巾俾個孫，有冇片教下我', /./, r => decodeURIComponent(r.action.url).endsWith('search_query=織頸巾'));
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
