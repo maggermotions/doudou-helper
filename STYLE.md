@@ -43,7 +43,7 @@ Three rules decide every case:
 | Not available | `DouDouTheme.offFill` #ECECEA, `offWords` #6B625C | a pale button that can't be used yet | anything else |
 | Jade ink | `Color.jadeInk` #05524A | words on pale buttons and on chips that are not chosen; the main button while pressed | |
 | Divider | `Color.divider` #E9F4EE | list dividers (between white and the pressed row) | |
-| Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
+| Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** (except the bus minutes number, semibold) | red or jade numbers |
 | White at 65% | `weather-card` | the weather answer card only, so the sky shows through | any other card |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
