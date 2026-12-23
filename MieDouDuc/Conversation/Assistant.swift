@@ -444,7 +444,7 @@ final class Assistant: ObservableObject {
         if text.hasPrefix("#qr "), let link = URL(string: String(text.dropFirst(4))) {     // the page a QR code pointed to, after she said yes
             beginTurn()
             speaker.stop()
-            web = WebPage(link, zoom: [1.0, 1.15, 1.3][min(2, max(0, store.textSize))])     // inside the app, with Back
+            web = WebPage(link)     // inside the app, with Back
             AudioSession.release()
             return
         }
@@ -507,7 +507,7 @@ final class Assistant: ObservableObject {
             if url.path.hasPrefix("/search"), let words = link?.queryItems?.first(where: { $0.name == "q" })?.value, words.range(of: "\\p{Han}", options: .regularExpression) != nil {
                 link?.queryItems?.append(URLQueryItem(name: "hl", value: "zh-CN"))
             }
-            web = WebPage(link?.url ?? url, zoom: [1.0, 1.15, 1.3][min(2, max(0, store.textSize))])
+            web = WebPage(link?.url ?? url)
             AudioSession.release()
             return
         }

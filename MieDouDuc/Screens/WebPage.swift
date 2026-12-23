@@ -14,16 +14,17 @@ final class WebPage: NSObject, ObservableObject, WKNavigationDelegate, WKUIDeleg
     private let address: URL
     private var watching: NSKeyValueObservation?
 
-    init(_ address: URL, zoom: CGFloat) {
+    /// The page fits the box at its own size, like in Safari. She can spread two fingers to make it bigger.
+    init(_ address: URL) {
         self.address = address
         let setup = WKWebViewConfiguration()
         setup.allowsInlineMediaPlayback = true
+        setup.ignoresViewportScaleLimits = true          // two fingers always zoom, even on pages that turn it off
         view = WKWebView(frame: .zero, configuration: setup)
         super.init()
         view.navigationDelegate = self
         view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
-        view.pageZoom = zoom
         // YouTube changes its address without loading a new page.
         watching = view.observe(\.url) { [weak self] _, _ in Task { @MainActor in self?.visited += 1 } }
         view.load(URLRequest(url: address, timeoutInterval: 20))
