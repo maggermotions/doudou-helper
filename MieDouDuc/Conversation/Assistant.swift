@@ -605,7 +605,7 @@ final class Assistant: ObservableObject {
         speech += 1
         afterSpeech = next
         let this = speech
-        if store.muted && !evenIfMuted {
+        if words.isEmpty || (store.muted && !evenIfMuted) {      // nothing to say: a screen that is only for reading
             speaker.stop()
             Task {
                 if next != nil { try? await Task.sleep(for: .seconds(1.2)) }      // time to read it

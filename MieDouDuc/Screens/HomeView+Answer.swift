@@ -105,6 +105,8 @@ extension HomeView {
                     wifiSteps(wifi)
                 } else if assistant.pose == "GooGooScrolls" {
                     gooGoo("咕咕教你", "Goo Goo's How-to", picture: evening ? "GooGooNight" : "GooGooReading")
+                } else if !assistant.rateRows.isEmpty {
+                    answerWords(D.Text.body)          // no bubble or picture: the rate table below says it all
                 } else if assistant.weather != nil {
                     // the weather card below carries his face and words
                 } else if assistant.say.count > [80, 60, 40][min(2, max(0, store.textSize))] {          // a long answer gets the whole width
