@@ -118,7 +118,7 @@ struct MedicineView: View {
                                         .sized(D.Text.body).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 4)
-                                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
+                                Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改")
                             }
                         }
                     }

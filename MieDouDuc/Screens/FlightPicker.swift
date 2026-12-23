@@ -192,7 +192,7 @@ struct FlightPicker: View {
         HStack(spacing: D.Space.gap) {
             Text("✓ " + words).sized(D.Text.body, .semibold).frame(maxWidth: .infinity, alignment: .leading)
             Button { change(undo) } label: {
-                Text("改").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
+                Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改").frame(minWidth: D.Tap.min, minHeight: D.Tap.min).contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
         }
