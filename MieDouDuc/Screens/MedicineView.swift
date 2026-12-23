@@ -11,6 +11,7 @@ struct MedicineView: View {
     @EnvironmentObject private var store: Store
     @State private var picked: Set<String> = []        // the ones she says she took
     @State private var askDelete = false
+    @State private var removingMed: UUID?          // the medicine in the form she pressed 删掉 on
 
     private static let chips = [("饭后吃", "With food"), ("空腹吃", "Empty stomach"), ("多喝水", "Plenty of water"), ("不要喝酒", "No alcohol"), ("不要吃西柚", "No grapefruit")]
     private static let dayNames = WeekName.short
@@ -212,7 +213,7 @@ struct MedicineView: View {
                 }
                 .disabled(chosen.isEmpty)          // fades to 40 % until she picks one
                 HStack(alignment: .top, spacing: D.Space.gap) {          // the main answer has its own row, the others share one
-                    big("等一下", "Asks again in an hour", .other) { assistant.laterDose(dose) }
+                    big("等一下", "Ask in 1 hour", .other) { assistant.laterDose(dose) }
                     big("这次跳过", "Skip this time", .other) {
                         picked = []
                         assistant.answerDose(dose, names, took: false)
@@ -312,8 +313,14 @@ struct MedicineView: View {
                         HStack {
                             heading("药名", "Name, as on the label")
                             if draft.wrappedValue.meds.count > 1 {
-                                DeleteLink(words: "删掉", fillsWidth: false) { assistant.draft?.meds.removeAll { $0.id == med.id } }
+                                DeleteLink(words: "删掉", fillsWidth: false) { removingMed = med.id }
                             }
+                        }
+                        if removingMed == med.id {
+                            AskToDelete(what: "这个药", english: store.showEnglish) {
+                                removingMed = nil
+                                assistant.draft?.meds.removeAll { $0.id == med.id }
+                            } keep: { removingMed = nil }
                         }
                         field("照药瓶上写", text: $med.name, size: D.Text.body)
                         heading("要注意什么？", "Anything to watch for? Optional")

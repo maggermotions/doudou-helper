@@ -599,7 +599,8 @@ struct DouDouButton: View {
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, fillsWidth ? D.Space.inset : D.Space.edge)
-            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: minHeight * scale)
+            .padding(.vertical, D.Space.inline)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: minHeight)          // 44 at every text size; taller only if the words need it
         }
         .buttonStyle(ButtonFill(look))
         .accessibilityLabel(spoken ?? [title, english].compactMap { $0 }.joined(separator: ", "))
