@@ -9,6 +9,7 @@ struct Ability: Identifiable {
     let english: String
     let start: String        // what pressing the row does, in the words the rules know
     var kinds: [String] = [] // which of his replies count as using it, for 常用 (see Brain.kind)
+    var opensList = false    // the row opens her list instead of running `start`
     var id: String { name }
 }
 
@@ -48,7 +49,7 @@ struct AbilityGroup: Identifiable {
         AbilityGroup(name: "提醒", english: "Reminders", icon: "alarm.fill", items: [
             Ability(icon: "timer", name: "计时", example: "计时二十分钟", english: "Timer", start: "計時", kinds: ["timerPicker", "pauseTimers", "resumeTimers"]),
             Ability(icon: "checklist", name: "记事、提醒", example: "明天三点提醒我看医生", english: "To-dos and reminders", start: "我嘅記事提醒", kinds: ["list", "addTask", "scheduleTask", "finishTask", "deleteTask", "deleteTasks"]),
-            Ability(icon: "alarm.fill", name: "闹钟", example: "明早七点叫我起床", english: "Alarms", start: "較鬧鐘", kinds: ["setAlarms", "alarmPicker", "cancelAlarms", "skipAlarms"]),
+            Ability(icon: "alarm.fill", name: "闹钟", example: "明早七点叫我起床", english: "Alarms", start: "較鬧鐘", kinds: ["setAlarms", "alarmPicker", "cancelAlarms", "skipAlarms"], opensList: true),
             Ability(icon: "pills.fill", name: "吃药提醒", example: "我吃了药没有？", english: "Medicine reminders", start: "我嘅藥", kinds: ["med"]),
             Ability(icon: "bookmark.fill", name: "我的收藏", example: "收藏这个", english: "Saved pages", start: "我嘅收藏")
         ]),

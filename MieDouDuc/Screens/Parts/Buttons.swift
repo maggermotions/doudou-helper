@@ -8,7 +8,7 @@ import WebKit
 /// What a button is for. Its colours come from this, never from the screen.
 enum ButtonLook {
     case main          // the one thing to do on a screen: solid jade, white words
-    case other         // everything else, Google and cancel included: pale jade, jade-ink words
+    case other         // everything else, Google included: pale jade, jade-ink words (cancel is `CancelButton`)
     case delete        // the Delete in a "delete this?" question: pale jade, quiet ink words
     case emergency     // 911 and 988 only: red
 }
@@ -57,6 +57,24 @@ struct QuietPress: ButtonStyle {
         configuration.label
             .background(configuration.isPressed ? DouDouTheme.paleJade : Color.clear, in: shape)
             .contentShape(shape)
+    }
+}
+
+/// The way out of anything she opens: 取消 in words only, directly under the main button. It changes nothing.
+struct CancelButton: View {
+    let english: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text("取消").sized(D.Text.body, .semibold)
+                if english { Text("Cancel").sized(D.Text.small) }
+            }
+            .foregroundStyle(Color.jade)
+            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
+        }
+        .buttonStyle(QuietPress())
     }
 }
 

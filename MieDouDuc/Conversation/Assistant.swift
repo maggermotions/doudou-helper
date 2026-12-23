@@ -284,6 +284,8 @@ final class Assistant: ObservableObject {
             backToPage()
         } else if taskForm != nil, phase != .listening, phase != .thinking {
             taskForm = nil
+        } else if alarmAsked != nil, phase != .listening, phase != .thinking {
+            showList()
         } else if medScreen == .edit, phase == .listening || phase == .thinking {       // only stop listening
             beginTurn()
             phase = .idle
