@@ -102,14 +102,18 @@ function shoes(text) {
 
 // ---------- money ----------
 var MONEY = [['美金|美元|美刀|\\busd\\b|\\b(?:us )?dollars?\\b', 'USD', '美金', '美元'], ['人民幣|人民币|人仔|\\brmb\\b|\\bcny\\b|\\byuan\\b', 'CNY', '人民幣', '人民幣'], ['港幣|港币|港元|港紙|港纸|\\bhkd\\b|hong kong dollars?', 'HKD', '港幣', '港幣'], ['台幣|台币|新台幣|\\btwd\\b|\\bntd?\\b', 'TWD', '台幣', '台幣'],
-  ['加幣|加币|加元|加拿大元|\\bcad\\b|canadian dollars?', 'CAD', '加幣', '加幣'], ['歐元|欧元|\\beuros?\\b|\\beur\\b', 'EUR', '歐元', '歐元'], ['英鎊|英镑|\\bgbp\\b|british pounds?', 'GBP', '英鎊', '英鎊'], ['日圓|日元|日圆|\\byen\\b|\\bjpy\\b', 'JPY', '日圓', '日圓'], ['澳幣|澳币|澳元|\\baud\\b', 'AUD', '澳幣', '澳幣']];
+  ['加幣|加币|加元|加拿大元|\\bcad\\b|canadian dollars?', 'CAD', '加幣', '加幣'], ['歐元|欧元|\\beuros?\\b|\\beur\\b', 'EUR', '歐元', '歐元'], ['英鎊|英镑|\\bgbp\\b|british pounds?', 'GBP', '英鎊', '英鎊'], ['日圓|日元|日圆|\\byen\\b|\\bjpy\\b', 'JPY', '日圓', '日圓'], ['澳幣|澳币|澳元|\\baud\\b', 'AUD', '澳幣', '澳幣'],
+  ['新加坡幣|新加坡币|新加坡元|坡幣|坡币|新幣|新币|\\bsgd\\b|singapore dollars?', 'SGD', '新加坡幣', '新加坡幣']];
 function money(text) {
   var t = String(text || '').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1'), found = [];
   if (/記低|寫低|提我|叫我|過數|匯俾|轉賬|轉錢/.test(t)) return null;
-  MONEY.forEach(function (c) { var m = t.match(new RegExp(c[0])); if (m && !(c[1] === 'USD' && /hong kong|canadian/.test(t))) found.push({ c: c, at: m.index }); });
+  // "Hong Kong dollars" is not also US dollars. Blanked with spaces, so where each word sits stays the same.
+  var plain = t.replace(/(?:hong kong|canadian|singapore|australian) dollars?/g, function (w) { return w.replace(/./g, ' '); });
+  MONEY.forEach(function (c) { var m = (c[1] === 'USD' ? plain : t).match(new RegExp(c[0])); if (m) found.push({ c: c, at: m.index }); });
   found.sort(function (a, b) { return a.at - b.at; });
   var asks = /幾多|多少|等於|等于|即係|換|换|兌|兑|匯率|汇率|\bto\b|\binto\b|\bin\b|\brate\b|=/.test(t);
-  if (!found.length || !asks) return null;
+  var alone = found.length && new RegExp('^\\s*(?:' + found[0].c[0] + ')\\s*[？?。]?\\s*$').test(t);
+  if (!found.length || !(asks || alone)) return null;
   var m = t.match(/(\d+(?:\.\d+)?)\s*(萬|万|千|百)?|([零一二兩两三四五六七八九十百千萬万]+)(?=\s*(?:蚊|元|塊|块|個|美|人|港|台|加|歐|欧|英|日|澳|rmb|usd|hkd))/), n = !m ? 1 : m[1] ? +m[1] * ({ 萬: 10000, 万: 10000, 千: 1000, 百: 100 }[m[2]] || 1) : plainNumber(m[3]);
   if (!n) return null;
   var from = found[0].c, to = found[1] && found[1].c;
