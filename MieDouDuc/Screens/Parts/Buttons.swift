@@ -13,6 +13,7 @@ struct ButtonPaper: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
         shape.fill(fill).overlay { shape.strokeBorder(line, lineWidth: 1) }
+            .shadow(color: rank == .primary ? DouDouTheme.buttonShadow : .clear, radius: 3, x: 0, y: 2)          // solid jade answers are raised; the rest are flat
     }
 
     private var fill: Color {
@@ -39,8 +40,8 @@ struct ButtonFace {
 
     var words: String
     var icon = ""
-    var mark = Color(hex: 0xB5342B)
-    var circle = Color(hex: 0xF9D5CB)
+    var mark = DouDouTheme.jade
+    var circle = Color.white
     var rank = Rank.normal
     var google = false           // its own logo instead of an icon
     var filled: Bool { rank == .primary || rank == .emergency }
@@ -49,31 +50,21 @@ struct ButtonFace {
         words = label
         google = label.contains("Google")
         if google || label.contains("不用提醒") || label.contains("都不是") { rank = .wayOut }
-        let blue = (Color(hex: 0x24527E), Color(hex: 0xD3E3F1)), green = (Color(hex: 0x2F6B4F), Color(hex: 0xD5E9DD)), yellow = (Color(hex: 0x7A4A00), Color(hex: 0xFBE0A9))
-        let signs: [(String, String, (Color, Color)?)] = [
-            ("✓", "checkmark", nil), ("✗", "xmark", nil), ("📞", "phone.fill", nil),
-            ("🔍", "magnifyingglass", blue), ("📍", "mappin.and.ellipse", blue), ("🗺️", "map.fill", blue), ("🚏", "bus", blue), ("🚌", "bus.fill", blue), ("🚗", "car.fill", blue), ("🚶", "figure.walk", green), ("👤", "person.crop.circle", blue), ("🚕", "car.side.fill", yellow), ("🔄", "arrow.left.arrow.right", blue),
-            ("📋", "checklist", green), ("🔖", "bookmark.fill", yellow), ("＋", "plus", green), ("▶", "play.fill", nil), ("📷", "camera.fill", nil), ("👂", "ear", nil), ("🔁", "arrow.counterclockwise", nil),
-            ("⚙️", "gearshape.fill", nil), ("🎤", "mic.fill", nil), ("❓", "questionmark", blue), ("💬", "bubble.left.and.bubble.right.fill", nil), ("🏥", "cross.case.fill", green), ("☎️", "phone.fill", green), ("↩️", "arrow.uturn.backward", blue),
-            ("⏰", "alarm.fill", yellow), ("☀️", "sun.max.fill", yellow), ("🌙", "moon.fill", blue)
+        // One icon disc for everything: a jade mark on white (the 📞 call button: a red mark on white).
+        let signs: [(String, String)] = [
+            ("✓", "checkmark"), ("✗", "xmark"), ("📞", "phone.fill"),
+            ("🔍", "magnifyingglass"), ("📍", "mappin.and.ellipse"), ("🗺️", "map.fill"), ("🚏", "bus"), ("🚌", "bus.fill"), ("🚗", "car.fill"), ("🚶", "figure.walk"), ("👤", "person.crop.circle"), ("🚕", "car.side.fill"), ("🔄", "arrow.left.arrow.right"),
+            ("📋", "checklist"), ("🔖", "bookmark.fill"), ("＋", "plus"), ("▶", "play.fill"), ("📷", "camera.fill"), ("👂", "ear"), ("🔁", "arrow.counterclockwise"),
+            ("⚙️", "gearshape.fill"), ("🎤", "mic.fill"), ("❓", "questionmark"), ("💬", "bubble.left.and.bubble.right.fill"), ("🏥", "cross.case.fill"), ("☎️", "phone.fill"), ("↩️", "arrow.uturn.backward"),
+            ("⏰", "alarm.fill"), ("☀️", "sun.max.fill"), ("🌙", "moon.fill")
         ]
-        for (sign, name, colors) in signs where label.hasPrefix(sign) || label.hasSuffix(sign) {
+        for (sign, name) in signs where label.hasPrefix(sign) || label.hasSuffix(sign) {
             words = label.replacingOccurrences(of: sign, with: "").trimmingCharacters(in: .whitespaces)
             icon = name
-            if let colors { (mark, circle) = colors }
-            if sign == "✓" {
-                rank = .primary
-                mark = Color(hex: 0x056B5C)
-                circle = .white
-            }
-            if sign == "📞" {
-                rank = .emergency
-                circle = .white
-            }
+            if sign == "✓" { rank = .primary }
+            if sign == "📞" { rank = .emergency; mark = DouDouTheme.ring }
             break
         }
-        // One icon disc: a jade mark on white (on the soft celadon button), whatever the sign.
-        if rank == .normal || rank == .wayOut { mark = DouDouTheme.jade; circle = .white }
     }
 }
 
@@ -126,6 +117,13 @@ struct Lacquer: View {
     }
 }
 
+/// Pressed: the talk button gets 10 % darker. It never shrinks.
+struct TalkPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.brightness(configuration.isPressed ? -0.10 : 0)
+    }
+}
+
 /// The v9 talk bar: a red capsule, 80 pt tall (see STYLE.md). One tap to talk; it also shows listening, thinking and the voice bars.
 struct TalkBar: View {
     let phase: Assistant.Phase
@@ -149,8 +147,7 @@ struct TalkBar: View {
                     VoiceBars(level: level, white: true).scaleEffect(0.42).frame(width: 72, height: 40)
                 } else {
                     Image(systemName: busy ? "hourglass" : listening ? (needsTap ? "stop.fill" : "waveform") : "mic.fill")
-                        .font(.system(size: 32, weight: .medium))
-                        .shadow(color: busy ? .clear : Color.deepRed.opacity(0.5), radius: 1.5, y: 1)
+                        .sized(D.Icon.large, .medium)          // no shadow on the mic: the button has depth, its words and icon don't
                 }
                 VStack(spacing: 0) {
                     Text(caption.0).sized(D.Text.talkButton, .bold).lineLimit(1).minimumScaleFactor(0.5)
@@ -165,7 +162,7 @@ struct TalkBar: View {
             .background { if inviting && phase == .idle && !still { Breath() } }
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TalkPress())
     }
 
     private var caption: (String, String) {

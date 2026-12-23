@@ -20,7 +20,7 @@ struct TripCard: View {
             }
             .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
             .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
+            .background { CardBackground() }          // soft shadow on the box only, no outline
         }
     }
 
@@ -46,7 +46,7 @@ struct TripCard: View {
     /// A subway line looks like its sign in the station: a colored circle with the number or letter.
     @ViewBuilder private func sign(_ step: TripStep) -> some View {
         if step.line.isEmpty {
-            Image(systemName: step.icon).sized(20, .medium).foregroundStyle(Color(hex: 0xB5342B))
+            Image(systemName: step.icon).sized(D.Icon.regular, .medium).foregroundStyle(Color.jade)          // icons are never red
                 .frame(width: 48, height: 44)
         } else {
             let number = UInt32(step.color, radix: 16) ?? 0x24527E

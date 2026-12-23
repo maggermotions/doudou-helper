@@ -54,9 +54,8 @@ struct GuideIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
+                .sized(D.Text.body, .semibold)
                 .foregroundStyle(onPhoto ? Color.white : Color.jade)
-                .shadow(color: onPhoto ? .black.opacity(0.55) : .clear, radius: 2, y: 1)
                 .frame(width: D.Tap.min, height: D.Tap.min)
                 .contentShape(Rectangle())
         }
@@ -175,7 +174,7 @@ struct GuidePhotoView: View {
                         .frame(width: shown.width, height: shown.height)
                         .position(x: shown.midX, y: shown.midY)
                 } else {
-                    Image(systemName: "photo").sized(28).foregroundStyle(D.quietInk)
+                    Image(systemName: "photo").sized(D.Icon.large).foregroundStyle(D.quietInk)
                         .position(x: box.size.width / 2, y: box.size.height / 2)
                 }
                 if let arrow = photo.arrow {
@@ -259,7 +258,7 @@ struct PhotoCarousel<Corner: View>: View {
     private func turn(_ icon: String, label: String, by step: Int) -> some View {
         let next = index + step
         return Button { withAnimation { index = next } } label: {
-            Image(systemName: icon).font(.system(size: 14)).foregroundStyle(Color.jade)
+            Image(systemName: icon).sized(D.Icon.small).foregroundStyle(Color.jade)
                 .frame(width: D.Tap.min, height: D.Tap.min)
                 .contentShape(Rectangle())
         }

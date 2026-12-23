@@ -65,9 +65,9 @@ struct NavTopBar<Trailing: View>: View {
                 Button(action: { onBack?() }) {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 16 * scale, weight: .semibold))
+                            .font(.system(size: D.Text.body * scale, weight: .semibold))
                         Text(backTitle)
-                            .font(.system(size: 17 * scale, weight: .semibold))
+                            .font(.system(size: D.Text.body * scale, weight: .semibold))
                     }
                     .foregroundStyle(DouDouTheme.jade)
                     .frame(minHeight: DouDouTheme.minTapTarget * scale)
@@ -101,7 +101,7 @@ struct BubbleText: View {
     var body: some View {
         VStack(alignment: alignment == .center ? .center : .leading, spacing: 3) {
             Text(primaryText)
-                .font(.system(size: 17 * scale, weight: .regular))
+                .font(.system(size: D.Text.body * scale, weight: .regular))
                 .foregroundStyle(DouDouTheme.ink)
                 .multilineTextAlignment(alignment)
 
@@ -156,26 +156,25 @@ struct GlanceableTile: View {
                 HStack(spacing: 8) {
                     glyph(colors)
                         .frame(width: 31 * scale, height: 31 * scale)
-                        .background(Color.white, in: Circle())
-                        .shadow(color: .black.opacity(0.10), radius: 2, y: 1)
+                        .background(Color.white, in: Circle())          // flat: no shadow on the icon
                     Text(name)
-                        .font(.system(size: 17 * scale, weight: .semibold))
+                        .font(.system(size: D.Text.body * scale, weight: .semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(colors.name)
                 }
                 Spacer(minLength: 2)
                 if number.isEmpty {
-                    Text(value).font(.system(size: 17 * scale, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(value).font(.system(size: D.Text.body * scale, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(number).font(.system(size: 34 * scale, weight: .heavy))
-                        Text(unit).font(.system(size: 17 * scale, weight: .semibold))
+                        Text(number).font(.system(size: D.Text.title * scale, weight: .heavy))
+                        Text(unit).font(.system(size: D.Text.body * scale, weight: .semibold))
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
                 }
                 Text(detail)
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .font(.system(size: D.Text.small * scale, weight: .regular))
                     .multilineTextAlignment(.center).lineLimit(wide ? 2 : 1).minimumScaleFactor(0.7)
                     .foregroundStyle(colors.detail)
             }
@@ -216,9 +215,9 @@ struct GlanceableTile: View {
     @ViewBuilder private func glyph(_ colors: TileColors) -> some View {
         let blue = Color(hex: 0x6C92B0), gold = Color(hex: 0xE39A14), rain = Color(hex: 0x2B6CB0)
         if icon.hasPrefix("cloud") {
-            Image(systemName: icon).symbolRenderingMode(.palette).foregroundStyle(blue, icon.contains("sun") ? gold : rain).font(.system(size: 17 * scale))
+            Image(systemName: icon).symbolRenderingMode(.palette).foregroundStyle(blue, icon.contains("sun") ? gold : rain).font(.system(size: D.Text.body * scale))
         } else {
-            Image(systemName: icon).foregroundStyle(icon.hasPrefix("sun") ? gold : colors.name).font(.system(size: 17 * scale))
+            Image(systemName: icon).foregroundStyle(icon.hasPrefix("sun") ? gold : colors.name).font(.system(size: D.Text.body * scale))
         }
     }
 }
@@ -238,9 +237,9 @@ struct GroupSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: DouDouTheme.smallText * scale, weight: .medium))
+                .font(.system(size: D.Text.heading * scale, weight: .medium))
                 .foregroundStyle(DouDouTheme.quietInk)
-                .padding(.leading, 4)
+                .padding(.leading, D.Space.inline)
 
             content()
         }
@@ -255,8 +254,8 @@ struct ListCard<Content: View>: View {
             content()
         }
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
-        .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+        .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))          // a pressed row follows the card's corners
+        .background { CardBackground() }          // the shadow is on the box only, never on the words inside
     }
 }
 
@@ -275,8 +274,8 @@ struct IconDisc: View {
         let discSize = DouDouTheme.discBaseSize * scale
         ZStack {
             Circle()
-                .fill(DouDouTheme.divider)
-            glyph.image(size: 17 * scale, weight: .semibold)
+                .fill(DouDouTheme.celadon)          // one disc for everything: celadon with a jade mark
+            glyph.image(size: D.Text.body * scale, weight: .semibold)
                 .foregroundStyle(DouDouTheme.jade)
         }
         .frame(width: discSize, height: discSize)
@@ -292,7 +291,7 @@ struct ListRow<Trailing: View>: View {
     let title: String
     var subtitle: String? = nil
     var titleColor: Color = DouDouTheme.ink
-    var titleFontSize: CGFloat = 17
+    var titleFontSize: CGFloat = D.Text.body
     var titleWeight: Font.Weight = .semibold
     var showChevron: Bool = false
     var showDivider: Bool = true
@@ -309,7 +308,7 @@ struct ListRow<Trailing: View>: View {
         title: String,
         subtitle: String? = nil,
         titleColor: Color = DouDouTheme.ink,
-        titleFontSize: CGFloat = 17,
+        titleFontSize: CGFloat = D.Text.body,
         titleWeight: Font.Weight = .semibold,
         showChevron: Bool = false,
         showDivider: Bool = true,
@@ -391,7 +390,7 @@ struct ListRow<Trailing: View>: View {
 
 extension ListRow where Trailing == EmptyView {
     /// A row with nothing on its right. (Spelled out so the compiler never has to guess the `Trailing` type.)
-    init(glyph: DouDouGlyph? = nil, title: String, subtitle: String? = nil, titleFontSize: CGFloat = 17, titleWeight: Font.Weight = .semibold,
+    init(glyph: DouDouGlyph? = nil, title: String, subtitle: String? = nil, titleFontSize: CGFloat = D.Text.body, titleWeight: Font.Weight = .semibold,
          showChevron: Bool = false, showDivider: Bool = true, onTap: (() -> Void)? = nil, spokenLabel: String? = nil) {
         self.init(glyph: glyph, title: title, subtitle: subtitle, titleFontSize: titleFontSize, titleWeight: titleWeight, showChevron: showChevron,
                   showDivider: showDivider, onTap: onTap, spokenLabel: spokenLabel, trailing: { EmptyView() })
@@ -457,9 +456,9 @@ struct TabbedCard<Content: View>: View {
                 Button(action: { if let onSelect { onSelect(index) } else { selectedIndex = index } }) {
                     VStack(spacing: 2) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 17 * scale, weight: .semibold))
+                            .font(.system(size: D.Text.body * scale, weight: .semibold))
                         Text(tab.name)
-                            .font(.system(size: 15 * scale, weight: isSelected ? .semibold : .regular))
+                            .font(.system(size: D.Text.tab * scale, weight: isSelected ? .semibold : .regular))
                             .lineLimit(1)
                     }
                     .foregroundStyle(isSelected ? DouDouTheme.jade : DouDouTheme.quietInk)
@@ -505,14 +504,14 @@ struct StatusPill: View {
         HStack(spacing: 5) {
             if status == .upcoming {
                 Image(systemName: "alarm.fill")
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .font(.system(size: D.Text.pill * scale, weight: .semibold))
             } else if status == .missed {
                 Image(systemName: "exclamationmark.circle.fill")
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .font(.system(size: D.Text.pill * scale, weight: .semibold))
             }
             VStack(spacing: 0) {
                 Text(text ?? label)
-                    .font(.system(size: DouDouTheme.smallText * scale, weight: .semibold))
+                    .font(.system(size: D.Text.pill * scale, weight: .semibold))
                     .lineLimit(1)
                 if let meaning, !meaning.isEmpty {
                     Text(meaning)
@@ -584,9 +583,10 @@ struct DouDouButton: View {
     var glyph: DouDouGlyph? = nil
     var meaning: String? = nil               // the small English line under the words (EN toggle on)
     var minHeight: CGFloat = DouDouTheme.minTapTarget
-    var titleSize: CGFloat = 17
+    var titleSize: CGFloat = D.Text.body
     var fillsWidth = true                    // false: as wide as its words (an add button), pinned to the left
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
@@ -594,7 +594,7 @@ struct DouDouButton: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            button
+            button.opacity(enabled ? 1 : D.disabled)          // a button that can't be used yet fades to 40 %
             if !fillsWidth { Spacer(minLength: 0) }
         }
     }
@@ -604,7 +604,7 @@ struct DouDouButton: View {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
                     if let glyph {
-                        glyph.image(size: 18 * scale, weight: .semibold)
+                        glyph.image(size: D.Text.body * scale, weight: .semibold)
                     }
                     Text(title)
                         .font(.system(size: titleSize * scale, weight: variant == .emergencyCall ? .bold : .semibold))
@@ -624,6 +624,7 @@ struct DouDouButton: View {
                 RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
                     .stroke(borderColor, lineWidth: 1)
             )
+            .background { if variant == .solid { SolidBackground(shape: RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)) } }          // solid jade: raised, the shadow on its box only
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
         .buttonStyle(DouDouFillPressStyle())
@@ -647,8 +648,7 @@ struct DouDouButton: View {
 
     private var borderColor: Color {
         switch variant {
-        case .solid: return DouDouTheme.jade
-        case .soft, .plain: return DouDouTheme.jade
+        case .solid, .soft, .plain: return DouDouTheme.jade
         case .emergencyCall: return DouDouTheme.ring
         }
     }
@@ -662,6 +662,7 @@ struct DouDouChip: View {
     let isChosen: Bool
     var fillsWidth = false
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
@@ -687,7 +688,7 @@ struct DouDouChip: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title)
-                    .font(.system(size: 15 * scale, weight: isChosen ? .semibold : .regular))
+                    .font(.system(size: D.Text.tab * scale, weight: isChosen ? .semibold : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let meaning, !meaning.isEmpty {
@@ -709,6 +710,7 @@ struct DouDouChip: View {
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
         .buttonStyle(DouDouFillPressStyle())
+        .opacity(enabled ? 1 : D.disabled)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
@@ -730,16 +732,16 @@ struct UndoAlertBar: View {
         HStack(spacing: 8) {
             HStack(spacing: 7) {
                 Image(systemName: "exclamationmark.circle.fill")
-                    .font(.system(size: 16 * scale, weight: .semibold))
+                    .font(.system(size: D.Text.body * scale, weight: .semibold))
                 Text(message)
-                    .font(.system(size: 16 * scale, weight: .regular))
+                    .font(.system(size: D.Text.body * scale, weight: .regular))
             }
             .foregroundStyle(DouDouTheme.ink)
 
             Spacer()
 
             Button(actionTitle, action: onUndo)
-                .font(.system(size: 16 * scale, weight: .semibold))
+                .font(.system(size: D.Text.body * scale, weight: .semibold))
                 .foregroundStyle(DouDouTheme.jade)
                 .underline()
                 .padding(.horizontal, 6)
@@ -759,4 +761,4 @@ struct UndoAlertBar: View {
 }
 
 // MARK: - 11. Talk Bar
-// The talk bar is `TalkBar` in Parts/Buttons.swift: the app's own capsule with voice bars, breathing and phase captions, 88 pt tall.
+// The talk bar is `TalkBar` in Parts/Buttons.swift: the app's own capsule with voice bars, breathing and phase captions, 80 pt tall.

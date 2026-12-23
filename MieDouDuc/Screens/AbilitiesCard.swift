@@ -141,7 +141,7 @@ struct AbilitiesCard: View {
                     Button { go(tab + 1) } label: {
                         HStack(spacing: D.Space.inline) {
                             Text("下一组：" + pages[tab + 1].name).sized(D.Text.note, .semibold)
-                            Image(systemName: "arrow.right").sized(15, .semibold)
+                            Image(systemName: "arrow.right").sized(D.Icon.small, .semibold)
                         }
                         .foregroundStyle(Color.jade)
                         .frame(maxWidth: .infinity, minHeight: D.Tap.min)
@@ -190,7 +190,7 @@ struct AbilitiesCard: View {
             HStack(spacing: D.Space.gap) {
                 Text("最近帮你做了").sized(D.Text.note, .semibold)
                 if english { Text("Lately").sized(D.Text.small) }
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                Image(systemName: "chevron.right").sized(D.Icon.small, .semibold).accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(D.quietInk)
@@ -205,7 +205,7 @@ struct AbilitiesCard: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Button { showLately = false } label: {
                 HStack(spacing: D.Space.gap) {
-                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                    Image(systemName: "chevron.left").sized(D.Icon.small, .semibold).accessibilityHidden(true)
                     Text("都都的本领").sized(D.Text.note, .semibold)
                     if english { Text("What he can do").sized(D.Text.small) }
                     Spacer(minLength: 0)
@@ -239,7 +239,7 @@ struct AbilitiesCard: View {
                 list
                     .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))          // a pressed row follows the card's corners
-                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)          // soft shadow, no outline (v9)
+                    .background { CardBackground() }          // soft shadow on the box only, no outline
             }
         }
     }

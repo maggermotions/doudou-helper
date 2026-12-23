@@ -63,7 +63,7 @@ struct AlarmPicker: View {
                 .padding(.horizontal, D.Space.edge)
                 .frame(minHeight: D.Tap.min)
                 .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1))
             Text(words(alarm) + " 响").sized(D.Text.body, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             Button { save(alarm) } label: {
                 VStack(spacing: 0) {
@@ -72,7 +72,7 @@ struct AlarmPicker: View {
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoftPress())
@@ -131,7 +131,7 @@ struct AlarmPicker: View {
                 .foregroundStyle(on ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
                 .background(on ? AnyShapeStyle(Color.jade) : AnyShapeStyle(ChipStyle()), in: Circle())
-                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1.5))
+                .overlay(Circle().strokeBorder(on ? Color.clear : Color.jade, lineWidth: 1))
                 .frame(maxWidth: .infinity, minHeight: D.Tap.min)
                 .contentShape(Rectangle())
         }

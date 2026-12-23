@@ -270,8 +270,7 @@ struct GuideStepEditView: View {
             if draft.photos.isEmpty {
                 Text("No photo yet").foregroundStyle(D.quietInk)
                     .frame(maxWidth: .infinity, minHeight: 88)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+                    .background { CardBackground() }
             } else {
                 PhotoCarousel(photos: draft.photos, index: $photo) { i in
                     GuideIconButton(icon: "pencil", label: "Edit photo \(i + 1)", onPhoto: true) {
@@ -292,7 +291,7 @@ struct GuideStepEditView: View {
                         .frame(minHeight: D.Tap.min)
                 }
                 .padding(D.Space.inset)
-                .background(D.alert.opacity(0.5), in: RoundedRectangle(cornerRadius: D.Radius.box))
+                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))          // warm paper; yellow is the flashlight bar only
             }
         } header: {
             Text("Photos (up to 3)")

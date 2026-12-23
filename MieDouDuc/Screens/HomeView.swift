@@ -123,7 +123,7 @@ struct HomeView: View {
                 pageArea.frame(maxHeight: hugAnswer ? pageHeight + 1 : .infinity)          // his words and cards scroll here; a short answer takes only its own height, so the buttons sit right under it
                 if assistant.aiNote {
                     VStack(spacing: D.Space.line) {
-                        Text("AI 正在帮忙。现在请不要说个人或敏感的资料。").sized(15, .semibold)
+                        Text("AI 正在帮忙。现在请不要说个人或敏感的资料。").sized(D.Text.note, .semibold)          // a warning: note
                         if store.showEnglish { Text("AI is helping now. Please don't share personal or sensitive information.").sized(D.Text.small) }
                     }
                     .foregroundStyle(D.quietInk)
@@ -160,11 +160,11 @@ struct HomeView: View {
                 .modifier(TourGlow(on: talkPointed, arrow: .above))
             if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking
                 Button { assistant.startTyping() } label: {
-                    Image(systemName: "keyboard").sized(22)
-                    .foregroundStyle(Color.ink)
+                    Image(systemName: "keyboard").sized(D.Icon.regular)
+                    .foregroundStyle(Color.jade)
                     .frame(width: D.Tap.keyboard, height: D.Tap.keyboard)
                     .background(Color.white, in: Circle())
-                    .overlay(Circle().strokeBorder(.edge, lineWidth: 1))
+                    .overlay(Circle().strokeBorder(Color.jade, lineWidth: 1))          // a control: jade outline, never gold
                     .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -188,7 +188,7 @@ struct HomeView: View {
             if assistant.torchOn {
                 Button { assistant.torch(false) } label: {
                     HStack(spacing: D.Space.gap) {
-                        Image(systemName: "flashlight.on.fill").sized(20, .bold)
+                        Image(systemName: "flashlight.on.fill").sized(D.Icon.regular, .bold)
                         Text("手电筒开着 · 按这里关").sized(D.Text.body, .semibold)
                         if store.showEnglish { Text("Flashlight on, tap to turn off").sized(D.Text.small) }
                     }
@@ -285,7 +285,7 @@ struct HomeView: View {
     var titleBar: some View {
         Button { if assistant.abilitiesOpen { assistant.goHome() } else { assistant.run("你識做咩", shown: "都都会做什么？") } } label: {          // once: what he can do. Twice: home.
             Text("咩都得")
-                .font(.system(size: 34, weight: .heavy))
+                .sized(D.Text.title, .heavy)
                 .foregroundStyle(evening ? Color.deepRed : Color.ring)          // the bright red is hard to read on purple
                 .frame(minHeight: D.Tap.min)          // the whole title is a button: at least 44 tall
                 .contentShape(Rectangle())
@@ -307,7 +307,7 @@ struct HomeView: View {
     var muteButton: some View {
         Button { assistant.toggleMute() } label: {
             Image(systemName: store.muted ? "speaker.slash.fill" : "speaker.wave.2")
-                .sized(20)
+                .sized(D.Icon.regular)
                 .foregroundStyle(store.muted ? Color.white : D.quietInk)
                 .frame(width: 38, height: 38)
                 .background(store.muted ? Color.jade : Color.clear, in: Circle())
@@ -322,10 +322,10 @@ struct HomeView: View {
     var backButton: some View {
         Button { assistant.goBack() } label: {
             HStack(spacing: D.Space.inline) {
-                Image(systemName: "chevron.left").sized(17, .bold)
-                Text("Back").sized(D.Text.note, .semibold)
+                Image(systemName: "chevron.left").sized(D.Text.body, .bold)
+                Text("Back").sized(D.Text.body, .semibold)
             }
-            .foregroundStyle(Color.ink)
+            .foregroundStyle(Color.jade)          // anything she presses is jade
             .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -333,11 +333,11 @@ struct HomeView: View {
         .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
     }
 
-    /// Small and plain: it's for the family, not for her. Red and underlined while on. The area to press stays big.
+    /// Small and plain: it's for the family, not for her. Jade and underlined while on. The area to press stays big.
     var englishButton: some View {
         Button { store.showEnglish.toggle() } label: {
             Text("EN")
-                .sized(15, store.showEnglish ? .semibold : .medium)
+                .sized(D.Text.tab, store.showEnglish ? .semibold : .regular)
                 .underline(store.showEnglish)
                 .foregroundStyle(store.showEnglish ? Color.jade : D.quietInk)
                 .frame(width: 44, height: 44)
@@ -351,7 +351,7 @@ struct HomeView: View {
     /// The small English line shown under the Chinese while EN is on.
     @ViewBuilder func english(_ words: String) -> some View {
         if store.showEnglish && !words.isEmpty {
-            Text(words).sized(D.Text.small).foregroundStyle(Color.ink.opacity(0.8))
+            Text(words).sized(D.Text.small).foregroundStyle(D.quietInk)
         }
     }
 
@@ -364,7 +364,7 @@ struct HomeView: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
         }
         .buttonStyle(.plain)
         .padding(.top, D.Space.gap)

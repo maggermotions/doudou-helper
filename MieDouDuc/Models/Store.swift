@@ -168,9 +168,9 @@ struct Missed: Codable, Identifiable {
     var date = Date()
 }
 
-/// Sizes in STYLE.md are written for Standard (big numbers 34, titles 28, answers and buttons 20, normal text 17, details 15).
+/// Sizes in STYLE.md are written for Standard (title 34, screen titles 28, talk button 21, body and note 17, small 13).
 enum TextSizes {
-    /// One scale for every word: the size set at Standard, times her step (1.0 / 1.18 / 1.35, `DouDouTextScale`).
+    /// The size set at Standard, times her step (1.0 / 1.1 / 1.25, `DouDouTextScale`). For UIKit text; SwiftUI text uses `.sized`.
     static func points(_ size: CGFloat, _ setting: Int) -> CGFloat {
         let steps = DouDouTextScale.allCases
         guard steps.indices.contains(setting) else { return size }

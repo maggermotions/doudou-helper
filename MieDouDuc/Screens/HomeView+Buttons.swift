@@ -49,8 +49,7 @@ extension HomeView {
                     .padding(.horizontal, 4)
                     .padding(.vertical, D.Space.gap)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                    .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+                    .background { CardBackground() }          // an action button: the shadow is on its box, not its words
                     .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
                 }
                 .buttonStyle(SoftPress())
@@ -80,19 +79,19 @@ extension HomeView {
         }
     }
 
-    var iconSize: CGFloat { [36, 40, 44][min(2, max(0, store.textSize))] }
+    /// The one icon disc (32 pt), grown by her text-size setting like the words beside it.
+    var iconSize: CGFloat { TextSizes.points(D.Icon.disc, store.textSize) }
 
     /// White with a soft shadow and jade words: the quiet "see others" button under the people.
     func softButton(_ button: ReplyButton, _ face: ButtonFace) -> some View {
         Button { assistant.run(button.text, shown: face.words) } label: {
-            HStack(spacing: 10) {
-                if !face.icon.isEmpty { Image(systemName: face.icon).font(.system(size: 20, weight: .bold)) }
+            HStack(spacing: D.Space.gap) {
+                if !face.icon.isEmpty { Image(systemName: face.icon).sized(D.Text.body, .bold) }
                 Text(face.words).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(DouDouTheme.jade)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+            .background { CardBackground() }          // an action button: the shadow is on its box, not its words
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(SoftPress())
@@ -102,9 +101,9 @@ extension HomeView {
         let face = ButtonFace(button.label.simplified)
         let name = button.card == "person" ? button.label : face.words
         let left = stacked && face.rank != .emergency
-        let tall: CGFloat = small ? 46 : face.rank == .emergency ? D.Tap.emergency : face.google ? 52 : !button.card.isEmpty ? D.Tap.min : D.Tap.button          // contact and place cards stay slim
+        let tall: CGFloat = face.rank == .emergency && !small ? D.Tap.emergency : D.Tap.button          // every button is 44 pt; 911 and the call button 72
         return Button { assistant.run(button.text, shown: name) } label: {
-            HStack(spacing: left ? 14 : 10) {
+            HStack(spacing: left ? D.Space.inset : D.Space.gap) {
                 buttonIcon(button, face, name)
                 VStack(alignment: left ? .leading : .center, spacing: 0) {
                     Text(name).sized(face.rank == .emergency && !small ? D.Text.talk : D.Text.body, .semibold)
@@ -115,10 +114,10 @@ extension HomeView {
                     if store.showEnglish && !button.english.isEmpty { Text(button.english).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
                 }
             }
-            .foregroundStyle(face.filled ? Color.white : Color.ink)
-            .padding(.horizontal, small ? 4 : left ? 16 : 10)
+            .foregroundStyle(face.filled ? Color.white : Color.jadeInk)          // soft and plain buttons: jade-ink words
+            .padding(.horizontal, small ? D.Space.inline : left ? D.Space.edge : D.Space.gap)
             .padding(.vertical, button.card.isEmpty ? D.Space.gap : D.Space.inline)
-            .frame(maxWidth: .infinity, minHeight: tall + CGFloat(min(2, max(0, store.textSize))) * 4, alignment: left ? .leading : .center)
+            .frame(maxWidth: .infinity, minHeight: tall, alignment: left ? .leading : .center)
             .background { ButtonPaper(rank: face.rank) }
             .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
@@ -129,22 +128,22 @@ extension HomeView {
     @ViewBuilder func buttonIcon(_ button: ReplyButton, _ face: ButtonFace, _ name: String) -> some View {
         if button.card == "person" {
             if let data = assistant.actions.faces[button.label], let picture = UIImage(data: data) {
-                Image(uiImage: picture).resizable().scaledToFill().frame(width: 36, height: 36).clipShape(Circle()).accessibilityHidden(true)
+                Image(uiImage: picture).resizable().scaledToFill().frame(width: iconSize, height: iconSize).clipShape(Circle()).accessibilityHidden(true)
             } else {
                 Text(String(name.prefix(1))).sized(D.Text.note, .semibold).foregroundStyle(DouDouTheme.jade)
-                    .frame(width: 36, height: 36).background(Color.white, in: Circle()).accessibilityHidden(true)
+                    .frame(width: iconSize, height: iconSize).background(Color.white, in: Circle()).accessibilityHidden(true)
             }
         } else if button.card == "place" {
-            Image(systemName: "mappin.and.ellipse").font(.system(size: iconSize * 0.45, weight: .bold)).foregroundStyle(DouDouTheme.jade)
-                .frame(width: 36, height: 36).background(Color.white, in: Circle())
+            Image(systemName: "mappin.and.ellipse").sized(D.Text.body, .bold).foregroundStyle(DouDouTheme.jade)
+                .frame(width: iconSize, height: iconSize).background(Color.white, in: Circle())
         } else if face.google {
-            Image("GoogleG").resizable().scaledToFit().frame(width: 24, height: 24)
-                .frame(width: 36, height: 36)
+            Image("GoogleG").resizable().scaledToFit().frame(width: iconSize * 0.66, height: iconSize * 0.66)          // the logo inside the disc
+                .frame(width: iconSize, height: iconSize)
                 .background(Color.white, in: Circle())
                 .accessibilityHidden(true)
         } else if !face.icon.isEmpty {
-            let size = face.rank == .emergency ? 44 : iconSize
-            Image(systemName: face.icon).font(.system(size: size * 0.53, weight: .bold)).foregroundStyle(face.mark)
+            let size = face.rank == .emergency ? D.Tap.min : iconSize          // the 72 pt call button carries a bigger disc
+            Image(systemName: face.icon).font(.system(size: size * 0.53, weight: .bold)).foregroundStyle(face.mark)          // the mark is half the disc, so it grows with it
                 .frame(width: size, height: size).background(face.circle, in: Circle())
         }
     }

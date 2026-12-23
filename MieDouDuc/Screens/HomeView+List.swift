@@ -36,14 +36,14 @@ extension HomeView {
             }
             Button { assistant.showMedicine(.list) } label: {
                 HStack(spacing: D.Space.gap) {
-                    Image(systemName: "pills.fill").sized(20).foregroundStyle(Color.jade).frame(width: 32)
+                    Image(systemName: "pills.fill").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 32)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("我的药").sized(D.Text.body, .semibold)
                         english("My medicine")
                     }
                     Spacer(minLength: 0)
-                    Text(medicineCount).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
-                    Image(systemName: "chevron.right").sized(17, .bold).foregroundStyle(Color.gold)
+                    Text(medicineCount).sized(D.Text.body).foregroundStyle(Color.ink)          // values are ink, regular weight
+                    Image(systemName: "chevron.right").sized(D.Text.body, .bold).foregroundStyle(Color.jade)
                 }
                 .padding(.horizontal, D.Space.edge)
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button)
@@ -58,7 +58,7 @@ extension HomeView {
                 addButton("加一件") { assistant.newTask() }
             }
             if assistant.todos.isEmpty {
-                Text(assistant.todosHidden ? "现在看不到清单。等一下再试一次。" : "没有要做的事。").sized(D.Text.body).foregroundStyle(Color.ink.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(assistant.todosHidden ? "现在看不到清单。等一下再试一次。" : "没有要做的事。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 VStack(spacing: 0) {
                     ForEach(assistant.todos) { item in
@@ -89,7 +89,7 @@ extension HomeView {
     func appLink(_ words: String) -> some View {
         HStack(spacing: D.Space.gap) {
             Text(words).sized(D.Text.note, .semibold)
-            Image(systemName: "arrow.up.right").sized(15, .bold)
+            Image(systemName: "arrow.up.right").sized(D.Icon.small, .bold)
         }
         .foregroundStyle(Color.jade)
         .frame(minHeight: D.Tap.min)
@@ -109,7 +109,7 @@ extension HomeView {
         }
         if addingAlarm { alarmAdder }
         if alarms.isEmpty {
-            Text("没有闹钟。").sized(D.Text.body).foregroundStyle(Color.ink.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading)
+            Text("没有闹钟。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(spacing: 0) {
                 ForEach(alarms) { alarm in
@@ -123,9 +123,9 @@ extension HomeView {
 
     func addButton(_ words: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(words, systemImage: "plus").sized(D.Text.note, .semibold).foregroundStyle(Color.jadeInk)
+            Label(words, systemImage: "plus").sized(D.Text.body, .semibold).foregroundStyle(Color.jadeInk)
                 .padding(.horizontal, D.Space.edge).frame(minHeight: D.Tap.min)
-                .background(Color.celadon, in: Capsule()).overlay(Capsule().strokeBorder(Color.jade, lineWidth: 1.5)).contentShape(Capsule())
+                .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box)).overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1)).contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
         .buttonStyle(.plain)
     }
@@ -157,7 +157,7 @@ extension HomeView {
             dropping = false
         } label: {
             HStack(spacing: D.Space.gap) {
-                Image(systemName: "alarm").sized(20).foregroundStyle(Color.jade).frame(width: 32)
+                Image(systemName: "alarm").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 32)
                 VStack(alignment: .leading, spacing: D.Space.line) {
                     Text(words.time).sized(D.Text.body, .semibold)
                     Text(words.day).sized(D.Text.body).multilineTextAlignment(.leading)
@@ -214,12 +214,12 @@ extension HomeView {
                 Text(words).sized(D.Text.body, .semibold)
                 if store.showEnglish { Text(meaning).sized(D.Text.small) }
             }
-            .foregroundStyle(color == nil ? Color.ink : Color.white)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-            .background(color ?? Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(color ?? Color.jade, lineWidth: 1.5))
+            .foregroundStyle(color == nil ? Color.jadeInk : Color.white)          // plain: white, jade-ink, jade line; solid: jade, white
+            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
+            .background { if color == Color.jade { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) } else { RoundedRectangle(cornerRadius: D.Radius.box).fill(color ?? Color.white) } }
+            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(color ?? Color.jade, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DouDouFillPressStyle())          // pressed: darker fill, no shrink
     }
 
     var todosLeft: Int { assistant.todos.filter { !$0.done }.count }
@@ -234,8 +234,8 @@ extension HomeView {
             Button { assistant.toggleDone(item) } label: {
                 HStack(spacing: D.Space.gap) {
                     Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                        .sized(28)
-                        .foregroundStyle(item.done ? Color.jade : Color.gold)
+                        .sized(D.Icon.large)
+                        .foregroundStyle(Color.jade)
                     VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(item.title.simplified)
                             .sized(D.Text.body, .semibold)
@@ -262,7 +262,7 @@ extension HomeView {
             .buttonStyle(.plain)
             .accessibilityLabel("改「" + item.title.simplified + "」，或者设提醒时间")
             Button { withAnimation { removing = item.id } } label: {
-                Image(systemName: "trash").sized(20).foregroundStyle(Color.ink.opacity(0.7))
+                Image(systemName: "trash").sized(D.Icon.regular).foregroundStyle(D.quietInk)
                     .frame(width: D.Tap.min, height: D.Tap.button)
                     .contentShape(Rectangle())
             }
