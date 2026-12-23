@@ -653,6 +653,7 @@ for (const [q, n, a, b] of [['一百美金係幾多人民幣', 100, 'USD', 'CNY'
 for (const q of ['十分鐘後叫我', '兩個鐘後提我食藥', '一百二十蚊八折', '一百蚊俾三十五蚊', '三日後提我覆診', '附近邊度有鞋舖', '記低買鞋']) t(q, /./, r => !(r.action && r.action.type === 'money') && !/ = /.test(r.en.replace(/\d.* = \d+$/, '')) || /off|Change|discount/i.test(r.en), { meds: true });
 const { moneyJSON } = require('../tests/load.js');
 { const m = JSON.parse(moneyJSON(JSON.stringify({ amount: 100, from: 'USD', to: 'CNY', rate: 6.6928 }))); /^100 美金大約係 669.28 人民幣/.test(m.say) && /1 兌 6.69/.test(m.say) && /^100 美元大約是/.test(m.show) ? pass++ : (fail++, console.log('FAIL money', JSON.stringify(m))); }
+{ const m = JSON.parse(moneyJSON(JSON.stringify({ amount: 100, from: 'USD', to: 'CNY', rate: 6.6928, month: 12, day: 22 }))); /呢個係 12月22號嘅匯率,?.*1 兌 6.69/.test(m.say) && !/今日/.test(m.say) && /Saved rate from 12\/22/.test(m.en) ? pass++ : (fail++, console.log('FAIL saved money', JSON.stringify(m))); }
 // he can't do it: try again, never "ask your family"
 t('唔知講乜呀哈哈', /another way/, r => /換個講法，再講一次/.test(r.say) && !/屋企人/.test(r.say)); t('唔知講乜呀哈哈', /Read out some examples/, null, { misses: 1 });
 

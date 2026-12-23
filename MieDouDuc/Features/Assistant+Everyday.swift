@@ -183,9 +183,14 @@ extension Assistant {
     }
 
     func tellMoney(_ amount: Double, from: String, to: String, visit thisVisit: Int) async {
-        let rate = try? await actions.exchangeRate(from: from, to: to)
+        let found = try? await actions.exchangeRate(from: from, to: to)
         guard visit == thisVisit else { return }
-        guard let rate, let words = brain.money(["amount": amount, "from": from, "to": to, "rate": rate, "mandarin": store.mandarin]) else {
+        var facts: [String: Any] = ["amount": amount, "from": from, "to": to, "rate": found?.rate ?? 0, "mandarin": store.mandarin]
+        if let day = found?.day, !Calendar.current.isDateInToday(day) {          // a saved rate: he says which day's
+            facts["month"] = Calendar.current.component(.month, from: day)
+            facts["day"] = Calendar.current.component(.day, from: day)
+        }
+        guard found != nil, let words = brain.money(facts) else {
             return couldNot("我而家攞唔到匯率嘅資料。", "我現在查不到匯率的資料。", en: "Couldn't reach the exchange rate service.", settings: false)
         }
         show(words.show, en: words.en)
