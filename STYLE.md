@@ -101,7 +101,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
 | `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
 | `StatusPill` | 吃了 celadon · 还没到 white + outline · 没记录 soft red + red line | — | — | — |
-| `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is light `cream` by day) | — | — | — |
+| `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is warm cream `parchment` by day, as is the calculator's number display) | — | — | — |
 | `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
 | Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |

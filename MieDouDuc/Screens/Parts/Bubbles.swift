@@ -8,7 +8,7 @@ import WebKit
 /// His bubbles: white inside, with a fine gold line and a warm glow. After sunset both are pale purple.
 struct GoldenGlow<Outline: Shape>: View {
     let shape: Outline
-    var day: Color = .white          // the home bubble is light cream by day
+    var day: Color = .white          // the home bubble is warm cream by day
     @Environment(\.evening) private var evening
 
     var body: some View {
