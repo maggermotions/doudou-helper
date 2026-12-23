@@ -328,7 +328,7 @@ function decide(text, ctx) {
   if (!ctx.mapped && !alarming && !FREE_WORDS.test((ctx.pending || {}).kind || '')) { var ring = callTalk(text, ctx); if (ring) return ring; var food = recipes(text, ctx); if (food) return food; }
   if (!ctx.mapped && !alarming && !FREE_WORDS.test((ctx.pending || {}).kind || '')) { var onMap = mapsTalk(text, ctx); if (onMap) return onMap; }
   if (!ctx.rephrased && !FREE_WORDS.test((ctx.pending || {}).kind || '') && !alarming) {
-    var other = rephrase(isMixed(text) ? swapWords(text, MIX1) : text);
+    var other = money(text) ? null : rephrase(isMixed(text) ? swapWords(text, MIX1) : text);          // "我要換美金" is money, not a to-do
     if (other && other.say) return other;
     if (other) return decide(other, Object.assign({}, ctx, { rephrased: true }));
   }
