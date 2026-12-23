@@ -168,7 +168,7 @@ Guide pointer: a white glove, first finger up (`TourGlove`, `D.Hand`): ink outli
 
 ## Reusing components
 
-1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which is words only), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out (`CancelDeleteRow` where it can also be deleted), `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else except Cancel, which has no box), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `CancelButton` to back out (`CancelDeleteRow` where it can also be deleted), `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
 2. Build a new one only when none fits, once, in a shared file.
 3. Tap areas are at least 44 pt, even when the picture is small.
 4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.
