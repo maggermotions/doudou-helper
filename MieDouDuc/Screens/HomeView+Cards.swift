@@ -132,8 +132,7 @@ extension HomeView {
             removingRecipe = nil
             withAnimation { store.recipes.removeAll { $0.url == recipe.url } }
         } keep: { withAnimation { removingRecipe = nil } }
-        .padding(D.Space.inset)
-        .background { Rectangle().fill(Color.parchment) }
+        .padding(D.Space.inset)          // stays on the white card, like the alarm's question: warm paper means read-only
     }
 
     @ViewBuilder func photoWords(_ page: PhotoPage) -> some View {

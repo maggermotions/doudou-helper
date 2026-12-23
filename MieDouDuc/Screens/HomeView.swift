@@ -21,6 +21,9 @@ struct HomeView: View {
     @State var typingAmount = false     // the number pad is up for the currency box
     @State var pageHeight: CGFloat = 400      // how tall his answer is, so the buttons sit right under it
     @State var buttonWidth: CGFloat = 350
+    @State var pageRoom: CGFloat = 0          // the height between the title and the talk button, for the home screen
+    @State var headHeight: CGFloat = 0
+    @State var tilesHeight: CGFloat = 0
     @State var evening = false         // after sunset: the purple sky
     @State var sleepy = false          // 11 PM to 6 AM: 都都 asleep on his cloud, unless a medicine waits
     @State var opening = true          // the picture shown for a moment when the app starts
@@ -75,6 +78,7 @@ struct HomeView: View {
         .padding(.horizontal, -D.Space.edge)          // full width, so outlines and glows aren't trimmed at the sides
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageRoom = $0 }
         // The newest answer comes into view; what was said before is just above it.
         .onChange(of: assistant.say) { if !assistant.turns.isEmpty { withAnimation { page.scrollTo("now", anchor: .top) } } }
         // The calculator opens low on the page: bring all of its keys, the bottom row with the minus and the point included, into view.
@@ -174,7 +178,7 @@ struct HomeView: View {
         HStack(spacing: D.Space.gap) {
             TalkBar(phase: assistant.phase, opening: assistant.openingMicrophone, needsTap: assistant.needsTap, english: store.showEnglish, inviting: waiting, translating: assistant.translating, reminding: assistant.reminding, level: assistant.micLevel) { assistant.bigButton() }          // the bars move on both listening screens
                 .accessibilityIdentifier("talk")          // for the screen tests (MieDouDucUITests)
-                .modifier(TourGlow(on: talkPointed, arrow: .above))
+                .modifier(TourGlow(on: talkPointed))
             if assistant.medScreen != .edit || assistant.tourTarget == .keyboard {          // the keyboard is always beside the red button while she is talking
                 Button { assistant.startTyping() } label: {
                     Image(systemName: "keyboard").sized(D.Icon.regular)
@@ -189,7 +193,7 @@ struct HomeView: View {
                 .opacity(assistant.phase == .thinking ? 0.45 : 1)
                 .accessibilityLabel("打字")
                 .accessibilityIdentifier("keyboard")
-                .modifier(TourGlow(on: assistant.tourTarget == .keyboard, arrow: .above))
+                .modifier(TourGlow(on: assistant.tourTarget == .keyboard))
             }
         }
         .padding(.top, D.Space.edge)
@@ -347,7 +351,7 @@ struct HomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(TourGlow(on: assistant.tourTarget == .back, arrow: .below))
+        .modifier(TourGlow(on: assistant.tourTarget == .back))
     }
 
     /// Small and plain: it's for the family, not for her. Jade and underlined while on. The area to press stays big.

@@ -8,7 +8,7 @@ let pass = 0, fail = 0;
 const is = (name, ok, extra) => { ok ? pass++ : (fail++, console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra))); };
 const field = (block, name) => { const m = block.match(new RegExp(name + ': "((?:[^"\\\\]|\\\\.)*)"')); return m ? m[1].replace(/\\"/g, '"') : ''; };
 const blocks = src.split('TourStep(say:').slice(1).map(b => 'say:' + b.split('\n        TourStep(')[0]);
-const PHONE = { id: '00000000-0000-0000-0000-0000000000A1', title: '用都都', keywords: ['點用都都','點樣用都都','都都點用','都都點樣用','點用咩都得','咩都得點用','how to use doudou','use doudou','怎么用都都'], steps: ['按一下红色按钮，等他听，然后说出你想问的。','说完，再按一下红色按钮，或者说「唔该」。','想打字，按红色按钮旁边的键盘图案。','想看都都会做什么，按「看都都的本领」。','主页还有 Bus、天气、To-Dos 三个按钮，按一下就看到。','听不懂的时候，说「搵救兵」，请 AI 帮忙。不要说个人或敏感的资料。','想再看一次新手指南，说「教我点用都都」。'] };
+const PHONE = { id: '00000000-0000-0000-0000-0000000000A1', title: '用都都', keywords: ['點用都都','點樣用都都','都都點用','都都點樣用','點用咩都得','咩都得點用','how to use doudou','use doudou','怎么用都都'], steps: ['按一下红色按钮，等他听，然后说出你想问的。','说完，再按一下红色按钮，或者说「唔该」。','想打字，按红色按钮旁边的键盘图案。','想看都都会做什么，按「看都都的本领」。','主页还有 Bus、天气、To-Do 三个按钮，按一下就看到。','听不懂的时候，说「搵救兵」，请 AI 帮忙。不要说个人或敏感的资料。','想再看一次新手指南，说「教我点用都都」。'] };
 const base = { howtos: [PHONE], now: new Date(2026, 11, 15, 11, 30).getTime(), pending: null, home: '100 Main St, Flushing, NY', canFind: true, askWhere: true };
 const CANTO = /[嘅咗啱唔係喺嚟嘢冇咁哋嗰邊搵撳喇啲晝揸掣叻]|屋企|聽日|朝早|而家|夜晚/;
 is('the guide has steps', blocks.length >= 5, blocks.length);

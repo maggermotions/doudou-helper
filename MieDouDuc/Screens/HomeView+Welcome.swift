@@ -6,11 +6,18 @@ import UIKit
 import WebKit
 
 extension HomeView {
+    /// Top to bottom: the date and his bubble, 都都 in whatever room is left, then the tiles at a fixed height above the talk button.
     var welcome: some View {
-        VStack(spacing: D.Space.inset) {
-            if !assistant.off.isEmpty || store.damaged { warning }
-            if assistant.tourStep == nil { dateLine }          // the guide card needs the room
-            hero.id("tourList")
+        VStack(spacing: 0) {
+            VStack(spacing: D.Space.inset) {
+                if !assistant.off.isEmpty || store.damaged { warning }
+                if assistant.tourStep == nil { dateLine }          // the guide card needs the room
+                heroBubble.id("tourList")
+            }
+            .padding(.bottom, D.Space.edge + D.Space.gap)          // the tail hangs outside the bubble, then a space
+            .zIndex(1)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
+            homeGoat
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 3), spacing: D.Space.gap) {
                 if store.busServerReady && !store.busReady {
                     tile("bus.fill", "Bus", "附近的 bus", "Buses nearby", colors: .bus) { assistant.run("附近巴士站", shown: "附近的 bus") }
@@ -20,11 +27,23 @@ extension HomeView {
                     tile("bus.fill", "Bus", "附近车站", "Nearby stops", colors: .bus) { assistant.run("附近巴士站", shown: "附近的 bus 站") }
                 }
                 tile(assistant.homeWeather?.icon ?? "cloud.sun.fill", "天气", assistant.homeWeather?.now ?? "看一看", "Weather", colors: .weather, place: assistant.homeWeather?.place) { assistant.run("今日天氣", shown: "今天的天气") }
-                tile("checklist", "To-Dos", assistant.taskCount == 0 ? "看一看" : "\(assistant.taskCount) 项", "To-do list", colors: .todo) { assistant.run("睇清單", shown: "看清单") }
+                tile("checklist", "To-Do", assistant.taskCount == 0 ? "看一看" : "\(assistant.taskCount) 项", "To-do list", colors: .todo) { assistant.run("睇清單", shown: "看清单") }
             }
             .id("tourTiles")
-            .modifier(TourGlow(on: assistant.tourTarget == .tiles, arrow: .above))
+            .modifier(TourGlow(on: assistant.tourTarget == .tiles))
+            .padding(.top, D.Space.inset)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tilesHeight = $0 }
         }
+        .padding(.bottom, welcomeFoot)
+    }
+
+    /// The talk row and the page already leave some of the space under the tiles.
+    var welcomeFoot: CGFloat { D.Home.talkGap - D.Space.edge - D.Space.inline }
+
+    /// What the bubble, the tiles and the spaces leave of the page, so nothing overlaps and the tiles stay put.
+    var goatHeight: CGFloat {
+        let left = pageRoom - D.Space.inline * 2 - headHeight - tilesHeight - welcomeFoot
+        return min(D.Home.goatMax, max(D.Home.goatMin, left))
     }
 
     /// "12月16日 星期三 · 农历十一月初八", like the top of a wall calendar. Pressing it opens the lunar calendar.
@@ -50,31 +69,18 @@ extension HomeView {
     /// Asleep at night, but awake when a medicine is waiting.
     var dozing: Bool { sleepy && store.waitingDose == nil }
 
-    /// His question on top, and 都都 under it, as big as this iPhone has room for.
-    var hero: some View {
-        let taken = heroTaken
-        return VStack(spacing: D.Space.inline) {
-            heroBubble
-                .padding(.bottom, D.Space.edge)          // the tail hangs outside the bubble
-                .zIndex(1)
-            Group {
-                if dozing { SleepingGoat() } else { LivelyGoat() }
-            }
-                .containerRelativeFrame(.vertical) { room, _ in min(400, max(190, room - taken)) }          // fills the room down to the tiles
-                .background {
-                    Ellipse()
-                        .fill(RadialGradient(colors: evening ? [Color(hex: 0xECE4FF).opacity(0.9), Color(hex: 0xECE4FF).opacity(0)] : [Color(hex: 0xFBE3A5).opacity(0.5), Color(hex: 0xFBE3A5).opacity(0)], center: .center, startRadius: 10, endRadius: 165))
-                        .frame(width: 330, height: 300)
-                        .accessibilityHidden(true)
-                }
+    var homeGoat: some View {
+        Group {
+            if dozing { SleepingGoat() } else { LivelyGoat() }
+        }
+        .frame(height: goatHeight)
+        .background {
+            Ellipse()
+                .fill(RadialGradient(colors: evening ? [Color(hex: 0xECE4FF).opacity(0.9), Color(hex: 0xECE4FF).opacity(0)] : [Color(hex: 0xFBE3A5).opacity(0.5), Color(hex: 0xFBE3A5).opacity(0)], center: .center, startRadius: 10, endRadius: 165))
+                .frame(width: 330, height: 300)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// What the date, the bubble, the tiles and the spaces between them need.
-    var heroTaken: CGFloat {
-        let warned = !assistant.off.isEmpty || store.damaged
-        return 390 + CGFloat(store.textSize) * 31 + (warned ? 76 : 0)
     }
 
     @ViewBuilder var heroBubble: some View {
@@ -93,17 +99,14 @@ extension HomeView {
                 if assistant.tourStep == Tour.listStep { assistant.openListForTour() } else { assistant.run("你識做咩", shown: "都都会做什么？") }          // the guide opens it and moves on
             } label: {
                 talkBubble {
-                    if store.muted {
-                        Text("都都静音了，会写给你看").sized(D.Text.body, .semibold)
-                    } else {
-                        HStack(spacing: D.Space.inline) {
-                            // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
-                            Text("咩～").sized(D.Text.body, .semibold)          // ink like his other words; red is a short fixed list
-                            Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
-                            Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.jade)
-                        }
-                        Text("有咩帮到你？").sized(D.Text.body, .semibold)
+                    // The same greeting muted or not, so nothing changes or moves; the speaker button shows that he is muted.
+                    HStack(spacing: D.Space.inline) {
+                        // "Baa~ DouDou is here! What can I help with?" A goat says 咩, which is also Cantonese for "what".
+                        Text("咩～").sized(D.Text.body, .semibold)          // ink like his other words; red is a short fixed list
+                        Text(dozing ? "夜喇，早啲瞓" : "都都喺度！").sized(D.Text.body, .semibold)
+                        Image(systemName: "heart.fill").sized(D.Text.body).foregroundStyle(Color.jade)
                     }
+                    Text("有咩帮到你？").sized(D.Text.body, .semibold)
                     // Looks like a button, so she knows the bubble can be pressed.
                     HStack(spacing: D.Space.inline) {
                         Text(store.showEnglish ? "See the list" : "看都都的本领").sized(D.Text.body, .semibold)
@@ -113,13 +116,13 @@ extension HomeView {
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
                     .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // the look of ButtonFill(.main): the whole bubble is the button
-                    .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
+                    .modifier(TourGlow(on: assistant.tourTarget == .list))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }
                 .foregroundStyle(Color.ink)
             }
             .buttonStyle(SoftPress())
-            .accessibilityLabel(store.muted ? "都都静音了。按一下，看都都的本领" : (dozing ? "夜喇，早啲瞓。" : "都都喺度，") + "有咩帮到你？按一下，看都都的本领")
+            .accessibilityLabel((dozing ? "夜喇，早啲瞓。" : "都都喺度，") + "有咩帮到你？按一下，看都都的本领")
         }
     }
 

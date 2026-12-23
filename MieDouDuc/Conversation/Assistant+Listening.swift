@@ -106,11 +106,14 @@ extension Assistant {
                     AudioSession.release()
                     return
                 }
+                let wheels = alarmAsked, changing = alarmEditing          // the message must not take away alarm wheels she is using
                 if case .noRecognizer? = error as? Listener.Problem {
                     couldNot("我而家聽唔到，可能冇上網。", "我現在聽不到，可能沒有上網。", en: whyNot(error), settings: false)
                 } else {
                     couldNot("我而家聽唔到。", "我現在聽不到。", en: whyNot(error))
                 }
+                alarmAsked = wheels
+                alarmEditing = changing
                 speak(voice)
             }
         }

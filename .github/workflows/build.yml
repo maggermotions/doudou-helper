@@ -155,6 +155,8 @@ jobs:
                       print(m[-1]["udid"]); print(m[-1]["name"], rt, file=sys.stderr); sys.exit()
           ')
           echo "id=$id" >> "$GITHUB_OUTPUT"
+          # Start the simulator now, so it boots while the app builds instead of after.
+          xcrun simctl boot "$id" || true
 
       - name: Build the app and screen tests
         run: |
@@ -173,6 +175,7 @@ jobs:
 
       - name: Run the screen tests (the four core ones; the rest run on the Mac, see README)
         run: |
+          xcrun simctl bootstatus "${{ steps.sim.outputs.id }}" -b
           status=0
           xcodebuild test-without-building \
             -project MieDouDuc.xcodeproj -scheme MieDouDuc \

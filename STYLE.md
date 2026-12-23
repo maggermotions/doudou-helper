@@ -46,7 +46,6 @@ Three rules decide every case:
 | Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
-| Green pointer | `D.pointer` #1FB854 | the guide's triangle pointer | anything else |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
 Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
@@ -76,7 +75,7 @@ Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.2
 
 ## Spacing (`D.Space`, 4 pt grid)
 
-line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card or bubble) · edge 16 (screen side margin; the gap above the talk row, home tiles included) · section 24 (full-page screens only).
+line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card or bubble) · edge 16 (screen side margin; the gap above the talk row, except home, which uses 48) · section 24 (full-page screens only).
 
 ## Sizes (`D.Tap`, `D.Icon`)
 
@@ -139,7 +138,7 @@ Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarm
 
 ## Guide pointer and photo arrow
 
-Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, tip touches the button and bounces 20 pt. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
+Guide pointer: a white glove, first finger up (`TourGlove`, `D.Hand`): ink outline 1.5 pt, soft shadow down and right, 40 pt tall. The fingertip rests low on the button; now and then a thin 22 pt ring shows round it for 0.2 s (steady with Reduce Motion). It glides to the next button. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
 
 ## Design check before any UI change
 
@@ -155,7 +154,9 @@ Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, ti
 
 - **Pad once.** A container and its child never both pad the same side. A negative padding means something above pads twice.
 - **Bubbles hug their words.** No minimum heights: a one-line answer is a one-line bubble.
-- **One gap above the talk button.** The last row of content sits `edge` (16) above the talk row; on home the tiles do too.
+- **One gap above the talk button.** The last row of content sits `edge` (16) above the talk row. Home is the exception: its tiles sit `D.Home.talkGap` (48) above it.
+- **Home, bottom up** (Maggie, 2026-12-23): talk button; 48; the three tiles, `D.Home.tileHeight` (128); 12 to 都都, who takes whatever room is left (never under `goatMin`); 12; the bubble. The greeting is the same two lines muted or not, so nothing jumps.
+- **Home tiles keep one text size** at every text setting. The title is centred at the top; the number, or the words in its place, stands `D.Home.tileValueFoot` (40) above the bottom in all three; the place or English line hangs under it. Titles: Bus, 天气, To-Do.
 - **No status text over the talk button.** The button's own caption says what to do.
 - **Side by side beats stacked.** Only stack when the words don't fit.
 - **One container per thing.** One outline (or none), one corner radius, children clipped to it. No loose shapes on top of other shapes.

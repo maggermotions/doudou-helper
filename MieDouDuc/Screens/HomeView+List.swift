@@ -260,7 +260,6 @@ extension HomeView {
             removing = nil
             withAnimation { assistant.delete(item) }
         } keep: { withAnimation { removing = nil } }
-        .padding(D.Space.inset)
-        .background { Rectangle().fill(Color.parchment) }
+        .padding(D.Space.inset)          // stays on the white card, like the alarm's question: warm paper means read-only
     }
 }
