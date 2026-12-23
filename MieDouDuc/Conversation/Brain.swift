@@ -9,7 +9,7 @@ struct ReplyButton: Identifiable {
     var note = ""          // under a name: the street, how far
     var card = ""          // "person" or "place"
     var row = false        // one of the recent people, shown side by side, name only
-    var soft = false       // white with a soft shadow and jade words, like the people beside it
+    var soft = false       // jade words and a ›, no box: see others
 }
 
 /// One day of the lunar calendar, as it's printed in a square.

@@ -11,26 +11,32 @@ struct AskToDelete: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text("删掉" + what + "？").sized(D.Text.body, .semibold).multilineTextAlignment(.leading)
             HStack(spacing: D.Space.gap) {
-                pill("删掉", "Delete", fill: .white, text: D.quietInk, action: delete)
-                pill("不删", "Keep it", fill: Color.jade, text: .white, action: keep)
+                DouDouButton(look: .delete, title: "删掉", glyph: .system("trash"), meaning: english ? "Delete" : nil, action: delete)
+                DouDouButton(look: .main, title: "不删", meaning: english ? "Keep it" : nil, action: keep)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private func pill(_ words: String, _ meaning: String, fill: Color, text: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(words).sized(D.Text.body, .semibold)
-                if english { Text(meaning).sized(D.Text.small) }
+/// The words that start a delete: a trash can, quiet ink, no box. Never red, never green. It asks first (`AskToDelete`).
+struct DeleteLink: View {
+    let words: String
+    var fillsWidth = true
+    let press: () -> Void
+
+    var body: some View {
+        Button(action: press) {
+            HStack(spacing: D.Space.inline) {
+                Image(systemName: "trash").accessibilityHidden(true)
+                Text(words)
             }
-            .foregroundStyle(text)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background(fill, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
+            .sized(D.Text.body, .semibold)
+            .foregroundStyle(D.quietInk)
+            .padding(.horizontal, D.Space.inline)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: D.Tap.min)
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(QuietPress())
     }
 }
 

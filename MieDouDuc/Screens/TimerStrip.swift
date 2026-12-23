@@ -38,8 +38,8 @@ struct TimerStrip: View {
                     if !alarm.label.isEmpty { Text(alarm.label.simplified).sized(D.Text.body).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
-                button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", Color.jade) { assistant.toggleTimer(alarm) }
-                button("取消", "Cancel", .white) { assistant.stopTimer(alarm) }
+                button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", .main) { assistant.toggleTimer(alarm) }
+                button("取消", "Cancel", .other) { assistant.stopTimer(alarm) }
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.gap)
@@ -48,20 +48,16 @@ struct TimerStrip: View {
         }
     }
 
-    private func button(_ words: String, _ meaning: String, _ color: Color, action: @escaping () -> Void) -> some View {
+    private func button(_ words: String, _ meaning: String, _ look: ButtonLook, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(words).sized(D.Text.note, .semibold).lineLimit(1).minimumScaleFactor(0.7)
                 if english { Text(meaning).sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            .foregroundStyle(color == .white ? D.quietInk : .white)
             .frame(width: 66)
             .frame(minHeight: D.Tap.button)
-            .background { if color == Color.jade { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) } else { RoundedRectangle(cornerRadius: D.Radius.box).fill(color) } }
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(color == .white ? Color.jade : color, lineWidth: 1))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(ButtonFill(look))
     }
 
     /// 12:05, or 1:30:00 for more than an hour.

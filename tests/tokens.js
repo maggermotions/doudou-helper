@@ -17,7 +17,7 @@ for (const m of theme.matchAll(/static let (\w+) = Color\(hex: 0x([0-9A-Fa-f]{6}
   colour[m[1]] = m[3] ? `rgba(${r},${g},${b},${Number(m[3])})` : '#' + m[2].toLowerCase();
 }
 const colourName = {
-  'quiet-ink': 'quietInk', 'deep-red': 'deepRed', 'soft-red': 'softRed', 'jade-ink': 'jadeInk',
+  'quiet-ink': 'quietInk', 'deep-red': 'deepRed', 'soft-red': 'softRed', 'jade-ink': 'jadeInk', 'pale-jade': 'paleJade', 'off-fill': 'offFill', 'off-words': 'offWords',
   'tile-bus-top': 'busTop', 'tile-bus': 'busBottom', 'tile-bus-edge': 'busBorder', 'tile-bus-ink': 'busInk',
   'tile-weather-top': 'weatherTop', 'tile-weather': 'weatherBottom', 'tile-weather-edge': 'weatherBorder', 'tile-weather-ink': 'weatherInk',
   'tile-todo-top': 'todoTop', 'tile-todo': 'todoBottom', 'tile-todo-edge': 'todoBorder', 'tile-todo-ink': 'todoInk',
@@ -58,10 +58,10 @@ for (const style of guide.type.groups[0].styles) {
   same(`text ${style.name}`, got, px(style.fontSize));
 }
 
-// The two box shadows
-for (const [token, radius, y, colourKey] of [['shadow-card', 'cardRadius', 'cardY', 'cardShadow'], ['shadow-button', 'buttonRadius', 'buttonY', 'buttonShadow']]) {
+// The one box shadow (buttons are flat)
+for (const [token, radius, y, colourKey] of [['shadow-card', 'cardRadius', 'cardY', 'cardShadow']]) {
   const want = guide.shadow.tokens.find(s => s.name === token).value;
-  const got = `0 ${value('Shadow.' + y)}px ${value('Shadow.' + radius)}px ${(colour[colourKey] || '').replace(/0\.3\)$/, '0.30)')}`;
+  const got = `0 ${value('Shadow.' + y)}px ${value('Shadow.' + radius)}px ${(colour[colourKey] || '')}`;
   same(token, got, want);
 }
 

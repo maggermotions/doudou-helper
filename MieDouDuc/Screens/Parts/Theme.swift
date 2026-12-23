@@ -21,7 +21,10 @@ enum DouDouTheme {
     static let jade = Color(hex: 0x056B5C)
     static let jadeInk = Color(hex: 0x05524A)
     static let celadon = Color(hex: 0xD5E9DD)
-    static let divider = Color(hex: 0xE9F4EE)        // list dividers only
+    static let divider = Color(hex: 0xE9F4EE)        // list dividers
+    static let paleJade = Color(hex: 0xE9F4EE)       // every button that is not the main one: no outline, no shadow
+    static let offFill = Color(hex: 0xECECEA)        // a pale button that can't be used yet
+    static let offWords = Color(hex: 0x6B625C)       // the words on it
 
     // MARK: - Cinnabar / Alert Family (a fixed list of uses only; see STYLE.md)
     static let ring = Color(hex: 0xC73B33)
@@ -67,7 +70,6 @@ enum DouDouTheme {
 
     // MARK: - Shadows
     static let cardShadow = Color(hex: 0x422114).opacity(0.13)
-    static let buttonShadow = Color(hex: 0x05524A).opacity(0.30)      // under solid jade buttons only
     static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
     static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
 }
@@ -81,8 +83,9 @@ extension Color {
     static let ink = DouDouTheme.ink
     static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
     static let divider = DouDouTheme.divider   // between list rows
-    static let celadon = DouDouTheme.celadon                           // soft jade fill for add and secondary buttons
-    static let jadeInk = DouDouTheme.jadeInk                           // text on celadon (7.2 to 1)
+    static let celadon = DouDouTheme.celadon                           // a pale button or chip while pressed; icon discs; done pill
+    static let paleJade = DouDouTheme.paleJade                         // buttons that are not the main one
+    static let jadeInk = DouDouTheme.jadeInk                           // words on pale buttons and unchosen chips; the main button while pressed
     init(hex: UInt32, alpha: Double = 1.0) {
         self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, opacity: alpha)
     }
@@ -156,26 +159,18 @@ enum D {
         static let pill: CGFloat = 12       // semibold: status pills
         static let small = DouDouTheme.smallText   // 13 regular: second lines, tile details, example and English lines, captions
     }
-    /// Two box shadows, one for white boxes and one for solid jade buttons (colours: DouDouTheme.cardShadow, buttonShadow).
-    enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1, buttonRadius: CGFloat = 3, buttonY: CGFloat = 2 }
+    /// The one box shadow, for white boxes that hold things (colour: DouDouTheme.cardShadow). Buttons are flat.
+    enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1 }
     static let alert = DouDouTheme.alert             // the flashlight bar only
     static let pointer = DouDouTheme.pointer         // the guide's green triangle pointer
     static let quietInk = DouDouTheme.quietInk
-    static let disabled = 0.4                        // opacity of a button that can't be used
+    static let disabled = 0.4                        // opacity of a main button that can't be used
 }
 
 extension View {
     /// White card, 8 pt corners, with the soft shadow and no outline.
     func card() -> some View {
         background { CardBackground() }
-    }
-}
-
-/// A solid jade button's box, with its shadow on the box alone (never on the words). Chips and pick lists stay flat.
-struct SolidBackground<S: Shape>: View {
-    let shape: S
-    var body: some View {
-        shape.fill(Color.jade).shadow(color: DouDouTheme.buttonShadow, radius: D.Shadow.buttonRadius, x: 0, y: D.Shadow.buttonY)
     }
 }
 

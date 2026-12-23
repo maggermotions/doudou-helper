@@ -68,6 +68,8 @@ extension Date {
 /// Days of the week on screen in English short form, which she is used to from her phone and calendars: Sun … Sat (0 = Sunday).
 /// Spoken words stay Cantonese (星期一).
 enum WeekName {
+    static let letters = ["S", "M", "T", "W", "T", "F", "S"]          // the day circles
+    static let full = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]          // what VoiceOver says for them
     static let short = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     /// "Mon–Fri", "Sat & Sun", or "Mon, Wed, Fri".
     static func list(_ days: [Int]) -> String {

@@ -36,12 +36,9 @@ struct WebScreen: View {
                     if english { Text(kept ? "Saved" : "Save").sized(D.Text.small).opacity(0.8) }
                 }
             }
-            .foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background { ButtonPaper(rank: .normal) }
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(ButtonFill(.other))
     }
 
     /// The same page in Google itself, for more room.
@@ -54,12 +51,9 @@ struct WebScreen: View {
                     if english { Text(page.google ? "Open in Google" : page.youtube ? "Open the YouTube app" : "Open in the browser").sized(D.Text.small).lineLimit(1).minimumScaleFactor(0.75).opacity(0.8) }
                 }
             }
-            .foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background { ButtonPaper(rank: .wayOut) }
-            .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
         }
-        .buttonStyle(SoftPress())
+        .buttonStyle(ButtonFill(.other))
     }
 
     private var webFrame: some View {
@@ -76,10 +70,7 @@ struct WebScreen: View {
             if page.failed {
                 VStack(spacing: D.Space.edge) {
                     Text("现在打不开。请看看有没有上网，再试一次。").sized(D.Text.body, .semibold).multilineTextAlignment(.center)
-                    Button { page.tryAgain() } label: {
-                        Text("再试一次").sized(D.Text.body, .semibold).foregroundStyle(.white).frame(minWidth: 180, minHeight: D.Tap.button).background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-                    }
-                    .buttonStyle(.plain)
+                    DouDouButton(look: .main, title: "再试一次", action: page.tryAgain)
                 }
                 .padding(D.Space.section)
             }

@@ -22,28 +22,11 @@ struct TimerPicker: View {
             if !presets.isEmpty {
                 HStack(spacing: D.Space.gap) {
                     ForEach(presets.indices, id: \.self) { i in
-                        Button { preset(presets[i]) } label: {
-                            Text(presets[i].0).sized(D.Text.note, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                                .foregroundStyle(Color.ink)
-                                .frame(maxWidth: .infinity, minHeight: D.Tap.min)
-                                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                                .contentShape(RoundedRectangle(cornerRadius: D.Radius.chip))
-                        }
-                        .buttonStyle(SoftPress())
+                        DouDouChip(title: presets[i].0, isChosen: false) { preset(presets[i]) }
                     }
                 }
             }
-            Button { start(total) } label: {
-                VStack(spacing: 0) {
-                    Text("开始计时").sized(D.Text.body, .semibold)
-                    if english { Text("Start").sized(D.Text.small) }
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(SoftPress())
+            DouDouButton(look: .main, title: "开始计时", meaning: english ? "Start" : nil) { start(total) }
             .disabled(total == 0)
         }
         .padding(D.Space.inset)
