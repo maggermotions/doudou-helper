@@ -1144,5 +1144,9 @@ t('幫我check下Chase銀行喺邊度', /./, r => /query=chase%20bank/i.test(r.a
 // "can you check ha the weather": the polite words are not a place
 for (const q of ['可唔可以check下天氣', '你可唔可以check下今日天氣呀', '可以check下聽日天氣嗎', '可唔可以幫我check下聽日會唔會落雨', '可唔可以check ha天氣']) t(q, /./, r => /^Checking the weather\.$/.test(r.en) && !r.action.place);
 
+// a long "can you go on the internet and search for …": only the thing itself is searched
+for (const [said, want] of [['你可唔可以上網幫我搵下蘿蔔糕食譜', '蘿蔔糕食譜'], ['你可以上網幫我查下紅藍卡嗎', '紅藍卡'], ['可唔可以上google幫我搵xyz', 'xyz'], ['可唔可以去網上幫我搜索太極班', '太極班'], ['你能不能上网帮我搜一下流感疫苗', '流感疫苗'], ['can you go on the internet and help me search for flu shot', 'flu shot'], ['上網幫我搵下啲關於糖尿病嘅嘢', '糖尿病']])
+  t(said, /./, r => decodeURIComponent(r.action.url).endsWith('search?q=' + want));
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

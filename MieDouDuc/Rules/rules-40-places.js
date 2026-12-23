@@ -247,7 +247,22 @@ function openApp(s) {
 
 // "search the internet for ...", "上網搜 ...", "搜一下 ...": everything after the keyword is the Google query.
 var NET_SEARCH = /^(?:(?:please|can you|could you|hey|都都|幫我|唔該|請|请)\s*)*(?:(?:search|look ?up|find|google)(?: up)?(?: the)?\s+(?:internet|web|online|google)(?: for| about)?\s+|(?:google|谷歌)\s+(?!maps?\b|地圖|下)|(?:search(?: for)?|look ?up)\s+(?=.*\b(?:directions?|how to (?:get|go)|way to|bus|train|subway|transit)\b)|(?:上[網网]|[網网]上)(?:搜尋|搜索|搜|搵|查|找)(?:一下|下)?\s*|搜(?:尋|索)?(?:一下|下)\s*)(.+)$/i;
-function netQuery(s) { var m = String(s || '').trim().match(NET_SEARCH); return m ? searchQuery(m[1]) : ''; }
+// "可唔可以上網幫我搵下…", "can you go online and search for …": only the thing she wants goes to Google.
+var ASK_POLITE = '(?:都都|你哋|你|妳|可唔可以|可不可以|能唔能夠|能不能|可以|唔該|麻煩你?|請|请|幫我|帮我|幫手|同我|我想|想|要|please|can you|could you|would you|help me|and|hey)';
+var ASK_WHERE = '(?:(?:去|上|喺|在)?(?:網上|网上|網|网)(?:度|上面)?|(?:上|用|喺|在)? ?(?:google|谷歌)(?:度|上面)|(?:上|用|喺|在) ?(?:google|谷歌)|go (?:on(?:to)? (?:the )?(?:internet|web)|online)|on (?:the )?(?:internet|web|google)|online)';
+var ASK_VERB = '(?:(?:搜尋|搜寻|搜索|搜|搵|查|找|睇)(?:一下|下)?|(?:search(?: for)?|look ?up|google(?!度|上面)|find|check)(?: ?(?:一下|下))?)';
+var ASK_SEARCH = new RegExp('^(?:(?:' + ASK_POLITE + '|' + ASK_WHERE + ')[ ,，]*)*(?:' + ASK_VERB + '[ ,，]*)?(?:(?:啲|些|一啲|一些|關於|关于|有關|有关|for|about)[ ,，]*)*', 'i');
+function askedSearch(s) {
+  var said = String(s || '').trim(), lead = said.match(ASK_SEARCH)[0];
+  // English sentences are NET_SEARCH's job, except "go on the internet and …".
+  if (!/[一-鿿]|go (?:on|online)/i.test(lead)) return '';
+  // Only a clear ask for the internet: she names it, or uses a word that means searching.
+  if (!new RegExp(ASK_WHERE + '|搜|search|google|谷歌', 'i').test(lead)) return '';
+  var q = said.slice(lead.length).replace(/(?:嘅|的)(?:嘢|資料|资料|東西|东西)$/, '').replace(/(?: ?(?:唔該|please|呀|啊|嗎|吗|呢|啦|喇))+$/i, '').trim();
+  // Things he has his own way of answering (tickets, weather, the way there, exchange rates) are left to those.
+  return /youtube|地圖|地图|\bmaps?\b|機票|机票|airfare|flights?|天氣|天气|weather|點去|怎麼去|怎么去|路線|路线|匯率|汇率/i.test(q) ? '' : q;
+}
+function netQuery(s) { var q = askedSearch(s), m = q ? null : String(s || '').trim().match(NET_SEARCH); return q ? searchQuery(q) : m ? searchQuery(m[1]) : ''; }
 function webSearch(s) {
   if (/^(?:都都|你|幫我|唔該|請|请|上網|上网|\s)*(?:找|搵|叫)?\s*(?:個|个|啲|些)?救兵(?:嚟|來|来|啦|喇|呀|啊|吧)*$/.test(s)) return reply('好!我叫救兵嚟幫手。你慢慢講,我哋一齊諗。', 'Okay! He calls for backup. The AI helps for her next few sentences. She can take her time.', { action: { type: 'assist' }, buttons: [{ label: '🎤 再講一次', text: '#listen' }, { label: '❓ 你識做咩', text: '你識做咩' }] });
   var net = netQuery(s);
