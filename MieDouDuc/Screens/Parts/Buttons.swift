@@ -5,70 +5,115 @@ import Translation
 import UIKit
 import WebKit
 
-/// The v9 button look, flat: yes is solid jade, 📞 solid red, his answers soft celadon with a jade line, a way out (Google) white with the same line.
-/// No gradient and no inner white border.
-struct ButtonPaper: View {
-    let rank: ButtonFace.Rank
+/// What a button is for. Its colours come from this, never from the screen.
+enum ButtonLook {
+    case main          // the one thing to do on a screen: solid jade, white words
+    case other         // everything else, Google and cancel included: pale jade, jade-ink words
+    case delete        // the Delete in a "delete this?" question: pale jade, quiet ink words
+    case emergency     // 911 and 988 only: red
+}
+
+/// Every button's fill, words and states. Flat: no outline and no shadow. The label brings only its words, icon and size.
+struct ButtonFill: ButtonStyle {
+    let look: ButtonLook
+    var round = false          // the send arrow
+    @Environment(\.isEnabled) private var enabled
+
+    init(_ look: ButtonLook, round: Bool = false) {
+        self.look = look
+        self.round = round
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = round ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: D.Radius.box))
+        configuration.label
+            .foregroundStyle(words)
+            .background(fill(pressed: configuration.isPressed), in: shape)
+            .contentShape(shape)
+            .opacity(enabled || look != .main ? 1 : D.disabled)
+    }
+
+    private func fill(pressed: Bool) -> Color {
+        switch look {
+        case .main: return pressed ? DouDouTheme.jadeInk : DouDouTheme.jade
+        case .other, .delete: return !enabled ? DouDouTheme.offFill : pressed ? DouDouTheme.celadon : DouDouTheme.paleJade
+        case .emergency: return pressed ? DouDouTheme.deepRed : DouDouTheme.ring
+        }
+    }
+
+    private var words: Color {
+        switch look {
+        case .main, .emergency: return .white
+        case .other: return enabled ? DouDouTheme.jadeInk : DouDouTheme.offWords
+        case .delete: return enabled ? DouDouTheme.quietInk : DouDouTheme.offWords
+        }
+    }
+}
+
+/// Words with no box (Delete, see others): a pale jade box shows only under her finger.
+struct QuietPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: D.Radius.box)
+        configuration.label
+            .background(configuration.isPressed ? DouDouTheme.paleJade : Color.clear, in: shape)
+            .contentShape(shape)
+    }
+}
+
+/// Add something: a ring with a plus (a bare ＋ reads as 十), and only the noun: 闹钟, 药, 提醒. VoiceOver says the whole phrase.
+/// Main on a list where adding is the main thing; other where something else is.
+struct AddButton: View {
+    let noun: String
+    var meaning: String? = nil          // the small English line (EN toggle on)
+    let spoken: String                  // 加闹钟
+    var look = ButtonLook.main
+    var fillsWidth = false
+    let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
-        shape.fill(fill).overlay { shape.strokeBorder(line, lineWidth: 1) }
-            .shadow(color: rank == .primary ? DouDouTheme.buttonShadow : .clear, radius: 3, x: 0, y: 2)          // solid jade answers are raised; the rest are flat
-    }
-
-    private var fill: Color {
-        switch rank {
-        case .primary: DouDouTheme.jade
-        case .emergency: DouDouTheme.ring
-        case .normal: DouDouTheme.celadon
-        case .wayOut: .white
-        }
-    }
-
-    private var line: Color {
-        switch rank {
-        case .primary: DouDouTheme.jade
-        case .emergency: DouDouTheme.ring
-        case .normal, .wayOut: DouDouTheme.jade
-        }
+        DouDouButton(look: look, title: noun, glyph: .system("plus.circle"), meaning: meaning, fillsWidth: fillsWidth, spoken: spoken, action: action)
     }
 }
 
 /// How an answer button looks, from the little sign its label starts with.
 struct ButtonFace {
-    enum Rank { case primary, emergency, normal, wayOut }
-
     var words: String
     var icon = ""
     var mark = DouDouTheme.jade
     var circle = Color.white
-    var rank = Rank.normal
+    var look = ButtonLook.other
     var google = false           // its own logo instead of an icon
-    var filled: Bool { rank == .primary || rank == .emergency }
+    /// The one DouDou suggests. It gets a row of its own.
+    var leads: Bool { look == .main || look == .emergency }
 
     init(_ label: String) {
         words = label
         google = label.contains("Google")
-        if google || label.contains("不用提醒") || label.contains("都不是") { rank = .wayOut }
-        // One icon disc for everything: a jade mark on white (the 📞 call button: a red mark on white).
+        // One icon disc for everything: a jade mark on white (911 and 988: a red mark on white).
         let signs: [(String, String)] = [
             ("✓", "checkmark"), ("✗", "xmark"), ("📞", "phone.fill"),
             ("🔍", "magnifyingglass"), ("📍", "mappin.and.ellipse"), ("🗺️", "map.fill"), ("🚏", "bus"), ("🚌", "bus.fill"), ("🚗", "car.fill"), ("🚶", "figure.walk"), ("👤", "person.crop.circle"), ("🚕", "car.side.fill"), ("🔄", "arrow.left.arrow.right"),
-            ("📋", "checklist"), ("🔖", "bookmark.fill"), ("＋", "plus"), ("▶", "play.fill"), ("📷", "camera.fill"), ("👂", "ear"), ("🔁", "arrow.counterclockwise"),
+            ("📋", "checklist"), ("🔖", "bookmark.fill"), ("＋", "plus.circle"), ("▶", "play.fill"), ("📷", "camera.fill"), ("👂", "ear"), ("🔁", "arrow.counterclockwise"),
             ("⚙️", "gearshape.fill"), ("🎤", "mic.fill"), ("❓", "questionmark"), ("💬", "bubble.left.and.bubble.right.fill"), ("🏥", "cross.case.fill"), ("☎️", "phone.fill"), ("↩️", "arrow.uturn.backward"),
             ("⏰", "alarm.fill"), ("☀️", "sun.max.fill"), ("🌙", "moon.fill")
         ]
         for (sign, name) in signs where label.hasPrefix(sign) || label.hasSuffix(sign) {
             words = label.replacingOccurrences(of: sign, with: "").trimmingCharacters(in: .whitespaces)
             icon = name
-            if sign == "✓" { rank = .primary }
-            if sign == "📞" { rank = .emergency; mark = DouDouTheme.ring }
+            if sign == "✓" { look = .main }
+            if sign == "＋" { circle = .clear; mark = DouDouTheme.jadeInk }          // the ring is its own circle
+            if sign == "📞" {
+                // Red is for real emergencies. Calling her daughter is the main jade button.
+                let urgent = words.contains("911") || words.contains("988")
+                look = urgent ? .emergency : .main
+                if urgent { mark = DouDouTheme.ring }
+            }
             break
         }
     }
 }
 
-/// Every answer button gets darker under her finger. It never shrinks.
+/// Anything pressable that is not a button, chip or list row (a picture, a key, a person) gets darker under her finger. It never shrinks.
 struct SoftPress: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
 
@@ -113,7 +158,7 @@ struct Lacquer: View {
             .fill(LinearGradient(colors: reds, startPoint: .top, endPoint: .bottom))
             .overlay(Capsule().stroke(Color.white.opacity(0.45), lineWidth: 3).padding(2.5))
             .overlay(Capsule().stroke(Color(hex: 0xB5342B), lineWidth: 1))
-            .background(Capsule().fill(Color.deepRed).shadow(color: Color(hex: 0xA8281F).opacity(0.38), radius: 8, y: 6))
+            .background(Capsule().fill(Color.deepRed).shadow(color: Color(hex: 0xA8281F).opacity(0.38), radius: 8, y: 6))  // one-off: talk button depth
     }
 }
 

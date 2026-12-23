@@ -31,11 +31,9 @@ struct TypingView: View {
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
                 Image(systemName: "arrow.up").sized(D.Text.body, .bold)
-                    .foregroundStyle(.white)
                     .frame(width: D.Tap.button, height: D.Tap.button)
-                    .background { SolidBackground(shape: Circle()) }
-                    .contentShape(Circle())
             }
+            .buttonStyle(ButtonFill(.main, round: true))
             .accessibilityLabel(foreign ? "Send" : "告诉都都")
             .accessibilityIdentifier("send")
             }

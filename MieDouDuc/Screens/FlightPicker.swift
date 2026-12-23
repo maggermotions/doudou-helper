@@ -237,7 +237,7 @@ struct FlightPicker: View {
                     .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
                     .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
                     .onAppear { writing = true }
-                DouDouChip(title: "好", meaning: english ? "OK" : nil, isChosen: true, fillsWidth: false, action: typed)
+                DouDouButton(look: .main, title: "好", meaning: english ? "OK" : nil, fillsWidth: false, action: typed)
             }
         } else {
             LazyVGrid(columns: Self.two, spacing: D.Space.gap) {
@@ -246,7 +246,7 @@ struct FlightPicker: View {
                 }
                 DouDouChip(title: "其他", meaning: english ? "Other" : nil, isChosen: false) { other = true; typing() }
             }
-            DouDouButton(variant: .soft, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 17) {
+            DouDouButton(look: .other, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 change { $0.anywhere = true; $0.price = nil }
             }
         }
@@ -277,7 +277,7 @@ struct FlightPicker: View {
         } else {
             Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
             months(chosen: plan.month) { month in change { $0.month = month; $0.back = "" } }
-            DouDouButton(variant: .soft, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 17) { exact = true }
+            DouDouButton(look: .other, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 17) { exact = true }
         }
     }
 
@@ -294,7 +294,7 @@ struct FlightPicker: View {
                 Text("$2,000").sized(D.Text.small)
             }
             .tint(Color.jade)
-            DouDouButton(variant: .solid, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 17) {
+            DouDouButton(look: .main, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 ideas(ideaMonth, Int(ideaPrice))
             }
             Button { change { $0.anywhere = false; $0.price = nil; $0.month = "" } } label: {
@@ -323,7 +323,7 @@ struct FlightPicker: View {
                 .labelsHidden()
                 .tint(Color.jade)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
-            DouDouButton(variant: .solid, title: FlightDay.shown(FlightDay.text(max(day, start))) + "，下一步", meaning: english ? "Next" : nil,
+            DouDouButton(look: .main, title: FlightDay.shown(FlightDay.text(max(day, start))) + "，下一步", meaning: english ? "Next" : nil,
                          minHeight: D.Tap.button, titleSize: 17) {
                 let chosen = FlightDay.text(max(day, start))
                 change { keep(&$0, chosen) }
@@ -342,7 +342,7 @@ struct FlightPicker: View {
             Text(answer.known ? "只找直飞或转一次机。" : "这个城市只能照名字找，不能限转机次数。")
                 .sized(D.Text.note, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            DouDouButton(variant: .solid, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
+            DouDouButton(look: .main, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         }
     }
 }

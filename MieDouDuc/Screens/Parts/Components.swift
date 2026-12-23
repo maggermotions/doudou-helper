@@ -197,7 +197,7 @@ struct GlanceableTile: View {
             .clipShape(shape)
             .overlay(RoundedRectangle(cornerRadius: DouDouTheme.tileCornerRadius - 2).stroke(Color.white.opacity(0.8), lineWidth: 2).padding(2))
             .overlay(shape.strokeBorder(colors.edge, lineWidth: 1))
-            .background(shape.fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))
+            .background(shape.fill(colors.bottom).shadow(color: colors.shadow.opacity(0.22), radius: 6, y: 5))  // one-off: home tile depth
     }
 
     @ViewBuilder private func scenery(_ colors: TileColors) -> some View {
@@ -398,12 +398,6 @@ extension ListRow where Trailing == EmptyView {
 }
 
 /// Pressed = a slightly darker fill. No shrinking.
-struct DouDouFillPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.overlay { if configuration.isPressed { Color.black.opacity(0.12).clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)) } }
-    }
-}
-
 struct DouDouRowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -568,88 +562,90 @@ struct StatusPill: View {
 
 // MARK: - 9. Action Buttons & Toggle Chip
 
-enum DouDouButtonVariant {
-    case solid
-    case soft
-    case plain
-    case emergencyCall
-}
-
+/// Every button: the look says what it is for (`ButtonLook`), the colours and states come from `ButtonFill`.
 struct DouDouButton: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory
-    let variant: DouDouButtonVariant
+    let look: ButtonLook
     let title: String
     var glyph: DouDouGlyph? = nil
     var meaning: String? = nil               // the small English line under the words (EN toggle on)
-    var minHeight: CGFloat = DouDouTheme.minTapTarget
+    var minHeight: CGFloat = D.Tap.button
     var titleSize: CGFloat = D.Text.body
-    var fillsWidth = true                    // false: as wide as its words (an add button), pinned to the left
+    var fillsWidth = true                    // false: only as wide as its words
+    var spoken: String? = nil                // what VoiceOver reads; the words if left out
     let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
     }
 
-    var body: some View {
-        HStack(spacing: 0) {
-            button.opacity(enabled ? 1 : D.disabled)          // a button that can't be used yet fades to 40 %
-            if !fillsWidth { Spacer(minLength: 0) }
-        }
-    }
+    private var english: String? { meaning?.isEmpty == false ? meaning : nil }
 
-    private var button: some View {
+    var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
+                HStack(spacing: D.Space.inline * 2) {
                     if let glyph {
                         glyph.image(size: D.Text.body * scale, weight: .semibold)
                     }
                     Text(title)
-                        .font(.system(size: titleSize * scale, weight: variant == .emergencyCall ? .bold : .semibold))
+                        .font(.system(size: titleSize * scale, weight: .semibold))
                 }
-                if let meaning, !meaning.isEmpty {
-                    Text(meaning)
+                if let english {
+                    Text(english)
                         .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
                 }
             }
             .multilineTextAlignment(.center)
-            .foregroundStyle(foregroundColor)
-            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: minHeight * scale)
-            .padding(.horizontal, fillsWidth ? 14 : 22)
-            .background(backgroundColor)
-            .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
-            .overlay(
-                RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
-                    .stroke(borderColor, lineWidth: 1)
-            )
-            .background { if variant == .solid { SolidBackground(shape: RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)) } }          // solid jade: raised, the shadow on its box only
-            .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
+            .padding(.horizontal, fillsWidth ? D.Space.inset : D.Space.edge)
+            .padding(.vertical, D.Space.inline)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: minHeight)          // 44 at every text size; taller only if the words need it
         }
-        .buttonStyle(DouDouFillPressStyle())
+        .buttonStyle(ButtonFill(look))
+        .accessibilityLabel(spoken ?? [title, english].compactMap { $0 }.joined(separator: ", "))
+    }
+}
+
+/// A chip's fill and words in every state: white with a jade line and jade-ink words, or solid jade once chosen.
+private struct ChipFill<S: InsettableShape>: ButtonStyle {
+    let chosen: Bool
+    let shape: S
+    var grows = false          // a day circle: drawn at its own size inside a 44 pt press area as wide as its share of the row
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(chosen ? Color.white : DouDouTheme.jadeInk)
+            .background(fill(pressed: configuration.isPressed), in: shape)
+            .overlay(shape.strokeBorder(DouDouTheme.jade, lineWidth: 1))          // one-off: the 1 pt line of every control
+            .frame(maxWidth: grows ? .infinity : nil, minHeight: grows ? D.Tap.min : nil)
+            .contentShape(Rectangle())
+            .opacity(enabled ? 1 : D.disabled)
     }
 
-    private var backgroundColor: Color {
-        switch variant {
-        case .solid: return DouDouTheme.jade
-        case .soft: return DouDouTheme.celadon
-        case .plain: return .white
-        case .emergencyCall: return DouDouTheme.ring
-        }
+    private func fill(pressed: Bool) -> Color {
+        if chosen { return pressed ? DouDouTheme.jadeInk : DouDouTheme.jade }
+        return pressed ? DouDouTheme.celadon : .white
     }
+}
 
-    private var foregroundColor: Color {
-        switch variant {
-        case .solid, .emergencyCall: return .white
-        case .soft, .plain: return DouDouTheme.jadeInk
-        }
-    }
+/// S M T W T F S, Sunday first: the days an alarm or a medicine repeats on. 0 is Sunday. VoiceOver says the full name.
+struct DayCircles: View {
+    let isOn: (Int) -> Bool
+    let press: (Int) -> Void
 
-    private var borderColor: Color {
-        switch variant {
-        case .solid, .soft, .plain: return DouDouTheme.jade
-        case .emergencyCall: return DouDouTheme.ring
+    var body: some View {
+        HStack(spacing: D.Space.inline) {
+            ForEach(0..<7, id: \.self) { day in
+                Button { press(day) } label: {
+                    Text(WeekName.letters[day]).sized(D.Text.note, .semibold)
+                        .frame(width: 38, height: 38)          // one-off: seven across her phone, 4 pt apart
+                }
+                .buttonStyle(ChipFill(chosen: isOn(day), shape: Circle(), grows: true))
+                .accessibilityLabel(WeekName.full[day])
+                .accessibilityAddTraits(isOn(day) ? .isSelected : [])
+            }
         }
     }
 }
@@ -662,7 +658,6 @@ struct DouDouChip: View {
     let isChosen: Bool
     var fillsWidth = false
     let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
 
     private var scale: CGFloat {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
@@ -698,19 +693,11 @@ struct DouDouChip: View {
                         .minimumScaleFactor(0.7)
                 }
             }
-            .foregroundStyle(isChosen ? .white : DouDouTheme.ink)
             .padding(.horizontal, 11)
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: DouDouTheme.chipHeight * scale)
-            .background(isChosen ? DouDouTheme.jade : .white)
-            .clipShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
-            .overlay(
-                RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
-                    .stroke(DouDouTheme.jade, lineWidth: 1)
-            )
             .contentShape(RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius))
         }
-        .buttonStyle(DouDouFillPressStyle())
-        .opacity(enabled ? 1 : D.disabled)
+        .buttonStyle(ChipFill(chosen: isChosen, shape: RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)))
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }

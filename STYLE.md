@@ -4,7 +4,7 @@ This file is a copy of the DouDou design system (https://claude.ai/artifact/BZTv
 
 咩都得 (Mie Dou Duc) is an iPhone voice helper for an older, mainly Cantonese-speaking mom. 都都 (DouDou) the goat does tasks; 咕咕 (Goo Goo) the goose does translation, reading text, the almanac and the how-tos. One big red talk button; voice in, Cantonese voice out; simplified Chinese on screen.
 
-In code the values live in `Screens/Parts/DouDouTheme.swift`, `Screens/Parts/Theme.swift` (`D.Space`, `D.Tap`, `D.Radius`, `D.Icon`, `D.Text`, `Color.` names) and `Screens/Parts/Components.swift`. Use those names, never a bare number.
+In code the values live in `Screens/Parts/DouDouTheme.swift`, `Screens/Parts/Theme.swift` (`D.Space`, `D.Tap`, `D.Radius`, `D.Icon`, `D.Text`, `Color.` names) and `Screens/Parts/Components.swift`; the button looks are in `Screens/Parts/Buttons.swift`. Use those names, never a bare number.
 
 ## The idea
 
@@ -19,19 +19,20 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 ## Colour: one meaning each (Day)
 
 Three rules decide every case:
-1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade (or ink on white with a jade outline). Words on paper are ink on warm surfaces.
+1. **Press = green, red = a short fixed list, read = warm.** Anything she can tap is jade or pale jade. Words on paper are ink on warm surfaces.
 2. **No colour alone.** Chosen = solid jade with white words, against white with a jade outline. No check marks on chosen chips or pills.
-3. **Raised only for identity.** The talk button, the 3 home tiles and DouDou's bubble have depth; everything else is flat.
-4. **Shadows: boxes only.** White cards and the quiet white buttons have a soft shadow (`CardBackground`, `.card()`); solid jade buttons have a jade shadow (`SolidBackground`); the talk button and the home tiles keep their own depth. Text, icons (the pencil included), status pills, chips and pick lists (days of the week, 1–4 次) never cast a shadow. A shadow always goes on the box's own background shape, never on the whole view, or every word inside gets one too.
+3. **A shadow means a box that holds things. A jade fill means a button.** White cards have the one soft shadow (`CardBackground`, `.card()`); the talk button, the 3 home tiles and DouDou's bubble keep their own depth. Buttons are flat: no shadow and no outline. Text, icons (the pencil too), status pills, chips and pick lists never have a shadow. A shadow sits on the box itself, never on the words inside it.
 
 | Colour | Code | Used for | Never |
 |---|---|---|---|
-| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, 打给女儿 📞 call button, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, icons, prices, chosen/on states, progress |
+| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, the 911 and 988 emergency buttons, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, calling family (that is jade), icons, prices, chosen/on states, progress |
 | Deep red | `Color.deepRed` #8F211C | the talk button while listening; screen titles on the Wi-Fi and answer pages; the title after sunset | |
-| Jade | `Color.jade` #056B5C | solid buttons, chosen chips, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of every control (button, chip, field) | decoration, containers |
-| Celadon | `Color.celadon` #D5E9DD | soft button fill, icon disc, done pill, pressed list row | text other than `jadeInk` |
-| Jade ink | `Color.jadeInk` #05524A | text on celadon and on plain white buttons | |
-| Divider | `Color.divider` #E9F4EE | list dividers only (between white and the pressed row) | any fill or button |
+| Jade | `Color.jade` #056B5C | the main button, chosen chips and days, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of chips, day circles, fields and the round keyboard button | decoration, containers, button outlines |
+| Celadon | `Color.celadon` #D5E9DD | a pale button or an unchosen chip while pressed, icon disc, done pill, pressed list row | a button at rest; text other than `jadeInk` |
+| Pale jade | `Color.paleJade` #E9F4EE | every button that is not the main one | cards, bubbles |
+| Not available | `DouDouTheme.offFill` #ECECEA, `offWords` #6B625C | a pale button that can't be used yet | anything else |
+| Jade ink | `Color.jadeInk` #05524A | words on pale buttons and on chips that are not chosen; the main button while pressed | |
+| Divider | `Color.divider` #E9F4EE | list dividers (between white and the pressed row) | |
 | Ink | `Color.ink` #422114 / `D.quietInk` 75 % | all words; values in rows (5 min, prices, 2 项) are ink, **regular weight** | red or jade numbers |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
@@ -75,7 +76,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Button (every button, answers included) | `D.Tap.button` | 44 tall |
 | List row (`ListRow`) | `D.Tap.row` | at least 48, with 12 (`inset`) above and below the words |
 | Choice chip | `D.Tap.chip` | 42 tall (the one exception to the 44 press area) |
-| Emergency / 911 | `D.Tap.emergency` | 72 |
+| Emergency (911, 988) | `D.Tap.emergency` | 72 |
 | Talk button | `D.Tap.talk` | 80, capsule; keyboard button (`D.Tap.keyboard`) is a 44 circle on its right |
 | Icon disc | `D.Icon.disc` | 32, celadon with jade mark |
 
@@ -87,11 +88,14 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 
 | Component | Look | Pressed | Chosen | Disabled |
 |---|---|---|---|---|
-| `DouDouButton .solid` | jade fill, white words | darker fill, no shrink | — | 40 % |
-| `.soft` (add, 看都都的本领) | celadon, jade-ink words, jade line | darker fill | — | 40 % |
-| `.plain` (a way out, Google, 删掉/不删) | white, jade-ink, jade line | darker fill | — | 40 % |
-| `.emergencyCall` (📞) | red | darker fill | — | — |
-| `DouDouChip` | white, ink, jade line | darker fill | solid jade, white words, no check mark | 40 % |
+| Main: `DouDouButton(look: .main)` | flat jade, white semibold words | `jadeInk` fill, no shrink | — | 40 % |
+| Other: `.other` | flat pale jade, jade-ink semibold words | celadon fill | — | grey fill, grey words |
+| Delete, inside the question: `.delete` | as Other, with a trash can and quiet ink words | celadon fill | — | — |
+| Emergency: `.emergency` (911 and 988 only) | red, white words, 72 tall | deep red fill | — | — |
+| `AddButton` | a ring with a plus, then only the noun; Main or Other | as its look | — | — |
+| `DeleteLink`, see others | words only, no box: quiet ink with a trash can; jade with a › | pale jade box | — | — |
+| `DouDouChip` | white, jade-ink words, jade line | celadon fill (chosen: `jadeInk` fill) | solid jade, white words, no check mark | 40 % |
+| `DayCircles` | 38 circles S M T W T F S in 44 press areas, coloured as chips | as chips | as chips | 40 % |
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
 | `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
 | `StatusPill` | 吃了 celadon · 还没到 white + outline · 没记录 soft red + red line | — | — | — |
@@ -100,7 +104,17 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
 | Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |
 
-Delete is never red: a plain row or button in quiet ink, which asks once with a plain iOS alert (No is the bold cancel button).
+### Buttons
+
+- **One main button per screen.** Everything else is Other. A form that opens on a list brings its own main button, so the list's Add turns pale until it closes.
+- **All button words are semibold,** with or without a box. The colours come from the button's look (`ButtonFill`), never from the screen.
+- **Add:** a ring with a plus (a bare ＋ reads as 十), then only the noun in Chinese: 闹钟, 药, 提醒. The English line keeps "Add alarm". VoiceOver says the whole phrase. A rounded rectangle, never a pill.
+- **Answers under DouDou:** two sit side by side (a 911 or 988 button always has its own row). With three or more, the suggested one gets its own row and the others share rows of two. They stack only when the words don't fit. "See others" is jade words with a ›.
+- **Not part of the button set** (they keep their own look): the talk button, home tiles, calculator keys, the flashlight and magnifier tool buttons, the recent-people cards, and iPhone rows in editor screens.
+- **Calling family is jade.** Only 911 and 988 are red.
+- **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, 不删 (Keep it) is the main button.
+
+### Headings
 
 Headings sit above a card, outside it, at 14. Look for a component before building a view; build a missing one once, in a shared file.
 
@@ -110,7 +124,7 @@ One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on
 
 ## Days of the week
 
-Mon, Tue… in lists; S M T W T F S, Sunday first, in the alarm picker (full names for VoiceOver). Quick choices 一次 · 每天 · 周一至五 · 周末.
+Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarms and medicines alike (`DayCircles`; full names for VoiceOver). Alarm quick choices 一次 · 每天 · 周一至五 · 周末.
 
 ## Guide pointer and photo arrow
 
@@ -141,7 +155,7 @@ Guide pointer: green triangle `D.pointer` #1FB854, white 3 pt edge, 34 × 40, ti
 
 ## Reusing components
 
-1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.solid` do this, `.soft` add, `.plain` a way out); `SpeechBubble` or `GuideWords` for words on warm paper.
+1. Look for a component first: `NavTopBar` or `GuideTopBar` for the top row; `ListCard` + `ListRow` (+ `IconDisc`) for lists; `DouDouButton` for buttons (`.main` do this, `.other` everything else), `AddButton` to add, `DeleteLink` + `AskToDelete` to delete, `DouDouChip` and `DayCircles` to choose; `SpeechBubble` or `GuideWords` for words on warm paper.
 2. Build a new one only when none fits, once, in a shared file.
 3. Tap areas are at least 44 pt, even when the picture is small.
 4. Editor screens (for whoever edits, mostly Maggie) are plain iOS forms in English with system fonts. Mom's screens are Chinese, with the `D.Text` steps.

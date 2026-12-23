@@ -357,16 +357,7 @@ struct HomeView: View {
 
     /// Always in view while the medicine form is open.
     var saveButton: some View {
-        Button { assistant.saveMedicine() } label: {
-            VStack(spacing: 0) {
-                Text("保存").sized(D.Text.body, .semibold)
-                if store.showEnglish { Text("Save").sized(D.Text.small) }
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            .background { SolidBackground(shape: RoundedRectangle(cornerRadius: D.Radius.box)) }
-        }
-        .buttonStyle(.plain)
+        DouDouButton(look: .main, title: "保存", meaning: store.showEnglish ? "Save" : nil) { assistant.saveMedicine() }
         .padding(.top, D.Space.gap)
     }
 

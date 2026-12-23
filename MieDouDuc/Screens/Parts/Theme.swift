@@ -5,6 +5,75 @@ import Translation
 import UIKit
 import WebKit
 
+// MARK: - Design tokens: every value lives in this file. tests/tokens.js checks them against design/tokens.json (the style guide).
+
+enum DouDouTheme {
+    // MARK: - Core Palette
+    static let ink = Color(hex: 0x422114)
+    static let quietInk = Color(hex: 0x422114).opacity(0.75)
+    static let cream = Color(hex: 0xFFFEF4)
+    static let parchment = Color(hex: 0xFFF0D6)
+
+    // MARK: - Warm Accents
+    static let gold = Color(hex: 0xE3BA78)
+
+    // MARK: - Jade Family
+    static let jade = Color(hex: 0x056B5C)
+    static let jadeInk = Color(hex: 0x05524A)
+    static let celadon = Color(hex: 0xD5E9DD)
+    static let divider = Color(hex: 0xE9F4EE)        // list dividers
+    static let paleJade = Color(hex: 0xE9F4EE)       // every button that is not the main one: no outline, no shadow
+    static let offFill = Color(hex: 0xECECEA)        // a pale button that can't be used yet
+    static let offWords = Color(hex: 0x6B625C)       // the words on it
+
+    // MARK: - Cinnabar / Alert Family (a fixed list of uses only; see STYLE.md)
+    static let ring = Color(hex: 0xC73B33)
+    static let deepRed = Color(hex: 0x8F211C)        // talk button while listening; Wi-Fi and answer titles; title after sunset
+    static let softRed = Color(hex: 0xF9D5CB)
+
+    // MARK: - Single-use colours
+    static let pointer = Color(hex: 0x1FB854)        // the guide's green triangle pointer
+    static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
+
+    // MARK: - Glanceable Tile Palettes
+    static let busTop = Color(hex: 0xF6FAFD)
+    static let busBottom = Color(hex: 0xD3E3F1)
+    static let busBorder = Color(hex: 0xA9C4DC)
+    static let busInk = Color(hex: 0x24527E)
+
+    static let weatherTop = Color(hex: 0xFFFAEC)
+    static let weatherBottom = Color(hex: 0xFBE0A9)
+    static let weatherBorder = Color(hex: 0xE3BA78)
+    static let weatherInk = Color(hex: 0x7A4A00)
+
+    static let todoTop = Color(hex: 0xF4FBF8)
+    static let todoBottom = Color(hex: 0xC9E5DA)
+    static let todoBorder = Color(hex: 0x9CCABB)
+    static let todoInk = Color(hex: 0x075C4E)
+
+    // MARK: - Radii, Spacing & Tap Targets
+    static let cornerRadius: CGFloat = 8
+    static let tileCornerRadius: CGFloat = 18    // home tiles and speech bubbles
+    static let rowHorizontalPadding: CGFloat = 12
+    static let rowVerticalPadding: CGFloat = 12      // inset: 12 above and below the words in a list row
+    static let rowSpacing: CGFloat = 10
+    static let discBaseSize: CGFloat = 32
+    static let minRowHeight: CGFloat = 48
+    static let chipHeight: CGFloat = 42          // choice chips: the one exception to the 44 pt press area
+    static let minTapTarget: CGFloat = 44
+    static let buttonHeight: CGFloat = 44        // every button, answers included
+    static let emergencyHeight: CGFloat = 72     // 911 / emergency
+    static let keyboardButton: CGFloat = 44      // round keyboard button beside the talk button
+    /// Smallest text anywhere (second lines, example lines, captions).
+    static let smallText: CGFloat = 13
+    static let talkButtonHeight: CGFloat = 80
+
+    // MARK: - Shadows
+    static let cardShadow = Color(hex: 0x422114).opacity(0.13)
+    static let bubbleShadow = Color(hex: 0xF2B85C).opacity(0.30)
+    static let talkShadow = Color(hex: 0xA8281F).opacity(0.30)
+}
+
 extension Color {
     static let cream = DouDouTheme.cream
     static let parchment = DouDouTheme.parchment
@@ -14,8 +83,9 @@ extension Color {
     static let ink = DouDouTheme.ink
     static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
     static let divider = DouDouTheme.divider   // between list rows
-    static let celadon = DouDouTheme.celadon                           // soft jade fill for add and secondary buttons
-    static let jadeInk = DouDouTheme.jadeInk                           // text on celadon (7.2 to 1)
+    static let celadon = DouDouTheme.celadon                           // a pale button or chip while pressed; icon discs; done pill
+    static let paleJade = DouDouTheme.paleJade                         // buttons that are not the main one
+    static let jadeInk = DouDouTheme.jadeInk                           // words on pale buttons and unchosen chips; the main button while pressed
     init(hex: UInt32, alpha: Double = 1.0) {
         self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, opacity: alpha)
     }
@@ -89,10 +159,12 @@ enum D {
         static let pill: CGFloat = 12       // semibold: status pills
         static let small = DouDouTheme.smallText   // 13 regular: second lines, tile details, example and English lines, captions
     }
+    /// The one box shadow, for white boxes that hold things (colour: DouDouTheme.cardShadow). Buttons are flat.
+    enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1 }
     static let alert = DouDouTheme.alert             // the flashlight bar only
     static let pointer = DouDouTheme.pointer         // the guide's green triangle pointer
     static let quietInk = DouDouTheme.quietInk
-    static let disabled = 0.4                        // opacity of a button that can't be used
+    static let disabled = 0.4                        // opacity of a main button that can't be used
 }
 
 extension View {
@@ -102,25 +174,17 @@ extension View {
     }
 }
 
-/// A solid jade button's box, with its shadow on the box alone (never on the words). Chips and pick lists stay flat.
-struct SolidBackground<S: Shape>: View {
-    let shape: S
-    var body: some View {
-        shape.fill(Color.jade).shadow(color: DouDouTheme.buttonShadow, radius: 3, x: 0, y: 2)
-    }
-}
-
 /// A white box whose soft shadow belongs to the box alone. A `.shadow` on the whole card would also shadow
 /// every word, pill and chip inside it, so the shadow always goes on this background shape instead.
 struct CardBackground: View {
     var body: some View {
         RoundedRectangle(cornerRadius: D.Radius.box)
             .fill(Color.white)
-            .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+            .shadow(color: DouDouTheme.cardShadow, radius: D.Shadow.cardRadius, x: 0, y: D.Shadow.cardY)
     }
 }
 
-/// The fill of a chip that is not chosen: white by day, pale lavender after sunset.
+/// The fill of a text field: white by day, pale lavender after sunset.
 struct ChipStyle: ShapeStyle {
     func resolve(in environment: EnvironmentValues) -> Color { environment.evening ? Color(hex: 0xF3EEF8) : Color.white }
 }

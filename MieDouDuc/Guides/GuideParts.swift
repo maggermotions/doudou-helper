@@ -130,7 +130,7 @@ struct PulsingArrow: View {
                 .overlay(ArrowShape().stroke(Color.white, lineWidth: 1.5))
                 .frame(width: Self.length, height: Self.width)
                 .rotationEffect(.radians(arrow.angle))
-                .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
+                .shadow(color: .black.opacity(0.2), radius: 1, y: 1)  // one-off: the photo arrow is a drawing, not a box
                 .position(middle)
         }
         .frame(width: size.width, height: size.height)
@@ -198,7 +198,7 @@ struct GuidePhotoView: View {
         .aspectRatio(4 / 3, contentMode: .fit)
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-        .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+        .shadow(color: DouDouTheme.cardShadow, radius: D.Shadow.cardRadius, x: 0, y: D.Shadow.cardY)
         .accessibilityElement()
         .accessibilityLabel(photo.arrow == nil ? "相片" : "相片，红色箭头指着要看的地方")
     }

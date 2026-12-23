@@ -67,6 +67,8 @@ jobs:
         run: node tests/tour.js
       - name: Cloudflare Worker (tests/worker.js)
         run: node tests/worker.js
+      - name: Style tokens match the guide (tests/tokens.js)
+        run: node tests/tokens.js
       - name: Evals that must stay 100% right
         run: |
           fail=0

@@ -47,7 +47,7 @@ struct CalculatorCard: View {
 
     private func color(_ key: String) -> (back: Color, text: Color) {
         if key == "=" { return (Color.jade, .white) }
-        // Chosen operator: solid jade with white words; the others soft celadon, like DouDouButton .soft. Digits are plain white keys.
+        // Chosen operator: solid jade with white words; the others soft celadon. Digits are plain white keys.
         if ["÷", "×", "−", "+"].contains(key) { return op == key && fresh ? (Color.jade, .white) : (Color.celadon, Color.jadeInk) }
         if ["C", "⌫", "%", "±"].contains(key) { return (Color.celadon, Color.jadeInk) }
         return (Color.white, Color.ink)
