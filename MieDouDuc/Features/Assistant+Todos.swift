@@ -18,6 +18,18 @@ extension Assistant {
         listOpen = true
     }
 
+    /// Straight to the list, without a word: the 闹钟 feature row, and leaving the alarm wheels.
+    func showList() {
+        beginTurn()
+        speaker.stop()
+        pending = nil
+        phase = .idle
+        Task {
+            await openList()
+            AudioSession.release()
+        }
+    }
+
     /// The circle: done, or not done after all. It stays on screen, crossed out, until she leaves.
     func toggleDone(_ item: TodoItem) {
         guard let row = todos.firstIndex(where: { $0.id == item.id }) else { return }
