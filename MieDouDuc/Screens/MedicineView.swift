@@ -267,24 +267,7 @@ struct MedicineView: View {
             }
             Text("「没记录」是没有按，不一定是没吃。").sized(D.Text.body).frame(maxWidth: .infinity, alignment: .leading)
             english("No record means she didn't press, not that she missed it.")
-            ShareLink(item: logText) {
-                Text("发给家人").sized(D.Text.body, .semibold)
-                    .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-            }
-            .buttonStyle(ButtonFill(.other))
         }
-    }
-
-    private var logText: String {
-        var lines = ["吃药记录"]
-        for day in pastDays {
-            lines.append(dayName(day) + " " + shortDate(day))
-            for dose in store.doses(on: day) {
-                let names = dose.reminder.meds.map { $0.name }.joined(separator: "、")
-                lines.append("  \(Self.clock(dose.minutes)) \(names)：\(state(dose).words)")
-            }
-        }
-        return lines.joined(separator: "\n")
     }
 
     private func when(_ reminder: MedReminder) -> String {
