@@ -1,0 +1,62 @@
+#!/bin/sh
+# Runs before every `git commit`. Quick on purpose (a few seconds); the slow Xcode build is scripts/xcode-check.sh.
+#
+#   1. Secret check   : blocks the commit if a staged change looks like a password or API key.   (fails)
+#   2. Rules tests    : the Node tests, including the style contract check (tests/tokens.js).    (fails)
+#   3. SwiftLint      : only the staged .swift files, only if swiftlint is installed.             (warnings only)
+#
+# Skip it once, e.g. for a work-in-progress commit:  git commit --no-verify
+# Install it (once per clone):                         sh scripts/setup-hooks.sh
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+fail=0
+
+# ---- 1. Secrets ----
+echo "pre-commit: looking for secrets..."
+if command -v gitleaks >/dev/null 2>&1; then
+  # gitleaks 8.19+ uses "git --staged"; older versions use "protect --staged".
+  gitleaks git --staged --redact --no-banner >/dev/null 2>&1 \
+    || gitleaks protect --staged --redact --no-banner >/dev/null 2>&1 \
+    || { echo "  FAIL: gitleaks found something that looks like a key or password (run: gitleaks git --staged -v)"; fail=1; }
+else
+  # Fallback without gitleaks: look at added lines for well-known key shapes.
+  hits=$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -vE '^\+\+\+' | grep -E \
+    'AIza[0-9A-Za-z_-]{35}|ghp_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{40,}|sk-[0-9A-Za-z_-]{32,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(TOKEN|SECRET|API_?KEY|PASSWORD)[A-Za-z_]*[ ]*[:=][ ]*["'"'"'][0-9A-Za-z_./+=-]{20,}["'"'"']' || true)
+  if [ -n "$hits" ]; then
+    echo "  FAIL: a staged line looks like a key or password (lines hidden on purpose):"
+    echo "$hits" | cut -c1-12 | sed 's/$/.../'
+    fail=1
+  fi
+  echo "  (basic check; install gitleaks for the full one: brew install gitleaks)"
+fi
+
+# ---- 2. Rules tests and style contract ----
+if command -v node >/dev/null 2>&1; then
+  echo "pre-commit: rules tests and style check..."
+  for t in run contract pending tour worker tokens; do
+    out=$(TZ=America/New_York node "tests/$t.js" 2>&1) \
+      || { echo "  FAIL: tests/$t.js"; echo "$out" | tail -15; fail=1; }
+  done
+else
+  echo "pre-commit: WARNING node is not installed, so NO tests or style check ran (install: brew install node)"
+fi
+
+# ---- 3. SwiftLint (warnings only) ----
+swift_files=$(echo "$staged" | grep -E '\.swift$' || true)
+if [ -n "$swift_files" ]; then
+  if command -v swiftlint >/dev/null 2>&1; then
+    echo "pre-commit: SwiftLint on staged Swift files (warnings only)..."
+    echo "$swift_files" | tr '\n' '\0' | xargs -0 swiftlint lint --quiet 2>&1 | head -40 || true
+  else
+    echo "pre-commit: swiftlint not installed, skipping (optional: brew install swiftlint)"
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Commit blocked. Fix the lines above, or skip once with: git commit --no-verify"
+  exit 1
+fi
+echo "pre-commit: OK"
