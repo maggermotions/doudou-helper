@@ -1141,5 +1141,8 @@ t('匯率check下', /./, r => !/Not understood/.test(r.en));
 t('地鐵check下', /./, r => !/Not understood/.test(r.en));
 t('幫我check下Chase銀行喺邊度', /./, r => /query=chase%20bank/i.test(r.action.url));
 
+// "can you check ha the weather": the polite words are not a place
+for (const q of ['可唔可以check下天氣', '你可唔可以check下今日天氣呀', '可以check下聽日天氣嗎', '可唔可以幫我check下聽日會唔會落雨', '可唔可以check ha天氣']) t(q, /./, r => /^Checking the weather\.$/.test(r.en) && !r.action.place);
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
