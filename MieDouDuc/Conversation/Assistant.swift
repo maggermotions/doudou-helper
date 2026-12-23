@@ -483,7 +483,24 @@ final class Assistant: ObservableObject {
     @Published var tripStep: Int?              // the step on screen
     @Published var alarmAsked: String?         // the wheels for an alarm, and what she said for it
     @Published var flight: FlightPlan?         // the plane ticket card
-    var flightKept: FlightPlan?                // what she chose, so what she says next adds to it
+    var flightKept: FlightPlan? {              // what she chose, so what she says next adds to it
+        didSet { if let plan = flightKept, !plan.to.isEmpty { topic = plan.topic } }
+    }
+    /// What she was just talking about, for follow-ups. The rules let it go after ten minutes, or when she says 算喇.
+    /// Kept on the phone, so Back and closing the app don't lose it.
+    var topic: [String: Any]? = Assistant.keptTopic() {
+        didSet {
+            if let topic, let data = try? JSONSerialization.data(withJSONObject: topic) {
+                UserDefaults.standard.set(data, forKey: "topic")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "topic")
+            }
+        }
+    }
+    static func keptTopic() -> [String: Any]? {
+        guard let data = UserDefaults.standard.data(forKey: "topic") else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
     @Published var alarmEditing: SavedAlarm?   // the alarm those wheels change, if she is changing one
     @Published var undoOffer: UndoOffer?       // what she just deleted, for ten seconds
     @Published var timerOpen = false           // the wheels for setting a timer

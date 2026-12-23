@@ -92,6 +92,9 @@ const is = (name, ok, extra) => { ok ? pass++ : (fail++, console.log('FAIL', nam
     seen.length = 0;
     await get('/think', { GEMINI_KEY: 'x' }, from('9.9.9.8'), { method: 'POST', body: JSON.stringify({ heard: ['天氣'] }) });
     is('no recent: the question is as before', seen[0] === 'Heard: ["天氣"]', seen[0]);
+    seen.length = 0;
+    await get('/think', { GEMINI_KEY: 'x' }, from('9.9.9.9'), { method: 'POST', body: JSON.stringify({ heard: ['咁酒店呢'], about: 'a trip, 廣州, 12345678' }) });
+    is('what she was talking about reaches the AI, numbers hidden', seen[0] && seen[0].includes('She was just talking about') && seen[0].includes('廣州') && !seen[0].includes('12345678'), seen[0]);
     globalThis.fetch = keep;
   }
   // the old limits are unchanged: /think allows 30, /way allows 12

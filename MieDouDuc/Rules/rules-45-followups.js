@@ -1,5 +1,5 @@
 // ---------- follow-ups: what she was just talking about ----------
-// ctx.topic: the note the app keeps on the phone for ten minutes. { kind: 'trip' | 'meal' | 'weather' | 'place' | 'money', at, ... }
+// ctx.topic: the note the app keeps on the phone for ten minutes. { of: 'trip' | 'meal' | 'weather' | 'place' | 'money', at, ... }
 // A reply's `topic`: a new note to keep, null to forget it, or nothing to leave it as it is.
 // A follow-up is turned into a full request for the rules that already exist wherever it can be.
 var TOPIC_LASTS = 10 * 60 * 1000;
@@ -7,7 +7,7 @@ var FORGET = /^(?:算|算喇|算啦|算數|唔使喇|唔使啦|唔要喇|冇嘢�
 var NEVER_NOTED = /藥|药|痛|病|癌|血|醫|医|懷孕|密碼|密码|password|medicine|pills?/i;
 var LEADS_ON = /^(?:咁|那|噉|同埋|如果|改做|改成|唔係|不是|仲有|what about|how about|and )|(?:呢|呢呀|點呀|怎麼樣)$/i;
 
-function freshTopic(ctx) { var t = ctx && ctx.topic; return t && t.kind && ctx.now - t.at < TOPIC_LASTS ? t : null; }
+function freshTopic(ctx) { var t = ctx && ctx.topic; return t && t.of && ctx.now - t.at < TOPIC_LASTS ? t : null; }
 function topicWords(text) { return String(text || '').replace(/[。，,.!?！？]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function keepTopic(r, note, ctx) { if (note) { note.at = ctx.now; r.topic = note; } return r; }
 function asked(say, en, written, labels, note, ctx) {
@@ -29,8 +29,8 @@ function mergeTrip(old, more) {
 }
 function hotelReply(t, ctx) {
   var f = t.f || {}, city = f.to;
-  if (!city) return asked('邊度嘅酒店呀?', 'Hotels where?', '哪里的酒店？', [], { kind: 'trip', f: f, want: 'hotel' }, ctx);
-  if (!f.depart && !f.ym) return asked(city + '嘅酒店,幾月去呀?', 'Hotels in that city. Which month?', city + '的酒店，几月去？', [], { kind: 'trip', f: f, want: 'hotel' }, ctx);
+  if (!city) return asked('邊度嘅酒店呀?', 'Hotels where?', '哪里的酒店？', [], { of: 'trip', f: f, want: 'hotel' }, ctx);
+  if (!f.depart && !f.ym) return asked(city + '嘅酒店,幾月去呀?', 'Hotels in that city. Which month?', city + '的酒店，几月去？', [], { of: 'trip', f: f, want: 'hotel' }, ctx);
   var trip = flyTrip(f, ctx.now), known = flyCity(city), en = known ? known[2] : city;
   var query = 'hotels in ' + en + ' ' + trip.depart + (trip.back ? ' to ' + trip.back : '') + (f.people ? ' ' + f.people + ' adults' : '');
   var days = flyShowDay(trip.depart) + (trip.back ? '到' + flyShowDay(trip.back) : '');
@@ -40,7 +40,7 @@ function hotelReply(t, ctx) {
     buttons: YES_NO, pose: 'GoatTravel'
   });
   r.written = city + '酒店，' + days + '。啱唔啱？'; r.sure = true;
-  return keepTopic(r, { kind: 'trip', f: f, hotel: true }, ctx);
+  return keepTopic(r, { of: 'trip', f: f, hotel: true }, ctx);
 }
 function tripFollow(x, t, ctx) {
   var f = t.f || {}, more = flightFacts(x, ctx.now), city = f.to;
@@ -51,7 +51,7 @@ function tripFollow(x, t, ctx) {
     return keepTopic(decide(((x.match(/聽日|明天|後日/) || [''])[0]) + city + '天氣', Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   if (/機場|airport/i.test(x) && /點去|怎麼去|帶我去|how (?:do|to)/i.test(x)) return keepTopic(decide('帶我去 JFK 機場', Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   if (t.hotel && /^(?:咁|那)?(?:要)?(?:幾錢|幾多錢|多少錢)/.test(x))
-    return asked('機票定係酒店呀?', 'Tickets or the hotel?', '机票，还是酒店？', [['✈️ 机票', '機票'], ['🏨 酒店', '酒店']], topicCopy(t), ctx);
+    return asked('機票定係酒店呀?', 'Tickets or the hotel?', '机票，还是酒店？', [['✈️ 机票', '機票'], ['🏨 酒店', '酒店']], topicCopy(t, { ask: [['機票|飛機', '#tickets'], ['酒店', '#hotel']] }), ctx);
   if (city && /飲茶|食嘢|食飯|餐廳|好嘢食|點心|dim ?sum/i.test(x) && !/附近|呢度/.test(x)) {
     var food = (x.match(/飲茶|點心|dim ?sum/i) || ['好嘢食'])[0];
     var there = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(food + ' ' + city);
@@ -70,10 +70,10 @@ function mealFollow(x, t, ctx) {
   var dish = t.dish, fresh = Object.assign({}, ctx, { pending: null });
   var other = null;
   DISHES.forEach(function (d) { d[0].split('|').forEach(function (n) { if (fold(x).indexOf(n) >= 0) other = n; }); });
-  if (other && other !== dish && /^(?:咁|那|唔係|不是)/.test(x)) return keepTopic(shopping(other + '材料'), { kind: 'meal', dish: other }, ctx);
+  if (other && other !== dish && /^(?:咁|那|唔係|不是)/.test(x)) return keepTopic(shopping(other + '材料'), { of: 'meal', dish: other }, ctx);
   if (other) return null;                                 // she named a dish: the usual rules know what to do
   var instead = /^(?:唔係|不是)\s*係?(.{2,8})$/.exec(x);      // "唔係,係蒸魚": another dish
-  if (instead && !/月|號|點/.test(instead[1])) return keepTopic(webSearch('上網搵 ' + instead[1] + ' 食譜'), { kind: 'meal', dish: instead[1] }, ctx);
+  if (instead && !/月|號|點/.test(instead[1])) return keepTopic(webSearch('上網搵 ' + instead[1] + ' 食譜'), { of: 'meal', dish: instead[1] }, ctx);
   if (/(?:要)?買(?:啲)?(?:咩|乜|什麼)|^(?:咁|那)?(?:要)?(?:咩|乜|什麼)?(?:材料|食材)/.test(x)) return keepTopic(shopping(dish + '材料') || webSearch('上網搵 ' + dish + ' 材料'), topicCopy(t), ctx);
   if (/(?:有冇|有沒有|睇|看)?.{0,3}(?:片|video|youtube)/i.test(x) && LEADS_ON.test(x)) return keepTopic(youTube('YouTube ' + dish + ' 做法'), topicCopy(t), ctx);
   if (/^(?:咁|那)?(?:點整|點煮|點做|怎麼做|做法|食譜)/.test(x)) return keepTopic(webSearch('上網搵 ' + dish + ' 食譜'), topicCopy(t), ctx);
@@ -129,10 +129,12 @@ function followUp(text, ctx) {
   // One of his own questions about the topic: her answer picks which.
   if (t.ask) for (var i = 0; i < t.ask.length; i++) if (new RegExp('^(?:喺|去|係)?(?:' + t.ask[i][0] + ')(?:嗰個|嘅|的)?(?:呀|啊|啦)?$').test(x)) {
     var go = t.ask[i][1];
+    if (go === '#hotel') return hotelReply(topicCopy(t), ctx);
+    if (go === '#tickets') return flightReply(topicCopy(t.f), Object.assign({}, ctx, { pending: null }), false);
     if (/^https/.test(go)) return keepTopic(reply('好,開 Google Maps。', 'Opening Google Maps.', { action: { type: 'open', url: go } }), topicCopy(t), ctx);
     return keepTopic(decide(go, Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   }
-  return FOLLOWS[t.kind] ? FOLLOWS[t.kind](x, t, ctx) : null;
+  return FOLLOWS[t.of] ? FOLLOWS[t.of](x, t, ctx) : null;
 }
 
 // What this answer was about, to keep for her next sentence. Nil: nothing to change.
@@ -142,17 +144,17 @@ function topicOf(r, text, ctx) {
   if (a.type === 'flightPicker') {
     var f = {};
     ['to', 'depart', 'back', 'ym', 'oneWay', 'people', 'price', 'sort'].forEach(function (k) { if (a[k] !== undefined) f[k] = a[k]; });
-    return { kind: 'trip', f: old && old.kind === 'trip' && a.more ? mergeTrip(old.f, f) : f };
+    return { of: 'trip', f: old && old.of === 'trip' && a.more ? mergeTrip(old.f, f) : f };
   }
-  if (a.type === 'shopping') return { kind: 'meal', dish: a.dish };
-  if (p.kind === 'recipe') return { kind: 'meal', dish: String(p.dish).replace(/^(?:煮|整|做|炒(?=.{3,}))/, '') };
-  if (a.type === 'weather') return { kind: 'weather', place: a.place || '', day: a.day || 0 };
-  if (a.type === 'money' && a.from) return { kind: 'money', amount: a.amount, from: a.from, to: a.to };
-  if (p.kind === 'mode' && !p.who && p.dest && !/屋企|家|\d{2,}/.test(p.dest)) return { kind: 'place', name: p.dest };
+  if (a.type === 'shopping') return { of: 'meal', dish: a.dish };
+  if (p.kind === 'recipe') return { of: 'meal', dish: String(p.dish).replace(/^(?:煮|整|做|炒(?=.{3,}))/, '') };
+  if (a.type === 'weather') return { of: 'weather', place: a.place || '', day: a.day || 0 };
+  if (a.type === 'money' && a.from) return { of: 'money', amount: a.amount, from: a.from, to: a.to };
+  if (p.kind === 'mode' && !p.who && p.dest && !/屋企|家|\d{2,}/.test(p.dest)) return { of: 'place', name: p.dest };
   var map = a.type === 'open' && /google\.com\/maps\/search\/\?api=1&query=([^&]+)/.exec(a.url || '');
   if (map) {
     var name = decodeURIComponent(map[1]).replace(/ near me$| ?附近 ?/g, '').trim();
-    if (name && !/\d{2,}/.test(name)) return { kind: 'place', name: name };
+    if (name && !/\d{2,}/.test(name)) return { of: 'place', name: name };
   }
   return null;
 }
