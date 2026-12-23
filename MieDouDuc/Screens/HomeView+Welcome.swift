@@ -109,10 +109,10 @@ extension HomeView {
                         Text(store.showEnglish ? "See the list" : "看都都的本领").sized(D.Text.body, .semibold)
                         Image(systemName: "chevron.right").sized(D.Text.body, .heavy)
                     }
-                    .foregroundStyle(Color.jadeInk)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, D.Space.section)
                     .frame(minWidth: 180, minHeight: D.Tap.min)
-                    .background(Color.paleJade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // the look of ButtonFill(.other): the whole bubble is the button
+                    .background(Color.jade, in: RoundedRectangle(cornerRadius: D.Radius.box))          // the look of ButtonFill(.main): the whole bubble is the button
                     .modifier(TourGlow(on: assistant.tourTarget == .list, arrow: .below))          // the pointer touches this button, not the bubble's tail
                     .padding(.top, D.Space.line)
                 }
