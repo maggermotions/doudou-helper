@@ -52,7 +52,11 @@ function clean(text) {
     .replace(/(\d)\s+(?=[點:個分])/g, '$1')
     .replace(/\s+/g, ' ').trim()
     .replace(/^(?:喂 ?)?都都(?:呀|啊)? ?(?=.)/, '')          // "都都,聽朝七點…": calling him by name
-    .replace(/^(?:喂 ?)?咩都得(?:呀|啊|[,，、 ])\s*(?=.)/, '');          // and by his full name, only when something follows: "咩都得，今日天氣點"
+    .replace(/^(?:喂 ?)?咩都得(?:呀|啊|[,，、 ])\s*(?=.)/, '')           // and by his full name, only when something follows: "咩都得，今日天氣點"
+    // Fillers that carry no meaning, in English, Cantonese and Mandarin. Never the whole sentence: 嗯 alone means yes.
+    .replace(/(^| )(?:um+|uh+|erm*|hmm+)(?= |$)/gi, '$1').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:嗱|咁呢?|那個|那个|就是|就係) (?=.{2})/, '')          // a "well..." at the start, said with a pause
+    .replace(/([\u4e00-\u9fffA-Za-z0-9]) ?(?:呀|啊|喎|啦|喇|嗱|吖|哦|咯|囉|啰)+$/, '$1');   // particles at the very end
 }
 
 // Speech arrives in traditional characters, but saved lists and how-tos may be simplified.
