@@ -13,6 +13,7 @@ struct HomeView: View {
     @State var showFamily = false
     @State var showSetup = false
     @State var removing: String?       // the to-do whose bin she pressed
+    @State var removingRecipe: String?       // the kept recipe whose ✕ she pressed (its address)
     @State var changing: UUID?         // the alarm she pressed
     @State var dropping = false        // sure about deleting it?
     @State var addingAlarm = false     // the wheels for a new alarm, opened from the list
