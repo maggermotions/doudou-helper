@@ -315,7 +315,7 @@ struct GuideImportView: View {
                                 .frame(maxWidth: .infinity)
                                 .background(Color.white)
                                 .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-                                .shadow(color: DouDouTheme.cardShadow, radius: 2.5, x: 0, y: 1)
+                                .shadow(color: DouDouTheme.cardShadow, radius: D.Shadow.cardRadius, x: 0, y: D.Shadow.cardY)
                                 .accessibilityHidden(true)
                         }
                         GuideWords(words: "加入这个做法，啱唔啱？")

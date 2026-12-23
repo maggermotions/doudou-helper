@@ -13,7 +13,7 @@ struct ButtonPaper: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DouDouTheme.cornerRadius)
         shape.fill(fill).overlay { shape.strokeBorder(line, lineWidth: 1) }
-            .shadow(color: rank == .primary ? DouDouTheme.buttonShadow : .clear, radius: 3, x: 0, y: 2)          // solid jade answers are raised; the rest are flat
+            .shadow(color: rank == .primary ? DouDouTheme.buttonShadow : .clear, radius: D.Shadow.buttonRadius, x: 0, y: D.Shadow.buttonY)          // solid jade answers are raised; the rest are flat
     }
 
     private var fill: Color {
@@ -113,7 +113,7 @@ struct Lacquer: View {
             .fill(LinearGradient(colors: reds, startPoint: .top, endPoint: .bottom))
             .overlay(Capsule().stroke(Color.white.opacity(0.45), lineWidth: 3).padding(2.5))
             .overlay(Capsule().stroke(Color(hex: 0xB5342B), lineWidth: 1))
-            .background(Capsule().fill(Color.deepRed).shadow(color: Color(hex: 0xA8281F).opacity(0.38), radius: 8, y: 6))
+            .background(Capsule().fill(Color.deepRed).shadow(color: Color(hex: 0xA8281F).opacity(0.38), radius: 8, y: 6))  // one-off: talk button depth
     }
 }
 

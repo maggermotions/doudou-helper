@@ -5,3 +5,4 @@
 - `TZ=America/New_York node tests/contract.js` : the reply fields the Swift app reads (say, show, en, buttons, pending, action, pose) have the types Swift expects.
 - `node tests/pending.js` : every `kind: '...'` in the rules is listed in `enum PendingKind` (Brain.swift), so a new question kind cannot be forgotten.
 - `node tests/worker.js` : the Cloudflare Worker (`server/worker.js`) with a fake network: the optional `APP_TOKEN` check, 401s, 429 rate limits, and that old behaviour is unchanged.
+- `node tests/tokens.js` : Theme.swift matches the style guide (`design/tokens.json`), no screen types its own shadow, and no new bare style numbers. `--update` refreshes `design/allowed-numbers.json` after numbers are removed.
