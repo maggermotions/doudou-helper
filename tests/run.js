@@ -651,8 +651,11 @@ for (const q of ['記低買兩磅蘋果', '買半磅牛肉', '蘋果兩蚊一磅
 for (const [q, want] of [['100平方呎係幾多平方米', /^100 sq ft = 9.29 sq m/], ['兩個鐘係幾多分鐘', /^2 hours = 120 minutes/], ['90分鐘係幾多個鐘', /^90 minutes = 1.5 hours/], ['女裝七號半鞋係幾多歐碼', /^Women's US 7.5 = about EU 38.5, 24.5 cm/], ['38碼鞋係美國幾多號', /^Women's US 7 = about EU 38/], ['男裝鞋42碼係美國幾多號', /^Men's US 9 /]]) t(q, want);
 for (const [q, n, a, b] of [['一百美金係幾多人民幣', 100, 'USD', 'CNY'], ['500人民幣換美金', 500, 'CNY', 'USD'], ['100 USD to RMB', 100, 'USD', 'CNY'], ['一百蚊換人民幣有幾多', 100, 'USD', 'CNY'], ['一千港幣係幾多美金', 1000, 'HKD', 'USD'], ['美金對人民幣匯率', 1, 'USD', 'CNY'], ['3萬台幣係幾多美金', 30000, 'TWD', 'USD'], ['今日匯率美金換港幣', 1, 'USD', 'HKD']]) t(q, /today's rate/, r => r.action.amount === n && r.action.from === a && r.action.to === b);
 for (const q of ['十分鐘後叫我', '兩個鐘後提我食藥', '一百二十蚊八折', '一百蚊俾三十五蚊', '三日後提我覆診', '附近邊度有鞋舖', '記低買鞋']) t(q, /./, r => !(r.action && r.action.type === 'money') && !/ = /.test(r.en.replace(/\d.* = \d+$/, '')) || /off|Change|discount/i.test(r.en), { meds: true });
+// currencies: Singapore dollars are their own, "I want to change money" is not a to-do, a name alone gives the rate
+for (const [q, a, b] of [['一百美金換新加坡幣', 'USD', 'SGD'], ['100 USD to SGD', 'USD', 'SGD'], ['100 singapore dollars to usd', 'SGD', 'USD'], ['美金兌新幣', 'USD', 'SGD'], ['我要換美金', 'USD', 'CNY'], ['我要換港紙', 'HKD', 'USD'], ['新加坡幣', 'SGD', 'USD'], ['100 us dollars to hong kong dollars', 'USD', 'HKD']]) t(q, /./, r => r.action && r.action.type === 'money' && r.action.from === a && r.action.to === b);
 const { moneyJSON } = require('../tests/load.js');
 { const m = JSON.parse(moneyJSON(JSON.stringify({ amount: 100, from: 'USD', to: 'CNY', rate: 6.6928 }))); /^100 美金大約係 669.28 人民幣/.test(m.say) && /1 兌 6.69/.test(m.say) && /^100 美元大約是/.test(m.show) ? pass++ : (fail++, console.log('FAIL money', JSON.stringify(m))); }
+{ const m = JSON.parse(moneyJSON(JSON.stringify({ amount: 100, from: 'USD', to: 'CNY', rate: 6.6928, month: 12, day: 22 }))); /呢個係 12月22號嘅匯率,?.*1 兌 6.69/.test(m.say) && !/今日/.test(m.say) && /Saved rate from 12\/22/.test(m.en) ? pass++ : (fail++, console.log('FAIL saved money', JSON.stringify(m))); }
 // he can't do it: try again, never "ask your family"
 t('唔知講乜呀哈哈', /another way/, r => /換個講法，再講一次/.test(r.say) && !/屋企人/.test(r.say)); t('唔知講乜呀哈哈', /Read out some examples/, null, { misses: 1 });
 
