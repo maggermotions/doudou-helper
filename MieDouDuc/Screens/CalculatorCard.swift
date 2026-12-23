@@ -22,7 +22,7 @@ struct CalculatorCard: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.horizontal, D.Space.inset)
             .padding(.vertical, D.Space.inline)
-            .background(Color.cream, in: RoundedRectangle(cornerRadius: D.Radius.box))
+            .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
             ForEach(keys, id: \.self) { row in
                 HStack(spacing: D.Space.gap) {
                     ForEach(row, id: \.self) { key in
