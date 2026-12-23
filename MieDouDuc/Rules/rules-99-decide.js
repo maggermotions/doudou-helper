@@ -133,6 +133,9 @@ function think(text, ctx) {
   if (!(ctx.howtos || []).some(function (h) { return h.id === 'wifi'; })) ctx = Object.assign({}, ctx, { howtos: (ctx.howtos || []).concat([WIFI_STEPS]) });      // built in: joining a new Wi-Fi
   if (ctx.ai) { var idea = suggested(text, ctx); if (idea.pending && !idea.pending.again) idea.pending.again = { say: idea.say, en: idea.en, buttons: idea.buttons }; return idea; }
   if (REPEAT.test(String(text || '').trim()) && !(ctx.pending && /^(?:steps|say)$/.test(ctx.pending.kind))) return reply('', 'Says his last answer again.', { action: { type: 'repeat' }, pending: ctx.pending || null });
+  // The currency table is up: an amount alone goes into its box.
+  var dollars = ctx.rates && !ctx.pending ? dollarsSaid(text) : null;
+  if (dollars) return reply('', 'Puts ' + dollars + ' US dollars into the currency table.', { action: { type: 'amount', amount: dollars } });
   if (!ctx.pending || ctx.pending.quiet) { var did = didTalk(text, ctx); if (did) return did; }
   // A question he didn't really ask ("要重複" is only a button): anything else she says is something new.
   if (ctx.pending && ctx.pending.quiet && !quietAnswer(text, ctx.pending)) ctx = Object.assign({}, ctx, { pending: null });
