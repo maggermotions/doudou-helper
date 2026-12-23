@@ -72,14 +72,54 @@ extension Actions {
         ]
     }
 
-    func exchangeRate(from: String, to: String) async throws -> Double {
-        if let known = rates[from + to], Date().timeIntervalSince(known.at) < 3600 { return known.rate }
-        guard let link = URL(string: "https://api.frankfurter.dev/v2/rates?base=\(from)&quotes=\(to)") else { throw ActionProblem.notFound }
-        let data = try await Web.get(link, wait: .quick)
-        guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
-              let rate = (rows.first { $0["quote"] as? String == to }?["rate"] as? NSNumber)?.doubleValue, rate > 0 else { throw ActionProblem.notFound }
-        rates[from + to] = (rate: rate, at: Date())
-        return rate
+    // MARK: Exchange rates: fetched at most once a day, kept on the iPhone for when there's no internet.
+
+    /// What 1 US dollar buys, by currency code, and the day it was fetched. Today's if there is internet, else the last one saved.
+    func usdRates() async -> (rates: [String: Double], day: Date)? {
+        let saved = Actions.savedRates()
+        if let saved, Calendar.current.isDateInToday(saved.day) { return saved }
+        var fresh = await Actions.ratesFromFxRatesAPI()
+        if fresh == nil { fresh = await Actions.ratesFromFrankfurter() }
+        guard let fresh else { return saved }
+        let day = Date()
+        UserDefaults.standard.set(["rates": fresh, "day": day] as [String: Any], forKey: Actions.ratesKey)
+        return (rates: fresh, day: day)
+    }
+
+    func exchangeRate(from: String, to: String) async throws -> (rate: Double, day: Date) {
+        guard let table = await usdRates(), let have = table.rates[from], let want = table.rates[to], have > 0, want > 0 else { throw ActionProblem.notFound }
+        return (rate: want / have, day: table.day)
+    }
+
+    private static let ratesKey = "usdRates"
+
+    private static func savedRates() -> (rates: [String: Double], day: Date)? {
+        guard let saved = UserDefaults.standard.dictionary(forKey: ratesKey),
+              let rates = saved["rates"] as? [String: Double], let day = saved["day"] as? Date else { return nil }
+        return (rates: rates, day: day)
+    }
+
+    /// First choice: free, no key, already counted from 1 US dollar.
+    private static func ratesFromFxRatesAPI() async -> [String: Double]? {
+        guard let link = URL(string: "https://api.fxratesapi.com/latest"),
+              let data = try? await Web.get(link, wait: .quick),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let found = json["rates"] as? [String: NSNumber], found["CNY"] != nil else { return nil }
+        var rates = found.mapValues { $0.doubleValue }
+        rates["USD"] = 1
+        return rates
+    }
+
+    /// Spare source (central bank rates): may lack a few currencies.
+    private static func ratesFromFrankfurter() async -> [String: Double]? {
+        guard let link = URL(string: "https://api.frankfurter.dev/v2/rates?base=USD"),
+              let data = try? await Web.get(link, wait: .quick),
+              let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        var rates = ["USD": 1.0]
+        for row in rows {
+            if let code = row["quote"] as? String, let rate = (row["rate"] as? NSNumber)?.doubleValue { rates[code] = rate }
+        }
+        return rates["CNY"] == nil ? nil : rates
     }
 
     static let places = [
