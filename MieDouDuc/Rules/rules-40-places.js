@@ -7,6 +7,25 @@ var NOT_URGENT = /記低|寫低|記下|提我|提醒|預防|youtube|影片|買|�
 var SCAM = /(?:中咗|中了|贏咗|中).{0,3}(?:獎|彩票|大獎|lottery|prize).{0,14}(?:手續費|行政費|稅|俾錢|畀錢|交錢|過錢|匯款|gift ?card|禮物卡)|(?:銀行|bank|apple|amazon|微軟|microsoft).{0,10}(?:問|要|叫我講|叫我俾).{0,6}(?:密碼|password|pin|驗證碼|code)|(?:問|要|攞)我?(?:個|嘅)?驗證碼|(?:短訊|短信|訊息|text|message|whatsapp|微信|email|電郵).{0,24}(?:撳|㩒|click|按|點).{0,6}(?:link|連結|網址|條)|包裹.{0,12}(?:問題|撳|link|連結|俾錢|付錢|運費)|(?:問|要|叫)我?(?:攞|要|俾|畀|講).{0,4}(?:密碼|驗證碼|password)|(?:有人|佢|對方|打(?:電話|嚟|來)|話我|說我|叫我|要我).{0,12}(?:匯款|轉帳|轉賬|轉錢|信用卡號|銀行(?:戶口|帳號|卡號)|社保號|(?:apple|蘋果|steam|google ?play) ?card|蘋果卡|禮物卡|欠(?:咗|了)?稅|欠(?:咗|了)?錢)|(?:帳戶|戶口|賬戶|銀行卡)(?:被|俾人)?凍結|(?:公安|領事館|移民局|警察|稅局|irs).{0,8}(?:打(?:電話|來|嚟)|要錢|叫我|要我)|(?:孫|仔|女)(?:撞車|出事|被捉|坐監).{0,8}(?:錢)|(?:grandson|granddaughter|son|daughter|relative).{0,20}needs? (?:bail )?money|(?:叫|要|話|問|講).{0,8}(?:撳|㩒|點擊|click|入|輸入|俾|講|畀)(?:個)? ?(?:link|連結|password|密碼|驗證碼)|(?:罰款|fine|bail|保釋|tax|稅).{0,14}(?:gift ?cards?|禮品卡)|bail money|in jail.{0,12}money|(?:有人|對方|打(?:電話|嚟|來)(?:話|叫|要|說)|話我|叫我|要我|呃).*(?:過錢|過數|轉賬|轉錢|匯錢|gift ?card|禮品卡|密碼|驗證碼|社安號|social security|俾錢|保釋)/i;
 var LOST = /[蕩盪]失(?:咗|左)?路|唔認得路|迷路|唔識路|唔知(?:道)?(?:自己|我)?喺邊|唔知(?:道)?(?:自己|我)?而家喺邊|^(?:i'?m |i am |im )?lost$/i;
 var MODES = { transit: ['搭 bus 或者 subway ', 'by transit'], driving: ['揸車', 'by car'], walking: ['行路', 'on foot'], uber: ['Uber', 'by Uber'] };
+// Directions only when she asks how to get somewhere, or to be taken there (Maggie, 2026-12-23). Saying she wants or has to go is not asking.
+var HOW_WAY = /點樣?去|(?:點樣?|怎麼|怎么|怎樣|怎样)(?:行|走|搭車|搭车|坐車|坐车)|(?:怎麼|怎么|怎樣|怎样|如何)(?:去|坐.{0,4}去)|點(?:樣)?(?:搭|坐).{0,6}去|(?:搭|坐)(?:咩|乜|什麼|什么).{0,6}去|去.+(?:點(?:行|走|搭|坐)|搭咩|坐咩|搭乜|幾耐|怎麼走|怎么走)|路線|^去.+(?:嘅|的)(?:巴士|公車|車)$|(?:帶|带|送)我.{0,4}(?:去|到)|take ?我去|導航|导航/i;
+// "搭 bus 去唐人街", "行路去圖書館": she is telling him the way to take her.
+var BY_WAY = /^(?:幫我|唔該)*\s*(?:(?:搭|坐)\s*(?:車|[A-Za-z]{1,3}\d{1,3})|(?:(?:搭|坐)\s*)?(?:巴士|地鐵|火車|公車|小巴|bus|subway|train)|行路|走路|步行|揸車|開車|drive|walk)\s*去/i;
+var GO_HOME = /(?:返|番|回)(?:屋企|家)/;
+function asksWay(s) {
+  if (/^(?:我)?(?:想|要)去$/.test(s)) return true;          // the directions row on the feature list: he asks where
+  if (GO_HOME.test(s) && !/(?:唔|不)(?:想|要|使)\s*(?:返|番|回)/.test(s)) return true;
+  return HOW_WAY.test(s) || BY_WAY.test(s) && !/好唔好|好不好/.test(s);
+}
+// The nearest one of something.
+var NEAREST = /(?:邊(?:度|間)|哪(?:裡|家|間))(?:係|是)?最近|最近(?:嗰|那|的)?(?:間|家|個)?.{0,3}(?:喺邊|在哪)|最近的|\b(?:nearest|closest) one\b/i;
+// "Jackson Heights 附近有冇餐廳", "Main Street 有冇廁所": an English place name, then what she wants there.
+function nameNearby(s) {
+  var m = s.match(/^\s*([A-Z][A-Za-z0-9'&. ]*?)\s*(?:嗰度|嗰邊|嘅)?(附近)?\s*(?:有冇|有無|有沒有|有咩|邊度有)\s*(.+?)(?:呀|啊|呢)?$/);
+  if (!m || /youtube|google|\bbus\b|uber/i.test(m[1])) return null;
+  var need = needOf(m[3]) || (/餐廳|餐館|嘢食/.test(m[3]) ? [null, '餐廳', 'restaurants'] : null);
+  return need && (m[2] || need[2] === 'public restroom') ? { at: m[1].trim(), need: need } : null;
+}
 function findMode(s) {
   if (RIDE.test(s)) return 'uber';
   if (/揸車|駕車|開車|自己揸/.test(s)) return 'driving';
@@ -24,7 +43,7 @@ function mapsURL(dest, mode, origin) {
     '&destination=' + encodeURIComponent(dest) + '&travelmode=' + mode + (mode === 'driving' && !origin ? '&dir_action=navigate' : '');
 }
 function tidyPlace(p) {
-  return p.replace(/^(?:去|到|返)/, '').replace(/(?:呀|啊|啦|喇|吖|呢|嘅|唔該|點樣去|點去|點行|點搭車?|要點樣?|應該|搭咩車|要搭咩車|搭咩巴士|坐咩車|邊度)+$/g, '')
+  return p.replace(/\s*(?:要|大約)?幾耐.*$/, '').replace(/^(?:去|到|返)/, '').replace(/(?:呀|啊|啦|喇|吖|呢|嘅|唔該|點樣去|點去|點行|點搭車?|要點樣?|應該|搭咩車|要搭咩車|搭咩巴士|坐咩車|邊度)+$/g, '')
     .replace(/嘅?(?:巴士|公車|車)$/, '').replace(/(?:點樣|點|應該|要)$/, '').replace(/(?:搭|坐)(?:巴士|地鐵|火車|公車|車|小巴)(?:去)?$/, '').trim();
 }
 function go(dest, mode, origin, ctx) {
@@ -86,7 +105,7 @@ function mapsTalk(text, ctx) {
     var rest = x.replace(NAMED, ' ').replace(/\b(?:on|in|using|use|with|open|via) (?:the |my )?maps?\b/ig, ' ').replace(/(?:喺|在|用|開|打開)(?:個)?地圖(?:上面?|度)?/g, ' ').replace(/\b(?:please|can you|could you|help me|use|using|open|with|on|the app|app|show me|launch)\b/ig, ' ').replace(/幫我|唔該|打開|開|用|喺|在|上面|入面/g, ' ').replace(/\s+/g, ' ').replace(/^(?:and|同) /, '').trim();
     if (!rest) return apple ? reply('好,開 Apple Maps。', 'Opening Apple Maps.', { action: { type: 'open', url: 'https://maps.apple.com/' } }) : reply('好,開 Google Maps。', 'Opening Google Maps.', { action: { type: 'open', url: 'https://www.google.com/maps' } });
     if (/^to /i.test(rest)) rest = 'directions ' + rest;
-    if (/去|返|點行/.test(rest) || /\b(?:to|home|directions|drive|walk|bus|train)\b/i.test(rest)) { var way = decide(rest, more); if (!way.lost) return way; }
+    if (/去|返|點行/.test(rest) || /\b(?:to|home|directions|drive|walk|bus|train)\b/i.test(rest)) { var way = decide(rest.replace(/^\s*去/, '帶我去'), more); if (!way.lost) return way; }
     return placeSearch(rest.replace(/^(?:find|search(?: for)?|look ?up|look for|where(?:'s| is)|where|搵|揾|搜尋?|查|睇)(?:下|吓)? ?/i, '').replace(/^(?:the|a|an) /i, '').replace(/ ?(?:喺邊度?|在哪裡?)$/, '').trim() || rest);
   }
   if (/^navigate (?:me )?home$/i.test(x)) return decide('返屋企', more);
@@ -106,13 +125,15 @@ function mapsTalk(text, ctx) {
 }
 function spokenName(n) { return String(n).replace(/[^\p{L}\p{N}\p{P}\s]/gu, '').replace(/\s+/g, ' ').trim() || n; }
 function addressOf(c) {
-  return reply(spokenName(c.names[0]) + '嘅地址係 ' + c.address.replace(/, */g, ' ') + '。', c.names[0] + ': ' + c.address + '.', { buttons: [{ label: '🗺️ 點去', text: '去' + c.names[0] }] });
+  return reply(spokenName(c.names[0]) + '嘅地址係 ' + c.address.replace(/, */g, ' ') + '。', c.names[0] + ': ' + c.address + '.', { buttons: [{ label: '🗺️ 點去', text: '帶我去' + c.names[0] }] });
 }
 function directions(s, ctx) {
   var mode = findMode(s), origin = null, m = s.match(/(?:由|從)(.+?)(?:去|到)(.+)$/);
   if (m) { origin = m[1].replace(/(?:搭|坐)(?:巴士|地鐵|火車|車)$|揸車$|行路$/, '').trim(); return go(tidyPlace(m[2]), mode, /^(?:呢度|而家)/.test(origin) ? null : origin, ctx); }
   if (/(?:返|番|回)(?:屋企|家)/.test(s)) return go('屋企', mode, null, ctx);
-  m = s.match(/(?:點樣|點)去(.+)$/) || s.match(/(?:帶我去|我想去|我要去|想去|要去|車去|士去|鐵去|路去|行去|坐去|去到|導航去|導航到|去)(.+)$/);
+  m = s.match(/^(.+?)\s*(?:要)?(?:點樣?去|點行|點走|點搭車|怎麼去|怎么去|怎麼走|怎么走)(?:呀|啊|呢)?$/);
+  if (m && !/去|^(?:我|咁|請問|唔該)*$/.test(m[1])) return go(tidyPlace(m[1]), mode, null, ctx);
+  m = s.match(/(?:點樣|點|怎麼|怎么)去(.+)$/) || s.match(/(?:帶我去|我想去|我要去|想去|要去|車去|士去|鐵去|路去|行去|坐去|去到|導航去|導航到|去)(.+)$/);
   if (!m) m = s.match(/^(?:返|番|回)(.+(?:屋企|家))$/);
   var dest = m ? tidyPlace(m[1]) : '';
   if (!dest || /^(?:邊|邊度|咩)$/.test(dest)) {
@@ -126,6 +147,12 @@ function directions(s, ctx) {
 // "I need gas", "the car is out of gas": she wants a gas station, whatever words she uses.
 var GAS = /入油|(?:入|加|冇|冇晒|要)油站|加油|冇油|冇晒油|汽油|油站/;
 function nearby(s) {
+  var at = nameNearby(s);
+  if (at) return nearReply(at.need[1], at.need[2] + ' near ' + at.at, at.need[2] + ' near ' + at.at);
+  var shop = s.match(/^(?:幫我|唔該)*搵(?:下|吓)?間\s*([A-Za-z].+)$/);
+  if (shop) return placeSearch(shop[1]);
+  // "我想去 Costco，最近嗰間喺邊": the name, without the words around it.
+  if (NEAREST.test(s) || /最近嘅.+(?:喺邊|在哪)/.test(s)) s = s.replace(/[，,。？?]/g, ' ').replace(/(?:我)?(?:想|要)去|where(?:'s| is)? the (?:nearest|closest) one|最近(?:嗰|那)?(?:間|家|個)?|(?:邊度|邊間|哪裡|哪家)(?:係|是)?(?=\s|$|最近)|(?:喺|在)(?:邊度?|哪裡?|哪)/gi, ' ').replace(/ +/g, ' ').trim();
   // Asked in her words, shown in her words; only the map search itself is in English.
   if (GAS.test(s)) return reply('好,幫你搵附近嘅油站。', 'Searching Google Maps for nearby: gas station.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=gas%20station%20near%20me', recent: '附近的加油站' } });
   var food = eatTalk(s);
@@ -133,6 +160,7 @@ function nearby(s) {
   var q = bareThing(s.replace(/附近|呢度|喺|(?:離我)?最近嘅?|周圍|邊度有|邊度|有冇|有無|有咩|幫我|幫手|搵下|搵|間|我想|我要|嘅|呀|呢|啊|有/g, ' ').replace(/([一-鿿]) +(?=[一-鿿])/g, '$1').replace(/ +/g, ' ').trim());
   if (!q) return reply('你想搵啲咩呢?', 'What are you looking for?', { pending: { kind: 'near' } });
   var need = needOf(q);
+  if (/^[A-Z][A-Za-z0-9'&.]*(?: [A-Za-z0-9'&.]+)+$/.test(q) && need) return nearReply(q, q + ' near me', q);      // "Chase bank": that one, not any bank
   if (need) return nearReply(need[1], need[2] + ' near me', need[2]);
   var r = reply('好,幫你搵附近嘅' + q + '。', 'Searching Google Maps for nearby: ' + q + '.', { action: { type: 'open', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' 附近'), recent: '附近 ' + q } });
   r.unsure = !/[A-Za-z]/.test(q) ? q.length > 5 : q.split(' ').length > 3;          // still a sentence, not a place: worth asking the online helper
@@ -155,6 +183,8 @@ var CUISINES = [
 var EATING = /餐廳|餐館|飯店|食肆|菜館|食店|食飯|吃飯|吃的|好食|好吃|美食|嘢食|食嘢|食咩|食乜|吃什麼|吃東西|早餐|午餐|晚餐|晏晝飯|晚飯|宵夜|肚餓|肚子餓|\b(?:restaurants?|diners?|eats?|eating|food|dinner|lunch|breakfast|brunch)\b/i;
 var ORDINARY = /附近|呢度|呢頭|呢區|這裡|這附近|周圍|(?:離我|離呢度)?最近[嘅的]?|請問|唔該|麻煩你?|可唔可以|可不可以|可以|幫我|幫手|幫|話俾我聽|話我知|告訴我|知唔知道?|知道|推薦|推介|介紹|評價|評分|出名|有名|有冇|有無|有沒有|有邊[啲間個]?|有哪些|有咩|有啲|有|冇|邊度|邊[個啲間]|哪些|哪裡|哪家|什麼|甚麼|咩|乜嘢|乜|搵下|搵|找|睇下|睇|查|去|帶|今日|今晚|今朝|聽晚|而家|現在|等陣|一陣|朋友|家人|屋企人|老公|老婆|個仔|個女|孫|我哋|我們|我|你|佢|大家|想|要|同|和|跟|喺|在|係|是|開緊|開門|開|仲|夜|近|平|抵|便宜|幾好|好食|好吃|正|好|啲|些|間|家|個|地方|嘢|東西|嘅|的|呀|啊|呢|嗎|啦|喇|吖|未|晒|俾|畀|給|出|一|兩|下|又|都|先|得|到|唔|不|食|吃|菜|\b(?:can|could|would|will|you|please|help|find|search|for|show|tell|me|my|i|i'?m|we|us|want|need|like|to|go|what|whats|what's|which|where|wheres|where's|are|is|do|does|there|any|some|a|an|the|good|great|nice|best|better|cheap|decent|popular|around|here|near|nearby|by|close|closest|nearest|recommend|suggest|looking|look|at|in|with|and|of|open|now|tonight|today|right|know|place|places|spot|spots|somewhere|something|eat|this|area|have|get|got|that|it|so|hungry|kind|type|options?)\b/gi;
 function eatTalk(text) {
+  var at = nameNearby(String(text || ''));
+  if (at) return nearReply(at.need[1], at.need[2] + ' near ' + at.at, at.need[2] + ' near ' + at.at);
   var s = String(text || '').replace(/[’‘]/g, "'"), kind = CUISINES.filter(function (c) { return c[0].test(s); })[0];
   if (!EATING.test(s) && !(kind && /附近|最近|near|around here|close/i.test(s)) || /藥|超市|街市|supermarket|grocer|cat food|dog food|貓糧|狗糧/i.test(s)) return null;
   // What is left once the ordinary words are gone. A name right in front of 餐廳 is the place she wants.

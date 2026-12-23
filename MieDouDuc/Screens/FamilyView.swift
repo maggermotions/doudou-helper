@@ -190,7 +190,7 @@ struct FamilyView: View {
                 } header: {
                     Text("Her people and places")
                 } footer: {
-                    Text("Name them the way she says it: 妈妈, 个女, Dr. Chan. Then \"去个女屋企\" works even if the address isn't in Contacts. Addresses in Contacts work too, if he may see them. For Gmail contacts, add the Google account in iPhone Settings > Apps > Contacts > Contacts Accounts and turn Contacts on.")
+                    Text("Name them the way she says it: 妈妈, 个女, Dr. Chan. Then \"带我去个女屋企\" works even if the address isn't in Contacts. Addresses in Contacts work too, if he may see them. For Gmail contacts, add the Google account in iPhone Settings > Apps > Contacts > Contacts Accounts and turn Contacts on.")
                 }
                 Section {
                     Picker("Map for directions", selection: $store.appleMaps) {

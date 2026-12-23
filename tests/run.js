@@ -133,7 +133,7 @@ t('搭地鐵去時代廣場', /時代廣場 by transit/);
 t('去唐人街搭咩車', /唐人街 by transit/);
 t('去唐人街點搭車', /唐人街 by transit/);
 t('揸車去Costco', /Costco by car/);
-t('我想去圖書館', /圖書館: transit/);
+t('我想去圖書館', /Not understood/);       // wanting to go is not asking how
 t('你叫咩名', /Mie Dou Duc/, r => /咩都得/.test(r.say) && /都都/.test(r.say)); t('請問你係邊位', /Mie Dou Duc/); t('你叫都都呀', /Mie Dou Duc/);
 t('咩都得,今日天氣點呀', /weather/i); t('咩都得', /./, r => !/weather/i.test(r.en)); t('食咩好都得', /./, r => r.lost === undefined || true);
 for (const q of ['我唔知點算', '我唔明', '你搞錯咗', '唔係呢個', '你聽錯咗', '我唔識點做', '搞唔掂', 'I am confused', "that's not what I said", '你唔明我講咩']) t(q, /listens more carefully/, r => r.action.type === 'assist' && r.buttons.length === 2);
@@ -189,7 +189,7 @@ t('我想去', /Where would you like to go/, r => r.buttons.some(b => b.text ===
 t(['我想去', '返屋企'], /屋企/, r => r.pending && r.pending.kind === 'mode');
 t(['我想去', '地鐵有冇事'], /Which subway line/, r => r.pending.kind === 'subway');
 t('帶我去機場', /機場/);
-t('由屋企搭車去機場', /機場 by transit/);
+t('由屋企搭車去機場點行', /機場 by transit/);
 t('由法拉盛去唐人街點搭車', /唐人街 by transit/, r => decodeURIComponent(r.action.url).includes('origin=法拉盛'));
 t(['返屋企', '搭車'], /屋企 by transit/, r => /100%20Main/.test(r.action.url));
 t('返屋企', /Home address is not set/, null, { home: '' });
@@ -395,7 +395,7 @@ t('搵片教我整番茄炒蛋', /YouTube/);
   ['google 番茄炒蛋', /Google for: 番茄炒蛋\./], ['上 Google 搵番茄炒蛋', /Google for: 番茄炒蛋\./], ['YouTube 搵鄧麗君', /YouTube for: 鄧麗君/],
   ['開 YouTube', /Opening YouTube/], ['開 WeChat', /Opening WeChat/], ['打開微信', /Opening WeChat/], ['open Google Maps', /Opening Google Maps\./],
   ['加落 shopping list 買雞蛋', /Reminders: 買雞蛋/], ['讀我個 list', /2 to do/], ['今日有咩 to do', /2 to do/], ['remind 我聽日交電費', /交電費 \(tomorrow\)/],
-  ['幫我 note 低買 milk', /Reminders: 買牛奶/], ['去 Port Authority Bus Terminal', /Port Authority Bus Terminal: transit/],
+  ['幫我 note 低買 milk', /Reminders: 買牛奶/], ['點去 Port Authority Bus Terminal', /Port Authority Bus Terminal: transit/],
   ['搭 bus 去 Port Authority Bus Terminal', /Port Authority Bus Terminal by transit/], ['附近有冇 Walgreens', /nearby: Walgreens/],
   ['點去 Elmhurst Hospital', /Elmhurst Hospital: transit/], ['返 home', /transit, walking or driving/], ['timer 十分鐘', /11:40 AM/], ['我有咩 alarm', /2 alarm/]
 ].forEach(([s, want]) => t(s, want));
@@ -725,7 +725,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   for (const q of ['open google maps', 'google maps', '打開 Google Maps', '開 google map']) t(q, /Opening Google Maps\./, r => url(r) === 'https://www.google.com/maps', P);
   for (const q of ['google maps to Elmhurst hospital', 'use google maps to go to Elmhurst hospital', '用 Google Maps 去 Elmhurst hospital', '幫我用google map去Elmhurst hospital', 'map to Elmhurst hospital']) t([q, 'drive'], /by car/, r => D(r, 'Elmhurst hospital'), P);
   for (const q of ['show me Target on google maps', 'find Target on map', 'where is Target', 'address of Target', 'Target 喺邊', 'Target地址', '用google map搵Target', '喺地圖搵 Target']) t(q, /Finding on Google Maps: Target/, r => url(r).includes('/maps/search') && url(r).endsWith('query=Target'), P);
-  for (const q of ["take me to Amy's house", '去阿May屋企', '帶我去 Amy 屋企', 'I want to go to Amy house', '去 amy chan 度', 'directions to Amy', '去阿May家']) t([q, '揸車'], /by car/, r => D(r, '41-60 Main St, Flushing'), P);
+  for (const q of ["take me to Amy's house", '去阿May屋企', '帶我去 Amy 屋企', 'I want to go to Amy house', '帶我去 amy chan 度', 'directions to Amy', '去阿May家']) t([q, '揸車'], /by car/, r => D(r, '41-60 Main St, Flushing'), P);
   t(['去陳醫生度', '搭車'], /transit/, r => D(r, '136-20 38th Ave'), P); t(['去陈医生那里', '搭車'], /./, null, P); t(['directions to Dr. Chan', 'Uber'], /Uber/, r => url(r).includes('136-20 38th Ave'), P);
   // recipes: watch, read, keep
   t('蒸魚嘅食譜', /Video or written/, r => r.buttons.length === 3, P); t('recipe for steamed fish', /Video or written recipe\? steamed fish/, r => r.buttons.length === 2, P); t('我想學整蛋撻', /Video or written/, null, P); t('i want to cook fried rice', /Video or written/, null, P);
@@ -738,22 +738,22 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   // names he isn't sure about, and places near her
   const G = (r, x) => decodeURIComponent(url(r)).includes(x);
   const btn = r => r.buttons.map(b => b.label).join('|'), F = { ...P, canFind: true, found: { Target: [{ names: ['Target'], address: '40-24 College Point Blvd, Flushing, NY', note: 'College Point Blvd · 0.6 mi' }, { names: ['Target'], address: '8801 Queens Blvd, Elmhurst, NY', note: 'Queens Blvd · 3.1 mi' }, { names: ['Dollar Store'], address: 'x' }], "Joe's Shanghai": [{ names: ["Joe's Shanghai"], address: '136-21 37th Ave, Flushing, NY', note: '37th Ave · 0.2 mi' }], 'Shake Shack': [{ names: ['Shake Shack'], address: '1 A St', note: 'A St · 1 mi' }], supermarket: [{ names: ['H Mart'], address: '2 B St', note: 'B St' }, { names: ['Jmart'], address: '3 C St', note: 'C St' }], 'Blue dog': [] } };
-  t('去Target', /Which one/, r => r.buttons.length === 3 && r.buttons[0].note === 'College Point Blvd · 0.6 mi' && r.buttons[2].label === '都唔係', F);
-  t(['去Target', '第二個', '揸車'], /by car/, r => G(r, '8801 Queens Blvd'), F); t(['take me to Target', '最近嗰個', 'drive'], /by car/, r => G(r, '40-24'), F); t(['去Target', '都唔係'], /Finding on Google Maps: Target/, null, F);
+  t('帶我去Target', /Which one/, r => r.buttons.length === 3 && r.buttons[0].note === 'College Point Blvd · 0.6 mi' && r.buttons[2].label === '都唔係', F);
+  t(['帶我去Target', '第二個', '揸車'], /by car/, r => G(r, '8801 Queens Blvd'), F); t(['take me to Target', '最近嗰個', 'drive'], /by car/, r => G(r, '40-24'), F); t(['帶我去Target', '都唔係'], /Finding on Google Maps: Target/, null, F);
   t(["take me to Joe's Shanghai", 'drive'], /by car/, r => G(r, '136-21 37th Ave'), F); t(['Shake Shack', '第一個', '搭車'], /transit/, r => G(r, '1 A St'), F);
-  t(['去超市', '第一個', '揸車'], /by car/, r => G(r, '2 B St'), F);
-  t('去Costco', /Looking for it nearby: Costco/, r => r.action.type === 'places' && r.action.words === 'Costco', F); t('Blue dog', /Not understood/, r => r.lost, F); t('去法拉盛', /transit, walking or driving/, null, F);
-  t(['去Emmy屋企'], /Similar names/, r => /Amy/.test(btn(r)), P); t(['去朋友屋企', '第一個'], /transit, walking or driving/, null, P); t(['go to my friend\'s house', 'Amy', 'drive'], /by car/, r => G(r, '41-60 Main St'), P);
-  t(['我想出去', '第一個'], /./, null, P); t('Amy', /transit, walking or driving/, null, P); t('去Emmy屋企', /Asking to see Contacts/, null, { ...P, people: [], contacts: 'ask' });
+  t(['帶我去超市', '第一個', '揸車'], /by car/, r => G(r, '2 B St'), F);
+  t('帶我去Costco', /Looking for it nearby: Costco/, r => r.action.type === 'places' && r.action.words === 'Costco', F); t('Blue dog', /Not understood/, r => r.lost, F); t('帶我去法拉盛', /transit, walking or driving/, null, F);
+  t(['帶我去Emmy屋企'], /Similar names/, r => /Amy/.test(btn(r)), P); t(['帶我去朋友屋企', '第一個'], /transit, walking or driving/, null, P); t(['go to my friend\'s house', 'Amy', 'drive'], /by car/, r => G(r, '41-60 Main St'), P);
+  t(['我想出去', '第一個'], /./, null, P); t('Amy', /transit, walking or driving/, null, P); t('帶我去Emmy屋企', /Asking to see Contacts/, null, { ...P, people: [], contacts: 'ask' });
   const near = { ...F, found: { 'gas station': [{ names: ['Shell'], address: '1 Main St', note: 'Main St · 0.3 mi' }, { names: ['BP'], address: '2 Main St', note: 'x' }] } };
   t('最近嘅油站喺邊度', /Nearby, closest first/, r => btn(r) === 'Shell|BP|🗺️ 喺地圖睇', near); t(['最近嘅油站喺邊度', '第二個', '揸車'], /by car/, r => G(r, '2 Main St'), near); t(['最近嘅油站喺邊度', '喺地圖睇'], /Opening Google Maps/, r => G(r, 'gas station near me'), near);
   t('附近油站', /Looking for it nearby: gas station/, null, F); t('用google map搵油站', /Finding on Google Maps|Searching Google Maps/, null, F);
   // mom, however her card is written
   const mom = names => ({ ...P, people: [{ names, address: '12 Elm St, Brooklyn, NY' }, { names: ['Bob Lee'], address: '9 Z St' }] }), W = { ...F, askWhere: true };
-  for (const names of [['Mama ❤️'], ["Mom's Cell"], ['MOM 📱'], ['媽媽手機'], ['妈妈'], ['妈妈手机'], ['Mama'], ['Mommy'], ['媽咪'], ['阿媽'], ['Mei Ling', 'Mom']]) for (const q of ['take me to my moms house', '去阿媽屋企', 'directions to mom', "find my mom in contacts", "search my mom's contact card", "what is my mom's address"]) t(q, /12 Elm|transit, walking/, r => !/google\.com\/search/.test(url(r) || ''), mom(names));
+  for (const names of [['Mama ❤️'], ["Mom's Cell"], ['MOM 📱'], ['媽媽手機'], ['妈妈'], ['妈妈手机'], ['Mama'], ['Mommy'], ['媽咪'], ['阿媽'], ['Mei Ling', 'Mom']]) for (const q of ['take me to my moms house', '帶我去阿媽屋企', 'directions to mom', "find my mom in contacts", "search my mom's contact card", "what is my mom's address"]) t(q, /12 Elm|transit, walking/, r => !/google\.com\/search/.test(url(r) || ''), mom(names));
   t("take me to my mom's house", /No address for mom/, r => r.buttons.some(b => /電話簿/.test(b.label)), mom(["Amy's Mom"]));
-  t(["take me to my mom's house", '第一個'], /transit, walking/, r => r.action.type === 'keepPlace' && r.action.name === 'mom' && /12 Elm/.test(r.action.address), mom(['Mei Ling Chen'])); t(['去朋友屋企', '第一個'], /transit, walking/, r => !r.action, mom(['Mei Ling Chen']));
-  t(['去阿媽屋企', '開電話簿'], /choose a person/, r => r.action.type === 'pickContact' && r.action.name === '阿媽', mom(['Mei Ling Chen']));
+  t(["take me to my mom's house", '第一個'], /transit, walking/, r => r.action.type === 'keepPlace' && r.action.name === 'mom' && /12 Elm/.test(r.action.address), mom(['Mei Ling Chen'])); t(['帶我去朋友屋企', '第一個'], /transit, walking/, r => !r.action, mom(['Mei Ling Chen']));
+  t(['帶我去阿媽屋企', '開電話簿'], /choose a person/, r => r.action.type === 'pickContact' && r.action.name === '阿媽', mom(['Mei Ling Chen']));
   const bare = { ...P, people: [], noAddress: [['Mom'], ['Joe']] }; t("take me to my mom's house", /the card has no address/, r => r.pending.kind === 'address', bare);
   t(["take me to my mom's house", '45 Oak Ave, Flushing'], /transit, walking/, r => r.action.type === 'keepPlace' && r.action.address === '45 Oak Ave, Flushing', bare); t(["take me to my mom's house", '45 Oak Ave, Flushing', '行路'], /on foot/, r => G(r, '45 Oak Ave') && /walking/.test(url(r)), bare); t(["take me to my mom's house", '算啦'], /never mind/, null, bare);
   t("what is my mom's address", /No address/, null, { ...P, people: [] }); t('open contacts', /choose a person/, null, P);
@@ -886,8 +886,8 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   for (const q of ['計數機', '開計算機', '計數換錢', '計數']) t(q, /calculator/i, r => r.action && r.action.type === 'calculator');
   // from the UX reviews
   { const C = { canFind: true, askWhere: true, home: '100 Main St, Flushing, NY' };
-    t('去 Elmhurst Hospital', /nearby: Elmhurst Hospital/, r => r.action.words === 'Elmhurst Hospital', C); t('去 Kissena Park', /nearby: Kissena Park/, null, C);
-    t('去醫院', /Which one/, r => r.pending.kind === 'who', { ...C, found: { hospital: [{ names: ['Flushing Hospital'], address: '4500 Parsons Blvd' }] } });
+    t('帶我去 Elmhurst Hospital', /nearby: Elmhurst Hospital/, r => r.action.words === 'Elmhurst Hospital', C); t('帶我去 Kissena Park', /nearby: Kissena Park/, null, C);
+    t('帶我去醫院', /Which one/, r => r.pending.kind === 'who', { ...C, found: { hospital: [{ names: ['Flushing Hospital'], address: '4500 Parsons Blvd' }] } });
     const D = { alarms: [{ id: 'D', label: '起身', hour: 7, minute: 0, weekdays: [0, 1, 2, 3, 4, 5, 6] }] };
     t('每逢星期六日都唔使叫我起身', /to weekdays/, r => String(r.pending.action.alarms[0].weekdays) === '1,2,3,4,5', D); t('逢星期日唔使叫我', /Mon to Sat|Monday to Saturday/, null, D);
     for (const q of ['有人話我中咗獎要俾手續費', '銀行打電話嚟問我密碼', '佢問我驗證碼', '我收到個短訊話我個包裹有問題要撳條link']) t(q, /scam/, r => r.buttons.length === 1);
@@ -964,13 +964,13 @@ t(['打電話俾爸爸', '開電話簿'], /choose a person/, r => r.action.call 
   for (const q of ['translate this sign', '呢張紙寫咩', 'read this for me', '翻譯呢張相', 'translate this letter', '封信寫咩']) t(q, /Opening the camera/, null, P);
   t(['幫我翻譯呢句', '影相'], /Opening the camera/, null, P); t(['幫我翻譯呢句', '我頭痛'], /Translating/, null, P); t('translate I am lost', /Translating/, r => r.action.text === 'I am lost', P); t('幫我翻譯呢個幾多錢', /Translating/, null, P);
   const M = { ...P, people: [{ names: ['Mom'], address: '12 Elm St, Brooklyn' }, { names: ['Jenny (個女)', '個女'], address: '7 C St' }] };
-  for (const q of ['teach me how to get to my moms house', "teach me how to get to my mom's house", '教我點去阿媽屋企', '點去我媽咪屋企', '我想去媽媽家', 'show me the way to mom\'s house', 'how to get to mom\'s', '話我知點去阿媽屋企']) t([q, 'drive'], /by car/, r => D(r, '12 Elm St, Brooklyn'), M);
-  t(["take me to my daughter's house", 'drive'], /by car/, r => D(r, '7 C St'), M); t(['去我個女屋企', '揸車'], /by car/, r => D(r, '7 C St'), M); t(["go to Amy's", 'drive'], /./, r => D(r, '41-60 Main St'), P);
+  for (const q of ['teach me how to get to my moms house', "teach me how to get to my mom's house", '教我點去阿媽屋企', '點去我媽咪屋企', 'show me the way to mom\'s house', 'how to get to mom\'s', '話我知點去阿媽屋企']) t([q, 'drive'], /by car/, r => D(r, '12 Elm St, Brooklyn'), M);
+  t(["take me to my daughter's house", 'drive'], /by car/, r => D(r, '7 C St'), M); t(['帶我去我個女屋企', '揸車'], /by car/, r => D(r, '7 C St'), M); t(["go to Amy's", 'drive'], /./, r => D(r, '41-60 Main St'), P);
   t(['用 apple maps 去 Amy 屋企', '揸車'], /by car/, r => url(r).endsWith('#apple') && D(r, '41-60'), P); t('open apple maps', /Opening Apple Maps/, r => url(r) === 'https://maps.apple.com/', P); t('teach me how to make dumplings', /YouTube/, null, P);
   t('Amy 住邊度', /Amy Chan: 41-60 Main St/, null, P); t("what's Amy's address", /41-60 Main St/, null, P); t('where does Amy live', /41-60 Main St/, null, P);
-  t('去 Jenny 屋企', /2 people match/, r => r.buttons.length === 2, P); t(['去 Jenny 屋企', 'Jenny Wong', '揸車'], /by car/, r => D(r, '2 B St'), P);
-  t('去我個女屋企', /No address for/, r => r.pending.kind === 'who' && r.buttons.length === 4, P); t('去我個女屋企', /Asking to see Contacts/, r => r.action.type === 'contacts', { ...P, people: [], contacts: 'ask' });
-  t(['去 Costco', '揸車'], /Costco by car/, r => D(r, 'Costco') && !url(r).includes('#google'), P); t('返屋企', /To home|To 屋企/, null, P); t('where is the bathroom', /nearby/i, null, P); t('where is my phone', /./, r => !/maps/.test(url(r)), P); t('我喺邊', /where she is/, null, P);
+  t('帶我去 Jenny 屋企', /2 people match/, r => r.buttons.length === 2, P); t(['帶我去 Jenny 屋企', 'Jenny Wong', '揸車'], /by car/, r => D(r, '2 B St'), P);
+  t('帶我去我個女屋企', /No address for/, r => r.pending.kind === 'who' && r.buttons.length === 4, P); t('帶我去我個女屋企', /Asking to see Contacts/, r => r.action.type === 'contacts', { ...P, people: [], contacts: 'ask' });
+  t(['帶我去 Costco', '揸車'], /Costco by car/, r => D(r, 'Costco') && !url(r).includes('#google'), P); t('返屋企', /To home|To 屋企/, null, P); t('where is the bathroom', /nearby/i, null, P); t('where is my phone', /./, r => !/maps/.test(url(r)), P); t('我喺邊', /where she is/, null, P);
 }
 // typed in English
 t('how about some day', /Not understood/, null, { guess: true }); t('we sing hello on Monday', /Not understood/, null, { guess: true }); t('add eggs', /Reminders/, null, { guess: true });
@@ -1049,5 +1049,23 @@ else pass++;
     ['吃 5 ml', 'Take 5 mg', false], ['等十五分钟', 'Wait 15 minutes', true], ['等十分钟', 'Wait 15 minutes', false], ['温度调到 30°C', 'Set it to 30°C', true],
     ['Take 1 tablet', '吃一粒', true], ['Take 2.5 ml', '吃 25 毫升', false], ['饭后吃两粒', 'Take one after meals', false]
   ]) { const r = numbersKept(a, b); r.ok === want ? pass++ : (fail++, console.log('FAIL numbersKept', a, '|', b, JSON.stringify(r))); } }
+// Directions only when she asks how to get there, or to be taken (Maggie, 2026-12-23).
+const isWay = r => r.pending && (r.pending.kind === 'mode' || r.pending.kind === 'dest') || /maps\/dir|uber/.test((r.action || {}).url || '');
+const noWay = q => t(q, /./, r => !isWay(r));
+['我唔想去醫院', '去完超市好攰', '我想去旅行', '行路去公園好唔好', '我琴日去咗 Flushing', '我聽日要去 Costco', '我要去瞓覺', '想去 Costco', '去 Chinatown', '我個女去咗 Boston', '聽日去睇醫生', '我而家去飲茶', '想返香港', '我唔想返屋企', '我返到屋企喇', '從法拉盛去曼哈頓', 'Jenny 去咗 Chinatown'].forEach(noWay);
+// The nearest one is a clear ask: show it, with just the name in the search.
+for (const q of ['最近嘅 Costco 喺邊', '我想去 Costco，最近嗰間喺邊', '我想去 Costco 邊度最近', '邊度最近嘅 Costco', '最近的 Costco 在哪裡', '附近嘅 Costco 喺邊度', 'I want to go to Costco, where is the nearest one?'])
+  t(q, /nearby: Costco\.$/, r => !isWay(r));
+t('附近有冇 Chase bank', /nearby: Chase bank/);
+t('Main Street 有冇廁所', /public restroom near Main Street/);
+t('Jackson Heights 附近有冇餐廳', /restaurants near Jackson Heights/);
+t("搵間 Joe's Shanghai", /Google Maps: Joe's Shanghai/);
+t('去 Sunset Park 要幾耐', /Sunset Park: transit/);
+// English place names inside her Chinese sentence, wherever they sit.
+const NAMES = ['Flushing', 'Jackson Heights', 'Long Island City', 'Elmhurst', 'Corona', 'Woodside', 'Sunnyside', 'Astoria', 'Rego Park', 'Forest Hills', 'Kew Gardens', 'Jamaica', 'Bayside', 'Fresh Meadows', 'Murray Hill', 'College Point', 'Whitestone', 'Little Neck', 'Ridgewood', 'Maspeth', 'Middle Village', 'Glendale', 'Howard Beach', 'Ozone Park', 'Richmond Hill', 'Queens Village', 'Far Rockaway', 'East Elmhurst', 'Sunset Park', 'Bensonhurst', 'Bay Ridge', 'Borough Park', 'Sheepshead Bay', 'Coney Island', 'Williamsburg', 'Greenpoint', 'Bushwick', 'Park Slope', 'Flatbush', 'Gravesend', 'Dyker Heights', 'Downtown Brooklyn', 'Chinatown', 'Soho', 'Tribeca', 'East Village', 'Midtown', 'Harlem', 'Chelsea', 'Times Square', 'Central Park', 'Union Square', 'Herald Square', 'Penn Station', 'Grand Central', 'Canal Street', 'Grand Street', 'Delancey Street', 'Mott Street', 'Main Street', 'Roosevelt Avenue', 'Kissena Boulevard', 'Northern Boulevard', 'Queens Boulevard', 'Junction Boulevard', 'Eighth Avenue', 'Broadway', 'Fifth Avenue', 'Flushing Meadows Corona Park', 'Kissena Park', 'Queens Center Mall', 'SkyView Center', 'New World Mall', 'Queens Library', 'Elmhurst Hospital', 'JFK', 'LaGuardia', 'Port Authority', 'City Hall', 'Brooklyn Bridge', 'Rockefeller Center', 'Columbus Circle', 'Costco', 'CVS', 'Walgreens', 'Target', 'H Mart', "Trader Joe's", "Joe's Shanghai", 'BJs', 'Home Depot', 'Best Buy', "Macy's", 'Chase', 'Western Union', 'Golden Mall', 'Hong Kong Supermarket', 'Jmart', 'Ikea', 'Aldi'];
+const WAYS = [n => '點去 ' + n, n => n + ' 點去', n => '帶我去 ' + n, n => n + ' 點行', n => '怎麼去 ' + n];
+const want = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+NAMES.forEach((n, i) => { const q = WAYS[i % WAYS.length](n); t(q, /./, r => r.en.includes(n) && (isWay(r) || /nearby/.test(r.en))); });
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -55,21 +55,22 @@ function intent(s) {
   if (/^(?:我|要|去|同我|幫我|仲要)*買(?!咗|到|完|嘢$)(?!.*(?:邊度|幾錢|幾多|點樣|點買|好唔好)).+/.test(s)) return 'addTask';
   if (busOnly(s)) return 'buses';
   if (/而家幾點|幾點鐘|幾點呀|幾多點|^幾點(?:喇|啦|了|啊|鐘|呢)*$|今日幾號|幾月幾號|星期幾|禮拜幾/.test(s) && !/去|搭|巴士|開門/.test(s)) return 'time';
-  if (/附近|邊度有|最近嘅|最近有/.test(s) || GAS.test(s)) return 'nearby';
+  if (/附近|邊度有|最近嘅|最近有/.test(s) || NEAREST.test(s) || GAS.test(s) || nameNearby(s)) return 'nearby';
   if (/^(?:幫我|唔該|我想|我要)*(?:打開|開|睇|睇下|去)?(?:咕咕(?:嘅|的)?)?(?:做法|教學)(?:清單|list)?$|^咕咕教你$|^how ?to(?: list)?$/i.test(s)) return 'guides';
   if (/^(?:幫我|唔該|你|我想)*(?:搜尋|搜索|搜|查一下|查下|查)(?!.*(?:去|路線))|食譜|做法|煮法|recipe/i.test(s) && !/點樣|youtube/i.test(s)) return 'webSearch';
   if (/上網|google|谷歌|(?:要|用|有)咩材料|咩材料|嘅材料/i.test(s)) return 'webSearch';
   if (LOST.test(s)) return 'lost';
   if (/教我(?:啲)?咩|有咩(?:你)?(?:識)?教|有咩教學|有咩說明|識教咩|教咩嘢/.test(s)) return 'listHowTos';
   if (RIDE.test(s)) return 'go';
-  if (/點樣去|點去|帶我去|想去|要去|導航|(?:返|番|回)(?:屋企|家)|(?:巴士|地鐵|火車|搭車|坐車|揸車|開車|行路|走路|步行|公車)去|(?:由|從).+(?:去|到)|^去/.test(s)) return 'go';
+  if (asksWay(s)) return 'go';
+  if (/^(?:幫我|唔該)*搵(?:下|吓)?間\s*[A-Za-z]/.test(s)) return 'nearby';
   if (/(?:幾點|幾時).{0,3}(?:開門|閂門|關門|收工|開檔)|(?:開|營業)到(?:幾點|幾時)|營業時間|開唔開門|有冇開/.test(s)) return 'webSearch';
   if (/^(?:幫我)?搵(?:下|吓|返)?.+(?:睇|看|聽)(?:下|吓)?$/.test(s)) return 'watch';
   if (/^(?:幫我|唔該)*搵(?:下|吓)?(?!片|影片|段片).{2,}/.test(s)) return 'webSearch';
   if (/^(?:我)?(?:想|要)?(?:聽(?!日|朝|晚|電話|唔|不|錯|得)|睇(?!唔|不|錯|得))(?!下)(?!.*(?:醫生|牙|戲飛|清單|鬧鐘)).{2,}/.test(s) && !/天氣|單$/.test(s)) return 'watch';
   if (/食得咩|(?:蒸|煲|煮|焗|炒|燉|滾|焯|浸|雪|放).{0,6}(?:幾耐|幾多分鐘)|食咩好|食唔食得|[食飲]得唔得|可唔可以[食飲]|可以食咩|有咩好處/.test(s)) return 'webSearch';
   if (/點樣|點整|點煮|點用|點開|點搞|點做|點洗|點換|點較|教我|教下|點先|係咩|咩意思|點解|youtube|搵片|睇片/i.test(s) || /.+點(?:用|開|整|煮|搞|打|玩|學|跳|織|種|洗|切|醃)/.test(s)) return 'howTo';
-  if (/地址/.test(s) || /搭.+去|坐.+去/.test(s)) return 'go';
+  if (/地址/.test(s)) return 'go';
   return null;
 }
 

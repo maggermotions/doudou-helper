@@ -140,6 +140,8 @@ function nearInEnglish(what) {
 }
 function placeNearHer(x) {
   x = String(x || '').trim().replace(/[’‘]/g, "'").replace(/[.?!]+$/, '');
+  var one = x.match(/^(?:i (?:want|need) to go to|take me to) (.+?),? (?:and )?where(?:'s| is) the (?:nearest|closest) one$/i);
+  if (one) return nearInEnglish(one[1]);
   if (/^(?:i'?m |i am |im |we'?re )?(?:so |very |getting )?hungry$|^(?:where|what) (?:should|can|do) (?:i|we) (?:go )?(?:to )?eat(?: today| tonight| now)?$|^(?:i |we )?(?:want|need|find me|looking for) (?:to eat|something to eat|some food|food)$|^where(?:'s| is)? (?:a )?good (?:place )?to eat$/i.test(x)) return nearInEnglish('food');
   if (/^(?:i |we )?(?:need|want)(?: to)? (?:(?:get|withdraw|take out) )?(?:some )?(?:cash|a haircut)$/i.test(x)) return nearInEnglish(/cash/i.test(x) ? 'get cash' : 'haircut');
   if (!/^[\x20-\x7e]+$/.test(x)) return null;
