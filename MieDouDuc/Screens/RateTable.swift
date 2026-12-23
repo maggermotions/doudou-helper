@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The four default rates as ONE table: one white box, one outline, hairlines between rows.
+/// The four default rates as ONE table: one white box, hairlines between rows.
 struct RateTable: View {
     let rows: [RateRow]
 
@@ -19,9 +19,7 @@ struct RateTable: View {
             }
         }
         .padding(.vertical, D.Space.line)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-        .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+        .card()          // white box with the soft shadow and no outline, like every other card
         .accessibilityElement(children: .combine)
     }
 }
