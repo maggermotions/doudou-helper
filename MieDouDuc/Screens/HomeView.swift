@@ -92,6 +92,11 @@ struct HomeView: View {
             guard !assistant.rateRows.isEmpty else { return }
             Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: .bottom) } }
         }
+        // Alarm wheels opened in the list: up to the top, so 设闹钟 and 取消 aren't under the talk button.
+        .onChange(of: addingAlarm || changing != nil) {
+            guard addingAlarm || changing != nil else { return }
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("alarmForm", anchor: .top) } }
+        }
         // The alarm and timer open low on the page: bring their big button into view.
         // The plane ticket card: its question into view, from the top.
         .onChange(of: assistant.flight) {
