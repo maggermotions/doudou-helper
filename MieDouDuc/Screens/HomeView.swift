@@ -84,8 +84,8 @@ struct HomeView: View {
         }
         // Typing an amount: the table goes to the top, so the rates and 好 sit above the number pad.
         .onChange(of: typingAmount) {
-            guard typingAmount else { return }
-            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: .top) } }
+            let anchor: UnitPoint = typingAmount ? .top : .bottom          // after 好: the whole table again, above the talk button
+            Task { try? await Task.sleep(for: .seconds(0.4)); withAnimation(.easeInOut(duration: 0.5)) { page.scrollTo("rates", anchor: anchor) } }
         }
         // The alarm and timer open low on the page: bring their big button into view.
         // The plane ticket card: its question into view, from the top.
