@@ -159,7 +159,7 @@ final class ScreenTests: XCTestCase {
         city.tap()
         sleep(1)
         shot("12b-flight-month")
-        for words in ["3月", "1 人", "最便宜"] {
+        for words in ["3月", "最便宜"] {
             XCTAssertTrue(app.buttons[words].waitForExistence(timeout: 5), "no \(words) chip")
             app.buttons[words].tap()
             sleep(1)

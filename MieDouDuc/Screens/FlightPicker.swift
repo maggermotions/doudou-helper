@@ -185,7 +185,7 @@ struct FlightPicker: View {
         if !plan.back.isEmpty, !plan.depart.isEmpty, plan.oneWay != true { done(FlightDay.shown(plan.back) + " 回来") { $0.back = "" } }
         if let people = plan.people { done("\(people) 人") { $0.people = nil } }
         if let price = plan.price, price > 0 { done("每位 $\(price) 以内") { $0.price = nil } }          // only if she said it
-        if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "最好") { $0.sort = "" } }
+        if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "推荐") { $0.sort = "" } }
     }
 
     private func done(_ words: String, _ undo: @escaping (inout FlightPlan) -> Void) -> some View {
@@ -203,22 +203,17 @@ struct FlightPicker: View {
         case "to": cities
         case "depart": departure
         case "back": calendar("回来日期", from: FlightDay.date(plan.depart) ?? Date(), ahead: 7) { plan, day in plan.back = day }
-        case "people": row((1...4).map { number($0) })
-        case "sort": row([("最便宜", "Cheapest", { $0.sort = "cheap" }), ("最好", "Best", { $0.sort = "best" })])
+        case "sort": sortChoice
         default: confirm
         }
     }
 
-    private func row(_ choices: [(String, String, (inout FlightPlan) -> Void)]) -> some View {
+    /// Recommended is the suggested answer (main button), cheapest the other (STYLE.md: answers, two side by side).
+    private var sortChoice: some View {
         HStack(spacing: D.Space.gap) {
-            ForEach(choices, id: \.0) { choice in
-                DouDouChip(title: choice.0, meaning: english ? choice.1 : nil, isChosen: false) { change(choice.2) }
-            }
+            DouDouButton(look: .main, title: "推荐", meaning: english ? "Recommended" : nil, minHeight: D.Tap.button) { change { $0.sort = "best" } }
+            DouDouButton(look: .other, title: "最便宜", meaning: english ? "Cheapest" : nil, minHeight: D.Tap.button) { change { $0.sort = "cheap" } }
         }
-    }
-
-    private func number(_ people: Int) -> (String, String, (inout FlightPlan) -> Void) {
-        ("\(people) 人", "\(people)", { $0.people = people })
     }
 
     private func pick(_ name: String) {
@@ -299,8 +294,8 @@ struct FlightPicker: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
             months(chosen: ideaMonth) { ideaMonth = $0 }
-            Text(english ? "About how much?" : "大概几多钱？").sized(D.Text.body, .semibold)
-            Text("$\(Int(ideaPrice)) 以内").sized(D.Text.talk, .semibold).frame(maxWidth: .infinity)
+            Text(english ? "About how much for the ticket?" : "机票大概几多钱？").sized(D.Text.body, .semibold)
+            Text(english ? "Round trip, each, under $\(Int(ideaPrice))" : "来回每人 $\(Int(ideaPrice)) 以内").sized(D.Text.talk, .semibold).frame(maxWidth: .infinity)
             Slider(value: $ideaPrice, in: 200...2000, step: 50) { Text("价钱") } minimumValueLabel: {
                 Text("$200").sized(D.Text.small)
             } maximumValueLabel: {
