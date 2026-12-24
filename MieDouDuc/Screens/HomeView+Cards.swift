@@ -176,8 +176,11 @@ extension HomeView {
         ForEach(page.nutrition) { row in
             let note = (row.flag || row.good) && row.english != "Trans fat" ? " · high" : ""
             let value = row.value.replacingOccurrences(of: "\n", with: "，")
-            ListRow(title: row.zh, subtitle: row.english + note, showDivider: row.id != page.nutrition.last?.id,
-                    onTap: { assistant.readOut(row.zh + "，" + value) }, spokenLabel: (row.flag ? "注意，" : "") + row.zh + "，" + value) {
+            let spoken: String = row.zh + "，" + value
+            let label: String = row.flag ? "注意，" + spoken : spoken
+            let second: String = row.english + note
+            ListRow(title: row.zh, subtitle: second, showDivider: row.id != page.nutrition.last?.id,
+                    onTap: { assistant.readOut(spoken) }, spokenLabel: label) {
                 HStack(spacing: D.Space.gap) {
                     if row.flag { IconDisc(glyph: .system("exclamationmark")) }          // beside the number, not the name
                     Text(row.value).sized(D.Text.body).multilineTextAlignment(.trailing).foregroundStyle(Color.ink)

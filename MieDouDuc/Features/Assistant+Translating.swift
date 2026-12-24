@@ -65,6 +65,7 @@ extension Assistant {
         guard var page = photo, page.tooMuch else { return }
         beginTurn()
         page.tooMuch = false
+        show("", en: "")          // the button goes while he works, so a second press does nothing
         phase = .thinking
         let thisVisit = visit
         Task { await translatePage(page, visit: thisVisit) }
@@ -78,13 +79,13 @@ extension Assistant {
             speaker.stop()
         } else {
             photo?.open = item.id
-            readOut((item.zh.isEmpty ? item.en : item.zh) + "。" + item.about)
+            readOut((item.zh.isEmpty ? item.en : item.zh) + "。" + item.about, skippingBrackets: true)
         }
     }
 
-    /// Read on request. What is in brackets stays on the screen only.
-    func readOut(_ words: String) {
-        let spoken = words.replacingOccurrences(of: "[（(][^）)]*[）)]", with: "", options: .regularExpression)
+    /// Read on request. For an ingredient, what is in brackets stays on the screen only; a sign or an instruction is read whole.
+    func readOut(_ words: String, skippingBrackets: Bool = false) {
+        let spoken = skippingBrackets ? words.replacingOccurrences(of: "[（(][^）)]*[）)]", with: "", options: .regularExpression) : words
         speak(spoken.traditional, evenIfMuted: true) { AudioSession.release() }
     }
 
@@ -131,7 +132,9 @@ extension Assistant {
             var cantonese = page.words.say, written = page.words.show, meaning = page.words.english
             if page.nutrition.isEmpty {
                 // Ingredients alone: what it mostly is, then anything worth a second look.
-                let first = page.items.filter { !$0.head && !$0.zh.isEmpty }.prefix(3).map { $0.zh }.joined(separator: "、")
+                // "Mostly" only if the first three all translated; otherwise later ones would pass for the main ones.
+                let top = page.items.filter { !$0.head }.prefix(3)
+                let first = top.contains { $0.zh.isEmpty } ? "" : top.map { $0.zh }.joined(separator: "、")
                 cantonese = "呢個係成分表。" + (first.isEmpty ? "" : "主要係\(first.traditional)。") + cantonese
                 written = "这是成分表。" + (first.isEmpty ? "" : "主要是\(first)。") + written
                 meaning = "An ingredients list. " + meaning
@@ -150,7 +153,7 @@ extension Assistant {
     }
 
     func readAloud(_ item: PhotoItem) {
-        readOut((item.zh.isEmpty ? item.en : item.zh) + (item.note.isEmpty ? "" : "。" + item.note))
+        readOut((item.zh.isEmpty ? item.en : item.zh) + (item.note.isEmpty ? "" : "。" + item.note), skippingBrackets: !item.name.isEmpty)
     }
 
     /// For the waiter or the shop.

@@ -596,12 +596,27 @@ ph('summary', rows(...SNACK), r => r.words.show === '一份 33 克，139 卡路�
 ph('floss stays one row', rows(...SNACK), r => r.items.length === 6 && r.items[1].name === 'Chicken Meat Floss' && /SHREDDED CHICKEN/.test(r.items[1].en));
 ph('explanations', rows(...SNACK), r => r.items.find(i => /sorbitol/i.test(i.name)).about && !r.items.find(i => /^water$/i.test(i.name)).about);
 ph('nutrition only', rows('Nutrition Facts', 'Serving size 1 cup (240g)', 'Calories', '420', 'Sodium 900mg 39%', 'Calcium 300mg 25%'), r => r.kind === 'label' && !r.items.length && row(r, 'calories').flag && row(r, 'sodium').flag && row(r, 'calcium').good && /占一天的 21%/.test(r.words.show) && /钠很高/.test(r.words.show) && /含丰富钙/.test(r.words.show));
-ph('a day of 2,000 calories is not the calories', rows('Nutrition Facts', 'Serving size 30g', '2,000 calories a day is used for general nutrition advice'), r => !row(r, 'calories'));
+ph('a day of 2,000 calories is not the calories', rows('Nutrition Facts', 'Serving size 30g', '2,000 calories a day is used for general nutrition advice'), r => !(r.nutrition && row(r, 'calories')));
 ph('watch-outs', rows('Ingredients: Sugar, High Fructose Corn Syrup, Red 40, Sodium Benzoate, Cetearyl Alcohol, C14-22 Alcohols, Alcohol Denat., Fragrance.'), r => r.items.filter(i => i.watch).map(i => i.name).join('|') === 'High Fructose Corn Syrup|Red 40|Alcohol Denat|Fragrance' && !/苯甲酸|absent|没有/.test(r.words.show));
 const two = ['DIVE IN SERUM 50 ml | 1.69 fl.oz.', 'Inner moisture serum with hyaluronic acid.', 'Ingredients Water, Butylene Glycol, Glycerin, 1,2-', 'Hexanediol, Panthenol', 'Directions Apply to the face.', 'BALANCEFUL CREAM 20 ml | 0.67 fl.oz.', 'with 5 types of centella asiatica extract ingredients and panthenol.', 'Ingredients Water, Butylene Glycol, Cetearyl Alcohol', 'Directions Apply to the face.', 'Made in Korea'];
 ph('two lists', rows(...two), r => r.lists === 2 && r.items.filter(i => i.head).length === 2 && r.items.some(i => i.name === '1,2-Hexanediol') && r.items.filter(i => i.name === 'Water').length === 2 && r.items[r.items.length - 1].name === 'Cetearyl Alcohol' && !r.items.some(i => i.watch));
 ph('too much text', rows(...Array.from({ length: 36 }, (_, i) => 'This is line number ' + i + ' of a long letter.')), r => r.kind === 'text' && r.tooMuch);
 ph('short sign is not too much', rows('PLEASE TAKE A NUMBER'), r => !r.tooMuch);
+// found by review: numbers must stay with their own names, and allergy lines must not be lost
+const panel = (...a) => rows('Nutrition Facts', ...a);
+ph('the footnote is not the food', panel('Calories 90', 'Protein 2g', '*Percent Daily Values are based on a 2,000 calorie diet.', 'Total Fat Less than 65g 80g', 'Sodium Less than 2,400mg'), r => r.nutrition.every(x => !x.flag) && !row(r, 'sodium'));
+ph('a front claim does not take protein', panel('0g Trans Fat  9g Protein', 'Calories 200', 'Trans Fat 1g'), r => row(r, 'transFat').value === '1 克');
+ph('added sugars are not the total', panel('Calories 220', 'Includes 9g Added Sugars 18%'), r => !row(r, 'sugar') && row(r, 'addedSugar').flag);
+ph('no added sugars is a claim', panel('NO ADDED SUGARS 100% JUICE', 'Calories 110', 'Sodium 5mg 0%'), r => !row(r, 'addedSugar'));
+ph('serving does not borrow grams', panel('Serving size 1 bar', 'Total Fat 7g 9%', 'Calories 200'), r => row(r, 'serving').value === '1 bar');
+ph('old label calories', panel('Calories 250  Calories from Fat 110', 'Total Fat 12g 18%'), r => row(r, 'calories').value === '250');
+ph('allergy without a heading', panel('Calories 100', 'Protein 1g', 'CONTAINS: PEANUTS, MILK.'), r => r.contains.length === 2);
+ph('allergens line', rows('Ingredients: Flour, Sugar.', 'ALLERGENS: MILK, SOY'), r => r.contains.length === 2);
+for (const c of ['RED NO. 40', 'Yellow #5', 'Blue No. 1']) ph('colour ' + c, rows('Ingredients: Sugar, ' + c + '.'), r => r.items.length === 2 && !!r.items[1].watch);
+ph('menu that mentions nutrition', rows('Nutrition facts available on request', ['Burger 800 calories', '$9.00'], ['Fries serving size large', '$4.00']), r => r.kind === 'menu');
+ph('food ingredients in a sentence', rows('Ingredients: Corn, Salt.', 'CONTAINS BIOENGINEERED FOOD INGREDIENTS'), r => r.lists === 1);
+ph('a sentence about ingredients is not a list', rows('Ingredients matter to us, so we care.'), r => r.kind === 'text');
+ph('a missing bracket', rows('Ingredients: Flour (Wheat, Niacin, Sugar, Red 40, Milk.'), r => r.items.length >= 5 && r.items.some(i => i.watch));
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);

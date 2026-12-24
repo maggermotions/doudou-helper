@@ -30,9 +30,10 @@ function readPhoto(lines) {
   var full = rows.map(function (r) { return r.t; }).join('\n');
   var nutrition = readNutrition(rows), label = /\bingred[il1]ents?\b/i.test(full) ? readLabel(full) : null;
   if (nutrition || (label && label.items.length)) {
-    label = label || { items: [], lists: 0, contains: [], may: [] };
+    label = label || { items: [], lists: 0 };
+    var allergies = readAllergies(full);
     var words = labelWords(nutrition, label.items);
-    return { kind: 'label', items: label.items, lists: label.lists, nutrition: nutrition ? nutrition.rows : [], words: words, contains: label.contains, may: label.may };
+    return { kind: 'label', items: label.items, lists: label.lists, nutrition: nutrition ? nutrition.rows : [], words: words, contains: allergies.contains, may: allergies.may };
   }
   var PRICE = /(?:^|\s)\$?\s?(\d{1,3}\.\d{2})\b|(?:^|\s)\$\s?(\d{1,3})\b(?!%)/, priced = all.filter(function (l) { return PRICE.test(l.t); }).length;
   return priced >= 2 ? readMenu(rows, PRICE) : readPlain(rows);
@@ -72,7 +73,7 @@ function splitList(body) {
     if (!depth && !number && (/[,;:]/.test(c) || (c === '.' && /\s/.test(next)))) { out.push(word); word = ''; } else word += c;
   }
   out.push(word);
-  return out;
+  return depth ? splitList(body.replace(/[()[\]{}]/g, ',')) : out;      // a bracket the camera missed must not swallow the rest
 }
 function ingredientItem(x) {
   var open = x.search(/[([{]/), name = tidyFood(open > 0 ? x.slice(0, open) : x).replace(/ and(?:\/or)?$/i, ''), inside = open > 0 ? x.slice(open).replace(/[\s.]+$/, '') : '';
@@ -87,22 +88,30 @@ function productName(before) {
   for (var i = lines.length - 1; i >= 0; i--) if (/\b\d+(?:\.\d+)? ?(?:ml|g|oz|fl)\b/i.test(lines[i]) && lines[i].length < 60) return lines[i].trim();
   return '';
 }
-function readLabel(full) {
-  var text = full.replace(/-\n(?=[a-z])/g, ''), flat = text.replace(/\s*\n\s*/g, ' ');
-  var heads = [], m; INGREDIENTS_HEAD.lastIndex = 0;
-  // "5 types of centella asiatica extract ingredients and panthenol" is a sentence, not a heading
-  while ((m = INGREDIENTS_HEAD.exec(text))) { if (/[:;]/.test(m[0]) || /^[\s•*]*$/.test(text.slice(text.lastIndexOf('\n', m.index) + 1, m.index)) || /^Ingred|^INGRED/.test(m[0])) heads.push({ at: m.index, end: m.index + m[0].length }); }
-  // Every "contains" on the packet counts, not only the first. "Contains no nuts" doesn't.
+// Every "contains" on the packet counts, not only the first. "Contains no nuts" doesn't. Found even if the list's heading was missed.
+function readAllergies(full) {
+  var flat = full.replace(/-\n(?=[a-z])/g, '').replace(/\s*\n\s*/g, ' ');
   var allergy = function (re) {
     var plain = flat.replace(/contains?:? (?:less than )?\d+ ?%[^:,.]*(?:of)?:?/ig, ' ').replace(/(?:contains? no|does not contain|free (?:of|from)|no)\b[^.;:]{0,80}?(?=\bcontains?\b|[.;:)]|$)/ig, ' '), all = new RegExp(re.source, 'ig'), found = [], a;
     while ((a = all.exec(plain))) { (a[1].match(ALLERGENS) || []).forEach(function (w) { w = w.toLowerCase(); if (found.indexOf(w) < 0) found.push(w); }); all.lastIndex = a.index + 8; }
     return found;
   };
-  var has1 = allergy(/(?<!may )\bcontains?\s*:?\s*([^.]{2,120})/i), may = allergy(/(?:may contain|facility that (?:also )?(?:processes|handles))(?: traces of)?\s*:?\s*([^.]{2,120})/i);
+  var has1 = allergy(/(?:(?<!may )\bcontains?\s*:?|\ballergens?(?: information)?\s*:)\s*([^.]{2,120})/i), may = allergy(/(?:may contain|facility that (?:also )?(?:processes|handles))(?: traces of)?\s*:?\s*([^.]{2,120})/i);
+  return { contains: has1, may: may.filter(function (w) { return has1.indexOf(w) < 0; }) };
+}
+function readLabel(full) {
+  var text = full.replace(/-\n(?=[a-z])/g, ''), flat = text.replace(/\s*\n\s*/g, ' ');
+  var heads = [], m; INGREDIENTS_HEAD.lastIndex = 0;
+  // "5 types of centella asiatica extract ingredients and panthenol" is a sentence, not a heading
+  while ((m = INGREDIENTS_HEAD.exec(text))) {
+    var atStart = /^[\s•*]*$/.test(text.slice(text.lastIndexOf('\n', m.index) + 1, m.index)), next = text.charAt(m.index + m[0].length);
+    if (/[:;]/.test(m[0]) || (atStart && !/[a-z]/.test(next))) heads.push({ at: m.index, end: m.index + m[0].length });
+  }
   var items = [];
   heads.forEach(function (h, n) {
     var body = text.slice(h.end, n + 1 < heads.length ? heads[n + 1].at : text.length).replace(/\s*\n\s*/g, ' ').replace(/\b(\d),(\d)- (?=[A-Z])/g, '$1,$2-');
     body = body.replace(/contains?:? (?:less than )?\d+ ?% (?:or less\b ?)?(?:of\b ?)?(?:each of\b ?)?(?:the following)?\s*:?/ig, ', ').replace(/less than \d+ ?% (?:of )?:?/ig, ', ');
+    body = body.replace(/\b(red|yellow|blue|green)\s*(?:no\b\.?|#)\s*(?=\d)/ig, '$1 ');
     var stop = body.search(LIST_END);
     if (stop > 5) body = body.slice(0, stop);
     if (heads.length > 1) { var title = productName(text.slice(0, h.at)); if (title) items.push({ en: title, name: title, zh: '', price: '', note: '', head: true, about: '', aboutEn: '', watch: '', watchEn: '' }); }
@@ -114,7 +123,7 @@ function readLabel(full) {
       seen[k] = 1; items.push(it);
     });
   });
-  return { items: items.slice(0, 250), lists: heads.length, contains: has1, may: may.filter(function (w) { return has1.indexOf(w) < 0; }) };
+  return { items: items.slice(0, 250), lists: heads.length };
 }
 // ---------- nutrition facts ----------
 // FDA daily values (2,000 calories): total fat 78 g, saturated fat 20 g, sodium 2300 mg, added sugars 50 g. "High" is 20% or more.
@@ -128,24 +137,40 @@ var NUTRIENTS = [
 ];
 var GOOD = { fiber: 1, potassium: 1, vitaminD: 1, vitaminA: 1, vitaminC: 1, calcium: 1, iron: 1 };
 var UNIT = { g: '克', mg: '毫克', mcg: '微克' };
+// The footnote lists a whole day's amounts, not this food's.
+var FOOTNOTE_STARTS = /based on a 2000 ?calorie|calories:?\s+2000\s+2500/i;
+var DAY_LIMITS = /less than\s*(?:\d[\d.]*\s*m?g\b.*\d\s*m?g\b|(?:65|80|20|25|300|2300|2400)\s*m?g\b)/i;
+// Where the next nutrient's name starts, so one never takes another's number.
+function upToNextName(text, key) {
+  var end = text.length;
+  NUTRIENTS.forEach(function (n) { if (n[0] !== key) { var i = text.search(n[1]); if (i >= 0 && i < end) end = i; } });
+  return text.slice(0, end);
+}
 function readNutrition(rows) {
   var lines = rows.map(function (r) { return r.t.replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
   if (!/nutrition facts/i.test(all) && !(/serving size/i.test(all) && /calories/i.test(all))) return null;
+  for (var f = 0; f < lines.length; f++) if (FOOTNOTE_STARTS.test(lines[f])) { lines = lines.slice(0, f); break; }
+  lines = lines.filter(function (t) { return !DAY_LIMITS.test(t); });
   var out = [], calories = null, serving = '', per = '';
   lines.forEach(function (t, i) {
-    var m;
-    if (!serving && (m = t.match(/serving size\s*:?\s*(.*)/i))) { var both = m[1] + ' ' + (lines[i + 1] || ''), g = both.match(/(\d+(?:\.\d+)?) ?(g|ml)\b/i); serving = g ? g[1] + (g[2].toLowerCase() === 'g' ? ' 克' : ' 毫升') : m[1].trim(); }
+    var m, next = String(lines[i + 1] || '');
+    if (!serving && (m = t.match(/serving size\s*:?\s*(.*)/i))) { var both = m[1] + ' ' + (/^\s*[\d(]/.test(next) ? next : ''), g = both.match(/(\d+(?:\.\d+)?) ?(g|ml)\b/i); serving = g ? g[1] + (g[2].toLowerCase() === 'g' ? ' 克' : ' 毫升') : m[1].trim(); }
     if (!per && (m = t.match(/(\d+(?:\.\d+)?) servings? per (?:container|package|box)/i) || t.match(/servings? per (?:container|package|box)\s*:?\s*(?:about |approx\.? )?(\d+(?:\.\d+)?)/i))) per = m[1];
-    if (calories === null && /calories/i.test(t) && !/calories (?:a day|per day|from)|2000|per gram/i.test(t)) {
-      m = t.match(/calories\D{0,10}?(\d{1,4})\b/i) || String(lines[i + 1] || '').match(/^\s*(\d{1,4})\s*$/);
+    var c = t.replace(/calories from fat\s*\d*/ig, '');
+    if (calories === null && /calories/i.test(c) && !/calories (?:a day|per day)|2000|per gram|\$\s?\d|\d\.\d{2}\b/i.test(c)) {
+      m = upToNextName(c.slice(c.search(/calories/i)), 'calories').match(/calories\D{0,10}?(\d{1,4})\b/i) || next.match(/^\s*(\d{1,4})\s*$/);
       if (m) calories = +m[1];
     }
   });
   NUTRIENTS.forEach(function (n) {
     for (var i = 0; i < lines.length; i++) {
-      var at = lines[i].search(n[1]);
-      if (at < 0 || /ingred[il1]ents?/i.test(lines[i])) continue;
-      var found = lines[i].match(n[1])[0], before = lines[i].slice(0, at), after = lines[i].slice(at + found.length);
+      // "Added sugars" is not the total
+      var line = n[0] === 'sugar' ? lines[i].replace(/(?:incl[^\n]{0,20}?)?added sugars?.*$/i, '') : lines[i];
+      var at = line.search(n[1]);
+      if (at < 0 || /ingred[il1]ents?/i.test(line)) continue;
+      var found = line.match(n[1])[0], before = line.slice(0, at), after = upToNextName(line.slice(at + found.length), n[0]);
+      if (/\b(?:no|zero|without)\s*$/i.test(before)) continue;      // "No added sugars" is a claim, not an amount
+      if (n[0] !== 'addedSugar' && /^\s*\d+(?:\.\d+)?\s*m?g\s*$/i.test(before)) continue;      // "0g Trans Fat" on the front of the packet
       // "Includes 10g Added Sugars 20%": the amount sits inside the name
       var amount = (n[0] === 'addedSugar' && found.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i)) || after.match(/^[^\d%]{0,12}?(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i) || (n[0] === 'addedSugar' && before.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\s*$/i));
       var pct = after.match(/^[^%A-Za-z]{0,6}?(?:\d+(?:\.\d+)? ?(?:mcg|mg|g)\b)?[^%A-Za-z]{0,20}?(\d{1,3}) ?%/) || after.match(/^[^%]{0,8}?(\d{1,3}) ?%/);
@@ -154,6 +179,8 @@ function readNutrition(rows) {
       break;
     }
   });
+  // one stray word is not a panel: a menu that mentions nutrition stays a menu
+  if (out.length + (calories !== null ? 1 : 0) < 2) return null;
   out.forEach(function (x) {
     var a = x.amount, d = x.dv, high = function (limit) { return (d !== null && d >= 20) || (a !== null && a >= limit); };
     x.flag = (x.key === 'addedSugar' && (a !== null ? a >= 7.5 : d >= 15)) || (x.key === 'transFat' && a > 0) || (x.key === 'totalFat' && high(15.6)) || (x.key === 'satFat' && high(4)) || (x.key === 'sodium' && high(460));
