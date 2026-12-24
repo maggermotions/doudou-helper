@@ -174,7 +174,7 @@ extension HomeView {
 
     @ViewBuilder func nutritionRows(_ page: PhotoPage) -> some View {
         ForEach(page.nutrition) { row in
-            let note = row.good ? " · high in" : row.flag && !row.value.hasPrefix("0") ? " · high" : ""
+            let note = (row.flag || row.good) && row.english != "Trans fat" ? " · high" : ""
             let value = row.value.replacingOccurrences(of: "\n", with: "，")
             ListRow(title: row.zh, subtitle: row.english + note, showDivider: row.id != page.nutrition.last?.id,
                     onTap: { assistant.readOut(row.zh + "，" + value) }, spokenLabel: (row.flag ? "注意，" : "") + row.zh + "，" + value) {

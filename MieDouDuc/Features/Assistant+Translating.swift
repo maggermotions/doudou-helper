@@ -137,7 +137,7 @@ extension Assistant {
                 written = "这是成分表。" + (first.isEmpty ? "" : "主要是\(first)。") + written
                 meaning = "An ingredients list. " + meaning
             }
-            tell(cantonese, written, en: meaning)
+            tell(cantonese.traditional, written, en: meaning)
         case .menu:
             tell("呢個係餐牌。撳一下菜名，我讀俾你聽。", "這是餐牌。按一下菜名，我讀給你聽。", en: "A menu. Tap a dish to hear it. EN says it in English to the waiter.")
         case .text:

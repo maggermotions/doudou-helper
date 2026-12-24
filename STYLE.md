@@ -35,7 +35,7 @@ Three rules decide every case:
 
 | Colour | Code | Used for | Never |
 |---|---|---|---|
-| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, the 911 and 988 emergency buttons, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, calling family (that is jade), icons, prices, chosen/on states, progress |
+| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, the 911 and 988 emergency buttons, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the red welcome bubble (a medicine is waiting) | delete, cancel, calling family (that is jade), icons, prices, chosen/on states, progress |
 | Deep red | `Color.deepRed` #8F211C | the talk button while listening; screen titles on the Wi-Fi and answer pages; the title after sunset | |
 | Jade | `Color.jade` #056B5C | the main button, chosen chips and days, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of chips, day circles, fields and the round keyboard button | decoration, containers, button outlines |
 | Celadon | `Color.celadon` #D5E9DD | a pale button or an unchosen chip while pressed, icon disc, done pill, pressed list row | a button at rest; text other than `jadeInk` |
@@ -137,6 +137,9 @@ One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on
 ## Days of the week
 
 Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarms and medicines alike (`DayCircles`; full names for VoiceOver). Alarm quick choices 一次 · 每天 · 周一至五 · 周末.
+
+## Photo of a label
+Nutrition and ingredients: a `TabbedCard` (营养 · 成分), only when the photo has both; otherwise one `ListCard`. Rows are `ListRow`. A warning is the icon disc with "!" just before the number; no tinted row, no red. An ingredient we can explain has a down arrow (up while open) and opens in place; everyday or unknown ones have none. One ingredient list shows ten, then 看全部成分; two lists in one picture show all. Allergy words are ordinary rows.
 
 ## Guide pointer and photo arrow
 
