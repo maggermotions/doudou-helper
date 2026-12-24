@@ -136,30 +136,109 @@ extension HomeView {
     }
 
     @ViewBuilder func photoWords(_ page: PhotoPage) -> some View {
-        if page.kind == .label { allergy(page) }
-        VStack(spacing: 0) {
-            ForEach(page.items) { item in
-                if item.head { menuHeading(item) } else { photoRow(item, ordering: page.kind == .menu) }
-                if item.id != page.items.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
+        if page.kind == .label {
+            labelPage(page)
+        } else if page.tooMuch {
+            DouDouButton(look: .other, title: "全部翻译", meaning: store.showEnglish ? "Translate everything" : nil) { assistant.translateAll() }
+        } else {
+            VStack(spacing: 0) {
+                ForEach(page.items) { item in
+                    if item.head { menuHeading(item) } else { photoRow(item, ordering: page.kind == .menu) }
+                    if item.id != page.items.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
+                }
+            }
+            .card()
+        }
+        if !page.tooMuch {
+            VStack(alignment: .leading, spacing: D.Space.line) {
+                Text("照片翻译可能有错。有医疗或过敏方面的问题，请找人确认。").sized(D.Text.small).foregroundStyle(D.quietInk)
+                english("Photo translation can be wrong. For medical or allergy concerns, confirm with someone.")
             }
         }
-        .card()
-        Text("照片翻译可能有错。药和过敏的事，请再问人。").sized(D.Text.body)
-        english("Photo translation can be wrong. For medicine and allergies, ask someone too.")
     }
 
-    @ViewBuilder func allergy(_ page: PhotoPage) -> some View {
-        if !page.contains.isEmpty || !page.mayContain.isEmpty {
-            VStack(alignment: .leading, spacing: D.Space.inline) {
-                if !page.contains.isEmpty { Text("含有：" + page.contains.joined(separator: "、")).sized(D.Text.body, .semibold) }
-                if !page.mayContain.isEmpty { Text("可能含有：" + page.mayContain.joined(separator: "、")).sized(D.Text.body, .semibold) }
-                if store.showEnglish { Text("Allergy line on the label").sized(D.Text.small) }
+    /// A food or skin-care label: tabs only when there is both a nutrition panel and an ingredient list.
+    @ViewBuilder func labelPage(_ page: PhotoPage) -> some View {
+        let listed = !page.items.isEmpty || !page.contains.isEmpty || !page.mayContain.isEmpty
+        if !page.nutrition.isEmpty && listed {
+            let tab = Binding(get: { assistant.photo?.tab ?? 0 }, set: { assistant.photo?.tab = $0 })
+            TabbedCard(tabs: [TabItem(name: "营养 Nutrition", icon: "chart.bar"), TabItem(name: "成分 Ingredients", icon: "list.bullet")], selectedIndex: tab) {
+                if page.tab == 0 { nutritionRows(page) } else { ingredientRows(page) }
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(D.Space.edge)
-            .background(Color.ring, in: RoundedRectangle(cornerRadius: D.Radius.box))
+        } else if !page.nutrition.isEmpty {
+            ListCard { nutritionRows(page) }
+        } else {
+            ListCard { ingredientRows(page) }
         }
+    }
+
+    @ViewBuilder func nutritionRows(_ page: PhotoPage) -> some View {
+        ForEach(page.nutrition) { row in
+            let note = row.good ? " · high in" : row.flag && !row.value.hasPrefix("0") ? " · high" : ""
+            let value = row.value.replacingOccurrences(of: "\n", with: "，")
+            ListRow(title: row.zh, subtitle: row.english + note, showDivider: row.id != page.nutrition.last?.id,
+                    onTap: { assistant.readOut(row.zh + "，" + value) }, spokenLabel: (row.flag ? "注意，" : "") + row.zh + "，" + value) {
+                HStack(spacing: D.Space.gap) {
+                    if row.flag { IconDisc(glyph: .system("exclamationmark")) }          // beside the number, not the name
+                    Text(row.value).sized(D.Text.body).multilineTextAlignment(.trailing).foregroundStyle(Color.ink)
+                }
+            }
+        }
+    }
+
+    /// One list is cut at ten until she asks for the rest; two lists in one picture stay one long list. Allergy lines always show.
+    @ViewBuilder func ingredientRows(_ page: PhotoPage) -> some View {
+        let cut = page.lists < 2 && page.items.count > 10 && !page.showAll
+        let shown = cut ? Array(page.items.prefix(10)) : page.items
+        let allergies = allergyLines(page)
+        ForEach(shown) { item in
+            ingredientRow(item, open: page.open == item.id, last: !cut && allergies.isEmpty && item.id == shown.last?.id)
+        }
+        if cut {
+            ListRow(title: "看全部成分", subtitle: "See all ingredients", showDivider: !allergies.isEmpty, onTap: { withAnimation { assistant.photo?.showAll = true } }) {
+                downArrow(false)
+            }
+        }
+        ForEach(allergies.indices, id: \.self) { i in
+            ListRow(title: allergies[i].chinese, subtitle: allergies[i].english, showDivider: i < allergies.count - 1,
+                    onTap: { assistant.readOut(allergies[i].chinese) })
+        }
+    }
+
+    /// Allergy words are ordinary rows, exactly as the label gives them.
+    func allergyLines(_ page: PhotoPage) -> [(chinese: String, english: String)] {
+        var lines: [(chinese: String, english: String)] = []
+        if !page.contains.isEmpty { lines.append(("含有：" + page.contains.joined(separator: "、"), "Contains: " + page.containsEnglish.joined(separator: ", "))) }
+        if !page.mayContain.isEmpty { lines.append(("可能含有：" + page.mayContain.joined(separator: "、"), "May contain: " + page.mayContainEnglish.joined(separator: ", "))) }
+        return lines
+    }
+
+    @ViewBuilder func ingredientRow(_ item: PhotoItem, open: Bool, last: Bool) -> some View {
+        let title = item.zh.isEmpty ? item.en : item.zh
+        VStack(spacing: 0) {
+            ListRow(title: title, subtitle: title == item.en ? nil : item.en, showDivider: !open && !last, onTap: { withAnimation { assistant.tapIngredient(item) } },
+                    spokenLabel: (item.watch.isEmpty ? "" : "注意，") + title) {
+                HStack(spacing: D.Space.gap) {
+                    if !item.watch.isEmpty { IconDisc(glyph: .system("exclamationmark")) }
+                    if !item.about.isEmpty { downArrow(open) }
+                }
+            }
+            if open {
+                VStack(alignment: .leading, spacing: D.Space.line) {
+                    Text(item.about).sized(D.Text.body).foregroundStyle(Color.ink)
+                    Text(item.aboutEnglish).sized(D.Text.small).foregroundStyle(D.quietInk)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, D.Space.inset)
+                .padding(.bottom, D.Space.inset)
+                if !last { Rectangle().fill(Color.divider).frame(height: 1).padding(.horizontal, D.Space.inset) }          // one-off: the same 1 pt divider ListRow draws
+            }
+        }
+    }
+
+    /// Opens in place, so the arrow points down (up while open), not sideways.
+    func downArrow(_ open: Bool) -> some View {
+        Image(systemName: open ? "chevron.up" : "chevron.down").sized(D.Text.small, .semibold).foregroundStyle(Color.jade).accessibilityHidden(true)
     }
 
     func menuHeading(_ item: PhotoItem) -> some View {
