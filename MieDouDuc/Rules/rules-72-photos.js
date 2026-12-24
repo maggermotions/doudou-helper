@@ -23,6 +23,20 @@ function columns(all) {
   var edge = Math.max(panel.x, head.x) - 0.04;
   return [all.filter(function (l) { return l.x < edge; }), all.filter(function (l) { return l.x >= edge; })];
 }
+// A sign with two lists side by side (aisle signs): read one side, then the other. Tables with numbers (hours) stay as rows.
+function signColumns(all) {
+  var words = all.filter(function (l) { return /[A-Za-z]{2}/.test(l.t); }).sort(function (a, b) { return a.x - b.x; });
+  var right = 0, gap = 0, edge = 0;
+  words.forEach(function (l, i) {
+    if (i && l.x - right > gap) { gap = l.x - right; edge = l.x; }
+    right = Math.max(right, l.x + l.w);
+  });
+  if (gap < 0.08) return [all];
+  // back in top-to-bottom order within each side
+  var sides = [false, true].map(function (second) { return all.filter(function (l) { return /[A-Za-z]{2}/.test(l.t) && (l.x >= edge) === second; }); });
+  var lists = sides.every(function (side) { return side.length >= 3 && side.filter(function (l) { return /\d/.test(l.t); }).length * 3 < side.length; });
+  return lists ? sides : [all];
+}
 function rowsOf(all) {
   // pieces at the same height belong to one row
   var rows = [];
@@ -48,7 +62,10 @@ function readPhoto(lines) {
     return { kind: 'label', items: label.items, lists: label.lists, nutrition: nutrition ? nutrition.rows : [], words: words, contains: allergies.contains, may: allergies.may };
   }
   var PRICE = /(?:^|\s)\$?\s?(\d{1,3}\.\d{2})\b|(?:^|\s)\$\s?(\d{1,3})\b(?!%)/, priced = all.filter(function (l) { return PRICE.test(l.t); }).length;
-  return priced >= 2 ? readMenu(rows, PRICE) : readPlain(rows);
+  if (priced >= 2) return readMenu(rows, PRICE);
+  var blocks = [];
+  signColumns(all).forEach(function (column) { blocks = blocks.concat(rowsOf(column)); });
+  return readPlain(blocks);
 }
 // ---------- ingredient lists ----------
 var INGREDIENTS_HEAD = /\bingred[il1]ents?\b\s*[:;.]?\s*/ig;

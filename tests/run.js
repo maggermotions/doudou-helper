@@ -627,6 +627,10 @@ ph('side by side and bilingual', CAKES, r => row(r, 'serving').value === '175 �
 const at3 = (t, x, y, w, h = 0.027) => ({ t, x, y, w, h });
 ph('wide panel', [at3('Serving size', 0.03, 0.27, 0.12), at3('1 cup (110g)', 0.03, 0.31, 0.12), at3('Calories', 0.03, 0.39, 0.11, 0.032), at3('170', 0.18, 0.39, 0.09, 0.062), at3('* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a', 0.28, 0.405, 0.69, 0.021), at3('Saturated Fat 5g', 0.3, 0.17, 0.14), at3('25%', 0.58, 0.165, 0.04), at3('INGREDIENTS: Sweet Corn, Cream,', 0.03, 0.49, 0.9), at3('White Pepper.', 0.03, 0.56, 0.4), at3('SKU# 81757', 0.91, 0.68, 0.09), at3('Contains Milk, Wheat.', 0.03, 0.72, 0.3)],
   r => row(r, 'calories').value === '170' && row(r, 'satFat').flag && r.items.map(i => i.name).join('|') === 'Sweet Corn|Cream|White Pepper' && r.contains.length === 2);
+// an aisle sign has two lists side by side: one side, then the other; opening hours stay as rows
+const sign = (pairs) => pairs.reduce((a, [l, r], i) => a.concat([at3(l, 0.18 - i * 0.02, 0.4 + i * 0.1, 0.22, 0.05), at3(r, 0.63 + i * 0.02, 0.4 + i * 0.1, 0.16, 0.05)]), []);
+ph('aisle sign', sign([['Soup/Broth', 'Baking Needs'], ['Canned Tomatoes', 'Cake Mix'], ['Canned Vegetables', 'Flour']]), r => r.items.map(i => i.en).join('|') === 'Soup/Broth|Canned Tomatoes|Canned Vegetables|Baking Needs|Cake Mix|Flour');
+ph('opening hours', sign([['Monday', '9 to 5'], ['Tuesday', '9 to 6'], ['Sunday', 'Closed']]), r => r.items.length === 3 && /Monday\s+9 to 5/.test(r.items[0].en));
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);
