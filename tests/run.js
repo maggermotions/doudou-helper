@@ -509,7 +509,8 @@ t('聽朝八點提我帶遮', /Saved to Reminders: 帶遮 \(tomorrow 8:00 AM\)/)
 const { weatherJSON } = require('../tests/load.js');
 {
   const sky = o => { const r = JSON.parse(weatherJSON(JSON.stringify({ place: '', placeEn: '', day: 1, temp: 60, hi: 65, lo: 50, code: 3, rain: 0, unit: 'F', ...o }))); return r.pose + '|' + r.falling; };
-  for (const [o, want] of [[{}, '|'], [{ code: 0 }, 'GoatSunny|'], [{ code: 63, rain: 90 }, 'GoatRain|rain'], [{ rain: 70 }, 'GoatRain|'], [{ code: 73, hi: 30 }, 'GoatSnow|snow'], [{ code: 0, hi: 28 }, 'GoatCold|'], [{ code: 0, hi: 95 }, 'GoatHot|'],
+  for (const [o, want] of [[{}, '|'], [{ code: 0 }, 'GoatSunny|'], [{ code: 63, rain: 90 }, 'GoatRain|rain'], [{ rain: 70 }, 'GoatRain|'], [{ code: 73, hi: 30 }, 'GoatCold|snow'], [{ code: 73, hi: 35 }, 'GoatSnow|snow'], [{ code: 0, hi: 28 }, 'GoatCold|'], [{ code: 0, hi: 95 }, 'GoatHot|'],
+    [{ code: 0, hi: 89 }, 'GoatHot|'], [{ code: 0, hi: 88 }, 'GoatSunny|'], [{ code: 0, hi: 33 }, 'GoatSunny|'], [{ code: 63, rain: 90, day: 0, temp: 32 }, 'GoatCold|rain'], [{ code: 0, day: 0, temp: 60, hi: 95 }, 'GoatSunny|'],
     [{ code: 0, day: 0, hours: [{ h: 21, code: 0, rain: 0, temp: 60 }] }, '|'], [{ code: 0, hi: 35, unit: 'C' }, 'GoatHot|']]) sky(o) === want ? pass++ : (fail++, console.log('FAIL sky', o, sky(o)));
 }
 const say = o => JSON.parse(weatherJSON(JSON.stringify({ place: '廣州', placeEn: 'Guangzhou, China', day: 0, temp: 63.6, hi: 71.2, lo: 58, code: 2, rain: 10, unit: 'F', ...o })));
@@ -629,8 +630,16 @@ ph('wide panel', [at3('Serving size', 0.03, 0.27, 0.12), at3('1 cup (110g)', 0.0
   r => row(r, 'calories').value === '170' && row(r, 'satFat').flag && r.items.map(i => i.name).join('|') === 'Sweet Corn|Cream|White Pepper' && r.contains.length === 2);
 // an aisle sign has two lists side by side: one side, then the other; opening hours stay as rows
 const sign = (pairs) => pairs.reduce((a, [l, r], i) => a.concat([at3(l, 0.18 - i * 0.02, 0.4 + i * 0.1, 0.22, 0.05), at3(r, 0.63 + i * 0.02, 0.4 + i * 0.1, 0.16, 0.05)]), []);
-ph('aisle sign', sign([['Soup/Broth', 'Baking Needs'], ['Canned Tomatoes', 'Cake Mix'], ['Canned Vegetables', 'Flour']]), r => r.items.map(i => i.en).join('|') === 'Soup/Broth|Canned Tomatoes|Canned Vegetables|Baking Needs|Cake Mix|Flour');
+ph('aisle sign', [at3('2', 0.46, 0.2, 0.06, 0.1), at3('高汤', 0.2, 0.45, 0.05, 0.04)].concat(sign([['Soup/Broth', 'Baking Needs'], ['Canned Tomatoes', 'Cake Mix'], ['Canned Vegetables', 'Flour']])), r => r.items.map(i => i.en).join('|') === 'Soup/Broth|高汤|Canned Tomatoes|Canned Vegetables|Baking Needs|Cake Mix|Flour');
+ph('two columns, no aisle mark', sign([['Recycling', 'Blue bin'], ['Garbage', 'Black bin'], ['Food scraps', 'Green bin']]), r => r.items.length === 3);
+ph('a notice in two parts', sign([['Water will be off', 'on Monday'], ['Please keep your', 'taps closed'], ['Call the office', 'if you need help']]), r => r.items[0].en.indexOf('Water will be off') === 0 && r.items[0].en.indexOf('on Monday') > 0);
 ph('opening hours', sign([['Monday', '9 to 5'], ['Tuesday', '9 to 6'], ['Sunday', 'Closed']]), r => r.items.length === 3 && /Monday\s+9 to 5/.test(r.items[0].en));
+// found by the second review
+ph('list under the panel', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calories', 0.05, 0.12, 0.2), at3('200', 0.7, 0.12, 0.08), at3('Total Fat 8g', 0.05, 0.2, 0.3), at3('10%', 0.7, 0.2, 0.08), at3('INGREDIENTS: Corn, Salt, Sugar.', 0.35, 0.5, 0.6)],
+  r => row(r, 'calories').value === '200' && /10%/.test(row(r, 'totalFat').value));
+ph('colour numbers', [at3('Ingredients: Talc, Carmine #75470, White Pepper SKU# 81757', 0.05, 0.2, 0.9)], r => r.items.map(i => i.name).join('|') === 'Talc|Carmine #75470|White Pepper');
+ph('fraction and under 1%', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Serving size 1/2 cup', 0.05, 0.1, 0.4), at3('Sodium 5mg <1%', 0.05, 0.2, 0.4), at3('Iron 2mg 10% *The % Daily Value (DV) tells', 0.05, 0.3, 0.8)],
+  r => row(r, 'serving').value === '1/2 cup' && !/不到/.test(row(r, 'sodium').value) && !!row(r, 'iron'));
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);

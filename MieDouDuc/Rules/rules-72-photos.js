@@ -18,12 +18,16 @@ function tidyFood(x) {
 }
 // A nutrition panel and an ingredient list printed side by side are read one column at a time.
 function columns(all) {
-  var panel = all.filter(function (l) { return /nutrition facts|servings? size/i.test(l.t); })[0], head = all.filter(function (l) { return /^\W*ingred[il1]ents?\b/i.test(l.t); })[0];
-  if (!panel || !head || Math.abs(panel.x - head.x) < 0.25) return [all];
-  var edge = Math.max(panel.x, head.x) - 0.04;
+  var panel = all.filter(function (l) { return /nutrition facts|servings? size|^\W*calories|total fat|total carb|^\W*protein/i.test(l.t); }), head = all.filter(function (l) { return /^\W*ingred[il1]ents?\b/i.test(l.t); })[0];
+  if (!panel.length || !head) return [all];
+  var left = Math.min.apply(null, panel.map(function (l) { return l.x; })), bottom = Math.max.apply(null, panel.map(function (l) { return l.y + l.h; }));
+  // a list printed under the panel is not beside it
+  if (Math.abs(left - head.x) < 0.25 || head.y >= bottom) return [all];
+  var edge = Math.max(left, head.x) - 0.04;
   return [all.filter(function (l) { return l.x < edge; }), all.filter(function (l) { return l.x >= edge; })];
 }
-// A sign with two lists side by side (aisle signs): read one side, then the other. Tables with numbers (hours) stay as rows.
+// An aisle sign with two lists side by side is read one side, then the other. It must show an aisle letter or number;
+// anything that could be a sentence, a form or a table stays as rows.
 function signColumns(all) {
   var words = all.filter(function (l) { return /[A-Za-z]{2}/.test(l.t); }).sort(function (a, b) { return a.x - b.x; });
   var right = 0, gap = 0, edge = 0;
@@ -31,10 +35,15 @@ function signColumns(all) {
     if (i && l.x - right > gap) { gap = l.x - right; edge = l.x; }
     right = Math.max(right, l.x + l.w);
   });
-  if (gap < 0.08) return [all];
+  var aisle = all.some(function (l) { return /^(?:aisle\b.*|[a-z]|\d{1,2})$/i.test(l.t); });
+  var table = words.some(function (l) { return /^[a-z]|:$|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|satur|sun)(?:day)?\b|\b(?:closed|open)\b/.test(l.t) || /\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|closed)\b/i.test(l.t); });
+  if (gap < 0.08 || !aisle || table) return [all];
   // back in top-to-bottom order within each side
-  var sides = [false, true].map(function (second) { return all.filter(function (l) { return /[A-Za-z]{2}/.test(l.t) && (l.x >= edge) === second; }); });
-  var lists = sides.every(function (side) { return side.length >= 3 && side.filter(function (l) { return /\d/.test(l.t); }).length * 3 < side.length; });
+  var sides = [false, true].map(function (second) { return all.filter(function (l) { return (l.x >= edge) === second; }); });
+  var lists = sides.every(function (side) {
+    var named = side.filter(function (l) { return /[A-Za-z]{2}/.test(l.t); });
+    return named.length >= 3 && named.filter(function (l) { return /\d/.test(l.t); }).length * 3 < named.length;
+  });
   return lists ? sides : [all];
 }
 function rowsOf(all) {
@@ -147,8 +156,8 @@ function readLabel(full) {
     var seen = {};          // the same thing may be on two lists, but not twice on one
     splitList(body).forEach(function (x) {
       x = x.trim();
-      var it = ingredientItem(x), k = it.name.toLowerCase();
-      if (/^sku\b|#\s*\d{4}/i.test(it.name) || it.name.length < 2 || !/[a-z]{2}/i.test(it.name) || seen[k] || it.name.length > 60) return;
+      var it = ingredientItem(x.replace(/\s*\bsku\b\s*#?\s*\d+/i, '')), k = it.name.toLowerCase();
+      if (/^(?:sku|item)\b|^#\s*\d{4}/i.test(it.name) || it.name.length < 2 || !/[a-z]{2}/i.test(it.name) || seen[k] || it.name.length > 60) return;
       seen[k] = 1; items.push(it);
     });
   });
@@ -177,7 +186,7 @@ function upToNextName(text, key) {
   return text.slice(0, end);
 }
 function readNutrition(rows) {
-  var lines = rows.map(function (r) { return r.parts.map(function (p) { return p.t; }).filter(function (t) { return !FOOTNOTE_PIECE.test(t); }).join('  ').replace(/[\u3400-\u9fff\uff00-\uffef【】]+/g, ' ').replace(/ ?\/ ?/g, ' ').replace(/  +/g, '  ').replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
+  var lines = rows.map(function (r) { return r.parts.map(function (p) { var at = p.t.search(FOOTNOTE_PIECE); return at < 0 ? p.t : p.t.slice(0, at); }).join('  ').replace(/[\u3400-\u9fff\uff00-\uffef【】]+/g, ' ').replace(/(\D) ?\/ ?|() ?\/ ?(?=\D)/g, '$1 ').replace(/  +/g, '  ').replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
   if (!/nutrition facts/i.test(all) && !(/servings? size/i.test(all) && /calories/i.test(all))) return null;
   for (var f = 0; f < lines.length; f++) if (FOOTNOTE_STARTS.test(lines[f])) { lines = lines.slice(0, f); break; }
   lines = lines.filter(function (t) { return !DAY_LIMITS.test(t); });
@@ -205,7 +214,7 @@ function readNutrition(rows) {
       var amount = (n[0] === 'addedSugar' && found.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i)) || after.match(/^[^\d%]{0,12}?(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i) || (n[0] === 'addedSugar' && before.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\s*$/i));
       var pct = after.match(/^[^%A-Za-z]{0,6}?(?:\d+(?:\.\d+)? ?(?:mcg|mg|g)\b)?[^%A-Za-z]{0,20}?(\d{1,3}) ?%/) || after.match(/^[^%]{0,8}?(\d{1,3}) ?%/);
       if (!amount && !pct) continue;
-      out.push({ key: n[0], zh: n[2], en: n[3], under: !!amount && /<\s*\d/.test(after.slice(0, 20)), amount: amount ? +amount[1] : null, unit: amount ? amount[2].toLowerCase() : '', dv: pct ? +pct[1] : null });
+      out.push({ key: n[0], zh: n[2], en: n[3], under: !!amount && /<\s*\d+(?:\.\d+)?\s*(?:mcg|mg|g)\b/i.test(after.slice(0, 20)), amount: amount ? +amount[1] : null, unit: amount ? amount[2].toLowerCase() : '', dv: pct ? +pct[1] : null });
       break;
     }
   });
