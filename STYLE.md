@@ -118,10 +118,11 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 
 ### Buttons
 
-- **One main button per screen.** Everything else is Other. A form that opens on a list brings its own main button, so the list's Add turns pale until it closes.
+- **One main button per screen,** except DouDou's answers (below). Everything else is Other. A form that opens on a list brings its own main button, so the list's Add turns pale until it closes.
 - **All button words are semibold,** with or without a box. The colours come from the button's look (`ButtonFill`), never from the screen.
 - **Add:** a ring with a plus (a bare ＋ reads as 十), then only the noun in Chinese: 闹钟, 药, 提醒. The English line keeps "Add alarm". VoiceOver says the whole phrase. A rounded rectangle, never a pill.
-- **Answers under DouDou:** two sit side by side (a 911 or 988 button always has its own row). With three or more, the suggested one gets its own row and the others share rows of two. They stack only when the words don't fit. "See others" is jade words with a ›.
+- **Answers under DouDou are Main** (dark jade): every answer that does something (Maggie, 2026-12-24). Only a way out (不要, 不用, 都不是, 以后都不用, 不对) is Other; 911 and 988 stay red.
+- **Answer layout:** two sit side by side (a 911 or 988 button always has its own row). With three or more, the suggested one gets its own row and the others share rows of two. They stack only when the words don't fit. "See others" is jade words with a ›.
 - **Not part of the button set** (they keep their own look): the talk button, home tiles, calculator keys, the flashlight and magnifier tool buttons, the recent-people cards, and iPhone rows in editor screens.
 - **Calling family is jade.** Only 911 and 988 are red.
 - **Delete is quiet ink with a trash can,** never red and never green. It asks once in place (`AskToDelete`): Delete is pale, with ✕ 取消 (Cancel) under it, no box.

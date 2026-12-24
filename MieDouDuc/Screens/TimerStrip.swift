@@ -39,7 +39,8 @@ struct TimerStrip: View {
                 }
                 Spacer(minLength: 0)
                 button(paused ? "继续" : "暂停", paused ? "Resume" : "Pause", .other) { assistant.toggleTimer(alarm) }
-                button("取消", "Cancel", .other) { assistant.stopTimer(alarm) }
+                CancelButton(english: english) { assistant.stopTimer(alarm) }          // the way out: ✕ and words, no box
+                    .frame(width: 66)          // one-off: the same width as Pause beside it
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.vertical, D.Space.gap)
