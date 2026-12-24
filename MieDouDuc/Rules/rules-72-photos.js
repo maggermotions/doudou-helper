@@ -224,11 +224,14 @@ function readNutrition(rows) {
     var a = x.amount, d = x.dv, high = function (limit) { return (d !== null && d >= 20) || (a !== null && a >= limit); };
     x.flag = (x.key === 'addedSugar' && (a !== null ? a >= 7.5 : d >= 15)) || (x.key === 'transFat' && a > 0) || (x.key === 'totalFat' && high(15.6)) || (x.key === 'satFat' && high(4)) || (x.key === 'sodium' && high(460)) || (x.key === 'cholesterol' && high(60));
     x.good = !!GOOD[x.key] && d !== null && d >= 20;
-    x.value = [a !== null ? (x.under ? '不到 ' : '') + a + ' ' + UNIT[x.unit] : '', d !== null ? d + '%' : ''].filter(Boolean).join('\n');
+    var amount = a !== null ? (x.under ? '不到 ' : '') + a + ' ' + UNIT[x.unit] : '';
+    // the row shows the amount; the share of a day is said when she taps it
+    x.value = amount || '占一天 ' + d + '%';
+    x.spoken = [x.zh, amount, d !== null ? '占一天的 ' + d + '%' : ''].filter(Boolean).join('，');
   });
   var top = [];
-  if (serving) top.push({ key: 'serving', zh: '每份', en: 'Serving size' + (per ? ' · ' + per + ' per container' : ''), value: serving, flag: false, good: false });
-  if (calories !== null) top.push({ key: 'calories', zh: '热量', en: 'Calories', value: String(calories), flag: calories >= 400, good: false });
+  if (serving) top.push({ key: 'serving', zh: '每份', en: 'Serving size' + (per ? ' · ' + per + ' per container' : ''), value: serving, spoken: '每份，' + serving, flag: false, good: false });
+  if (calories !== null) top.push({ key: 'calories', zh: '热量', en: 'Calories', value: String(calories), spoken: '热量，' + calories + ' 卡路里，占一天的 ' + Math.round(calories / 20) + '%', flag: calories >= 400, good: false });
   return { rows: top.concat(out), calories: calories, serving: serving };
 }
 // What Goo Goo says about a label: the short summary and what to watch. Only what was found; never that something is absent.
@@ -242,8 +245,9 @@ function labelWords(n, items) {
     say.push(show[0]);
     n.rows.forEach(function (x) {
       if (!x.flag || x.key === 'calories') return;
-      var amount = x.value.split('\n'), dv = x.dv !== null && x.dv !== undefined ? x.dv : null;
-      var much = (x.amount !== null ? '，' + amount[0] : ''), muchEn = x.amount !== null ? ': ' + x.amount + ' ' + x.unit : '';
+      // the share of a day is said here only when the label gives no amount
+      var dv = x.amount === null && x.dv !== undefined ? x.dv : null;
+      var much = (x.amount !== null ? '，' + x.value : ''), muchEn = x.amount !== null ? ': ' + x.amount + ' ' + x.unit : '';
       var day = dv !== null ? '，占一天的 ' + dv + '%' : '';
       if (x.key === 'transFat') { warn.push('有反式脂肪' + much); warnSay.push('有反式脂肪' + much); warnEn.push('Trans fat' + muchEn); return; }
       warn.push(x.zh + '很高' + much + day); warnSay.push(x.zh + '好高' + much + (dv !== null ? '，佔一日嘅 ' + dv + '%' : ''));

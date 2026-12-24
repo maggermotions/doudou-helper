@@ -17,7 +17,7 @@ for (const m of theme.matchAll(/static let (\w+) = Color\(hex: 0x([0-9A-Fa-f]{6}
   colour[m[1]] = m[3] ? `rgba(${r},${g},${b},${Number(m[3])})` : '#' + m[2].toLowerCase();
 }
 const colourName = {
-  'weather-card': 'weatherCardFill', 'quiet-ink': 'quietInk', 'deep-red': 'deepRed', 'soft-red': 'softRed', 'jade-ink': 'jadeInk', 'pale-jade': 'paleJade', 'off-fill': 'offFill', 'off-words': 'offWords',
+  'weather-card': 'weatherCardFill', 'quiet-ink': 'quietInk', 'deep-red': 'deepRed', 'soft-red': 'softRed', 'warn-yellow': 'warnYellow', 'jade-ink': 'jadeInk', 'pale-jade': 'paleJade', 'off-fill': 'offFill', 'off-words': 'offWords',
   'tile-bus-top': 'busTop', 'tile-bus': 'busBottom', 'tile-bus-edge': 'busBorder', 'tile-bus-ink': 'busInk',
   'tile-weather-top': 'weatherTop', 'tile-weather': 'weatherBottom', 'tile-weather-edge': 'weatherBorder', 'tile-weather-ink': 'weatherInk',
   'tile-todo-top': 'todoTop', 'tile-todo': 'todoBottom', 'tile-todo-edge': 'todoBorder', 'tile-todo-ink': 'todoInk',

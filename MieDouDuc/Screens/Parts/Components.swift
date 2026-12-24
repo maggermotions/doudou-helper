@@ -266,6 +266,16 @@ struct ListCard<Content: View>: View {
 
 // MARK: - 5. Icon Disc
 
+/// Something on a food label to watch out for: a yellow caution triangle with a dark "!".
+struct WarningMark: View {
+    var body: some View {
+        Image(systemName: "exclamationmark.triangle.fill")
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(Color.ink, Color.warnYellow)          // the "!" first, then the triangle
+            .sized(D.Icon.large)
+    }
+}
+
 struct IconDisc: View {
     @Environment(\.douDouScale) private var userScale
     @Environment(\.sizeCategory) private var sizeCategory

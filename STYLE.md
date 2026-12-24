@@ -47,6 +47,7 @@ Three rules decide every case:
 | White at 65% | `weather-card` | the weather answer card only, so the sky shows through | any other card |
 | Warm paper | `cream`, `parchment`, `gold` | page; bubbles and read-only cards keep the gold line and glow | control outlines |
 | Yellow | `D.alert` #FFE7A3 | flashlight bar only | icons, discs |
+| Warning yellow | `Color.warnYellow` #FFC21A | the warning triangle on a food label (`WarningMark`) | fills, buttons, text |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
 Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
@@ -139,7 +140,7 @@ One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on
 Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarms and medicines alike (`DayCircles`; full names for VoiceOver). Alarm quick choices 一次 · 每天 · 周一至五 · 周末.
 
 ## Photo of a label
-Nutrition and ingredients: a `TabbedCard` (营养 · 成分), only when the photo has both; otherwise one `ListCard`. Rows are `ListRow`. A warning is the icon disc with "!" just before the number; no tinted row, no red. An ingredient we can explain has a down arrow (up while open) and opens in place; everyday or unknown ones have none. One ingredient list shows ten, then 看全部成分; two lists in one picture show all. Allergy words are ordinary rows.
+Nutrition and ingredients: a `TabbedCard` (营养 · 成分), only when the photo has both; otherwise one `ListCard`. Rows are `ListRow`. A warning is `WarningMark` (a yellow triangle with an ink "!") just before the number; no tinted row, no red. The Nutrition tab's icon is a fork and knife. A nutrition row shows the amount only; tapping it reads the amount and the share of a day. A row the label gives only a percent for shows 占一天 N%. An ingredient we can explain has a down arrow (up while open) and opens in place; everyday or unknown ones have none. One ingredient list shows ten, then 看全部成分; two lists in one picture show all. Allergy words are ordinary rows.
 
 ## Guide pointer and photo arrow
 

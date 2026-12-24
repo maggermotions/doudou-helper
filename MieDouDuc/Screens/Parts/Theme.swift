@@ -33,6 +33,7 @@ enum DouDouTheme {
 
     // MARK: - Single-use colours
     static let alert = Color(hex: 0xFFE7A3)          // the flashlight bar only
+    static let warnYellow = Color(hex: 0xFFC21A)     // the warning triangle on a food label
     static let weatherCardFill = Color(hex: 0xFFFFFF).opacity(0.65)   // the weather answer card only: the sky shows through
 
     // MARK: - Glanceable Tile Palettes
@@ -94,6 +95,7 @@ extension Color {
     static let ring = DouDouTheme.ring     // the red of the title and button
     static let deepRed = DouDouTheme.deepRed   // the talk button while listening; Wi-Fi and answer screen titles; the title after sunset
     static let ink = DouDouTheme.ink
+    static let warnYellow = DouDouTheme.warnYellow   // the warning triangle only
     static let jade = DouDouTheme.jade         // the one "do this / chosen" colour
     static let divider = DouDouTheme.divider   // between list rows
     static let celadon = DouDouTheme.celadon                           // a pale button or chip while pressed; icon discs; done pill

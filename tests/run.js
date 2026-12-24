@@ -592,8 +592,8 @@ ph('nothing', [], r => r.items.length === 0);
 // nutrition panel and ingredients in one photo (the snack box)
 const SNACK = ['Nutrition Facts', '15 servings per container', 'Serving size 33g (1.16oz)', 'Calories 139', 'Total Fat 5.9g 8%', 'Saturated Fat 1.2g 6%', 'Trans Fat Og', 'Cholesterol 4mg 1%', 'Sodium 139mg 6%', 'Total Carbohydrate 17.8g 7%', 'Dietary Fiber 1.0g 4%', 'Total Sugars 10.2g', 'Includes 10.2g Added Sugars 20%', 'Protein 3g', 'Vitamin D 0mcg 0%', 'Calcium 10mg 1%', 'Iron 0.5mg 3%', 'Potassium 90mg 2%', 'INGREDIENTS: WHEAT FLOUR, CHICKEN MEAT FLOSS (SHREDDED CHICKEN,', 'GREEN BEAN, SUGAR, SALT, POTASSIUM SORBATE), WATER, SORBITOL,', 'CALCIUM PROPIONATE, POTASSIUM SORBATE.', 'CONTAINS: WHEAT, SOY.'];
 const row = (r, k) => r.nutrition.find(x => x.key === k);
-ph('nutrition and ingredients', rows(...SNACK), r => r.kind === 'label' && row(r, 'serving').value === '33 克' && row(r, 'calories').value === '139' && row(r, 'addedSugar').flag && row(r, 'addedSugar').value === '10.2 克\n20%' && row(r, 'sugar').value === '10.2 克' && row(r, 'transFat').value === '0 克' && !row(r, 'transFat').flag && !row(r, 'sodium').flag && !row(r, 'totalFat').flag && row(r, 'potassium').dv === 2 && r.lists === 1);
-ph('summary', rows(...SNACK), r => r.words.show === '一份 33 克，139 卡路里。注意：添加糖很高，10.2 克，占一天的 20%。' && !/钾|防腐|小麦/.test(r.words.show + r.words.say));
+ph('nutrition and ingredients', rows(...SNACK), r => r.kind === 'label' && row(r, 'serving').value === '33 克' && row(r, 'calories').value === '139' && row(r, 'addedSugar').flag && row(r, 'addedSugar').value === '10.2 克' && row(r, 'addedSugar').spoken === '添加糖，10.2 克，占一天的 20%' && row(r, 'calories').spoken === '热量，139 卡路里，占一天的 7%' && row(r, 'sugar').value === '10.2 克' && row(r, 'transFat').value === '0 克' && !row(r, 'transFat').flag && !row(r, 'sodium').flag && !row(r, 'totalFat').flag && row(r, 'potassium').dv === 2 && r.lists === 1);
+ph('summary', rows(...SNACK), r => r.words.show === '一份 33 克，139 卡路里。注意：添加糖很高，10.2 克。' && !/钾|防腐|小麦/.test(r.words.show + r.words.say));
 ph('floss stays one row', rows(...SNACK), r => r.items.length === 6 && r.items[1].name === 'Chicken Meat Floss' && /SHREDDED CHICKEN/.test(r.items[1].en));
 ph('explanations', rows(...SNACK), r => r.items.find(i => /sorbitol/i.test(i.name)).about && !r.items.find(i => /^water$/i.test(i.name)).about);
 ph('nutrition only', rows('Nutrition Facts', 'Serving size 1 cup (240g)', 'Calories', '420', 'Sodium 900mg 39%', 'Calcium 300mg 25%'), r => r.kind === 'label' && !r.items.length && row(r, 'calories').flag && row(r, 'sodium').flag && row(r, 'calcium').good && /占一天的 21%/.test(r.words.show) && /钠很高/.test(r.words.show) && /含丰富钙/.test(r.words.show));
@@ -636,7 +636,7 @@ ph('a notice in two parts', sign([['Water will be off', 'on Monday'], ['Please k
 ph('opening hours', sign([['Monday', '9 to 5'], ['Tuesday', '9 to 6'], ['Sunday', 'Closed']]), r => r.items.length === 3 && /Monday\s+9 to 5/.test(r.items[0].en));
 // found by the second review
 ph('list under the panel', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calories', 0.05, 0.12, 0.2), at3('200', 0.7, 0.12, 0.08), at3('Total Fat 8g', 0.05, 0.2, 0.3), at3('10%', 0.7, 0.2, 0.08), at3('INGREDIENTS: Corn, Salt, Sugar.', 0.35, 0.5, 0.6)],
-  r => row(r, 'calories').value === '200' && /10%/.test(row(r, 'totalFat').value));
+  r => row(r, 'calories').value === '200' && /10%/.test(row(r, 'totalFat').spoken));
 ph('colour numbers', [at3('Ingredients: Talc, Carmine #75470, White Pepper SKU# 81757', 0.05, 0.2, 0.9)], r => r.items.map(i => i.name).join('|') === 'Talc|Carmine #75470|White Pepper');
 ph('fraction and under 1%', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Serving size 1/2 cup', 0.05, 0.1, 0.4), at3('Sodium 5mg <1%', 0.05, 0.2, 0.4), at3('Iron 2mg 10% *The % Daily Value (DV) tells', 0.05, 0.3, 0.8)],
   r => row(r, 'serving').value === '1/2 cup' && !/不到/.test(row(r, 'sodium').value) && !!row(r, 'iron'));
