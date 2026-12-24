@@ -185,7 +185,7 @@ struct FlightPicker: View {
         if !plan.back.isEmpty, !plan.depart.isEmpty, plan.oneWay != true { done(FlightDay.shown(plan.back) + " 回来") { $0.back = "" } }
         if let people = plan.people { done("\(people) 人") { $0.people = nil } }
         if let price = plan.price, price > 0 { done("每位 $\(price) 以内") { $0.price = nil } }          // only if she said it
-        if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "最方便") { $0.sort = "" } }
+        if !plan.sort.isEmpty { done(plan.sort == "cheap" ? "最便宜" : "推荐") { $0.sort = "" } }
     }
 
     private func done(_ words: String, _ undo: @escaping (inout FlightPlan) -> Void) -> some View {
@@ -203,8 +203,7 @@ struct FlightPicker: View {
         case "to": cities
         case "depart": departure
         case "back": calendar("回来日期", from: FlightDay.date(plan.depart) ?? Date(), ahead: 7) { plan, day in plan.back = day }
-        case "people": row((1...4).map { number($0) })
-        case "sort": row([("最便宜", "Cheapest", { $0.sort = "cheap" }), ("最方便", "Easiest", { $0.sort = "best" })])
+        case "sort": row([("推荐", "Recommended", { $0.sort = "best" }), ("最便宜", "Cheapest", { $0.sort = "cheap" })])
         default: confirm
         }
     }
@@ -215,10 +214,6 @@ struct FlightPicker: View {
                 DouDouChip(title: choice.0, meaning: english ? choice.1 : nil, isChosen: false) { change(choice.2) }
             }
         }
-    }
-
-    private func number(_ people: Int) -> (String, String, (inout FlightPlan) -> Void) {
-        ("\(people) 人", "\(people)", { $0.people = people })
     }
 
     private func pick(_ name: String) {
