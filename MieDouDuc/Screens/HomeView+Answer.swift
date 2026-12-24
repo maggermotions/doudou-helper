@@ -96,14 +96,19 @@ extension HomeView {
                 .frame(maxWidth: .infinity)
                 .padding(.top, assistant.tapped ? 24 : 0)
             } else if let line = assistant.interpreted {
-                answering
+                goat("GooGooFuse", height: 220).frame(maxWidth: .infinity)          // one-off: Goo Goo translating, big
                 interpreter(line)
             } else {
-                if assistant.moon != nil {
+                if assistant.photo != nil {          // a photo of hers: Goo Goo beside the words, so the list starts high
+                    HStack(alignment: .center, spacing: D.Space.gap) {
+                        goat("GooGooFuse", height: 134).frame(width: 140)          // one-off: Goo Goo beside the bubble
+                        SpeechBubble(tail: nil) { answerWords(D.Text.body) }
+                    }
+                } else if assistant.moon != nil {
                     gooGoo("咕咕通胜", "Goo Goo's Almanac", picture: evening ? "GooGooCompassNight" : "GooGooCompass")
                 } else if let wifi = assistant.wifiStep {
                     wifiSteps(wifi)
-                } else if assistant.pose == "GooGooScrolls" && assistant.photo == nil {          // a photo of hers is not a how-to
+                } else if assistant.pose == "GooGooScrolls" {
                     gooGoo("咕咕教你", "Goo Goo's How-to", picture: evening ? "GooGooNight" : "GooGooReading")
                 } else if !assistant.rateRows.isEmpty {
                     goat("GoatMoney", height: 220).frame(maxWidth: .infinity)          // one-off: the money picture's size

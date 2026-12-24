@@ -56,7 +56,6 @@ extension Assistant {
     func showPhoto(_ page: PhotoPage) {
         heard = ""
         photo = page
-        pose = "GooGooScrolls"          // Goo Goo reads for her
         buttons = [ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
         speak(voice) { AudioSession.release() }
     }

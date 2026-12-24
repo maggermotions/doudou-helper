@@ -186,4 +186,4 @@ Only what a feature needs, on her phone only; never sent to the AI helper or the
 
 ## Characters
 
-DouDou appears in one pose per moment (Assets › Mascots): on his cloud at home, listening with gold rings, thinking, sorry, scholar, traveller, with notes, chef, abacus, asleep 11 pm to 6 am, AI armour. Goo Goo reads scrolls for how-tos and holds the compass for the almanac (a lantern at night).
+DouDou appears in one pose per moment (Assets › Mascots): on his cloud at home, listening with gold rings, thinking, sorry, scholar, traveller, with notes, chef, abacus, asleep 11 pm to 6 am, AI armour. Goo Goo reads scrolls for how-tos and holds the compass for the almanac (a lantern at night). When translating (a photo or talking with someone) Goo Goo holds two streams of light (`GooGooFuse`): beside the bubble on a photo, big above the words when talking.
