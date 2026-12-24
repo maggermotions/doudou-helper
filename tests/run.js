@@ -510,7 +510,7 @@ const { weatherJSON } = require('../tests/load.js');
 {
   const sky = o => { const r = JSON.parse(weatherJSON(JSON.stringify({ place: '', placeEn: '', day: 1, temp: 60, hi: 65, lo: 50, code: 3, rain: 0, unit: 'F', ...o }))); return r.pose + '|' + r.falling; };
   for (const [o, want] of [[{}, '|'], [{ code: 0 }, 'GoatSunny|'], [{ code: 63, rain: 90 }, 'GoatRain|rain'], [{ rain: 70 }, 'GoatRain|'], [{ code: 73, hi: 30 }, 'GoatCold|snow'], [{ code: 73, hi: 35 }, 'GoatSnow|snow'], [{ code: 0, hi: 28 }, 'GoatCold|'], [{ code: 0, hi: 95 }, 'GoatHot|'],
-    [{ code: 0, hi: 89 }, 'GoatHot|'], [{ code: 0, hi: 88 }, 'GoatSunny|'], [{ code: 0, hi: 33 }, 'GoatSunny|'], [{ code: 63, rain: 90, day: 0, temp: 32 }, 'GoatCold|rain'], [{ code: 0, day: 0, temp: 60, hi: 95 }, 'GoatSunny|'],
+    [{ code: 0, hi: 89 }, 'GoatHot|'], [{ code: 0, hi: 88 }, 'GoatSunny|'], [{ code: 0, hi: 33 }, 'GoatSunny|'], [{ code: 63, rain: 90, day: 0, temp: 32 }, 'GoatRain|rain'], [{ code: 0, day: 0, temp: 32 }, 'GoatCold|'], [{ code: 63, rain: 90, hi: 95 }, 'GoatRain|rain'], [{ code: 0, day: 0, temp: 60, hi: 95 }, 'GoatSunny|'],
     [{ code: 0, day: 0, hours: [{ h: 21, code: 0, rain: 0, temp: 60 }] }, '|'], [{ code: 0, hi: 35, unit: 'C' }, 'GoatHot|']]) sky(o) === want ? pass++ : (fail++, console.log('FAIL sky', o, sky(o)));
 }
 const say = o => JSON.parse(weatherJSON(JSON.stringify({ place: '廣州', placeEn: 'Guangzhou, China', day: 0, temp: 63.6, hi: 71.2, lo: 58, code: 2, rain: 10, unit: 'F', ...o })));
