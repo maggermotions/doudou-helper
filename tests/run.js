@@ -640,6 +640,8 @@ ph('list under the panel', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calori
 ph('colour numbers', [at3('Ingredients: Talc, Carmine #75470, White Pepper SKU# 81757', 0.05, 0.2, 0.9)], r => r.items.map(i => i.name).join('|') === 'Talc|Carmine #75470|White Pepper');
 ph('fraction and under 1%', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Serving size 1/2 cup', 0.05, 0.1, 0.4), at3('Sodium 5mg <1%', 0.05, 0.2, 0.4), at3('Iron 2mg 10% *The % Daily Value (DV) tells', 0.05, 0.3, 0.8)],
   r => row(r, 'serving').value === '1/2 cup' && !/不到/.test(row(r, 'sodium').value) && !!row(r, 'iron'));
+ph('high cholesterol', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calories 200', 0.05, 0.1, 0.3), at3('Cholesterol 60mg 20%', 0.05, 0.2, 0.5)], r => row(r, 'cholesterol').flag && /胆固醇很高/.test(r.words.show));
+ph('a little cholesterol', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calories 200', 0.05, 0.1, 0.3), at3('Cholesterol 55mg 18%', 0.05, 0.2, 0.5)], r => !row(r, 'cholesterol').flag);
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);

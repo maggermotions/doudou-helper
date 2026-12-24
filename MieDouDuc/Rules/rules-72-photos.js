@@ -164,7 +164,7 @@ function readLabel(full) {
   return { items: items.slice(0, 250), lists: heads.length };
 }
 // ---------- nutrition facts ----------
-// FDA daily values (2,000 calories): total fat 78 g, saturated fat 20 g, sodium 2300 mg, added sugars 50 g. "High" is 20% or more.
+// FDA daily values (2,000 calories): total fat 78 g, saturated fat 20 g, cholesterol 300 mg, sodium 2300 mg, added sugars 50 g. "High" is 20% or more.
 var NUTRIENTS = [
   ['totalFat', /total fat/i, '总脂肪', 'Total fat'], ['satFat', /sat(?:urated|\.)? fat/i, '饱和脂肪', 'Saturated fat'], ['transFat', /trans\.? fat/i, '反式脂肪', 'Trans fat'],
   ['cholesterol', /cholest(?:erol|\.)?/i, '胆固醇', 'Cholesterol'], ['sodium', /sodium(?! (?:nitr|benz|citr|hyal|bicarb))/i, '钠', 'Sodium'],
@@ -222,7 +222,7 @@ function readNutrition(rows) {
   if (out.length + (calories !== null ? 1 : 0) < 2) return null;
   out.forEach(function (x) {
     var a = x.amount, d = x.dv, high = function (limit) { return (d !== null && d >= 20) || (a !== null && a >= limit); };
-    x.flag = (x.key === 'addedSugar' && (a !== null ? a >= 7.5 : d >= 15)) || (x.key === 'transFat' && a > 0) || (x.key === 'totalFat' && high(15.6)) || (x.key === 'satFat' && high(4)) || (x.key === 'sodium' && high(460));
+    x.flag = (x.key === 'addedSugar' && (a !== null ? a >= 7.5 : d >= 15)) || (x.key === 'transFat' && a > 0) || (x.key === 'totalFat' && high(15.6)) || (x.key === 'satFat' && high(4)) || (x.key === 'sodium' && high(460)) || (x.key === 'cholesterol' && high(60));
     x.good = !!GOOD[x.key] && d !== null && d >= 20;
     x.value = [a !== null ? (x.under ? '不到 ' : '') + a + ' ' + UNIT[x.unit] : '', d !== null ? d + '%' : ''].filter(Boolean).join('\n');
   });
