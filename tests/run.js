@@ -617,6 +617,12 @@ ph('menu that mentions nutrition', rows('Nutrition facts available on request', 
 ph('food ingredients in a sentence', rows('Ingredients: Corn, Salt.', 'CONTAINS BIOENGINEERED FOOD INGREDIENTS'), r => r.lists === 1);
 ph('a sentence about ingredients is not a list', rows('Ingredients matter to us, so we care.'), r => r.kind === 'text');
 ph('a missing bracket', rows('Ingredients: Flour (Wheat, Niacin, Sugar, Red 40, Milk.'), r => r.items.length >= 5 && r.items.some(i => i.watch));
+// a bilingual tin with the panel and the ingredients side by side (mooncakes)
+const at2 = (t, x, y, w = 0.3) => ({ t, x, y, w, h: 0.015 });
+const CAKES = [at2('Nutrition Facts/營養資料', 0.12, 0.23), at2('INGREDIENTS', 0.48, 0.22), at2('4 servings per container/容器所含份量 4', 0.1, 0.27), at2('LOTUS SEED PASTE (SWORD BEANS, SUGAR,', 0.48, 0.27, 0.37), at2('Servings size/份量 1 piece/份 (175g/克)', 0.1, 0.29), at2('SALT), WHEAT FLOUR, EGG.', 0.48, 0.29, 0.37),
+  at2('Calories/卡路里', 0.1, 0.35, 0.17), at2('660', 0.36, 0.35, 0.09), at2('CONTAINS : WHEAT, EGG, SOYBEAN (OIL).', 0.48, 0.38, 0.45), at2('Total Carbohydrate/總碳水化合物 84g/克', 0.1, 0.52), at2('31%', 0.41, 0.52, 0.03),
+  at2('Dietary Fiber/食用纖維 <1g/克', 0.1, 0.55), at2('2%', 0.41, 0.55, 0.03), at2('Vitamin/維生素 D 10.5mcg/微克', 0.1, 0.65), at2('50%', 0.41, 0.65, 0.03)];
+ph('side by side and bilingual', CAKES, r => row(r, 'serving').value === '175 克' && row(r, 'calories').value === '660' && row(r, 'carbs').dv === 31 && row(r, 'fiber').value.startsWith('不到 1 克') && row(r, 'vitaminD').good && r.items.map(i => i.name).join('|') === 'Lotus Seed Paste|Wheat Flour|Egg' && r.contains.join() === '小麦,鸡蛋,大豆');
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);

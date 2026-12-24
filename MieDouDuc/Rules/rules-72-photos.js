@@ -4,7 +4,7 @@
 var FOOD = {
   'butylene glycol': '丁二醇', 'dipropylene glycol': '二丙二醇', 'glycerin': '甘油', '1,2-hexanediol': '1,2-己二醇', 'panthenol': '泛醇', 'sodium hyaluronate': '透明质酸钠', 'allantoin': '尿囊素', 'centella asiatica extract': '积雪草提取物', 'cetearyl alcohol': '鲸蜡硬脂醇', 'fragrance': '香料', 'parfum': '香料', 'sorbitol': '山梨糖醇', 'calcium propionate': '丙酸钙', 'green bean': '绿豆', 'chicken meat floss': '鸡肉松',
   'water': '水', 'sugar': '糖', 'cane sugar': '蔗糖', 'brown sugar': '红糖', 'salt': '盐', 'sea salt': '海盐', 'corn syrup': '玉米糖浆', 'high fructose corn syrup': '高果糖玉米糖浆', 'honey': '蜂蜜', 'flour': '面粉', 'wheat flour': '小麦面粉', 'enriched flour': '强化面粉', 'enriched wheat flour': '强化小麦面粉', 'whole wheat flour': '全麦面粉', 'corn starch': '玉米淀粉', 'cornstarch': '玉米淀粉', 'modified food starch': '改性淀粉', 'modified corn starch': '改性玉米淀粉',
-  'milk': '牛奶', 'skim milk': '脱脂牛奶', 'nonfat milk': '脱脂牛奶', 'cream': '奶油', 'butter': '牛油', 'cheese': '芝士', 'whey': '乳清', 'egg': '鸡蛋', 'eggs': '鸡蛋', 'egg whites': '蛋白', 'soy': '大豆', 'soybeans': '大豆', 'soy lecithin': '大豆卵磷脂', 'soy sauce': '酱油', 'soybean oil': '大豆油', 'wheat': '小麦', 'wheat gluten': '小麦麸质', 'gluten': '麸质', 'peanut': '花生', 'peanuts': '花生', 'tree nuts': '坚果', 'almonds': '杏仁', 'cashews': '腰果', 'walnuts': '核桃', 'sesame': '芝麻', 'sesame oil': '芝麻油', 'fish': '鱼', 'shellfish': '贝壳类海鲜', 'crustacean shellfish': '虾蟹类', 'shrimp': '虾', 'crab': '蟹', 'lobster': '龙虾', 'oyster': '蚝', 'oysters': '蚝', 'clams': '蚬',
+  'milk': '牛奶', 'skim milk': '脱脂牛奶', 'nonfat milk': '脱脂牛奶', 'cream': '奶油', 'butter': '牛油', 'cheese': '芝士', 'whey': '乳清', 'egg': '鸡蛋', 'eggs': '鸡蛋', 'egg whites': '蛋白', 'soy': '大豆', 'soybean': '大豆', 'soybeans': '大豆', 'soy lecithin': '大豆卵磷脂', 'soy sauce': '酱油', 'soybean oil': '大豆油', 'wheat': '小麦', 'wheat gluten': '小麦麸质', 'gluten': '麸质', 'peanut': '花生', 'peanuts': '花生', 'tree nuts': '坚果', 'almonds': '杏仁', 'cashews': '腰果', 'walnuts': '核桃', 'sesame': '芝麻', 'sesame oil': '芝麻油', 'fish': '鱼', 'shellfish': '贝壳类海鲜', 'crustacean shellfish': '虾蟹类', 'shrimp': '虾', 'crab': '蟹', 'lobster': '龙虾', 'oyster': '蚝', 'oysters': '蚝', 'clams': '蚬',
   'palm oil': '棕榈油', 'canola oil': '芥花籽油', 'vegetable oil': '植物油', 'olive oil': '橄榄油', 'sunflower oil': '葵花籽油', 'coconut oil': '椰子油', 'vinegar': '醋', 'garlic': '大蒜', 'garlic powder': '大蒜粉', 'onion': '洋葱', 'onion powder': '洋葱粉', 'ginger': '姜', 'pepper': '胡椒', 'black pepper': '黑胡椒', 'spices': '香料', 'spice': '香料', 'natural flavor': '天然香料', 'natural flavors': '天然香料', 'artificial flavor': '人造香料', 'artificial flavors': '人造香料', 'natural and artificial flavors': '天然和人造香料', 'yeast': '酵母', 'yeast extract': '酵母提取物', 'baking soda': '小苏打', 'citric acid': '柠檬酸', 'ascorbic acid': '维生素 C', 'monosodium glutamate': '味精', 'msg': '味精', 'caramel color': '焦糖色', 'xanthan gum': '黄原胶', 'sodium benzoate': '苯甲酸钠（防腐剂）', 'potassium sorbate': '山梨酸钾（防腐剂）', 'sodium nitrite': '亚硝酸钠（防腐剂）', 'gelatin': '明胶', 'caffeine': '咖啡因', 'aspartame': '阿斯巴甜（代糖）', 'sucralose': '三氯蔗糖（代糖）', 'alcohol': '酒精', 'cocoa': '可可', 'chocolate': '巧克力', 'rice': '米', 'oats': '燕麦', 'potatoes': '土豆', 'tomatoes': '番茄',
   'beef': '牛肉', 'pork': '猪肉', 'chicken': '鸡肉', 'lamb': '羊肉', 'turkey': '火鸡', 'bacon': '培根', 'ham': '火腿', 'sausage': '香肠', 'salmon': '三文鱼', 'tuna': '金枪鱼', 'cod': '鳕鱼',
   'appetizers': '前菜', 'starters': '前菜', 'soups': '汤', 'soup': '汤', 'soup of the day': '今日例汤', 'salads': '沙拉', 'entrees': '主菜', 'entrées': '主菜', 'mains': '主菜', 'main courses': '主菜', 'sides': '配菜', 'side dishes': '配菜', 'desserts': '甜品', 'dessert': '甜品', 'drinks': '饮料', 'beverages': '饮料', 'sandwiches': '三明治', 'burgers': '汉堡', 'breakfast': '早餐', 'lunch': '午餐', 'lunch specials': '午餐特价', 'dinner': '晚餐', 'kids menu': '儿童餐', 'specials': '特价',
@@ -16,10 +16,14 @@ function tidyFood(x) {
   x = x.replace(/[*†‡•·~_|]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.,:;-]+|[\s.,:;-]+$/g, '').replace(/^(?:and|or) /i, '');
   return /[a-z]/.test(x) ? x : x.toLowerCase().replace(/(^|[ (-])([a-z])/g, function (a, b, c) { return b + c.toUpperCase(); });
 }
-// lines: [{ t, x, y, w, h }] as the iPhone read them; 0 to 1, y counted from the top.
-function readPhoto(lines) {
-  var all = (lines || []).map(function (l) { return { t: String(l.t || '').trim(), x: +l.x || 0, y: +l.y || 0, w: +l.w || 0, h: +l.h || 0.02 }; }).filter(function (l) { return l.t; });
-  all.sort(function (a, b) { return (a.y + a.h / 2) - (b.y + b.h / 2); });
+// A nutrition panel and an ingredient list printed side by side are read one column at a time.
+function columns(all) {
+  var panel = all.filter(function (l) { return /nutrition facts|servings? size/i.test(l.t); })[0], head = all.filter(function (l) { return /^\W*ingred[il1]ents?\b/i.test(l.t); })[0];
+  if (!panel || !head || Math.abs(panel.x - head.x) < 0.25) return [all];
+  var edge = Math.max(panel.x, head.x) - 0.04;
+  return [all.filter(function (l) { return l.x < edge; }), all.filter(function (l) { return l.x >= edge; })];
+}
+function rowsOf(all) {
   // pieces at the same height belong to one row
   var rows = [];
   all.forEach(function (l) {
@@ -27,6 +31,14 @@ function readPhoto(lines) {
     if (r && Math.abs(mid - r.mid) < Math.min(l.h, r.h) * 0.55) { r.parts.push(l); r.mid = (r.mid * (r.parts.length - 1) + mid) / r.parts.length; } else rows.push({ parts: [l], mid: mid, h: l.h });
   });
   rows.forEach(function (r) { r.parts.sort(function (a, b) { return a.x - b.x; }); r.t = r.parts.map(function (p) { return p.t; }).join('  '); });
+  return rows;
+}
+// lines: [{ t, x, y, w, h }] as the iPhone read them; 0 to 1, y counted from the top.
+function readPhoto(lines) {
+  var all = (lines || []).map(function (l) { return { t: String(l.t || '').trim(), x: +l.x || 0, y: +l.y || 0, w: +l.w || 0, h: +l.h || 0.02 }; }).filter(function (l) { return l.t; });
+  all.sort(function (a, b) { return (a.y + a.h / 2) - (b.y + b.h / 2); });
+  var rows = [];
+  columns(all).forEach(function (column) { rows = rows.concat(rowsOf(column)); });
   var full = rows.map(function (r) { return r.t; }).join('\n');
   var nutrition = readNutrition(rows), label = /\bingred[il1]ents?\b/i.test(full) ? readLabel(full) : null;
   if (nutrition || (label && label.items.length)) {
@@ -132,7 +144,7 @@ var NUTRIENTS = [
   ['cholesterol', /cholest(?:erol|\.)?/i, '胆固醇', 'Cholesterol'], ['sodium', /sodium(?! (?:nitr|benz|citr|hyal|bicarb))/i, '钠', 'Sodium'],
   ['carbs', /total carb(?:ohydrates?|\.)?/i, '总碳水化合物', 'Total carbohydrate'], ['fiber', /(?:dietary )?fib(?:er|re)/i, '膳食纤维', 'Dietary fiber'],
   ['addedSugar', /(?:incl(?:udes|\.)?[^\n]{0,20}?added sugars?|added sugars?)/i, '添加糖', 'Added sugars'], ['sugar', /total sugars?|\bsugars\b/i, '总糖', 'Total sugars'],
-  ['protein', /protein/i, '蛋白质', 'Protein'], ['vitaminD', /vit(?:amin|\.)? d/i, '维生素 D', 'Vitamin D'], ['vitaminA', /vit(?:amin|\.)? a/i, '维生素 A', 'Vitamin A'], ['vitaminC', /vit(?:amin|\.)? c/i, '维生素 C', 'Vitamin C'],
+  ['protein', /protein/i, '蛋白质', 'Protein'], ['vitaminD', /vit(?:amin|\.)?\s*d\b/i, '维生素 D', 'Vitamin D'], ['vitaminA', /vit(?:amin|\.)?\s*a\b/i, '维生素 A', 'Vitamin A'], ['vitaminC', /vit(?:amin|\.)?\s*c\b/i, '维生素 C', 'Vitamin C'],
   ['calcium', /calcium(?! propion)/i, '钙', 'Calcium'], ['iron', /\biron\b/i, '铁', 'Iron'], ['potassium', /potassium(?! sorb)/i, '钾', 'Potassium']
 ];
 var GOOD = { fiber: 1, potassium: 1, vitaminD: 1, vitaminA: 1, vitaminC: 1, calcium: 1, iron: 1 };
@@ -147,14 +159,14 @@ function upToNextName(text, key) {
   return text.slice(0, end);
 }
 function readNutrition(rows) {
-  var lines = rows.map(function (r) { return r.t.replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
-  if (!/nutrition facts/i.test(all) && !(/serving size/i.test(all) && /calories/i.test(all))) return null;
+  var lines = rows.map(function (r) { return r.t.replace(/[\u3400-\u9fff\uff00-\uffef【】]+/g, ' ').replace(/ ?\/ ?/g, ' ').replace(/  +/g, '  ').replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
+  if (!/nutrition facts/i.test(all) && !(/servings? size/i.test(all) && /calories/i.test(all))) return null;
   for (var f = 0; f < lines.length; f++) if (FOOTNOTE_STARTS.test(lines[f])) { lines = lines.slice(0, f); break; }
   lines = lines.filter(function (t) { return !DAY_LIMITS.test(t); });
   var out = [], calories = null, serving = '', per = '';
   lines.forEach(function (t, i) {
     var m, next = String(lines[i + 1] || '');
-    if (!serving && (m = t.match(/serving size\s*:?\s*(.*)/i))) { var both = m[1] + ' ' + (/^\s*[\d(]/.test(next) ? next : ''), g = both.match(/(\d+(?:\.\d+)?) ?(g|ml)\b/i); serving = g ? g[1] + (g[2].toLowerCase() === 'g' ? ' 克' : ' 毫升') : m[1].trim(); }
+    if (!serving && (m = t.match(/servings? size\s*:?\s*(.*)/i))) { var both = m[1] + ' ' + (/^\s*[\d(]/.test(next) ? next : ''), g = both.match(/(\d+(?:\.\d+)?) ?(g|ml)\b/i); serving = g ? g[1] + (g[2].toLowerCase() === 'g' ? ' 克' : ' 毫升') : m[1].trim(); }
     if (!per && (m = t.match(/(\d+(?:\.\d+)?) servings? per (?:container|package|box)/i) || t.match(/servings? per (?:container|package|box)\s*:?\s*(?:about |approx\.? )?(\d+(?:\.\d+)?)/i))) per = m[1];
     var c = t.replace(/calories from fat\s*\d*/ig, '');
     if (calories === null && /calories/i.test(c) && !/calories (?:a day|per day)|2000|per gram|\$\s?\d|\d\.\d{2}\b/i.test(c)) {
@@ -175,7 +187,7 @@ function readNutrition(rows) {
       var amount = (n[0] === 'addedSugar' && found.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i)) || after.match(/^[^\d%]{0,12}?(\d+(?:\.\d+)?) ?(mcg|mg|g)\b/i) || (n[0] === 'addedSugar' && before.match(/(\d+(?:\.\d+)?) ?(mcg|mg|g)\s*$/i));
       var pct = after.match(/^[^%A-Za-z]{0,6}?(?:\d+(?:\.\d+)? ?(?:mcg|mg|g)\b)?[^%A-Za-z]{0,20}?(\d{1,3}) ?%/) || after.match(/^[^%]{0,8}?(\d{1,3}) ?%/);
       if (!amount && !pct) continue;
-      out.push({ key: n[0], zh: n[2], en: n[3], amount: amount ? +amount[1] : null, unit: amount ? amount[2].toLowerCase() : '', dv: pct ? +pct[1] : null });
+      out.push({ key: n[0], zh: n[2], en: n[3], under: !!amount && /<\s*\d/.test(after.slice(0, 20)), amount: amount ? +amount[1] : null, unit: amount ? amount[2].toLowerCase() : '', dv: pct ? +pct[1] : null });
       break;
     }
   });
@@ -185,7 +197,7 @@ function readNutrition(rows) {
     var a = x.amount, d = x.dv, high = function (limit) { return (d !== null && d >= 20) || (a !== null && a >= limit); };
     x.flag = (x.key === 'addedSugar' && (a !== null ? a >= 7.5 : d >= 15)) || (x.key === 'transFat' && a > 0) || (x.key === 'totalFat' && high(15.6)) || (x.key === 'satFat' && high(4)) || (x.key === 'sodium' && high(460));
     x.good = !!GOOD[x.key] && d !== null && d >= 20;
-    x.value = [a !== null ? a + ' ' + UNIT[x.unit] : '', d !== null ? d + '%' : ''].filter(Boolean).join('\n');
+    x.value = [a !== null ? (x.under ? '不到 ' : '') + a + ' ' + UNIT[x.unit] : '', d !== null ? d + '%' : ''].filter(Boolean).join('\n');
   });
   var top = [];
   if (serving) top.push({ key: 'serving', zh: '每份', en: 'Serving size' + (per ? ' · ' + per + ' per container' : ''), value: serving, flag: false, good: false });
