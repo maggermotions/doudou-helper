@@ -227,6 +227,8 @@ extension HomeView {
     @ViewBuilder var answering: some View {
         if assistant.aiNote {
             goat("GoatAI", height: 142).frame(width: 98)          // the AI is helping: he wears his AI armour
+        } else if assistant.flight != nil {
+            goat("GoatVacation", height: 140).frame(width: 140).modifier(Hop(when: assistant.cheered))          // one-off: both off on holiday, as wide as Goo Goo beside a photo
         } else if assistant.abilitiesOpen && assistant.pose.isEmpty {
             Image("DouDouFrame")
                 .resizable()
