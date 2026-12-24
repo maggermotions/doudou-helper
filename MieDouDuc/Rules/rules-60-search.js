@@ -366,7 +366,7 @@ function flyStep(f) {
   if (!f.sort) return 'sort';
   return 'confirm';
 }
-// Only a month: leave on the 10th (at least three days from now) and come back three weeks later.
+// Only a month: leave on the 10th (at least three days from now) and come back two weeks later.
 function flyTrip(f, now) {
   if (f.depart || !f.ym) return f;
   var p = f.ym.split('-'), d = new Date(+p[0], +p[1] - 1, 10), soon = new Date(now);
@@ -375,7 +375,7 @@ function flyTrip(f, now) {
   var out = {};
   for (var k in f) out[k] = f[k];
   out.depart = flyIso(d);
-  if (!f.oneWay && !(f.back > out.depart)) { var back = new Date(d); back.setDate(back.getDate() + 21); out.back = flyIso(back); }
+  if (!f.oneWay && !(f.back > out.depart)) { var back = new Date(d); back.setDate(back.getDate() + 14); out.back = flyIso(back); }
   return out;
 }
 // The card's line for a month: the days it will really search.
