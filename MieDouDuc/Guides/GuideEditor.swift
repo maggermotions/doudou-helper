@@ -424,9 +424,9 @@ struct GuidePhotoEditView: View {
                 }
                 .padding(.horizontal, D.Space.edge)
             }
-            HStack(spacing: D.Space.gap) {
-                DouDouButton(look: .other, title: "Cancel", minHeight: D.Tap.button) { finish(.cancel) }
+            VStack(spacing: 0) {          // the way out sits directly under the main button, no box
                 DouDouButton(look: .main, title: "Done", minHeight: D.Tap.button) { finish(.keep(photo)) }
+                CancelButton(english: true) { finish(.cancel) }
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.bottom, D.Space.gap)
@@ -484,11 +484,11 @@ struct NewGuideView: View {
                 }
             }
             .guideEditorStyle()
-            HStack(spacing: D.Space.gap) {
-                DouDouButton(look: .other, title: "Cancel", minHeight: D.Tap.button) { path.removeLast() }
+            VStack(spacing: 0) {          // the way out sits directly under the main button, no box
                 DouDouButton(look: .main, title: "Save", minHeight: D.Tap.button, action: save)
                     .accessibilityIdentifier("guideSave")
                     .disabled(!ready)
+                CancelButton(english: true) { path.removeLast() }
             }
             .padding(.horizontal, D.Space.edge)
             .padding(.bottom, D.Space.gap)

@@ -103,10 +103,14 @@ struct ButtonFace {
     var icon = ""
     var mark = DouDouTheme.jade
     var circle = Color.white
-    var look = ButtonLook.other
+    var look = ButtonLook.main          // every answer that does something is dark jade; only a way out is pale
     var google = false           // its own logo instead of an icon
+    var suggested = false        // ✓ or 📞: the one DouDou suggests
     /// The one DouDou suggests. It gets a row of its own.
-    var leads: Bool { look == .main || look == .emergency }
+    var leads: Bool { suggested || look == .emergency }
+
+    /// The way out of a question (no, neither, not now): pale, so yes and no never look alike.
+    static let wayOut = ["不要", "唔要", "不用", "唔使", "都不是", "都唔系", "以后都", "不对", "唔啱", "算了"]
 
     init(_ label: String) {
         words = label
@@ -122,16 +126,19 @@ struct ButtonFace {
         for (sign, name) in signs where label.hasPrefix(sign) || label.hasSuffix(sign) {
             words = label.replacingOccurrences(of: sign, with: "").trimmingCharacters(in: .whitespaces)
             icon = name
-            if sign == "✓" { look = .main }
-            if sign == "＋" { circle = .clear; mark = DouDouTheme.jadeInk }          // the ring is its own circle
+            if sign == "✓" { suggested = true }
+            if sign == "✗" { look = .other }
+            if sign == "＋" { circle = .clear; mark = .white }          // the ring is its own circle, white on the dark button
             if sign == "📞" {
                 // Red is for real emergencies. Calling her daughter is the main jade button.
                 let urgent = words.contains("911") || words.contains("988")
                 look = urgent ? .emergency : .main
+                suggested = true
                 if urgent { mark = DouDouTheme.ring }
             }
             break
         }
+        if Self.wayOut.contains(where: words.hasPrefix) { look = .other }
     }
 }
 
