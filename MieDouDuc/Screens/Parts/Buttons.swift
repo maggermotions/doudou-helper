@@ -138,7 +138,7 @@ struct ButtonFace {
             }
             break
         }
-        if Self.wayOut.contains(where: words.hasPrefix) { look = .other }
+        if Self.wayOut.contains(where: { words.hasPrefix($0) }) { look = .other }
     }
 }
 
