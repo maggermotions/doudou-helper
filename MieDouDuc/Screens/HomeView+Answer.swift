@@ -103,7 +103,7 @@ extension HomeView {
                     gooGoo("咕咕通胜", "Goo Goo's Almanac", picture: evening ? "GooGooCompassNight" : "GooGooCompass")
                 } else if let wifi = assistant.wifiStep {
                     wifiSteps(wifi)
-                } else if assistant.pose == "GooGooScrolls" {
+                } else if assistant.pose == "GooGooScrolls" && assistant.photo == nil {          // a photo of hers is not a how-to
                     gooGoo("咕咕教你", "Goo Goo's How-to", picture: evening ? "GooGooNight" : "GooGooReading")
                 } else if !assistant.rateRows.isEmpty {
                     goat("GoatMoney", height: 220).frame(maxWidth: .infinity)          // one-off: the money picture's size
