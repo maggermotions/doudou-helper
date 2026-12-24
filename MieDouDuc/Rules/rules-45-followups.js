@@ -46,23 +46,40 @@ function tripFollow(x, t, ctx) {
   var f = t.f || {}, more = flightFacts(x, ctx.now), city = f.to;
   if (/酒店|住邊|住哪|住宿|住嘅地方|住的地方|\bhotels?\b/i.test(x) && !/附近|呢度|這裡/.test(x)) return hotelReply(topicCopy(t, { f: mergeTrip(f, more) }), ctx);
   if (t.want === 'hotel' && (more.to || more.ym || more.depart)) return hotelReply(topicCopy(t, { f: mergeTrip(f, more) }), ctx);
+  if (city && /好玩|景點|景点|旅行團|旅行团|things to do|what.{0,8}fun|attractions?|\btours?\b/i.test(x) && !/附近|呢度|這裡|这里/.test(x)) {
+    var month = f.ym ? +f.ym.split('-')[1] : f.depart ? +f.depart.split('-')[1] : 0, when = month ? zh(month) + '月' : '';
+    var fun = 'https://www.google.com/search?q=' + encodeURIComponent([city, when, /旅行團|旅行团|\btours?\b/i.test(x) ? '旅行團' : '好玩'].filter(Boolean).join(' '));
+    if (/嗰邊|那邊|那边|嗰度|那裡|那里|\bthere\b/i.test(x) || cityIn(x) === city) return keepTopic(reply('好,上 Google 搵' + city + when + '好玩嘅嘢。', 'Searching Google for things to do in ' + ((flyCity(city) || [])[2] || city) + '.', { action: { type: 'open', url: fun } }), topicCopy(t), ctx);
+    var sure = asked(city + when + '嘅好玩嘢,啱唔啱?', 'Things to do in ' + ((flyCity(city) || [])[2] || city) + ', right?', city + when + '的好玩地方，对吧？', [['✓ ' + city, city], ['📍 附近', '附近']],
+      topicCopy(t, { ask: [[city + '|啱|係|對|对|yes', fun], ['附近|呢度', '附近景點']] }), ctx);
+    return sure;
+  }
+  if (city && /飲茶|食嘢|食飯|餐廳|好嘢食|好食|美食|點心|dim ?sum|\beat\b|\bfood\b|restaurants?/i.test(x) && !/附近|呢度/.test(x)) {
+    var food = (x.match(/飲茶|點心|dim ?sum/i) || ['好嘢食'])[0];
+    var there = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(food + ' ' + city);
+    if (/嗰邊|那邊|嗰度|\bthere\b/i.test(x) || cityIn(x) === city) return keepTopic(placeSearch(food + ' ' + city), topicCopy(t), ctx);
+    return asked('想喺' + city + '定附近' + food + '呀?', 'In ' + ((flyCity(city) || [])[2] || city) + ', or nearby?', city + '的，还是附近的？', [['📍 ' + city, city], ['📍 附近', '附近']],
+      topicCopy(t, { ask: [[city + '|嗰邊|那邊|啱|係|對|对|yes', there], ['附近|呢度', '附近' + (food === '好嘢食' ? '餐廳' : food)]] }), ctx);
+  }
   if (ctx.pending && ctx.pending.kind === 'flight') return null;          // the card on screen takes the rest itself
   if (city && /(?:嗰邊|那邊|嗰度|那裡|那里|over there)/i.test(x) && /天氣|落雨|下雨|凍|熱|遮|weather/i.test(x))
     return keepTopic(decide(((x.match(/聽日|明天|後日/) || [''])[0]) + city + '天氣', Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   if (/機場|airport/i.test(x) && /點去|怎麼去|帶我去|how (?:do|to)/i.test(x)) return keepTopic(decide('帶我去 JFK 機場', Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   if (t.hotel && /^(?:咁|那)?(?:要)?(?:幾錢|幾多錢|多少錢)/.test(x))
     return asked('機票定係酒店呀?', 'Tickets or the hotel?', '机票，还是酒店？', [['✈️ 机票', '機票'], ['🏨 酒店', '酒店']], topicCopy(t, { ask: [['機票|飛機', '#tickets'], ['酒店', '#hotel']] }), ctx);
-  if (city && /飲茶|食嘢|食飯|餐廳|好嘢食|點心|dim ?sum/i.test(x) && !/附近|呢度/.test(x)) {
-    var food = (x.match(/飲茶|點心|dim ?sum/i) || ['好嘢食'])[0];
-    var there = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(food + ' ' + city);
-    if (/嗰邊|那邊|嗰度/.test(x) || x.indexOf(city) >= 0) return keepTopic(placeSearch(food + ' ' + city), topicCopy(t), ctx);
-    return asked('想喺' + city + '定附近' + food + '呀?', 'In ' + ((flyCity(city) || [])[2] || city) + ', or nearby?', city + '的，还是附近的？', [['📍 ' + city, city], ['📍 附近', '附近']],
-      topicCopy(t, { ask: [[city + '|嗰邊|那邊', there], ['附近|呢度', '附近' + (food === '好嘢食' ? '餐廳' : food)]] }), ctx);
-  }
   if (!LEADS_ON.test(x) && !/個人(?:去)?$/.test(x)) return null;
   delete more.anywhere;
   if (!Object.keys(more).length || /天氣|鬧鐘|記低|提(?:醒)?我|打(?:電話)?俾/.test(x)) return null;
   return flightReply(mergeTrip(f, more), Object.assign({}, ctx, { pending: null }), false);
+}
+
+// Her city written anywhere in the sentence, from the flight list.
+function cityIn(x) { var c = FLY_CITIES.filter(function (c) { return new RegExp(c[0], 'i').test(x); })[0]; return c ? c[1] : ''; }
+var BEST_TIME = /(?:幾時|幾月|咩時候|什麼時候|甚麼時候|邊個月|哪個月|最好|最佳).{0,8}(?:最好|最佳|去|旅行|好)|best (?:time|month|season)|when (?:should|is (?:it )?best)/i;
+function bestTime(city, ctx, t) {
+  var r = reply('好,上 Google 查下' + city + '幾月去最好。', 'Searching Google for the best time to visit ' + ((flyCity(city) || [])[2] || city) + '.', { action: { type: 'open', url: 'https://www.google.com/search?q=' + encodeURIComponent(city + ' 幾月去最好'), recent: 'Google: ' + city + ' 幾月去最好' } });
+  r.written = '好，上 Google 查一下' + city + '几月去最好。'; r.sure = true;
+  return keepTopic(r, t && t.of === 'trip' ? topicCopy(t) : { of: 'trip', f: { to: city } }, ctx);
 }
 
 // ----- cooking -----
@@ -121,6 +138,10 @@ function followUp(text, ctx) {
   var p = ctx.pending;
   if (p && !p.quiet && !/^(?:flight|shopping|recipe)$/.test(p.kind) && !(p.kind === 'confirm' && p.action && p.action.type === 'open')) return null;
   var x = topicWords(text), t = freshTopic(ctx);
+  if (x && x.length <= 90 && BEST_TIME.test(x)) {
+    var where = cityIn(x) || (t && t.of === 'trip' && (t.f || {}).to);
+    if (where && !/機票|机票|flight|鬧鐘|记低|記低/i.test(x)) return bestTime(where, ctx, t);
+  }
   if (!x || x.length > 40) return null;
   if (!t) {
     if (/^(?:咁|那)(?:啲|邊度嘅)?(?:酒店|住宿)(?:呢)?$|^(?:what|how) about (?:the )?hotels?$/i.test(x)) return hotelReply({ f: {} }, ctx);

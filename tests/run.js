@@ -672,6 +672,15 @@ t('幫我加 Boston 入 Weather', /./, r => !(r.action && r.action.type === 'med
 // recipe -> shopping list
 for (const q of ['番茄炒蛋要咩材料', '番茄炒蛋需要什麼材料', '整番茄炒蛋要買啲咩']) t(q, /Tap what is already at home/, r => r.action.type === 'shopping' && r.action.items.includes('鸡蛋 4 只'));
 t(['番茄炒蛋要咩材料', '加入清單'], /Saved to the list/, r => r.action.type === 'saveShopping'); t('佛跳牆要咩材料', /Google for/);
+// trip follow-ups: things to do, food, best month
+{ const run = turns => { let c = { ...base }, r; for (const q of turns) { r = think(q, c); c = { ...c, pending: r.pending }; if (r.topic !== undefined) c.topic = r.topic; } return decodeURIComponent(((r.action || (r.pending || {}).action || {}).url) || '') + '|' + r.en; };
+  const trip = '三月去廣州嘅機票';
+  for (const [turns, want] of [
+    [[trip, '有咩好玩呢', '啱'], /search\?q=廣州 三月 好玩/], [[trip, '有咩旅行團', '廣州'], /廣州 三月 旅行團/], [[trip, '嗰邊有咩好玩'], /廣州 三月 好玩/], [[trip, 'things to do there'], /廣州 三月 好玩/],
+    [[trip, '有咩好食', '廣州'], /maps.*廣州/], [[trip, '嗰邊邊度飲茶'], /maps.*飲茶 廣州/], [[trip, '有咩好玩呢'], /Things to do in Guangzhou, right\?/],
+    [['廣州咩時候去最好'], /廣州 幾月去最好/], [[trip, '幾月去最好'], /廣州 幾月去最好/], [['what is the best month to go to Guangzhou'], /廣州 幾月去最好/]]) {
+    const got = run(turns); want.test(got) ? pass++ : (fail++, console.log('FAIL trip follow', turns, got)); } }
+
 // bus follow-ups
 const LB = { busStop: true, busServer: true, lastBus: { line: 'Q28', near: false } };
 for (const q of ['之後嗰班', '之後嗰班呢', '下一班呢', '再下一班幾時到', '下一班幾點']) t(q, /one after/, r => r.action.after === true && r.action.line === 'Q28', LB);
