@@ -35,7 +35,7 @@ Three rules decide every case:
 
 | Colour | Code | Used for | Never |
 |---|---|---|---|
-| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, the 911 and 988 emergency buttons, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the allergy card, the red welcome bubble (a medicine is waiting) | delete, cancel, calling family (that is jade), icons, prices, chosen/on states, progress |
+| Red | `Color.ring` #C73B33 | 咩都得 title, talk button, the 911 and 988 emergency buttons, missed (没记录) pill and undo bar (soft red fill `softRed` + 1 pt red line), the 做法 photo arrow, error messages, the red welcome bubble (a medicine is waiting) | delete, cancel, calling family (that is jade), icons, prices, chosen/on states, progress |
 | Deep red | `Color.deepRed` #8F211C | the talk button while listening; screen titles on the Wi-Fi and answer pages; the title after sunset | |
 | Jade | `Color.jade` #056B5C | the main button, chosen chips and days, chosen tab underline, links, 改, toggles, progress, icon marks, and the 1 pt outline of chips, day circles, fields and the round keyboard button | decoration, containers, button outlines |
 | Celadon | `Color.celadon` #D5E9DD | a pale button or an unchosen chip while pressed, icon disc, done pill, pressed list row | a button at rest; text other than `jadeInk` |
@@ -138,6 +138,9 @@ One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on
 
 Mon, Tue… in lists; the day circles say S M T W T F S, Sunday first, for alarms and medicines alike (`DayCircles`; full names for VoiceOver). Alarm quick choices 一次 · 每天 · 周一至五 · 周末.
 
+## Photo of a label
+Nutrition and ingredients: a `TabbedCard` (营养 · 成分), only when the photo has both; otherwise one `ListCard`. Rows are `ListRow`. A warning is the icon disc with "!" just before the number; no tinted row, no red. An ingredient we can explain has a down arrow (up while open) and opens in place; everyday or unknown ones have none. One ingredient list shows ten, then 看全部成分; two lists in one picture show all. Allergy words are ordinary rows.
+
 ## Guide pointer and photo arrow
 
 Guide pointer: a white glove, first finger up (`TourGlove`, `D.Hand`): ink outline 1.5 pt, soft shadow down and right, 40 pt tall. The fingertip rests low on the button; now and then a thin 22 pt ring shows round it for 0.2 s (steady with Reduce Motion). It glides to the next button. 做法 photos: pulsing red arrow with a soft 25 % circle, 3 pt stem, still with Reduce Motion.
@@ -183,4 +186,4 @@ Only what a feature needs, on her phone only; never sent to the AI helper or the
 
 ## Characters
 
-DouDou appears in one pose per moment (Assets › Mascots): on his cloud at home, listening with gold rings, thinking, sorry, scholar, traveller, with notes, chef, abacus, asleep 11 pm to 6 am, AI armour. Goo Goo reads scrolls for how-tos and holds the compass for the almanac (a lantern at night).
+DouDou appears in one pose per moment (Assets › Mascots): on his cloud at home, listening with gold rings, thinking, sorry, scholar, traveller, with notes, chef, abacus, asleep 11 pm to 6 am, AI armour. On the weather card he wears a sweater on ice (`GoatCold`) at 32 °F or below, and a summer shirt with a fan (`GoatHot`) above 88 °F. Goo Goo reads scrolls for how-tos and holds the compass for the almanac (a lantern at night). When translating (a photo or talking with someone) Goo Goo holds two streams of light (`GooGooFuse`): beside the bubble on a photo, big above the words when talking.

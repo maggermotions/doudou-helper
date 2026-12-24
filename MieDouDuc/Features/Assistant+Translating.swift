@@ -29,20 +29,64 @@ extension Assistant {
             try? await Task.sleep(for: .seconds(0.5))          // let the camera close first
             let lines = await PhotoReader.read(picture)
             guard visit == thisVisit else { return }
-            guard var page = brain.photo(lines), !page.items.isEmpty else {
+            guard let page = brain.photo(lines), !page.items.isEmpty || !page.nutrition.isEmpty else {
                 return photoFailed("我睇唔到有字。影近啲，對準啲字，再試多次。", "我看不到字。拍近一點，對準字，再試一次。", en: "No words found in the picture.")
             }
-            page = await inChinese(page)
-            guard visit == thisVisit else { return }
-            guard page.items.contains(where: { !$0.zh.isEmpty }) else {
-                return photoFailed("我睇到啲字，但係而家譯唔到。再影多次啦。", "我看到字了，但是現在翻譯不了。請再拍一次。", en: "Apple's translation isn't ready. Family settings > Translation > Download.")
+            guard !page.tooMuch else {
+                tell("字好多。行近啲，淨係影你想睇嗰部分。", "字很多。走近一點，只拍你想看的部分。", en: "There is a lot of text. Move closer and take just the part you want.")
+                return showPhoto(page)
             }
-            heard = ""
-            describe(page)
-            photo = page
-            buttons = [ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
-            speak(voice) { AudioSession.release() }
+            await translatePage(page, visit: thisVisit)
         }
+    }
+
+    /// Puts the Chinese in, says the short line and shows the page.
+    func translatePage(_ found: PhotoPage, visit thisVisit: Int) async {
+        let page = await inChinese(found)
+        guard visit == thisVisit else { return }
+        guard !page.nutrition.isEmpty || page.items.contains(where: { !$0.zh.isEmpty }) else {
+            return photoFailed("我睇到啲字，但係而家譯唔到。再影多次啦。", "我看到字了，但是現在翻譯不了。請再拍一次。", en: "Apple's translation isn't ready. Family settings > Translation > Download.")
+        }
+        heard = ""
+        describe(page)
+        showPhoto(page)
+    }
+
+    /// `describe` or `tell` has said the line; this puts the page under it.
+    func showPhoto(_ page: PhotoPage) {
+        heard = ""
+        photo = page
+        buttons = [ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
+        speak(voice) { AudioSession.release() }
+    }
+
+    /// She would rather have all of it than take another picture.
+    func translateAll() {
+        guard var page = photo, page.tooMuch else { return }
+        beginTurn()
+        page.tooMuch = false
+        show("", en: "")          // the button goes while he works, so a second press does nothing
+        phase = .thinking
+        let thisVisit = visit
+        Task { await translatePage(page, visit: thisVisit) }
+    }
+
+    /// An ingredient: its explanation opens under it (or closes), and he reads it.
+    func tapIngredient(_ item: PhotoItem) {
+        guard !item.about.isEmpty else { return readAloud(item) }
+        if photo?.open == item.id {
+            photo?.open = nil
+            speaker.stop()
+        } else {
+            photo?.open = item.id
+            readOut((item.zh.isEmpty ? item.en : item.zh) + "。" + item.about, skippingBrackets: true)
+        }
+    }
+
+    /// Read on request. For an ingredient, what is in brackets stays on the screen only; a sign or an instruction is read whole.
+    func readOut(_ words: String, skippingBrackets: Bool = false) {
+        let spoken = skippingBrackets ? words.replacingOccurrences(of: "[（(][^）)]*[）)]", with: "", options: .regularExpression) : words
+        speak(spoken.traditional, evenIfMuted: true) { AudioSession.release() }
     }
 
     func photoFailed(_ cantonese: String, _ mandarin: String, en: String) {
@@ -59,7 +103,7 @@ extension Assistant {
         var places: [(row: Int, isNote: Bool)] = []
         for (row, item) in page.items.enumerated() {
             if item.zh.isEmpty {
-                texts.append(readable(item.en))
+                texts.append(readable(item.name.isEmpty ? item.en : item.name))
                 places.append((row, false))
             }
             if !item.note.isEmpty {
@@ -85,16 +129,17 @@ extension Assistant {
     func describe(_ page: PhotoPage) {
         switch page.kind {
         case .label:
-            let names = page.contains.joined(separator: "、"), maybe = page.mayContain.joined(separator: "、")
-            // "May contain" is said out loud too: for an allergy it matters as much as "contains".
-            let may = maybe.isEmpty ? ("", "", "") : ("仲有，可能有\(maybe.traditional)。", "還有，可能含有\(maybe.traditional)。", " It may also contain the ones listed.")
-            if names.isEmpty && maybe.isEmpty {
-                tell("呢個係成分表。我睇唔到過敏提示，但係相可能漏咗字。", "這是成分表。我沒看到過敏提示，但照片可能漏了字。", en: "Ingredients. No allergy line was seen, but the picture may miss words.")
-            } else if names.isEmpty {
-                tell("呢個係成分表。佢話可能有\(maybe.traditional)。", "這是成分表。上面說可能含有\(maybe.traditional)。", en: "Ingredients. It says it may contain the items shown.")
-            } else {
-                tell("呢個係成分表。佢話入面有\(names.traditional)。" + may.0, "這是成分表。上面說裡面有\(names.traditional)。" + may.1, en: "Ingredients. It says it contains the items in red." + may.2)
+            var cantonese = page.words.say, written = page.words.show, meaning = page.words.english
+            if page.nutrition.isEmpty {
+                // Ingredients alone: what it mostly is, then anything worth a second look.
+                // "Mostly" only if the first three all translated; otherwise later ones would pass for the main ones.
+                let top = page.items.filter { !$0.head }.prefix(3)
+                let first = top.contains { $0.zh.isEmpty } ? "" : top.map { $0.zh }.joined(separator: "、")
+                cantonese = "呢個係成分表。" + (first.isEmpty ? "" : "主要係\(first.traditional)。") + cantonese
+                written = "这是成分表。" + (first.isEmpty ? "" : "主要是\(first)。") + written
+                meaning = "An ingredients list. " + meaning
             }
+            tell(cantonese.traditional, written, en: meaning)
         case .menu:
             tell("呢個係餐牌。撳一下菜名，我讀俾你聽。", "這是餐牌。按一下菜名，我讀給你聽。", en: "A menu. Tap a dish to hear it. EN says it in English to the waiter.")
         case .text:
@@ -108,8 +153,7 @@ extension Assistant {
     }
 
     func readAloud(_ item: PhotoItem) {
-        let words = item.zh + (item.note.isEmpty ? "" : "。" + item.note)
-        speak(words.traditional, evenIfMuted: true) { AudioSession.release() }
+        readOut((item.zh.isEmpty ? item.en : item.zh) + (item.note.isEmpty ? "" : "。" + item.note), skippingBrackets: !item.name.isEmpty)
     }
 
     /// For the waiter or the shop.

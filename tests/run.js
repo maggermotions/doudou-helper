@@ -509,7 +509,8 @@ t('聽朝八點提我帶遮', /Saved to Reminders: 帶遮 \(tomorrow 8:00 AM\)/)
 const { weatherJSON } = require('../tests/load.js');
 {
   const sky = o => { const r = JSON.parse(weatherJSON(JSON.stringify({ place: '', placeEn: '', day: 1, temp: 60, hi: 65, lo: 50, code: 3, rain: 0, unit: 'F', ...o }))); return r.pose + '|' + r.falling; };
-  for (const [o, want] of [[{}, '|'], [{ code: 0 }, 'GoatSunny|'], [{ code: 63, rain: 90 }, 'GoatRain|rain'], [{ rain: 70 }, 'GoatRain|'], [{ code: 73, hi: 30 }, 'GoatSnow|snow'], [{ code: 0, hi: 28 }, 'GoatCold|'], [{ code: 0, hi: 95 }, 'GoatHot|'],
+  for (const [o, want] of [[{}, '|'], [{ code: 0 }, 'GoatSunny|'], [{ code: 63, rain: 90 }, 'GoatRain|rain'], [{ rain: 70 }, 'GoatRain|'], [{ code: 73, hi: 30 }, 'GoatCold|snow'], [{ code: 73, hi: 35 }, 'GoatSnow|snow'], [{ code: 0, hi: 28 }, 'GoatCold|'], [{ code: 0, hi: 95 }, 'GoatHot|'],
+    [{ code: 0, hi: 89 }, 'GoatHot|'], [{ code: 0, hi: 88 }, 'GoatSunny|'], [{ code: 0, hi: 33 }, 'GoatSunny|'], [{ code: 63, rain: 90, day: 0, temp: 32 }, 'GoatRain|rain'], [{ code: 0, day: 0, temp: 32 }, 'GoatCold|'], [{ code: 63, rain: 90, hi: 95 }, 'GoatRain|rain'], [{ code: 0, day: 0, temp: 60, hi: 95 }, 'GoatSunny|'],
     [{ code: 0, day: 0, hours: [{ h: 21, code: 0, rain: 0, temp: 60 }] }, '|'], [{ code: 0, hi: 35, unit: 'C' }, 'GoatHot|']]) sky(o) === want ? pass++ : (fail++, console.log('FAIL sky', o, sky(o)));
 }
 const say = o => JSON.parse(weatherJSON(JSON.stringify({ place: '廣州', placeEn: 'Guangzhou, China', day: 0, temp: 63.6, hi: 71.2, lo: 58, code: 2, rain: 10, unit: 'F', ...o })));
@@ -580,7 +581,7 @@ const { photoJSON, plainChinese } = require('../tests/load.js');
 const rows = (...a) => a.map((t, i) => Array.isArray(t) ? t.map((u, k) => ({ t: u, x: k ? 0.8 : 0.1, y: 0.05 + i * 0.05, w: 0.3, h: 0.03 })) : { t, x: 0.1, y: 0.05 + i * 0.05, w: 0.6, h: 0.03 }).flat();
 function ph(name, lines, check) { const r = JSON.parse(photoJSON(JSON.stringify({ lines }))); let ok = false; try { ok = check(r); } catch (e) {} ok ? pass++ : (fail++, console.log('FAIL photo', name, JSON.stringify(r))); }
 ph('label', rows('Nutrition Facts', 'Calories 150', 'INGREDIENTS: ENRICHED WHEAT FLOUR (WHEAT', 'FLOUR, NIACIN, REDUCED IRON), SUGAR, PALM OIL,', 'CONTAINS 2% OR LESS OF: SALT, MONOSODIUM GLU-', 'tamate, soy lecithin, natural flavor.', 'CONTAINS: WHEAT, SOY.', 'MAY CONTAIN MILK AND PEANUTS.', 'DISTRIBUTED BY ACME FOODS, NJ'),
-  r => r.kind === 'label' && r.items.map(i => i.en).join('|') === 'Enriched Wheat Flour|Wheat Flour|Niacin|Reduced Iron|Sugar|Palm Oil|Salt|MONOSODIUM GLUtamate|soy lecithin|natural flavor' && r.items[4].zh === '糖' && r.items[7].zh === '味精' && r.contains.join() === '小麦,大豆' && r.may.join() === '牛奶,花生');
+  r => r.kind === 'label' && r.items.map(i => i.name).join('|') === 'Enriched Wheat Flour|Sugar|Palm Oil|Salt|MONOSODIUM GLUtamate|soy lecithin|natural flavor' && r.items[0].en === 'Enriched Wheat Flour (WHEAT FLOUR, NIACIN, REDUCED IRON)' && r.items[1].zh === '糖' && r.items[4].zh === '味精' && r.contains.join() === '小麦,大豆' && r.may.join() === '牛奶,花生');
 ph('label without allergens', rows('Ingredients: Water, Tomatoes, Salt. Keep refrigerated.'), r => r.items.length === 3 && !r.contains.length && r.items[1].zh === '番茄');
 ph('menu', rows('APPETIZERS', ['Clam Chowder', '$8.95'], ['Buffalo Wings ......', '12.50'], 'served with celery, carrots and blue cheese', 'ENTREES', ['Grilled Salmon', '$24'], ['Pot Roast', '18.00']),
   r => r.kind === 'menu' && r.items.map(i => i.en + i.price).join('|') === 'Appetizers|Clam Chowder$8.95|Buffalo Wings$12.50|Entrees|Grilled Salmon$24|Pot Roast$18.00' && r.items[0].head && r.items[0].zh === '前菜' && /celery/.test(r.items[2].note) && r.items[1].zh === '蚬肉浓汤' && !r.items[4].zh);
@@ -588,6 +589,57 @@ ph('menu, price on its own line', rows('Caesar Salad', '$9.00', 'Cheeseburger', 
 ph('menu, two columns', [{ t: 'Coffee', x: 0.05, y: 0.1, w: 0.2, h: 0.03 }, { t: '2.50', x: 0.3, y: 0.1, w: 0.1, h: 0.03 }, { t: 'Iced Tea', x: 0.55, y: 0.1, w: 0.2, h: 0.03 }, { t: '3.00', x: 0.85, y: 0.1, w: 0.1, h: 0.03 }], r => r.items.map(i => i.en + i.price).join('|') === 'Coffee$2.50|Iced Tea$3.00');
 ph('sign', rows('PLEASE TAKE A NUMBER', 'Wait here until your', 'number is called.'), r => r.kind === 'text' && r.items.map(i => i.en).join('|') === 'PLEASE TAKE A NUMBER|Wait here until your number is called.');
 ph('nothing', [], r => r.items.length === 0);
+// nutrition panel and ingredients in one photo (the snack box)
+const SNACK = ['Nutrition Facts', '15 servings per container', 'Serving size 33g (1.16oz)', 'Calories 139', 'Total Fat 5.9g 8%', 'Saturated Fat 1.2g 6%', 'Trans Fat Og', 'Cholesterol 4mg 1%', 'Sodium 139mg 6%', 'Total Carbohydrate 17.8g 7%', 'Dietary Fiber 1.0g 4%', 'Total Sugars 10.2g', 'Includes 10.2g Added Sugars 20%', 'Protein 3g', 'Vitamin D 0mcg 0%', 'Calcium 10mg 1%', 'Iron 0.5mg 3%', 'Potassium 90mg 2%', 'INGREDIENTS: WHEAT FLOUR, CHICKEN MEAT FLOSS (SHREDDED CHICKEN,', 'GREEN BEAN, SUGAR, SALT, POTASSIUM SORBATE), WATER, SORBITOL,', 'CALCIUM PROPIONATE, POTASSIUM SORBATE.', 'CONTAINS: WHEAT, SOY.'];
+const row = (r, k) => r.nutrition.find(x => x.key === k);
+ph('nutrition and ingredients', rows(...SNACK), r => r.kind === 'label' && row(r, 'serving').value === '33 克' && row(r, 'calories').value === '139' && row(r, 'addedSugar').flag && row(r, 'addedSugar').value === '10.2 克\n20%' && row(r, 'sugar').value === '10.2 克' && row(r, 'transFat').value === '0 克' && !row(r, 'transFat').flag && !row(r, 'sodium').flag && !row(r, 'totalFat').flag && row(r, 'potassium').dv === 2 && r.lists === 1);
+ph('summary', rows(...SNACK), r => r.words.show === '一份 33 克，139 卡路里。注意：添加糖很高，10.2 克，占一天的 20%。' && !/钾|防腐|小麦/.test(r.words.show + r.words.say));
+ph('floss stays one row', rows(...SNACK), r => r.items.length === 6 && r.items[1].name === 'Chicken Meat Floss' && /SHREDDED CHICKEN/.test(r.items[1].en));
+ph('explanations', rows(...SNACK), r => r.items.find(i => /sorbitol/i.test(i.name)).about && !r.items.find(i => /^water$/i.test(i.name)).about);
+ph('nutrition only', rows('Nutrition Facts', 'Serving size 1 cup (240g)', 'Calories', '420', 'Sodium 900mg 39%', 'Calcium 300mg 25%'), r => r.kind === 'label' && !r.items.length && row(r, 'calories').flag && row(r, 'sodium').flag && row(r, 'calcium').good && /占一天的 21%/.test(r.words.show) && /钠很高/.test(r.words.show) && /含丰富钙/.test(r.words.show));
+ph('a day of 2,000 calories is not the calories', rows('Nutrition Facts', 'Serving size 30g', '2,000 calories a day is used for general nutrition advice'), r => !(r.nutrition && row(r, 'calories')));
+ph('watch-outs', rows('Ingredients: Sugar, High Fructose Corn Syrup, Red 40, Sodium Benzoate, Cetearyl Alcohol, C14-22 Alcohols, Alcohol Denat., Fragrance.'), r => r.items.filter(i => i.watch).map(i => i.name).join('|') === 'High Fructose Corn Syrup|Red 40|Alcohol Denat|Fragrance' && !/苯甲酸|absent|没有/.test(r.words.show));
+const two = ['DIVE IN SERUM 50 ml | 1.69 fl.oz.', 'Inner moisture serum with hyaluronic acid.', 'Ingredients Water, Butylene Glycol, Glycerin, 1,2-', 'Hexanediol, Panthenol', 'Directions Apply to the face.', 'BALANCEFUL CREAM 20 ml | 0.67 fl.oz.', 'with 5 types of centella asiatica extract ingredients and panthenol.', 'Ingredients Water, Butylene Glycol, Cetearyl Alcohol', 'Directions Apply to the face.', 'Made in Korea'];
+ph('two lists', rows(...two), r => r.lists === 2 && r.items.filter(i => i.head).length === 2 && r.items.some(i => i.name === '1,2-Hexanediol') && r.items.filter(i => i.name === 'Water').length === 2 && r.items[r.items.length - 1].name === 'Cetearyl Alcohol' && !r.items.some(i => i.watch));
+ph('too much text', rows(...Array.from({ length: 36 }, (_, i) => 'This is line number ' + i + ' of a long letter.')), r => r.kind === 'text' && r.tooMuch);
+ph('short sign is not too much', rows('PLEASE TAKE A NUMBER'), r => !r.tooMuch);
+// found by review: numbers must stay with their own names, and allergy lines must not be lost
+const panel = (...a) => rows('Nutrition Facts', ...a);
+ph('the footnote is not the food', panel('Calories 90', 'Protein 2g', '*Percent Daily Values are based on a 2,000 calorie diet.', 'Total Fat Less than 65g 80g', 'Sodium Less than 2,400mg'), r => r.nutrition.every(x => !x.flag) && !row(r, 'sodium'));
+ph('a front claim does not take protein', panel('0g Trans Fat  9g Protein', 'Calories 200', 'Trans Fat 1g'), r => row(r, 'transFat').value === '1 克');
+ph('added sugars are not the total', panel('Calories 220', 'Includes 9g Added Sugars 18%'), r => !row(r, 'sugar') && row(r, 'addedSugar').flag);
+ph('no added sugars is a claim', panel('NO ADDED SUGARS 100% JUICE', 'Calories 110', 'Sodium 5mg 0%'), r => !row(r, 'addedSugar'));
+ph('serving does not borrow grams', panel('Serving size 1 bar', 'Total Fat 7g 9%', 'Calories 200'), r => row(r, 'serving').value === '1 bar');
+ph('old label calories', panel('Calories 250  Calories from Fat 110', 'Total Fat 12g 18%'), r => row(r, 'calories').value === '250');
+ph('allergy without a heading', panel('Calories 100', 'Protein 1g', 'CONTAINS: PEANUTS, MILK.'), r => r.contains.length === 2);
+ph('allergens line', rows('Ingredients: Flour, Sugar.', 'ALLERGENS: MILK, SOY'), r => r.contains.length === 2);
+for (const c of ['RED NO. 40', 'Yellow #5', 'Blue No. 1']) ph('colour ' + c, rows('Ingredients: Sugar, ' + c + '.'), r => r.items.length === 2 && !!r.items[1].watch);
+ph('menu that mentions nutrition', rows('Nutrition facts available on request', ['Burger 800 calories', '$9.00'], ['Fries serving size large', '$4.00']), r => r.kind === 'menu');
+ph('food ingredients in a sentence', rows('Ingredients: Corn, Salt.', 'CONTAINS BIOENGINEERED FOOD INGREDIENTS'), r => r.lists === 1);
+ph('a sentence about ingredients is not a list', rows('Ingredients matter to us, so we care.'), r => r.kind === 'text');
+ph('a missing bracket', rows('Ingredients: Flour (Wheat, Niacin, Sugar, Red 40, Milk.'), r => r.items.length >= 5 && r.items.some(i => i.watch));
+// a bilingual tin with the panel and the ingredients side by side (mooncakes)
+const at2 = (t, x, y, w = 0.3) => ({ t, x, y, w, h: 0.015 });
+const CAKES = [at2('Nutrition Facts/營養資料', 0.12, 0.23), at2('INGREDIENTS', 0.48, 0.22), at2('4 servings per container/容器所含份量 4', 0.1, 0.27), at2('LOTUS SEED PASTE (SWORD BEANS, SUGAR,', 0.48, 0.27, 0.37), at2('Servings size/份量 1 piece/份 (175g/克)', 0.1, 0.29), at2('SALT), WHEAT FLOUR, EGG.', 0.48, 0.29, 0.37),
+  at2('Calories/卡路里', 0.1, 0.35, 0.17), at2('660', 0.36, 0.35, 0.09), at2('CONTAINS : WHEAT, EGG, SOYBEAN (OIL).', 0.48, 0.38, 0.45), at2('Total Carbohydrate/總碳水化合物 84g/克', 0.1, 0.52), at2('31%', 0.41, 0.52, 0.03),
+  at2('Dietary Fiber/食用纖維 <1g/克', 0.1, 0.55), at2('2%', 0.41, 0.55, 0.03), at2('Vitamin/維生素 D 10.5mcg/微克', 0.1, 0.65), at2('50%', 0.41, 0.65, 0.03)];
+ph('side by side and bilingual', CAKES, r => row(r, 'serving').value === '175 克' && row(r, 'calories').value === '660' && row(r, 'carbs').dv === 31 && row(r, 'fiber').value.startsWith('不到 1 克') && row(r, 'vitaminD').good && r.items.map(i => i.name).join('|') === 'Lotus Seed Paste|Wheat Flour|Egg' && r.contains.join() === '小麦,鸡蛋,大豆');
+// a wide panel in three columns (Trader Joe's bag): the footnote sits level with Calories
+const at3 = (t, x, y, w, h = 0.027) => ({ t, x, y, w, h });
+ph('wide panel', [at3('Serving size', 0.03, 0.27, 0.12), at3('1 cup (110g)', 0.03, 0.31, 0.12), at3('Calories', 0.03, 0.39, 0.11, 0.032), at3('170', 0.18, 0.39, 0.09, 0.062), at3('* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a', 0.28, 0.405, 0.69, 0.021), at3('Saturated Fat 5g', 0.3, 0.17, 0.14), at3('25%', 0.58, 0.165, 0.04), at3('INGREDIENTS: Sweet Corn, Cream,', 0.03, 0.49, 0.9), at3('White Pepper.', 0.03, 0.56, 0.4), at3('SKU# 81757', 0.91, 0.68, 0.09), at3('Contains Milk, Wheat.', 0.03, 0.72, 0.3)],
+  r => row(r, 'calories').value === '170' && row(r, 'satFat').flag && r.items.map(i => i.name).join('|') === 'Sweet Corn|Cream|White Pepper' && r.contains.length === 2);
+// an aisle sign has two lists side by side: one side, then the other; opening hours stay as rows
+const sign = (pairs) => pairs.reduce((a, [l, r], i) => a.concat([at3(l, 0.18 - i * 0.02, 0.4 + i * 0.1, 0.22, 0.05), at3(r, 0.63 + i * 0.02, 0.4 + i * 0.1, 0.16, 0.05)]), []);
+ph('aisle sign', [at3('2', 0.46, 0.2, 0.06, 0.1), at3('高汤', 0.2, 0.45, 0.05, 0.04)].concat(sign([['Soup/Broth', 'Baking Needs'], ['Canned Tomatoes', 'Cake Mix'], ['Canned Vegetables', 'Flour']])), r => r.items.map(i => i.en).join('|') === 'Soup/Broth|高汤|Canned Tomatoes|Canned Vegetables|Baking Needs|Cake Mix|Flour');
+ph('two columns, no aisle mark', sign([['Recycling', 'Blue bin'], ['Garbage', 'Black bin'], ['Food scraps', 'Green bin']]), r => r.items.length === 3);
+ph('a notice in two parts', sign([['Water will be off', 'on Monday'], ['Please keep your', 'taps closed'], ['Call the office', 'if you need help']]), r => r.items[0].en.indexOf('Water will be off') === 0 && r.items[0].en.indexOf('on Monday') > 0);
+ph('opening hours', sign([['Monday', '9 to 5'], ['Tuesday', '9 to 6'], ['Sunday', 'Closed']]), r => r.items.length === 3 && /Monday\s+9 to 5/.test(r.items[0].en));
+// found by the second review
+ph('list under the panel', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calories', 0.05, 0.12, 0.2), at3('200', 0.7, 0.12, 0.08), at3('Total Fat 8g', 0.05, 0.2, 0.3), at3('10%', 0.7, 0.2, 0.08), at3('INGREDIENTS: Corn, Salt, Sugar.', 0.35, 0.5, 0.6)],
+  r => row(r, 'calories').value === '200' && /10%/.test(row(r, 'totalFat').value));
+ph('colour numbers', [at3('Ingredients: Talc, Carmine #75470, White Pepper SKU# 81757', 0.05, 0.2, 0.9)], r => r.items.map(i => i.name).join('|') === 'Talc|Carmine #75470|White Pepper');
+ph('fraction and under 1%', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Serving size 1/2 cup', 0.05, 0.1, 0.4), at3('Sodium 5mg <1%', 0.05, 0.2, 0.4), at3('Iron 2mg 10% *The % Daily Value (DV) tells', 0.05, 0.3, 0.8)],
+  r => row(r, 'serving').value === '1/2 cup' && !/不到/.test(row(r, 'sodium').value) && !!row(r, 'iron'));
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);

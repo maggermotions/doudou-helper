@@ -80,7 +80,9 @@ function weatherJSON(json) {
   // His picture, and what falls from the sky behind him.
   var night = w.day === 0 && hours.length && (hours[0].h >= 18 || hours[0].h < 6);          // now, after dark: the moon, not the sun
   var bright = k[2] === 'Sunny' && !night;
-  var pose = snow ? 'GoatSnow' : wet ? 'GoatRain' : cold ? 'GoatCold' : hot ? 'GoatHot' : bright ? 'GoatSunny' : '';
+  // The sweater and the fan go by the temperature on the card: freezing (32 °F) or below, and above 88 °F. Rain wins over both.
+  var shown = w.day === 0 ? now : hi, freezing = shown <= (f ? 32 : 0), sweltering = shown > (f ? 88 : 31);
+  var pose = wet && !snow ? 'GoatRain' : freezing ? 'GoatCold' : sweltering ? 'GoatHot' : snow ? 'GoatSnow' : bright ? 'GoatSunny' : '';
   var falling = snow ? 'snow' : k[2] === 'Rain' || k[2] === 'Drizzle' || k[2] === 'Thunderstorms' ? 'rain' : '';
   var unit = f ? '°F' : '°C', other = w.place ? w.place : '';
   return JSON.stringify({

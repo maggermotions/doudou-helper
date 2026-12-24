@@ -181,7 +181,11 @@ struct PhotoItem: Identifiable {
     var zh: String
     let price: String
     var note: String
-    let head: Bool          // a heading on a menu, such as Desserts
+    let head: Bool          // a heading on a menu, such as Desserts, or a product's name above its list
+    var name = ""           // an ingredient without what is in its brackets: the part to translate
+    var about = ""          // what it is, in one line (built-in list); empty for everyday or unknown things
+    var aboutEnglish = ""
+    var watch = ""          // worth a second look: 红色40号色素
 }
 
 struct PhotoPage {
@@ -190,6 +194,32 @@ struct PhotoPage {
     var items: [PhotoItem]
     let contains: [String]      // what it says people may be allergic to
     let mayContain: [String]
+    var containsEnglish: [String] = []
+    var mayContainEnglish: [String] = []
+    var nutrition: [NutritionRow] = []
+    var words = LabelWords()      // the short summary of a label
+    var lists = 0                 // how many ingredient lists are in the picture
+    var tooMuch = false           // so much plain text that he asks which part she wants
+    // What she has pressed on the page
+    var tab = 0
+    var open: UUID?
+    var showAll = false
+}
+
+/// One line of a nutrition label, as printed.
+struct NutritionRow: Identifiable {
+    let id = UUID()
+    let zh: String
+    let english: String
+    let value: String         // "10.2 克\n20%"
+    let flag: Bool            // worth a second look
+    let good: Bool            // high in something good
+}
+
+struct LabelWords {
+    var show = ""             // written Chinese
+    var say = ""              // Cantonese
+    var english = ""
 }
 
 /// One change on the subway right now.
@@ -392,10 +422,23 @@ final class Brain {
         var items: [PhotoItem] = []
         for row in root["items"] as? [[String: Any]] ?? [] {
             items.append(PhotoItem(en: row["en"] as? String ?? "", zh: row["zh"] as? String ?? "", price: row["price"] as? String ?? "",
-                                   note: row["note"] as? String ?? "", head: row["head"] as? Bool ?? false))
+                                   note: row["note"] as? String ?? "", head: row["head"] as? Bool ?? false,
+                                   name: row["name"] as? String ?? "", about: row["about"] as? String ?? "",
+                                   aboutEnglish: row["aboutEn"] as? String ?? "", watch: row["watch"] as? String ?? ""))
         }
-        return PhotoPage(kind: kind == "label" ? .label : kind == "menu" ? .menu : .text, items: items,
-                         contains: root["contains"] as? [String] ?? [], mayContain: root["may"] as? [String] ?? [])
+        var page = PhotoPage(kind: kind == "label" ? .label : kind == "menu" ? .menu : .text, items: items,
+                             contains: root["contains"] as? [String] ?? [], mayContain: root["may"] as? [String] ?? [])
+        page.containsEnglish = root["containsEn"] as? [String] ?? []
+        page.mayContainEnglish = root["mayEn"] as? [String] ?? []
+        page.lists = root["lists"] as? Int ?? 0
+        page.tooMuch = root["tooMuch"] as? Bool ?? false
+        for row in root["nutrition"] as? [[String: Any]] ?? [] {
+            page.nutrition.append(NutritionRow(zh: row["zh"] as? String ?? "", english: row["en"] as? String ?? "", value: row["value"] as? String ?? "",
+                                               flag: row["flag"] as? Bool ?? false, good: row["good"] as? Bool ?? false))
+        }
+        let words = root["words"] as? [String: Any] ?? [:]
+        page.words = LabelWords(show: words["show"] as? String ?? "", say: words["say"] as? String ?? "", english: words["en"] as? String ?? "")
+        return page
     }
 
     /// Her Cantonese as standard written Chinese, which is what Apple's translation understands.
