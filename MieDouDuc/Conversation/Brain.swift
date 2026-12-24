@@ -211,7 +211,8 @@ struct NutritionRow: Identifiable {
     let id = UUID()
     let zh: String
     let english: String
-    let value: String         // "10.2 克\n20%"
+    let value: String         // "10.2 克"
+    let spoken: String        // "添加糖，10.2 克，占一天的 20%", read when she taps the row
     let flag: Bool            // worth a second look
     let good: Bool            // high in something good
 }
@@ -433,7 +434,7 @@ final class Brain {
         page.lists = root["lists"] as? Int ?? 0
         page.tooMuch = root["tooMuch"] as? Bool ?? false
         for row in root["nutrition"] as? [[String: Any]] ?? [] {
-            page.nutrition.append(NutritionRow(zh: row["zh"] as? String ?? "", english: row["en"] as? String ?? "", value: row["value"] as? String ?? "",
+            page.nutrition.append(NutritionRow(zh: row["zh"] as? String ?? "", english: row["en"] as? String ?? "", value: row["value"] as? String ?? "", spoken: row["spoken"] as? String ?? "",
                                                flag: row["flag"] as? Bool ?? false, good: row["good"] as? Bool ?? false))
         }
         let words = root["words"] as? [String: Any] ?? [:]

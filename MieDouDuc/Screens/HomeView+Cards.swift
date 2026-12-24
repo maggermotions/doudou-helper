@@ -162,7 +162,7 @@ extension HomeView {
         let listed = !page.items.isEmpty || !page.contains.isEmpty || !page.mayContain.isEmpty
         if !page.nutrition.isEmpty && listed {
             let tab = Binding(get: { assistant.photo?.tab ?? 0 }, set: { assistant.photo?.tab = $0 })
-            TabbedCard(tabs: [TabItem(name: "营养 Nutrition", icon: "chart.bar"), TabItem(name: "成分 Ingredients", icon: "list.bullet")], selectedIndex: tab) {
+            TabbedCard(tabs: [TabItem(name: "营养 Nutrition", icon: "fork.knife"), TabItem(name: "成分 Ingredients", icon: "list.bullet")], selectedIndex: tab) {
                 if page.tab == 0 { nutritionRows(page) } else { ingredientRows(page) }
             }
         } else if !page.nutrition.isEmpty {
@@ -175,14 +175,13 @@ extension HomeView {
     @ViewBuilder func nutritionRows(_ page: PhotoPage) -> some View {
         ForEach(page.nutrition) { row in
             let note = (row.flag || row.good) && row.english != "Trans fat" ? " · high" : ""
-            let value = row.value.replacingOccurrences(of: "\n", with: "，")
-            let spoken: String = row.zh + "，" + value
+            let spoken: String = row.spoken          // the amount and, unlike the row, its share of a day
             let label: String = row.flag ? "注意，" + spoken : spoken
             let second: String = row.english + note
             ListRow(title: row.zh, subtitle: second, showDivider: row.id != page.nutrition.last?.id,
                     onTap: { assistant.readOut(spoken) }, spokenLabel: label) {
                 HStack(spacing: D.Space.gap) {
-                    if row.flag { IconDisc(glyph: .system("exclamationmark")) }          // beside the number, not the name
+                    if row.flag { WarningMark() }          // beside the number, not the name
                     Text(row.value).sized(D.Text.body).multilineTextAlignment(.trailing).foregroundStyle(Color.ink)
                 }
             }
@@ -222,7 +221,7 @@ extension HomeView {
             ListRow(title: title, subtitle: title == item.en ? nil : item.en, showDivider: !open && !last, onTap: { withAnimation { assistant.tapIngredient(item) } },
                     spokenLabel: (item.watch.isEmpty ? "" : "注意，") + title) {
                 HStack(spacing: D.Space.gap) {
-                    if !item.watch.isEmpty { IconDisc(glyph: .system("exclamationmark")) }
+                    if !item.watch.isEmpty { WarningMark() }
                     if !item.about.isEmpty { downArrow(open) }
                 }
             }
