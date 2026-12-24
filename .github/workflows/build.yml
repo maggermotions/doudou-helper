@@ -8,7 +8,7 @@
 #   secrets (Linux)        : gitleaks looks through the whole history for passwords and API keys. Fails if it finds one.
 #
 # macOS minutes cost about 10x Linux minutes on a private repo, so the app job skips changes that only
-# touch docs, the server or the Node tests, and a newer push to the same branch cancels the older run.
+# touch docs, the server or the Node tests. Every run goes end to end: a newer push never cancels an older one.
 name: Build
 
 on:
@@ -16,10 +16,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
