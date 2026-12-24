@@ -203,16 +203,16 @@ struct FlightPicker: View {
         case "to": cities
         case "depart": departure
         case "back": calendar("回来日期", from: FlightDay.date(plan.depart) ?? Date(), ahead: 7) { plan, day in plan.back = day }
-        case "sort": row([("推荐", "Recommended", { $0.sort = "best" }), ("最便宜", "Cheapest", { $0.sort = "cheap" })])
+        case "sort": sortChoice
         default: confirm
         }
     }
 
-    private func row(_ choices: [(String, String, (inout FlightPlan) -> Void)]) -> some View {
+    /// Recommended is the suggested answer (main button), cheapest the other (STYLE.md: answers, two side by side).
+    private var sortChoice: some View {
         HStack(spacing: D.Space.gap) {
-            ForEach(choices, id: \.0) { choice in
-                DouDouChip(title: choice.0, meaning: english ? choice.1 : nil, isChosen: false) { change(choice.2) }
-            }
+            DouDouButton(look: .main, title: "推荐", meaning: english ? "Recommended" : nil, minHeight: D.Tap.button) { change { $0.sort = "best" } }
+            DouDouButton(look: .other, title: "最便宜", meaning: english ? "Cheapest" : nil, minHeight: D.Tap.button) { change { $0.sort = "cheap" } }
         }
     }
 
