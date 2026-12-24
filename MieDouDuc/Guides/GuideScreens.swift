@@ -216,7 +216,7 @@ struct GuideReaderView: View {
             Text("这个做法暂时没有步骤").sized(D.Text.body, .semibold).multilineTextAlignment(.center)
             if store.showEnglish { Text("This guide has no visible steps.").sized(D.Text.small).foregroundStyle(D.quietInk) }
             Spacer()
-            DouDouButton(look: .other, title: "返回", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
+            DouDouButton(look: .other, title: "Back", glyph: .system("chevron.left"), minHeight: D.Tap.button, action: back)
         }
         .padding(D.Space.edge)
     }
