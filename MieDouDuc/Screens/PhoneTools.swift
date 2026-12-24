@@ -10,7 +10,7 @@ private struct ToolBar: View {
     let close: () -> Void
     var body: some View {
         HStack {
-            DouDouButton(look: .other, title: "返回", glyph: .system("chevron.left"), fillsWidth: false, action: close)
+            DouDouButton(look: .other, title: "Back", glyph: .system("chevron.left"), fillsWidth: false, action: close)
             Spacer()
             Text(title).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
         }
