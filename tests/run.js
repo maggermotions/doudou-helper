@@ -913,6 +913,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     // The same bytes as the link Google itself made with these choices (checked in a browser, 2026-12-21).
     const done = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 0, sort: 'best' });
     ok('link', done, done.url === 'https://www.google.com/travel/flights/search?tfs=CBwQAhouEgoyMDI3LTAzLTEwKAFqBwgBEgNKRktqBwgBEgNMR0FyDAgCEggvbS8wMzkzZxouEgoyMDI3LTAzLTMxKAFqDAgCEggvbS8wMzkzZ3IHCAESA0pGS3IHCAESA0xHQUABSAFwAZgBAQ&hl=zh-CN&gl=us&curr=USD');
+    ok('easiest, never "best"', done, /最方便/.test(done.show) && !/最好/.test(done.show) && S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 0 }).show === '想要最便宜，还是最方便？');
     const cheap = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 1500, sort: 'cheap' });
     ok('price and cheapest', cheap, /WD?3At|3Atw/.test(cheap.url) && /&tfu=EgoIABAAGAAgAigB&/.test(cheap.url));
     const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\?q=/.test(odd.url));

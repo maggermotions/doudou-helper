@@ -315,7 +315,7 @@ function flightFacts(text, now) {
   if (money !== null) f.price = money;
   if (!f.to && ANYWHERE.test(x)) f.anywhere = true;
   if (/最平|最便宜|平啲|cheap/i.test(x)) f.sort = 'cheap';
-  else if (/最好|\bbest\b/i.test(x)) f.sort = 'best';
+  else if (/最好|最方便|最快|\bbest\b|easiest|fastest|convenient/i.test(x)) f.sort = 'best';
   return f;
 }
 // "去邊度玩": somewhere to look, not a ticket yet.
@@ -401,18 +401,18 @@ function flightWords(f, now) {
   else if (step === 'depart') { say = '去' + f.to + '。幾月去呀?'; show = '几月去？'; en = 'To ' + city + '. Which month?'; }
   else if (step === 'back') { say = '幾時返嚟呀?'; show = '哪天回来？'; en = 'When do you come back?'; }
   else if (step === 'people') { say = '幾多個人去呀?'; show = '几个人去？'; en = 'How many people?'; }
-  else if (step === 'sort') { say = '想睇最平,定係最好嘅?'; show = '想看最便宜，还是最好的？'; en = 'Cheapest or best?'; }
+  else if (step === 'sort') { say = '想要最平,定係最方便?'; show = '想要最便宜，还是最方便？'; en = 'Cheapest or easiest?'; }
   else if (month) {
     say = month + '去' + f.to + ',啱唔啱?'; show = month + '去' + f.to + '。啱唔啱？';
     var trip = flyTrip(f, now);
-    en = city + ', ' + trip.depart + (f.oneWay ? ', one way' : ' to ' + trip.back) + ', ' + f.people + ' adult(s), at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'best') + (f.price ? ', under $' + f.price : '') + '. Right?';
+    en = city + ', ' + trip.depart + (f.oneWay ? ', one way' : ' to ' + trip.back) + ', ' + f.people + ' adult(s), at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'easiest') + (f.price ? ', under $' + f.price : '') + '. Right?';
   }
   else {
     var who = (f.people === 1 ? '一' : f.people === 2 ? '兩' : zh(f.people)) + '個人';
     var cost = f.price ? '每位' + f.price + '美金以內' : '';
-    say = [flyDayWords(f.depart) + '去' + f.to, f.oneWay ? '單程' : flyDayWords(f.back) + '返', who, '直飛或者轉一次機', f.sort === 'cheap' ? '最平' : '最好', cost].filter(Boolean).join(',') + '。啱唔啱?';
-    show = [flyShowDay(f.depart) + '去' + f.to, f.oneWay ? '单程' : flyShowDay(f.back) + '回来', who.replace('個', '个'), '直飞或转一次机', f.sort === 'cheap' ? '最便宜' : '最好', cost.replace('內', '内')].filter(Boolean).join('，') + '。啱唔啱？';
-    en = city + ', ' + f.depart + (f.oneWay ? ', one way' : ' to ' + f.back) + ', ' + f.people + ' adult(s), at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'best') + (f.price ? ', under $' + f.price : '') + '. Right?';
+    say = [flyDayWords(f.depart) + '去' + f.to, f.oneWay ? '單程' : flyDayWords(f.back) + '返', who, '直飛或者轉一次機', f.sort === 'cheap' ? '最平' : '最方便', cost].filter(Boolean).join(',') + '。啱唔啱?';
+    show = [flyShowDay(f.depart) + '去' + f.to, f.oneWay ? '单程' : flyShowDay(f.back) + '回来', who.replace('個', '个'), '直飞或转一次机', f.sort === 'cheap' ? '最便宜' : '最方便', cost.replace('內', '内')].filter(Boolean).join('，') + '。啱唔啱？';
+    en = city + ', ' + f.depart + (f.oneWay ? ', one way' : ' to ' + f.back) + ', ' + f.people + ' adult(s), at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'easiest') + (f.price ? ', under $' + f.price : '') + '. Right?';
   }
   return { step: step, say: punctuate(say), show: punctuate(show), en: en };
 }
