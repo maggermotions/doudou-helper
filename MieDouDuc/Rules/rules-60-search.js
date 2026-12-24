@@ -393,8 +393,8 @@ function flightWords(f, now) {
   var month = f.ym && !f.depart ? zh(+f.ym.split('-')[1]) + '月' : '';
   if (step === 'anywhere') {
     var price = f.price > 0 ? f.price : 500;
-    if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，$' + price + ' 以内。看看可以去哪里？'; en = 'Under $' + price + '. See where you can go?'; }
-    else { say = '幾月去?大概幾多錢呀?'; show = '几月去？大概几多钱？'; en = 'Which month, and about how much?'; }
+    if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,來回機票每人' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，来回机票每人 $' + price + ' 以内。看看可以去哪里？'; en = 'Round trip under $' + price + ' each. See where you can go?'; }
+    else { say = '幾月去?來回機票每人大概幾多錢呀?'; show = '几月去？来回机票每人大概几多钱？'; en = 'Which month, and about how much for a round-trip ticket each?'; }
   }
   else if (step === 'to') { say = '想飛去邊度呀?'; show = '想飞去哪里？'; en = 'Fly to where?'; }
   else if (step === 'depart') { say = '去' + f.to + '。幾月去呀?'; show = '几月去？'; en = 'To ' + city + '. Which month?'; }

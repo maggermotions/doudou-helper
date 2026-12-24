@@ -294,7 +294,7 @@ struct FlightPicker: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
             months(chosen: ideaMonth) { ideaMonth = $0 }
-            Text(english ? "About how much?" : "大概几多钱？").sized(D.Text.body, .semibold)
+            Text(english ? "Round-trip ticket, about how much each?" : "来回机票，每人大概几多钱？").sized(D.Text.body, .semibold)
             Text("$\(Int(ideaPrice)) 以内").sized(D.Text.talk, .semibold).frame(maxWidth: .infinity)
             Slider(value: $ideaPrice, in: 200...2000, step: 50) { Text("价钱") } minimumValueLabel: {
                 Text("$200").sized(D.Text.small)
