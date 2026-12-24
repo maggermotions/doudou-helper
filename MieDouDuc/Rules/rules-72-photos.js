@@ -131,7 +131,7 @@ function readLabel(full) {
     splitList(body).forEach(function (x) {
       x = x.trim();
       var it = ingredientItem(x), k = it.name.toLowerCase();
-      if (it.name.length < 2 || !/[a-z]{2}/i.test(it.name) || seen[k] || it.name.length > 60) return;
+      if (/^sku\b|#\s*\d{4}/i.test(it.name) || it.name.length < 2 || !/[a-z]{2}/i.test(it.name) || seen[k] || it.name.length > 60) return;
       seen[k] = 1; items.push(it);
     });
   });
@@ -151,6 +151,7 @@ var GOOD = { fiber: 1, potassium: 1, vitaminD: 1, vitaminA: 1, vitaminC: 1, calc
 var UNIT = { g: '克', mg: '毫克', mcg: '微克' };
 // The footnote lists a whole day's amounts, not this food's.
 var FOOTNOTE_STARTS = /based on a 2000 ?calorie|calories:?\s+2000\s+2500/i;
+var FOOTNOTE_PIECE = /daily value ?\(dv\)|tells you how much|general nutrition|calories a day\b|2,?000 calories a\b|^\s*day is used/i;
 var DAY_LIMITS = /less than\s*(?:\d[\d.]*\s*m?g\b.*\d\s*m?g\b|(?:65|80|20|25|300|2300|2400)\s*m?g\b)/i;
 // Where the next nutrient's name starts, so one never takes another's number.
 function upToNextName(text, key) {
@@ -159,7 +160,7 @@ function upToNextName(text, key) {
   return text.slice(0, end);
 }
 function readNutrition(rows) {
-  var lines = rows.map(function (r) { return r.t.replace(/[\u3400-\u9fff\uff00-\uffef【】]+/g, ' ').replace(/ ?\/ ?/g, ' ').replace(/  +/g, '  ').replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
+  var lines = rows.map(function (r) { return r.parts.map(function (p) { return p.t; }).filter(function (t) { return !FOOTNOTE_PIECE.test(t); }).join('  ').replace(/[\u3400-\u9fff\uff00-\uffef【】]+/g, ' ').replace(/ ?\/ ?/g, ' ').replace(/  +/g, '  ').replace(/\bO ?(?=(?:m|mc)?g\b)/g, '0').replace(/(\d),(\d{3})/g, '$1$2'); }), all = lines.join('\n');
   if (!/nutrition facts/i.test(all) && !(/servings? size/i.test(all) && /calories/i.test(all))) return null;
   for (var f = 0; f < lines.length; f++) if (FOOTNOTE_STARTS.test(lines[f])) { lines = lines.slice(0, f); break; }
   lines = lines.filter(function (t) { return !DAY_LIMITS.test(t); });

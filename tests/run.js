@@ -623,6 +623,10 @@ const CAKES = [at2('Nutrition Facts/營養資料', 0.12, 0.23), at2('INGREDIENTS
   at2('Calories/卡路里', 0.1, 0.35, 0.17), at2('660', 0.36, 0.35, 0.09), at2('CONTAINS : WHEAT, EGG, SOYBEAN (OIL).', 0.48, 0.38, 0.45), at2('Total Carbohydrate/總碳水化合物 84g/克', 0.1, 0.52), at2('31%', 0.41, 0.52, 0.03),
   at2('Dietary Fiber/食用纖維 <1g/克', 0.1, 0.55), at2('2%', 0.41, 0.55, 0.03), at2('Vitamin/維生素 D 10.5mcg/微克', 0.1, 0.65), at2('50%', 0.41, 0.65, 0.03)];
 ph('side by side and bilingual', CAKES, r => row(r, 'serving').value === '175 克' && row(r, 'calories').value === '660' && row(r, 'carbs').dv === 31 && row(r, 'fiber').value.startsWith('不到 1 克') && row(r, 'vitaminD').good && r.items.map(i => i.name).join('|') === 'Lotus Seed Paste|Wheat Flour|Egg' && r.contains.join() === '小麦,鸡蛋,大豆');
+// a wide panel in three columns (Trader Joe's bag): the footnote sits level with Calories
+const at3 = (t, x, y, w, h = 0.027) => ({ t, x, y, w, h });
+ph('wide panel', [at3('Serving size', 0.03, 0.27, 0.12), at3('1 cup (110g)', 0.03, 0.31, 0.12), at3('Calories', 0.03, 0.39, 0.11, 0.032), at3('170', 0.18, 0.39, 0.09, 0.062), at3('* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a', 0.28, 0.405, 0.69, 0.021), at3('Saturated Fat 5g', 0.3, 0.17, 0.14), at3('25%', 0.58, 0.165, 0.04), at3('INGREDIENTS: Sweet Corn, Cream,', 0.03, 0.49, 0.9), at3('White Pepper.', 0.03, 0.56, 0.4), at3('SKU# 81757', 0.91, 0.68, 0.09), at3('Contains Milk, Wheat.', 0.03, 0.72, 0.3)],
+  r => row(r, 'calories').value === '170' && row(r, 'satFat').flag && r.items.map(i => i.name).join('|') === 'Sweet Corn|Cream|White Pepper' && r.contains.length === 2);
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);
