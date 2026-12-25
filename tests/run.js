@@ -677,7 +677,7 @@ t(['番茄炒蛋要咩材料', '加入清單'], /Saved to the list/, r => r.acti
   const trip = '三月去廣州嘅機票';
   for (const [turns, want] of [
     [[trip, '有咩好玩呢', '啱'], /search\?q=廣州 三月 好玩/], [[trip, '有咩旅行團', '廣州'], /廣州 三月 旅行團/], [[trip, '嗰邊有咩好玩'], /廣州 三月 好玩/], [[trip, 'things to do there'], /廣州 三月 好玩/],
-    [[trip, '有咩好食', '廣州'], /maps.*廣州/], [[trip, '嗰邊邊度飲茶'], /maps.*飲茶 廣州/], [[trip, '有咩好玩呢'], /Things to do in Guangzhou, right\?/],
+    [[trip, '有咩好食', '廣州'], /search\?q=廣州 美食/], [[trip, '嗰邊邊度飲茶'], /search\?q=廣州 飲茶/], [[trip, '有咩好玩呢'], /Things to do in Guangzhou, right\?/],
     [['廣州咩時候去最好'], /廣州 幾月去最好/], [[trip, '幾月去最好'], /廣州 幾月去最好/], [['what is the best month to go to Guangzhou'], /廣州 幾月去最好/]]) {
     const got = run(turns); want.test(got) ? pass++ : (fail++, console.log('FAIL trip follow', turns, got)); } }
 
