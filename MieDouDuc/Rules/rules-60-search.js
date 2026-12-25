@@ -359,6 +359,7 @@ function flightReply(f, ctx, more) {
 
 // ----- what the card says, and where it leads -----
 function flyStep(f) {
+  if (f.searched && (f.to || f.anywhere)) return 'after';          // she has been to Google: the next steps
   if (f.anywhere) return 'anywhere';
   if (!f.to) return 'to';
   if (!f.depart && !f.ym) return 'depart';
@@ -383,7 +384,7 @@ function flyWhen(f, now) {
   if (f.depart || !f.ym) return '';
   var t = flyTrip(f, now), from = t.depart.split('-'), month = +f.ym.split('-')[1];
   var day = function (iso) { var p = iso.split('-'); return +p[1] === month ? +p[2] + '日' : flyShowDay(iso); };
-  return zh(month) + '月（' + (+from[1] === month ? +from[2] + '日' : flyShowDay(t.depart)) + '去' + (t.oneWay ? '' : '，' + day(t.back) + '回') + '）';
+  return zh(month) + '月（例子：' + (+from[1] === month ? +from[2] + '日' : flyShowDay(t.depart)) + '去' + (t.oneWay ? '' : '，' + day(t.back) + '回') + '）';
 }
 function flyDayWords(iso) { var p = iso.split('-'); return zh(+p[1]) + '月' + zh(+p[2]) + '號'; }
 function flyShowDay(iso) { var p = iso.split('-'); return +p[1] + '月' + +p[2] + '日'; }
@@ -391,7 +392,12 @@ function flightWords(f, now) {
   var step = flyStep(f), city = f.to ? (flyCity(f.to) || [])[2] || f.to : '';
   var say = '', show = '', en = '';
   var month = f.ym && !f.depart ? zh(+f.ym.split('-')[1]) + '月' : '';
-  if (step === 'anywhere') {
+  if (step === 'after' && f.anywhere) { say = '邊個地方鍾意呀?'; show = '哪个地方喜欢？'; en = 'Which place do you like?'; }
+  else if (step === 'after') {
+    var tip = FLY_TIPS[f.to] || ['', '', ''], next = flyNext(f, now).filter(function (n) { return n.main; })[0];
+    say = tip[0] + FLY_ASK[next.key][0]; show = tip[1] + FLY_ASK[next.key][1]; en = (tip[2] ? tip[2] + ' ' : '') + FLY_ASK[next.key][2];
+  }
+  else if (step === 'anywhere') {
     var price = f.price > 0 ? f.price : 500;
     if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,來回機票每人' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，来回机票每人 $' + price + ' 以内。看看可以去哪里？'; en = 'Round trip under $' + price + ' each. See where you can go?'; }
     else { say = '幾月去?機票大概幾多錢呀?'; show = '几月去？机票大概几多钱？'; en = 'Which month, and about how much for the ticket?'; }
@@ -414,6 +420,36 @@ function flightWords(f, now) {
     en = city + ', ' + f.depart + (f.oneWay ? ', one way' : ' to ' + f.back) + (f.people > 1 ? ', ' + f.people + ' adults' : '') + ', at most 1 stop, ' + (f.sort === 'cheap' ? 'cheapest' : 'recommended') + (f.price ? ', under $' + f.price : '') + '. Right?';
   }
   return { step: step, say: punctuate(say), show: punctuate(show), en: en };
+}
+// One line about the cities she knows, so there is something to look forward to. No prices or claims that can go out of date.
+var FLY_TIPS = {
+  '香港': ['香港夜景好靚。', '香港的夜景很漂亮。', "Hong Kong's night view is beautiful."],
+  '廣州': ['廣州飲早茶好出名。', '广州的早茶很出名。', 'Guangzhou is famous for morning dim sum.'],
+  '深圳': ['深圳行街好方便。', '深圳逛街很方便。', 'Shopping in Shenzhen is easy.']
+};
+var FLY_ASK = { hotel: ['要唔要睇下酒店呀?', '要不要看看酒店？', 'Look at hotels?'], fun: ['睇下有咩好玩呀?', '看看有什么好玩？', 'See things to do?'], food: ['睇下有咩好食呀?', '看看有什么好吃？', 'See the food?'] };
+// The buttons after Google: hotels, things to do, food. The first she has not seen is the suggested one.
+function flyNext(f, now) {
+  if (!f.to || f.anywhere) return [];
+  var trip = flyTrip(f, now), known = flyCity(f.to), en = known ? known[2] : f.to, seen = f.seen || [];
+  var month = trip.depart ? zh(+(f.ym || trip.depart).split('-')[1]) + '月' : '';
+  var web = function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); };
+  var hotel = 'hotels in ' + en + (trip.depart ? ' ' + trip.depart + (trip.back ? ' to ' + trip.back : '') : '') + (f.people ? ' ' + f.people + ' adults' : '');
+  var list = [
+    { key: 'hotel', title: '酒店', en: 'Hotels', url: web(hotel), recent: '酒店 ' + f.to },
+    { key: 'fun', title: '好玩', en: 'Things to do', url: web([f.to, month, '好玩'].filter(Boolean).join(' ')), recent: '好玩 ' + f.to },
+    { key: 'food', title: '美食', en: 'Food', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('好嘢食 ' + f.to), recent: '美食 ' + f.to }
+  ];
+  var suggested = list.filter(function (n) { return seen.indexOf(n.key) < 0; })[0] || list[0];
+  return list.map(function (n) { n.seen = seen.indexOf(n.key) >= 0; n.main = n === suggested; return n; });
+}
+// The trip in one line, once she has been to Google.
+function flySummary(f, now) {
+  if (flyStep(f) !== 'after') return '';
+  var month = f.ym ? zh(+f.ym.split('-')[1]) + '月' : '';
+  if (f.anywhere) return [month, '每人 $' + (f.price > 0 ? f.price : 500) + ' 以内'].filter(Boolean).join(' · ');
+  var when = f.depart ? flyShowDay(f.depart) + (f.back && !f.oneWay ? '到' + flyShowDay(f.back) : '') : flyWhen(f, now);
+  return [f.to, when].filter(Boolean).join(' · ');
 }
 // Google Flights reads a search from "tfs": a small protobuf message, written out as web-safe base64.
 function pbNumber(n) { var out = []; do { var b = n % 128; n = Math.floor(n / 128); out.push(n ? b + 128 : b); } while (n); return out; }
@@ -464,8 +500,12 @@ function exploreURL(f) {
 // The card asks after every press: what to say now, and the link once everything is chosen.
 function flightStateJSON(json) {
   var f = JSON.parse(json), words = flightWords(f, f.now);
-  words.url = words.step === 'confirm' ? flightURL(flyTrip(f, f.now)) : words.step === 'anywhere' && f.ym ? exploreURL(flyTrip(f, f.now)) : '';
+  var after = words.step === 'after', map = (after || words.step === 'anywhere') && f.anywhere;
+  words.url = map ? (f.ym ? exploreURL(flyTrip(f, f.now)) : '') : words.step === 'confirm' || (after && (f.depart || f.ym)) ? flightURL(flyTrip(f, f.now)) : '';
   words.when = flyWhen(f, f.now);
+  words.next = after ? flyNext(f, f.now) : [];
+  words.summary = flySummary(f, f.now);
+  words.best = words.step === 'depart' ? 'https://www.google.com/search?q=' + encodeURIComponent(f.to + ' 幾月去最好') : '';
   words.known = !f.to || !!flyCity(f.to);
   return JSON.stringify(words);
 }

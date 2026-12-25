@@ -279,7 +279,7 @@ final class Assistant: ObservableObject {
     /// Back: one step, so a form or the 7-day record returns to her medicine list.
     func goBack() {
         if let web, phase != .listening, phase != .thinking {
-            if web.view.canGoBack { web.view.goBack() } else if cameFromList { backToList() } else { goHome() }
+            if web.view.canGoBack { web.view.goBack() } else if flight != nil { self.web = nil } else if cameFromList { backToList() } else { goHome() }
         } else if pageBefore != nil, phase != .listening, phase != .thinking {
             backToPage()
         } else if taskForm != nil, phase != .listening, phase != .thinking {
@@ -373,7 +373,7 @@ final class Assistant: ObservableObject {
 
     func appBecameActive() {
         // Back after a while: an old question is no longer waiting for an answer.
-        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty, !waitingForClock {
+        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty, !waitingForClock, flight?.searched != true {          // her trip stays until Back
             let away = Date().timeIntervalSince(leftAt), steps = Pending(pending)?.kind == .steps
             if steps ? away > 10800 : away > (photo != nil || web != nil || pageBefore != nil ? 600 : 180) { goHome() }
         }
@@ -408,7 +408,7 @@ final class Assistant: ObservableObject {
         if phase != .thinking || openingMicrophone { phase = .idle }
         openingMicrophone = false
         leftAt = Date()
-        if pending == nil && medScreen != .edit && photo == nil && web == nil && pageBefore == nil {            // nothing left to answer: start from the home screen next time
+        if pending == nil && flight == nil && medScreen != .edit && photo == nil && web == nil && pageBefore == nil {            // nothing left to answer: start from the home screen next time
             heard = ""
             show("", en: "")
         }
