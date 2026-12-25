@@ -143,7 +143,7 @@ extension HomeView {
                     FlightPicker(plan: plan, english: store.showEnglish, answer: answer, find: { assistant.brain.flightCities($0) },
                                  change: { assistant.changeFlight($0) }, typing: { assistant.say = "打城市名。" }, search: { assistant.searchFlights() },
                                  ideas: { assistant.searchIdeas(month: $0, price: $1) }, next: { assistant.openNext($0) },
-                                 bestMonth: { assistant.searchBestMonth($0) }, cancel: { assistant.goHome() })
+                                 bestMonth: { assistant.searchBestMonth($0) })
                         .id("flight")
                 }
                 if assistant.calculatorOpen { CalculatorCard(english: store.showEnglish) { assistant.speak((store.mandarin ? "等于 " : "等於 ") + $0) { AudioSession.release() } }.id("calculator") }

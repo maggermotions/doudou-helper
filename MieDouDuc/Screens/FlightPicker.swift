@@ -206,7 +206,6 @@ struct FlightPicker: View {
     let ideas: (String, Int) -> Void
     let next: (FlightNext) -> Void
     let bestMonth: (String) -> Void
-    let cancel: () -> Void
 
     @State private var day = Date()
     @State private var exact = false          // 选日子: she wants the calendar
@@ -224,7 +223,6 @@ struct FlightPicker: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(english ? "From New York (JFK · LGA)" : "从纽约出发（JFK · LGA）").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk)
             if answer.step == "after" { after } else if plan.anywhere { lookAround } else { chosen; question }
-            CancelButton(english: english, action: cancel)
         }
         .padding(D.Space.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
