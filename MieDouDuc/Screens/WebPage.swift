@@ -50,7 +50,7 @@ final class WebPage: NSObject, ObservableObject, WKNavigationDelegate, WKUIDeleg
         let host = url.host ?? ""
         if Store.shared.recipes.contains(where: { $0.url == url.absoluteString }) { return true }      // a recipe page she kept
         if host.hasSuffix("youtube.com") && ["/results", "/watch"].contains(url.path) || host.hasPrefix("m.youtube.") { return true }
-        return (host.hasSuffix("google.com") && url.path.hasPrefix("/search")) || host.hasSuffix("bustime.mta.info")
+        return (host.hasSuffix("google.com") && (url.path.hasPrefix("/search") || url.path.hasPrefix("/travel/"))) || host.hasSuffix("bustime.mta.info")
     }
 
     func tryAgain() {
