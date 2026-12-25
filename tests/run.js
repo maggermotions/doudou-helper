@@ -926,9 +926,17 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     const cheap = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 1500, sort: 'cheap' });
     ok('price and cheapest', cheap, /WD?3At|3Atw/.test(cheap.url) && /&tfu=EgoIABAAGAAgAigB&/.test(cheap.url));
     const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\?q=/.test(odd.url));
-    const month = S({ to: '廣州', ym: '2027-03', people: 1, sort: 'best' }); ok('month searches 10th to 31st', month, month.url === done.url && month.when === '三月（10日去，31日回）' && month.show === '三月去廣州。啱唔啱？');
-    ok('month crosses', S({ to: '廣州', ym: '2027-02' }), S({ to: '廣州', ym: '2027-02' }).when === '二月（10日去，3月3日回）');
-    ok('month nearly over', S({ to: '廣州', ym: '2026-12' }), S({ to: '廣州', ym: '2026-12' }).when === '十二月（20日去，1月10日回）');
+    const twoWeeks = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-24', people: 1, price: 0, sort: 'best' });
+    const month = S({ to: '廣州', ym: '2027-03', people: 1, sort: 'best' }); ok('month searches two weeks from the 10th', month, month.url === twoWeeks.url && month.when === '三月（例子：10日去，24日回）' && month.show === '三月去廣州。啱唔啱？');
+    ok('month crosses', S({ to: '廣州', ym: '2027-02' }), S({ to: '廣州', ym: '2027-02' }).when === '二月（例子：10日去，24日回）');
+    ok('month nearly over', S({ to: '廣州', ym: '2026-12' }), S({ to: '廣州', ym: '2026-12' }).when === '十二月（例子：20日去，1月3日回）');
+    { const base = { to: '廣州', ym: '2027-03', sort: 'best' }, after = S({ ...base, searched: true }), seen = S({ ...base, searched: true, seen: ['hotel'] });
+      ok('after google', after, after.step === 'after' && after.show === '广州的早茶很出名。要不要看看酒店？' && after.summary === '廣州 · 三月（例子：10日去，24日回）' && after.next.map(n => n.key).join() === 'hotel,fun,food' && after.next[0].main && after.url === S(base).url);
+      ok('next suggestion moves on', seen, seen.next[0].seen && !seen.next[0].main && seen.next[1].main && /看看有什么好玩/.test(seen.show));
+      ok('next searches use her dates', after, /hotels%20in%20Guangzhou%202027-03-10%20to%202027-03-24/.test(after.next[0].url) && decodeURIComponent(after.next[1].url).includes('廣州 三月 好玩'));
+      const picked = S({ to: '台山', ym: '2027-03', searched: true }); ok('a town we have no line for', picked, picked.show === '要不要看看酒店？' && /travel\/flights\?q=/.test(picked.url));
+      const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
+      ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
     for (const q of ['二月大概五百蚊有咩地方去', 'show me something around $500 for feb']) ok(q, J(q), J(q).action.anywhere === true && J(q).action.ym === '2027-02' && J(q).action.price === 500 && !J(q).action.to);
     ok('not a trip', J('附近有冇地方食嘢'), J('附近有冇地方食嘢').action?.type !== 'flightPicker');
     // Opened in a browser on 2026-12-21: the map showed JFK LGA, the dates and 不超过 US$500.
