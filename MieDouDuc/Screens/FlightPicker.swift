@@ -273,11 +273,11 @@ struct FlightPicker: View {
             }
             DouDouButton(look: .main, title: "再看地图", meaning: english ? "See the map again" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         } else {
-            ForEach(answer.next.filter(\.main)) { nextButton($0) }
+            DouDouButton(look: .main, title: "机票", meaning: english ? "Flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
+            ForEach(answer.next.filter { $0.key == "hotel" }) { nextButton($0) }
             HStack(spacing: D.Space.gap) {
-                ForEach(answer.next.filter { !$0.main }) { nextButton($0) }
+                ForEach(answer.next.filter { $0.key != "hotel" }) { nextButton($0) }
             }
-            DouDouButton(look: .main, title: "再看机票", meaning: english ? "Flights again" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         }
     }
 
