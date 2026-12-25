@@ -934,6 +934,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
       ok('after google', after, after.step === 'after' && after.show === '广州的早茶很出名。要不要看看酒店？' && after.summary === '廣州 · 三月（例子：10日去，24日回）' && after.next.map(n => n.key).join() === 'hotel,fun,food' && after.next[0].main && after.url === S(base).url);
       ok('next suggestion moves on', seen, seen.next[0].seen && !seen.next[0].main && seen.next[1].main && /看看有什么好玩/.test(seen.show));
       ok('next searches use her dates', after, /hotels%20in%20Guangzhou%202027-03-10%20to%202027-03-24/.test(after.next[0].url) && decodeURIComponent(after.next[1].url).includes('廣州 三月 好玩'));
+      ok('food is a Google search, not the map', after, after.next[2].url.startsWith('https://www.google.com/search?q=') && decodeURIComponent(after.next[2].url).endsWith('廣州 美食'));
       const picked = S({ to: '台山', ym: '2027-03', searched: true }); ok('a town we have no line for', picked, picked.show === '要不要看看酒店？' && /travel\/flights\?q=/.test(picked.url));
       const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
       ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
