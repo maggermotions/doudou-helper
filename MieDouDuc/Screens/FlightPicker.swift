@@ -206,7 +206,6 @@ struct FlightPicker: View {
     let ideas: (String, Int) -> Void
     let next: (FlightNext) -> Void
     let bestMonth: (String) -> Void
-    let cancel: () -> Void
 
     @State private var day = Date()
     @State private var exact = false          // 选日子: she wants the calendar
@@ -224,7 +223,6 @@ struct FlightPicker: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(english ? "From New York (JFK · LGA)" : "从纽约出发（JFK · LGA）").sized(D.Text.note, .semibold).foregroundStyle(D.quietInk)
             if answer.step == "after" { after } else if plan.anywhere { lookAround } else { chosen; question }
-            CancelButton(english: english, action: cancel)
         }
         .padding(D.Space.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -273,11 +271,11 @@ struct FlightPicker: View {
             }
             DouDouButton(look: .main, title: "再看地图", meaning: english ? "See the map again" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         } else {
-            ForEach(answer.next.filter(\.main)) { nextButton($0) }
+            DouDouButton(look: .main, title: "机票", meaning: english ? "Flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
+            ForEach(answer.next.filter { $0.key == "hotel" }) { nextButton($0) }
             HStack(spacing: D.Space.gap) {
-                ForEach(answer.next.filter { !$0.main }) { nextButton($0) }
+                ForEach(answer.next.filter { $0.key != "hotel" }) { nextButton($0) }
             }
-            DouDouButton(look: .main, title: "再看机票", meaning: english ? "Flights again" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
         }
     }
 

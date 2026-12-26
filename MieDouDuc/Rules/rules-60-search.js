@@ -438,7 +438,7 @@ function flyNext(f, now) {
   var list = [
     { key: 'hotel', title: '酒店', en: 'Hotels', url: web(hotel), recent: '酒店 ' + f.to },
     { key: 'fun', title: '好玩', en: 'Things to do', url: web([f.to, month, '好玩'].filter(Boolean).join(' ')), recent: '好玩 ' + f.to },
-    { key: 'food', title: '美食', en: 'Food', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('好嘢食 ' + f.to), recent: '美食 ' + f.to }
+    { key: 'food', title: '美食', en: 'Food', url: web(f.to + ' 美食'), recent: '美食 ' + f.to }
   ];
   var suggested = list.filter(function (n) { return seen.indexOf(n.key) < 0; })[0] || list[0];
   return list.map(function (n) { n.seen = seen.indexOf(n.key) >= 0; n.main = n === suggested; return n; });

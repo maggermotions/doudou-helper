@@ -56,8 +56,8 @@ function tripFollow(x, t, ctx) {
   }
   if (city && /飲茶|食嘢|食飯|餐廳|好嘢食|好食|美食|點心|dim ?sum|\beat\b|\bfood\b|restaurants?/i.test(x) && !/附近|呢度/.test(x)) {
     var food = (x.match(/飲茶|點心|dim ?sum/i) || ['好嘢食'])[0];
-    var there = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(food + ' ' + city);
-    if (/嗰邊|那邊|嗰度|\bthere\b/i.test(x) || cityIn(x) === city) return keepTopic(placeSearch(food + ' ' + city), topicCopy(t), ctx);
+    var there = 'https://www.google.com/search?q=' + encodeURIComponent(city + ' ' + (food === '好嘢食' ? '美食' : food));          // in the app, not Google Maps
+    if (/嗰邊|那邊|嗰度|\bthere\b/i.test(x) || cityIn(x) === city) return keepTopic(reply('好,上 Google 搵' + city + food + '。', 'Searching Google for food in ' + ((flyCity(city) || [])[2] || city) + '.', { action: { type: 'open', url: there } }), topicCopy(t), ctx);
     return asked('想喺' + city + '定附近' + food + '呀?', 'In ' + ((flyCity(city) || [])[2] || city) + ', or nearby?', city + '的，还是附近的？', [['📍 ' + city, city], ['📍 附近', '附近']],
       topicCopy(t, { ask: [[city + '|嗰邊|那邊|啱|係|對|对|yes', there], ['附近|呢度', '附近' + (food === '好嘢食' ? '餐廳' : food)]] }), ctx);
   }
@@ -152,7 +152,7 @@ function followUp(text, ctx) {
     var go = t.ask[i][1];
     if (go === '#hotel') return hotelReply(topicCopy(t), ctx);
     if (go === '#tickets') return flightReply(topicCopy(t.f), Object.assign({}, ctx, { pending: null }), false);
-    if (/^https/.test(go)) return keepTopic(reply('好,開 Google Maps。', 'Opening Google Maps.', { action: { type: 'open', url: go } }), topicCopy(t), ctx);
+    if (/^https/.test(go)) return keepTopic(reply('好,上 Google 搵。', 'Searching Google.', { action: { type: 'open', url: go } }), topicCopy(t), ctx);
     return keepTopic(decide(go, Object.assign({}, ctx, { pending: null })), topicCopy(t), ctx);
   }
   return FOLLOWS[t.of] ? FOLLOWS[t.of](x, t, ctx) : null;

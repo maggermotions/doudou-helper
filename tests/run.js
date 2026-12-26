@@ -677,7 +677,7 @@ t(['番茄炒蛋要咩材料', '加入清單'], /Saved to the list/, r => r.acti
   const trip = '三月去廣州嘅機票';
   for (const [turns, want] of [
     [[trip, '有咩好玩呢', '啱'], /search\?q=廣州 三月 好玩/], [[trip, '有咩旅行團', '廣州'], /廣州 三月 旅行團/], [[trip, '嗰邊有咩好玩'], /廣州 三月 好玩/], [[trip, 'things to do there'], /廣州 三月 好玩/],
-    [[trip, '有咩好食', '廣州'], /maps.*廣州/], [[trip, '嗰邊邊度飲茶'], /maps.*飲茶 廣州/], [[trip, '有咩好玩呢'], /Things to do in Guangzhou, right\?/],
+    [[trip, '有咩好食', '廣州'], /search\?q=廣州 美食/], [[trip, '嗰邊邊度飲茶'], /search\?q=廣州 飲茶/], [[trip, '有咩好玩呢'], /Things to do in Guangzhou, right\?/],
     [['廣州咩時候去最好'], /廣州 幾月去最好/], [[trip, '幾月去最好'], /廣州 幾月去最好/], [['what is the best month to go to Guangzhou'], /廣州 幾月去最好/]]) {
     const got = run(turns); want.test(got) ? pass++ : (fail++, console.log('FAIL trip follow', turns, got)); } }
 
@@ -934,6 +934,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
       ok('after google', after, after.step === 'after' && after.show === '广州的早茶很出名。要不要看看酒店？' && after.summary === '廣州 · 三月（例子：10日去，24日回）' && after.next.map(n => n.key).join() === 'hotel,fun,food' && after.next[0].main && after.url === S(base).url);
       ok('next suggestion moves on', seen, seen.next[0].seen && !seen.next[0].main && seen.next[1].main && /看看有什么好玩/.test(seen.show));
       ok('next searches use her dates', after, /hotels%20in%20Guangzhou%202027-03-10%20to%202027-03-24/.test(after.next[0].url) && decodeURIComponent(after.next[1].url).includes('廣州 三月 好玩'));
+      ok('food is a Google search, not the map', after, after.next[2].url.startsWith('https://www.google.com/search?q=') && decodeURIComponent(after.next[2].url).endsWith('廣州 美食'));
       const picked = S({ to: '台山', ym: '2027-03', searched: true }); ok('a town we have no line for', picked, picked.show === '要不要看看酒店？' && /travel\/flights\?q=/.test(picked.url));
       const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
       ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
