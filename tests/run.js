@@ -588,6 +588,15 @@ ph('menu', rows('APPETIZERS', ['Clam Chowder', '$8.95'], ['Buffalo Wings ......'
 ph('menu, price on its own line', rows('Caesar Salad', '$9.00', 'Cheeseburger', '$11.00'), r => r.items.map(i => i.en + i.price).join('|') === 'Caesar Salad$9.00|Cheeseburger$11.00');
 ph('menu, two columns', [{ t: 'Coffee', x: 0.05, y: 0.1, w: 0.2, h: 0.03 }, { t: '2.50', x: 0.3, y: 0.1, w: 0.1, h: 0.03 }, { t: 'Iced Tea', x: 0.55, y: 0.1, w: 0.2, h: 0.03 }, { t: '3.00', x: 0.85, y: 0.1, w: 0.1, h: 0.03 }], r => r.items.map(i => i.en + i.price).join('|') === 'Coffee$2.50|Iced Tea$3.00');
 ph('sign', rows('PLEASE TAKE A NUMBER', 'Wait here until your', 'number is called.'), r => r.kind === 'text' && r.items.map(i => i.en).join('|') === 'PLEASE TAKE A NUMBER|Wait here until your number is called.');
+// Medicine is only translated: every line, never read as a food label, however long
+const DRUG = ['Drug Facts', 'Active ingredient (in each caplet)', 'Acetaminophen 500 mg', 'Purpose: Pain reliever', 'Warnings', 'Do not take more than 6 caplets in 24 hours', 'Directions', 'Take 2 caplets every 6 hours', 'Inactive ingredients: corn starch, povidone, talc'];
+ph('drug box keeps every line', rows(...DRUG), r => r.kind === 'text' && r.items.map(i => i.en).join('|') === DRUG.join('|'));
+ph('drug box is never "too much text"', rows(...DRUG, ...Array.from({ length: 40 }, (_, i) => 'Warning line number ' + i + '.')), r => r.kind === 'text' && !r.tooMuch && r.items.length === DRUG.length + 40);
+ph('drug box without its heading', rows('Inactive ingredients: corn starch, povidone, talc', 'Questions? Call 1-800-555-0100'), r => r.kind === 'text' && r.items.length === 2);
+ph('a food that says active is still a food', rows('Yogurt with active cultures', 'Ingredients: Milk, Sugar.'), r => r.kind === 'label');
+// Goo Goo never says what the photo is
+ph('a label with nothing to say still has a line', rows('Ingredients: Water, Tomatoes, Salt.'), r => r.words.show === '按一下，我读给你听。' && r.words.say === '撳一下，我讀俾你聽。' && r.words.en === 'Tap a line to hear it.');
+ph('a nutrition label without calories', rows('Nutrition Facts', 'Sodium 100mg 4%', 'Protein 3g'), r => r.kind === 'label' && !/这是|label/.test(r.words.show + r.words.en) && r.words.say && r.words.show);
 ph('nothing', [], r => r.items.length === 0);
 // nutrition panel and ingredients in one photo (the snack box)
 const SNACK = ['Nutrition Facts', '15 servings per container', 'Serving size 33g (1.16oz)', 'Calories 139', 'Total Fat 5.9g 8%', 'Saturated Fat 1.2g 6%', 'Trans Fat Og', 'Cholesterol 4mg 1%', 'Sodium 139mg 6%', 'Total Carbohydrate 17.8g 7%', 'Dietary Fiber 1.0g 4%', 'Total Sugars 10.2g', 'Includes 10.2g Added Sugars 20%', 'Protein 3g', 'Vitamin D 0mcg 0%', 'Calcium 10mg 1%', 'Iron 0.5mg 3%', 'Potassium 90mg 2%', 'INGREDIENTS: WHEAT FLOUR, CHICKEN MEAT FLOSS (SHREDDED CHICKEN,', 'GREEN BEAN, SUGAR, SALT, POTASSIUM SORBATE), WATER, SORBITOL,', 'CALCIUM PROPIONATE, POTASSIUM SORBATE.', 'CONTAINS: WHEAT, SOY.'];

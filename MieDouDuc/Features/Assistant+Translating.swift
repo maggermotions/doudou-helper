@@ -135,13 +135,14 @@ extension Assistant {
                 // "Mostly" only if the first three all translated; otherwise later ones would pass for the main ones.
                 let top = page.items.filter { !$0.head }.prefix(3)
                 let first = top.contains { $0.zh.isEmpty } ? "" : top.map { $0.zh }.joined(separator: "、")
-                cantonese = "呢個係成分表。" + (first.isEmpty ? "" : "主要係\(first.traditional)。") + cantonese
-                written = "这是成分表。" + (first.isEmpty ? "" : "主要是\(first)。") + written
-                meaning = "An ingredients list. " + meaning
+                if !first.isEmpty {
+                    cantonese = "主要係\(first.traditional)。" + cantonese
+                    written = "主要是\(first)。" + written
+                }
             }
             tell(cantonese.traditional, written, en: meaning)
         case .menu:
-            tell("呢個係餐牌。撳一下菜名，我讀俾你聽。", "這是餐牌。按一下菜名，我讀給你聽。", en: "A menu. Tap a dish to hear it. EN says it in English to the waiter.")
+            tell("撳一下菜名，我讀俾你聽。", "按一下菜名，我讀給你聽。", en: "Tap a dish to hear it. EN says it in English to the waiter.")
         case .text:
             let words = page.items.map { $0.zh }.filter { !$0.isEmpty }.joined(separator: "。")
             if page.items.count <= 3 {
