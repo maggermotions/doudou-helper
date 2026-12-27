@@ -418,7 +418,8 @@ struct FlightPicker: View {
     private func fill() {
         let next = Calendar.current.component(.month, from: Date()) % 12 + 1
         ideaMonth = plan.month.isEmpty ? Self.ym(next) : plan.month
-        ideaPrice = Double(min(max(plan.price ?? 500, 200), 2000))
+        let start = ["", "mexico", "caribbean", "canada"].contains(plan.region) ? 500 : 1500          // far away costs more
+        ideaPrice = Double(min(max(plan.price ?? start, 200), 2000))
     }
 
     private func calendar(_ title: String, from first: Date, ahead: Int, _ keep: @escaping (inout FlightPlan, String) -> Void) -> some View {

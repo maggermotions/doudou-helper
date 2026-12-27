@@ -285,10 +285,30 @@ function flyMoney(x) {
   return null;
 }
 // The part of the world she named, for the price map. None: the whole world.
-var FLY_REGIONS = [['asia', /亞洲|亚洲|\basia\b/i, '亚洲', '亞洲'], ['europe', /歐洲|欧洲|\beurope\b/i, '欧洲', '歐洲']];
+var FLY_REGIONS = [
+  ['seasia', /東南亞|东南亚|south ?east asia/i, '东南亚', '東南亞', [29, 141, -11, 92]],
+  ['asia', /亞洲|亚洲|\basia\b/i, '亚洲', '亞洲', [55, 150, -10, 60]],
+  ['europe', /歐洲|欧洲|\beurope\b/i, '欧洲', '歐洲', [62, 45, 34, -25]],
+  ['japan', /日本|\bjapan\b/i, '日本', '日本', [46, 146, 30, 129]],
+  ['korea', /韓國|韩国|\bkorea\b/i, '韩国', '韓國', [39, 130, 33, 125]],
+  ['taiwan', /台灣|臺灣|台湾|\btaiwan\b/i, '台湾', '台灣', [26, 123, 21, 119]],
+  ['thailand', /泰國|泰国|\bthailand\b/i, '泰国', '泰國', [21, 106, 5, 97]],
+  ['vietnam', /越南|\bvietnam\b/i, '越南', '越南', [24, 110, 8, 102]],
+  ['china', /中國(?!城|餐|超|銀行)|中国(?!城|餐|超|银行)|大陸|内地|內地|\bchina\b(?! ?town)/i, '中国', '中國', [54, 135, 18, 73]],
+  ['uk', /英國|英国|\bengland\b|\bbritain\b|\bUK\b/i, '英国', '英國', [59, 2, 50, -8]],
+  ['france', /法國|法国|\bfrance\b/i, '法国', '法國', [51, 8, 42, -5]],
+  ['italy', /意大利|義大利|\bitaly\b/i, '意大利', '意大利', [47, 19, 36, 6]],
+  ['spain', /西班牙|\bspain\b/i, '西班牙', '西班牙', [44, 4, 36, -10]],
+  ['canada', /加拿大|\bcanada\b/i, '加拿大', '加拿大', [70, -52, 42, -141]],
+  ['australia', /澳洲|澳大利亞|澳大利亚|\baustralia\b/i, '澳洲', '澳洲', [-10, 154, -44, 113]],
+  ['mexico', /墨西哥|\bmexico\b/i, '墨西哥', '墨西哥', [33, -86, 14, -118]],
+  ['caribbean', /加勒比|\bcaribbean\b/i, '加勒比海', '加勒比海', [27, -59, 10, -87]]
+];
+// Far from home, the map's starting budget is higher: nothing in Asia or Europe is under $500.
+function flyBudget(f) { return f.price > 0 ? f.price : f.region && f.region !== 'mexico' && f.region !== 'caribbean' && f.region !== 'canada' ? 1500 : 500; }
 // Only what these words say; anything not said is left out.
 // No place in mind: "二月五百蚊有咩地方去", "something around $500 for feb".
-var ANYWHERE = /(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
+var ANYWHERE = /(?:邊度|邊到|哪里|哪裡|哪儿|有咩地方).{0,4}(?:機票|机票|飛)?.{0,2}(?:最?平|便宜|抵)|(?:好|抵|平).{0,2}(?:deal|機票|机票).{0,4}(?:邊度|邊到|哪里|哪裡|去邊|去哪)|\b(?:good|cheap|best) (?:flight )?deals?\b|\b(?:go|fly) anywhere\b|(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
 function flightFacts(text, now) {
   var x = String(text || '').trim().replace(/[。，,!?！？]+/g, ' ').trim(), f = {}, m;
   var places = [];
@@ -338,7 +358,9 @@ function flightTalk(text, ctx) {
   // "買 ticket 去 Hong Kong", "我想飛 San Francisco", "Cathay 去香港幾錢": loose words, but only with a city far away.
   var far = FLY_CITIES.concat(FLY_REGIONS.map(function (r) { return [r[1].source]; })).some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);
-  if (x.length > 110 || !(FLIGHT.test(x) || loose) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
+  // "我想去日本", "去東南亞玩": a whole country or area opens the price map there. Not "日本超市".
+  var there = none.region && /(?:想|要|可以)?(?:去|飛)|\b(?:go|fly|travel|trip)\b/i.test(x) && !/超市|餐|店|料理|嘢|舖|城|銀行|附近|點去|帶我/.test(x);
+  if (x.length > 110 || !(FLIGHT.test(x) || loose || there) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
   return flightReply(flightFacts(x, ctx.now), ctx, false);
 }
 // The card on screen is open and she said more about the trip.
@@ -402,7 +424,7 @@ function flightWords(f, now) {
     say = tip[0] + FLY_ASK[next.key][0]; show = tip[1] + FLY_ASK[next.key][1]; en = (tip[2] ? tip[2] + ' ' : '') + FLY_ASK[next.key][2];
   }
   else if (step === 'anywhere') {
-    var price = f.price > 0 ? f.price : 500;
+    var price = flyBudget(f);
     if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,來回機票每人' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，来回机票每人 $' + price + ' 以内。看看可以去哪里？'; en = 'Round trip under $' + price + ' each. See where you can go?'; }
     else { say = '幾月去?機票大概幾多錢呀?'; show = '几月去？机票大概几多钱？'; en = 'Which month, and about how much for the ticket?'; }
   }
@@ -452,7 +474,7 @@ function flySummary(f, now) {
   if (flyStep(f) !== 'after') return '';
   var month = f.ym ? zh(+f.ym.split('-')[1]) + '月' : '';
   var part = FLY_REGIONS.filter(function (r) { return r[0] === f.region; })[0];
-  if (f.anywhere) return [part && part[2], month, '每人 $' + (f.price > 0 ? f.price : 500) + ' 以内'].filter(Boolean).join(' · ');
+  if (f.anywhere) return [part && part[2], month, '每人 $' + flyBudget(f) + ' 以内'].filter(Boolean).join(' · ');
   var when = f.depart ? flyShowDay(f.depart) + (f.back && !f.oneWay ? '到' + flyShowDay(f.back) : '') : flyWhen(f, now);
   return [f.to, when].filter(Boolean).join(' · ');
 }
@@ -499,7 +521,8 @@ function flyWholeMonth(f, now) {
   return ahead >= 1 && ahead <= 6;
 }
 // Where the map opens: [north, east, south, west]. The list beside it shows the places in view.
-var FLY_VIEWS = { world: [72, 175, -50, -170], asia: [55, 150, -10, 60], europe: [62, 45, 34, -25] };
+var FLY_VIEWS = { world: [72, 175, -50, -170] };
+FLY_REGIONS.forEach(function (r) { FLY_VIEWS[r[0]] = r[4]; });
 function pbDouble(field, value) {
   var view = new DataView(new ArrayBuffer(8)), out = pbNumber(field * 8 + 1);
   view.setFloat64(0, value, true);
@@ -520,7 +543,7 @@ function exploreURL(f, now) {
     return pbBytes(3, bytes);
   };
   var bytes = pbInt(1, 28).concat(pbInt(2, 3), leg(f.depart, 13), leg(f.back, 14), pbInt(8, 1), pbInt(9, 1),
-    pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, whole ? 2 : 1),
+    pbInt(12, flyBudget(f)), pbInt(14, whole ? 2 : 1),
     whole ? pbBytes(16, pbInt(1, +f.ym.split('-')[1] - 1).concat(pbInt(2, 3))) : [], pbInt(19, 1));
   return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&tfu=' + exploreView(f.region) + '&hl=zh-CN&gl=us&curr=USD';
 }

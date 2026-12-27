@@ -939,6 +939,12 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
       const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
       ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
     for (const q of ['二月大概五百蚊有咩地方去', 'show me something around $500 for feb']) ok(q, J(q), J(q).action.anywhere === true && J(q).action.ym === '2027-02' && J(q).action.price === 500 && !J(q).action.to);
+    for (const [q, r] of [['我想去日本', 'japan'], ['去東南亞玩', 'seasia'], ['去日本嘅機票', 'japan'], ['三月去意大利有咩地方去', 'italy'], ['我想去台灣', 'taiwan']]) ok('a country or area ' + q, J(q), J(q).action.region === r && J(q).action.anywhere && !J(q).action.to);
+    ok('a country over the card', more('日本'), more('日本').region === 'japan' && !more('日本').to);
+    for (const q of ['邊度機票平', '有咩好deal機票去邊', 'any good flight deals']) ok('anywhere cheap ' + q, J(q), J(q).action && J(q).action.anywhere && !J(q).action.region);
+    for (const q of ['去中國城', '附近日本超市', '我想去日本餐廳食飯']) ok('not a trip ' + q, J(q), J(q).action?.type !== 'flightPicker');
+    ok('a city is still a city', J('我想飛去東京'), J('我想飛去東京').action.to === '東京');
+    ok('far away starts higher', S({ anywhere: true, ym: '2027-03', region: 'japan' }).summary === '' && /1500/.test(S({ anywhere: true, ym: '2027-03', region: 'japan' }).show), S({ anywhere: true, ym: '2027-03', region: 'japan' }));
     for (const q of ['啱，帮我找机票', '帮我搵机票']) ok('the button words ' + q, J(q, P0), J(q, P0).action.type === 'flightGo');
     for (const q of ['去欧洲', '飛去亞洲']) ok('a region said over the card ' + q, more(q), more(q).region && !more(q).to);
     for (const q of ['好', '要呀', '睇下']) ok('yes to the card ' + q, J(q, P0), J(q, P0).action.type === 'flightGo');
