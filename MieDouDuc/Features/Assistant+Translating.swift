@@ -142,13 +142,13 @@ extension Assistant {
             }
             tell(cantonese.traditional, written, en: meaning)
         case .menu:
-            tell("撳一下菜名，我讀俾你聽。", "按一下菜名，我讀給你聽。", en: "Tap a dish to hear it. EN says it in English to the waiter.")
+            tell("", "", en: "")          // only the translation: no talk about it
         case .text:
             let words = page.items.map { $0.zh }.filter { !$0.isEmpty }.joined(separator: "。")
             if page.items.count <= 3 {
                 tell(words.traditional, words.traditional, en: "What it says.")
             } else {
-                tell("上面寫住呢啲。撳一下，我讀俾你聽。", "上面寫了這些。按一下，我讀給你聽。", en: "What it says. Tap a line to hear it.")
+                tell("", "", en: "")
             }
         }
     }

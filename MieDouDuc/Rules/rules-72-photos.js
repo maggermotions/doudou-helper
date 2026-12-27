@@ -267,8 +267,6 @@ function labelWords(n, items) {
     var good = n.rows.filter(function (x) { return x.good; });
     if (good.length) { var g = good.map(function (x) { return x.zh; }).join('、'); show.push('含丰富' + g + '。'); say.push('有好多' + g + '。'); en.push('High in ' + good.map(function (x) { return x.en.toLowerCase(); }).join(', ') + '.'); }
   }
-  // nothing to tell her: only how to hear a line, never what the photo is
-  if (!show.length) { show.push('按一下，我读给你听。'); say.push('撳一下，我讀俾你聽。'); en.push('Tap a line to hear it.'); }
   return { show: show.join(''), say: say.join(''), en: en.join(' ') };
 }
 function readMenu(rows, PRICE) {

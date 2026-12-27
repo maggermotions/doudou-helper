@@ -102,7 +102,7 @@ extension HomeView {
                 if assistant.photo != nil {          // a photo of hers: Goo Goo beside the words, so the list starts high
                     HStack(alignment: .center, spacing: D.Space.gap) {
                         goat("GooGooFuse", height: 134).frame(width: 140)          // one-off: Goo Goo beside the bubble
-                        SpeechBubble(tail: nil) { answerWords(D.Text.body) }
+                        if !assistant.say.isEmpty { SpeechBubble(tail: nil) { answerWords(D.Text.body) } }          // nothing to tell her: no bubble
                     }
                 } else if assistant.moon != nil {
                     gooGoo("咕咕通胜", "Goo Goo's Almanac", picture: evening ? "GooGooCompassNight" : "GooGooCompass")

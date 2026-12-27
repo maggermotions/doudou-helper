@@ -373,7 +373,7 @@ final class Assistant: ObservableObject {
 
     func appBecameActive() {
         // Back after a while: an old question is no longer waiting for an answer.
-        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty, !waitingForClock, flight?.searched != true {          // her trip stays until Back
+        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty || photo != nil, !waitingForClock, flight?.searched != true {          // her trip stays until Back
             let away = Date().timeIntervalSince(leftAt), steps = Pending(pending)?.kind == .steps
             if steps ? away > 10800 : away > (photo != nil || web != nil || pageBefore != nil ? 600 : 180) { goHome() }
         }

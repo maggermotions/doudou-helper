@@ -595,8 +595,8 @@ ph('drug box is never "too much text"', rows(...DRUG, ...Array.from({ length: 40
 ph('drug box without its heading', rows('Inactive ingredients: corn starch, povidone, talc', 'Questions? Call 1-800-555-0100'), r => r.kind === 'text' && r.items.length === 2);
 ph('a food that says active is still a food', rows('Yogurt with active cultures', 'Ingredients: Milk, Sugar.'), r => r.kind === 'label');
 // Goo Goo never says what the photo is
-ph('a label with nothing to say still has a line', rows('Ingredients: Water, Tomatoes, Salt.'), r => r.words.show === '按一下，我读给你听。' && r.words.say === '撳一下，我讀俾你聽。' && r.words.en === 'Tap a line to hear it.');
-ph('a nutrition label without calories', rows('Nutrition Facts', 'Sodium 100mg 4%', 'Protein 3g'), r => r.kind === 'label' && !/这是|label/.test(r.words.show + r.words.en) && r.words.say && r.words.show);
+ph('a label with nothing to watch is silent', rows('Ingredients: Water, Tomatoes, Salt.'), r => r.kind === 'label' && !r.words.show && !r.words.say && !r.words.en);
+ph('a nutrition label without calories', rows('Nutrition Facts', 'Sodium 100mg 4%', 'Protein 3g'), r => r.kind === 'label' && !r.words.show && !r.words.say && !r.words.en);
 ph('nothing', [], r => r.items.length === 0);
 // nutrition panel and ingredients in one photo (the snack box)
 const SNACK = ['Nutrition Facts', '15 servings per container', 'Serving size 33g (1.16oz)', 'Calories 139', 'Total Fat 5.9g 8%', 'Saturated Fat 1.2g 6%', 'Trans Fat Og', 'Cholesterol 4mg 1%', 'Sodium 139mg 6%', 'Total Carbohydrate 17.8g 7%', 'Dietary Fiber 1.0g 4%', 'Total Sugars 10.2g', 'Includes 10.2g Added Sugars 20%', 'Protein 3g', 'Vitamin D 0mcg 0%', 'Calcium 10mg 1%', 'Iron 0.5mg 3%', 'Potassium 90mg 2%', 'INGREDIENTS: WHEAT FLOUR, CHICKEN MEAT FLOSS (SHREDDED CHICKEN,', 'GREEN BEAN, SUGAR, SALT, POTASSIUM SORBATE), WATER, SORBITOL,', 'CALCIUM PROPIONATE, POTASSIUM SORBATE.', 'CONTAINS: WHEAT, SOY.'];

@@ -149,12 +149,6 @@ extension HomeView {
             }
             .card()
         }
-        if !page.tooMuch {
-            VStack(alignment: .leading, spacing: D.Space.line) {
-                Text("照片翻译可能有错。有医疗或过敏方面的问题，请找人确认。").sized(D.Text.small).foregroundStyle(D.quietInk)
-                english("Photo translation can be wrong. For medical or allergy concerns, confirm with someone.")
-            }
-        }
     }
 
     /// A food or skin-care label: tabs only when there is both a nutrition panel and an ingredient list.
