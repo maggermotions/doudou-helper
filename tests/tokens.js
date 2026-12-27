@@ -53,7 +53,7 @@ for (const family of ['spacing', 'radius', 'size']) {
     same(tok.name, value(sizes[tok.name]), px(tok.value));
   }
 }
-const textName = { 'talk-button': 'talkButton', answer: 'body' };
+const textName = { 'screen-title': 'screenTitle', 'talk-button': 'talkButton', answer: 'body' };
 for (const style of guide.type.groups[0].styles) {
   const name = textName[style.name] || style.name;
   const got = name === 'small' ? value(t + 'smallText') : value('Text.' + name);

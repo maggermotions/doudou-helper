@@ -185,7 +185,7 @@ extension HomeView {
             HStack(spacing: D.Space.inset) {
                 Image("GooGooFace").resizable().scaledToFit().frame(width: 64, height: 64).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("连 Wi-Fi").sized(D.Text.talk, .semibold).foregroundStyle(Color.deepRed)
+                    Text("连 Wi-Fi").sized(D.Text.screenTitle, .semibold).foregroundStyle(Color.deepRed)
                     Text("第 \(step + 1) 步，共 \(WifiPicture.stepCount) 步").sized(D.Text.note, .semibold)
                 }
                 Spacer(minLength: 0)
@@ -212,7 +212,7 @@ extension HomeView {
     func gooGoo(_ title: String, _ inEnglish: String, picture: String) -> some View {
         VStack(spacing: D.Space.gap) {
             VStack(spacing: 0) {
-                Text(title).sized(D.Text.talk, .semibold).foregroundStyle(Color.deepRed)
+                Text(title).sized(D.Text.screenTitle, .semibold).foregroundStyle(Color.deepRed)
                     .accessibilityAddTraits(.isHeader)
                 english(inEnglish)
             }

@@ -34,7 +34,7 @@ struct GuideTopBar<Trailing: View>: View {
     var body: some View {
         NavTopBar(backTitle: backTitle, onBack: back) {
             HStack(spacing: D.Space.gap) {
-                Text(title).sized(D.Text.note, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).sized(D.Text.screenTitle, .semibold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                 trailing()
             }

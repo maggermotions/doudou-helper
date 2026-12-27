@@ -176,7 +176,8 @@ enum D {
     /// The text steps (STYLE.md "Text"). Use with `.sized(D.Text.body, .semibold)`; never a point size of your own.
     enum Text {
         static let title: CGFloat = 34      // heavy: 咩都得 and the big numbers
-        static let talk: CGFloat = 28       // semibold: screen titles
+        static let screenTitle: CGFloat = 22 // semibold: the name at the top of a screen
+        static let talk: CGFloat = 28       // semibold: big words (answers, translations, the alarm and timer digits)
         static let talkButton: CGFloat = 24 // bold: the talk button's words
         static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
         static let note: CGFloat = 17       // semibold: dates, warnings

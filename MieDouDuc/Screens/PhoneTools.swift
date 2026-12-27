@@ -10,7 +10,7 @@ private struct ToolBar: View {
     let close: () -> Void
     var body: some View {
         NavTopBar(onBack: close) {
-            Text(title).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
+            Text(title).sized(D.Text.screenTitle, .semibold).foregroundStyle(Color.ink)
         }
         .padding(.horizontal, D.Space.edge)
         .padding(.top, D.Space.gap)

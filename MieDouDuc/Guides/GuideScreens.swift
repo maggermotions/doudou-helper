@@ -302,7 +302,7 @@ struct GuideImportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: D.Space.gap) {
                         VStack(alignment: .leading, spacing: D.Space.line) {
-                            Text(guide.title).sized(D.Text.talk, .semibold)
+                            Text(guide.title).sized(D.Text.screenTitle, .semibold)
                             Text("\(guide.visibleSteps.count) 步 · 相片 \(guide.photoCount) 张").sized(D.Text.note).foregroundStyle(D.quietInk)
                             if store.showEnglish { Text("Guide: \(guide.name) · \(guide.visibleSteps.count) steps").sized(D.Text.small).foregroundStyle(D.quietInk) }
                         }
