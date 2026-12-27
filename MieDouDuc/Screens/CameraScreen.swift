@@ -381,6 +381,12 @@ struct CameraScreen: View {
             WaitLine(english: english)
         case .ready:
             if picked.isEmpty {
+                if !shot.marks.isEmpty {
+                    VStack(spacing: 0) {
+                        Text("点你想看的字").sized(D.Text.body, .semibold)
+                        if english { Text("Tap the words you want to see").sized(D.Text.small) }
+                    }
+                }
                 photo(shot)
                 HStack(spacing: D.Space.gap) {
                     DouDouButton(look: .other, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
