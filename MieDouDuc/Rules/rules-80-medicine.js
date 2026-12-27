@@ -67,7 +67,7 @@ function medicineTalk(text, s, ctx) {
 }
 // He only knows what she told him, so he never says it's fine to take more.
 function medStatus(ctx) {
-  var list = ctx.doses || [], open = false, ask = '唔肯定就問下屋企人先,唔好食多咗。';
+  var list = ctx.doses || [], open = false, ask = '唔好食多咗。';
   // Medicine she had him write down somewhere else: on her list, or as an alarm. He can't know whether she took it.
   var until = new Date(ctx.now).setHours(24, 0, 0, 0), noted1 = (ctx.tasks || []).filter(function (t) { return MED_WORD.test(fold(t.title)) || MED_WORD.test(t.title) || /药|维他命|维生素|钙片|鱼油/.test(t.title); }).filter(function (t) { return !t.due || t.due * 1000 < until; }).slice(0, 3);
   var ringing = (ctx.alarms || []).filter(function (a) { return MED_WORD.test(a.label || ''); }).slice(0, 3);

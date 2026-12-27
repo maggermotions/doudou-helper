@@ -88,11 +88,11 @@ extension Assistant {
                  buttons: [ReplyButton(label: "📶 去 Wi-Fi 设定", text: "連wifi", english: "Open Wi-Fi settings")])
             voice = spoken("呢個 Wi-Fi 叫 \(name)。密碼我幫你複製咗。去到 Wi-Fi 設定，撳住個密碼格，揀「貼上」就得。", "這個 Wi-Fi 叫 \(name)。密碼我幫你複製了。去到 Wi-Fi 設定，按住密碼格，選「貼上」就行。")
         } else if let link = URL(string: text), let host = link.host, ["http", "https"].contains(link.scheme?.lowercased() ?? "") {
-            show("这个 QR code 是去：\n\(host)\n\n如果要你付钱或者输入密码，先问家人。",
-                 en: "The QR code opens \(host). If it asks for money or a password, ask family first.",
+            show("这个 QR code 是去：\n\(host)\n\n如果要你付钱或者输入密码，要小心。",
+                 en: "The QR code opens \(host). If it asks for money or a password, be careful.",
                  buttons: [ReplyButton(label: "🌐 打开", text: "#qr " + link.absoluteString, english: "Open it"),
                            ReplyButton(label: "不用了", text: "唔使喇", english: "No thanks")])
-            voice = spoken("呢個 QR code 係去一個網頁。要唔要打開？如果叫你俾錢或者打密碼，先問屋企人。", "這個 QR code 是去一個網頁。要不要打開？如果要你付錢或者輸入密碼，先問家人。")
+            voice = spoken("呢個 QR code 係去一個網頁。要唔要打開？如果叫你俾錢或者打密碼，要小心啲。", "這個 QR code 是去一個網頁。要不要打開？如果要你付錢或者輸入密碼，要小心。")
         } else {
             show("QR code 上面写着：\n\(text)", en: "The QR code says: \(text)")
             voice = spoken("QR code 上面寫住：" + text, "QR code 上面寫著：" + text)

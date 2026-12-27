@@ -331,7 +331,7 @@ struct GuideImportView: View {
                 Spacer()
                 Image("GoatLost").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
                 Text("这个文件打不开").sized(D.Text.body, .semibold)
-                Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请家人再发一次。").sized(D.Text.small).foregroundStyle(D.quietInk)
+                Text(store.showEnglish ? "This file could not be opened. Ask for it to be sent again." : "请对方再发一次。").sized(D.Text.small).foregroundStyle(D.quietInk)
                     .multilineTextAlignment(.center)
                 Spacer()
                 DouDouButton(look: .main, title: "好", minHeight: D.Tap.button) { answer(false) }

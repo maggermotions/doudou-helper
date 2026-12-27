@@ -22,7 +22,7 @@ Surface the phone's useful features to an older lady who isn't tech- or English-
 
 - On screen: simplified standard written Chinese. Spoken: Cantonese (Mandarin by setting). Her quoted words in 「」 may stay Cantonese.
 - English words she knows stay English: Back, Google, YouTube, Bus, min, To-Dos, Settings, Subway, °F. Days on screen: Mon, Tue… (spoken 星期一). English lines only with the EN toggle.
-- Short and kind. Medicine: read the exact words, never summarise a dose, offer to send the photo to Maggie.
+- Short and kind. Medicine: read the exact words, never summarise a dose. Never tell her to ask family or anyone else for help (Maggie, 2026-12-26).
 
 ## Colour: one meaning each (Day)
 

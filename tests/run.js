@@ -997,7 +997,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
   // one small next button, no "say again", and Settings only on the last step
   t(['連wifi', '下一步', '下一步', '下一步', '下一步'], /Step 5 of 5/, r => r.buttons.length === 1 && r.buttons[0].text === '開wifi設定');
   t(['連wifi', '下一步', '上一步'], /Step 1 of 5/); t('開wifi設定', /Opening Settings/, r => r.action.type === 'wifi');
-  for (const q of ['我唔舒服', '我今日好唔舒服呀', "i don't feel well", "i'm not feeling well"]) t(q, /Where does it hurt/, r => /911/.test(r.buttons[0].label), P); t('我頭痛', /Sit down and tell the family/, null, P); t('心口痛', /call 911/i, null, P); t(['我唔舒服', '今日天氣'], /weather/, null, P);
+  for (const q of ['我唔舒服', '我今日好唔舒服呀', "i don't feel well", "i'm not feeling well"]) t(q, /Where does it hurt/, r => /911/.test(r.buttons[0].label), P); t('我頭痛', /Sit down/, null, P); t('心口痛', /call 911/i, null, P); t(['我唔舒服', '今日天氣'], /weather/, null, P);
   { const D = { ...P, tasks: [{ id: 'd', title: '睇醫生', due: String(new Date(2026, 11, 16, 15).getTime() / 1000), timed: '1' }] }; for (const q of ['幾時睇醫生', '聽日幾點睇醫生', '醫生約咗幾時', 'when is my doctor appointment']) t(q, /睇醫生: tomorrow 3:00 PM/, null, D); }
   t('幾時睇醫生', /isn't on her list/, null, { ...P, tasks: [] });
   // every 1st and 15th by the lunar calendar

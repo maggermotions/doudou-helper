@@ -22,6 +22,8 @@ A voice-first iPhone helper for Maggie's mom, an older Cantonese speaker. Code i
 - Use Sonnet on medium effort for build work.
 - Short, plain messages.
 
+- **Never tell her to ask family, or anyone, for help** (on screen, spoken, or in a spec or mockup). It treats her as unable to cope. Say what to do herself.
+
 ## App language
 
 Screen text is simplified Chinese; English is only the EN toggle. Words she knows stay English (Back, min, Google, °F).

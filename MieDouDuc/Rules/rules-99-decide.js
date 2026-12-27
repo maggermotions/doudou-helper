@@ -102,7 +102,7 @@ function unwell(text) {
   if (!UNWELL.test(x) || (/^i(?:'m| am| feel)? ?(?:feeling )?(?:very )?(?:well|good)$/i.test(x))) return null;
   return /舒服|唔妥|辛苦|精神|well|sick|ill|good|病/i.test(x) ? reply('你邊度唔舒服呀?如果好辛苦,即刻打九一一。', 'Where does it hurt? If it is bad, call 911 right away.', { pending: { kind: 'unwell' }, buttons: careButtons() }) : careFor();
 }
-function careFor() { return reply('坐低休息下,話俾屋企人知。如果好辛苦,或者越嚟越差,即刻打九一一。', 'Sit down and tell the family. If it is bad or getting worse, call 911.', { buttons: careButtons() }); }
+function careFor() { return reply('坐低休息下。如果好辛苦,或者越嚟越差,即刻打九一一。', 'Sit down. If it is bad or getting worse, call 911.', { buttons: careButtons() }); }
 
 // The online helper put her words into plain wording. Looking something up is harmless; anything else he asks about first.
 function suggested(sentence, ctx) {
