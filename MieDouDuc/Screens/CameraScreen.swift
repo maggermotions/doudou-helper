@@ -45,7 +45,8 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
         return scanner
     }()
 
-    func start() { try? scanner.startScanning() }
+    /// Once only: asking again while it reads can throw away what it has found. It can't start before the view is up.
+    func start() { if !scanner.isScanning { try? scanner.startScanning() } }
     func stop() { scanner.stopScanning() }
 
     func take() async -> UIImage? { try? await scanner.capturePhoto() }
@@ -104,6 +105,54 @@ private struct WordBox: View {
         }
         .buttonStyle(SoftPress())
     }
+}
+
+/// Pinch and drag, or tap twice, on whatever is inside.
+private struct Zoomable<Content: View>: UIViewRepresentable {
+    let content: Content
+    @Environment(\.textSetting) private var textSetting          // her text size doesn't cross into the zoom view by itself
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        let host: UIHostingController<AnyView>
+        init(_ view: AnyView) { host = UIHostingController(rootView: view) }
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { host.view }
+        @objc func twice(_ tap: UITapGestureRecognizer) {
+            guard let scroll = tap.view as? UIScrollView else { return }
+            scroll.setZoomScale(scroll.zoomScale > 1 ? 1 : 2, animated: true)
+        }
+    }
+
+    private var sized: AnyView { AnyView(content.environment(\.textSetting, textSetting)) }
+
+    func makeCoordinator() -> Coordinator { Coordinator(sized) }
+
+    func makeUIView(context: Context) -> UIScrollView {
+        let scroll = UIScrollView()
+        scroll.delegate = context.coordinator
+        scroll.maximumZoomScale = 5
+        scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.twice(_:)))
+        tap.numberOfTapsRequired = 2
+        tap.cancelsTouchesInView = false          // one tap on a word still reads it
+        scroll.addGestureRecognizer(tap)
+        context.coordinator.host.safeAreaRegions = []
+        guard let inside = context.coordinator.host.view else { return scroll }
+        inside.backgroundColor = .clear
+        inside.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(inside)
+        NSLayoutConstraint.activate([
+            inside.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            inside.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            inside.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            inside.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            inside.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            inside.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+        ])
+        return scroll
+    }
+
+    func updateUIView(_ scroll: UIScrollView, context: Context) { context.coordinator.host.rootView = sized }
 }
 
 /// Point and see Chinese, take or pick a photo, or look at one again. Back goes one step.
@@ -182,6 +231,12 @@ struct CameraScreen: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+                .task {
+                    while !Task.isCancelled {          // keeps asking until the camera is up and reading
+                        live.start()
+                        try? await Task.sleep(for: .seconds(1))
+                    }
+                }
                 .onDisappear { live.stop() }
             DouDouButton(look: .main, title: taking ? "等一等…" : "拍照翻译", glyph: .system("camera.fill"), meaning: english ? "Take and translate" : nil) {
                 guard !taking else { return }
@@ -212,7 +267,15 @@ struct CameraScreen: View {
 
     // MARK: a photo
 
+    /// Pinch to make the words bigger, as in the iPhone's Photos.
     private func photo(_ shot: PhotoShot) -> some View {
+        Zoomable(content: marked(shot))
+            .id(shot.id)
+            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
+            .frame(maxHeight: .infinity)
+    }
+
+    private func marked(_ shot: PhotoShot) -> some View {
         Image(uiImage: shot.picture)
             .resizable()
             .aspectRatio(contentMode: .fit)
@@ -227,8 +290,6 @@ struct CameraScreen: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: D.Radius.box))
-            .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder private func shown(_ shot: PhotoShot) -> some View {
