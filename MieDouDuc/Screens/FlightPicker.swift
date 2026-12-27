@@ -404,7 +404,7 @@ struct FlightPicker: View {
             DouDouButton(look: .main, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 ideas(ideaMonth, Int(ideaPrice))
             }
-            Button { change { $0.anywhere = false; $0.price = nil; $0.month = "" } } label: {
+            Button { change { $0.anywhere = false; $0.price = nil; $0.month = ""; $0.region = "" } } label: {
                 Text(english ? "I have a city" : "我想好地方了").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
             }

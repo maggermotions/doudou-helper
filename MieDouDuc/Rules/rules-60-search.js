@@ -344,12 +344,12 @@ function flightTalk(text, ctx) {
 // The card on screen is open and she said more about the trip.
 function flightMore(text, ctx) {
   var s = String(text || '').trim();
-  if (/^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
+  if (/^(?:(?:啱|係|好)[呀啊喇啦]?[，, ]*)?(?:帮我找|帮我搵|幫我搵|幫我找)(?:机票|機票)?[啊呀喇啦。！!]*$/.test(s) || /^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
     var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo' }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
   }
   var f = flightFacts(s, ctx.now), m;
   if (intent(s) && !/去|飛|號|返|單程|來回|人/.test(s)) return null;      // she asked for something else
-  if (!f.to && (m = s.match(/^(?:去|飛)([一-鿿]{2,5})$/))) f.to = m[1];    // a city that isn't in the table
+  if (!f.to && !f.region && (m = s.match(/^(?:去|飛)([一-鿿]{2,5})$/))) f.to = m[1];    // a city that isn't in the table
   return Object.keys(f).length ? flightReply(f, ctx, true) : null;
 }
 function flightReply(f, ctx, more) {
