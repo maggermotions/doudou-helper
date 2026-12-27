@@ -13,10 +13,11 @@ struct FlightPlan: Equatable {
     var anywhere = false     // no place in mind: month and price, then Google's map
     var searched = false     // she has been to Google with this trip: the card shows the next steps
     var seen: [String] = []  // the next steps she has opened
+    var region = ""          // "asia" or "europe" when she named one: where the price map opens; empty is the world
 
     var facts: [String: Any] {
         var facts: [String: Any] = ["to": to, "depart": depart, "back": back, "ym": month, "sort": sort, "oneWay": oneWay ?? false, "anywhere": anywhere,
-                                    "searched": searched, "seen": seen]
+                                    "searched": searched, "seen": seen, "region": region]
         if let people { facts["people"] = people }
         if let price { facts["price"] = price }
         return facts
@@ -40,7 +41,7 @@ struct FlightPlan: Equatable {
         var plan = self
         if new != FlightPlan() { plan.searched = false }          // something changed: ask again before searching
         if !new.to.isEmpty, new.to != to { plan.seen = [] }
-        if new.anywhere { plan.anywhere = true; plan.to = "" }
+        if new.anywhere { plan.anywhere = true; plan.to = ""; plan.region = new.region }
         if !new.to.isEmpty {
             plan.to = new.to
             if plan.anywhere { plan.anywhere = false; plan.price = nil }      // that money was for looking around
@@ -52,6 +53,12 @@ struct FlightPlan: Equatable {
         if let people = new.people { plan.people = people }
         if let price = new.price { plan.price = price }
         if !new.sort.isEmpty { plan.sort = new.sort }
+        if plan.anywhere, !plan.depart.isEmpty {          // the price map takes a month: a day she says picks its month
+            plan.month = String(plan.depart.prefix(7))
+            plan.depart = ""
+            plan.back = ""
+        }
+        if !new.to.isEmpty, anywhere, searched { plan.searched = true }          // saying a place from the map is the same as tapping it
         // "三十一号返" means the first 31st after she leaves.
         if !plan.depart.isEmpty, !plan.back.isEmpty, plan.back < plan.depart, var day = FlightDay.date(plan.back), let start = FlightDay.date(plan.depart) {
             while day < start, let next = Calendar.current.date(byAdding: .month, value: 1, to: day) { day = next }
@@ -321,7 +328,7 @@ struct FlightPicker: View {
         } else {
             cityChips
             DouDouButton(look: .other, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 17) {
-                change { $0.anywhere = true; $0.price = nil }
+                change { $0.anywhere = true; $0.price = nil; $0.region = "" }
             }
         }
     }
@@ -397,7 +404,7 @@ struct FlightPicker: View {
             DouDouButton(look: .main, title: "看看可以去哪里", meaning: english ? "Show me places" : nil, minHeight: D.Tap.button, titleSize: 17) {
                 ideas(ideaMonth, Int(ideaPrice))
             }
-            Button { change { $0.anywhere = false; $0.price = nil; $0.month = "" } } label: {
+            Button { change { $0.anywhere = false; $0.price = nil; $0.month = ""; $0.region = "" } } label: {
                 Text(english ? "I have a city" : "我想好地方了").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
                     .frame(maxWidth: .infinity, minHeight: D.Tap.min).contentShape(Rectangle())
             }
@@ -411,7 +418,8 @@ struct FlightPicker: View {
     private func fill() {
         let next = Calendar.current.component(.month, from: Date()) % 12 + 1
         ideaMonth = plan.month.isEmpty ? Self.ym(next) : plan.month
-        ideaPrice = Double(min(max(plan.price ?? 500, 200), 2000))
+        let start = ["", "mexico", "caribbean", "canada"].contains(plan.region) ? 500 : 1500          // far away costs more
+        ideaPrice = Double(min(max(plan.price ?? start, 200), 2000))
     }
 
     private func calendar(_ title: String, from first: Date, ahead: Int, _ keep: @escaping (inout FlightPlan, String) -> Void) -> some View {
@@ -439,7 +447,7 @@ struct FlightPicker: View {
 
     private var confirm: some View {
         VStack(spacing: D.Space.gap) {
-            Text(answer.known ? "只找直飞或转一次机。" : "这个城市只能照名字找，不能限转机次数。")
+            Text("只找直飞或转一次机。")
                 .sized(D.Text.note, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DouDouButton(look: .main, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)

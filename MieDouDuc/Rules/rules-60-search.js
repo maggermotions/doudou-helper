@@ -211,12 +211,18 @@ function shopping(text) {
 }
 // ---------- plane tickets ----------
 // "可唔可以幫我搵三月由紐約去廣州嘅機票": the card asks what is missing, then Google Flights opens with everything filled in.
-var FLIGHT = /機票|飛機票|航班|班機|(?:有冇|有無|有沒有|搵|幾點(?:有)?)(?:直航)?飛?機(?:去|飛|返|到)|\b(?:air ?fares?|flights?|(?:plane|air(?:line)?) tickets?|fly(?:ing)? (?:to|from))\b/i;
+var FLIGHT = /機票|机票|飛機票|飞机票|航班|班機|(?:有冇|有無|有沒有|搵|幾點(?:有)?)(?:直航)?飛?機(?:去|飛|返|到)|\b(?:air ?fares?|flights?|(?:plane|air(?:line)?) tickets?|fly(?:ing)? (?:to|from))\b/i;
 var MONTHS_EN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 var FLY_FROM = ['JFK', 'LGA'];                 // New York: these two only, not EWR
 // Where she can fly: [words for it, name, English, country, airports, Google's city id if the airport code alone fails]
 var FLY_CITIES = [
-  ['廣州|guangzhou|canton', '廣州', 'Guangzhou', '中國', ['CAN'], '/m/0393g'], ['香港|hong ?kong', '香港', 'Hong Kong', '中國', ['HKG']],
+  ['廣州|guangzhou|canton', '廣州', 'Guangzhou', '中國', ['CAN'], '/m/0393g'],
+  // Home towns with no airport: Google finds nothing for them, so search Guangzhou's.
+  ['台山|taishan|toisan', '台山', 'Taishan', '中國', ['CAN'], '/m/0393g'],
+  ['開平|开平|kaiping', '開平', 'Kaiping', '中國', ['CAN'], '/m/0393g'],
+  ['恩平|enping', '恩平', 'Enping', '中國', ['CAN'], '/m/0393g'],
+  ['新會|新会|xinhui', '新會', 'Xinhui', '中國', ['CAN'], '/m/0393g'],
+  ['江門|江门|jiangmen', '江門', 'Jiangmen', '中國', ['CAN'], '/m/0393g'], ['香港|hong ?kong', '香港', 'Hong Kong', '中國', ['HKG']],
   ['深圳|shenzhen', '深圳', 'Shenzhen', '中國', ['SZX']], ['上海|shanghai', '上海', 'Shanghai', '中國', ['PVG', 'SHA']],
   ['北京|beijing', '北京', 'Beijing', '中國', ['PEK', 'PKX']], ['澳門|macau', '澳門', 'Macau', '中國', ['MFM']], ['珠海|zhuhai', '珠海', 'Zhuhai', '中國', ['ZUH']],
   ['福州|fuzhou', '福州', 'Fuzhou', '中國', ['FOC']], ['廈門|厦门|xiamen', '廈門', 'Xiamen', '中國', ['XMN']], ['成都|chengdu', '成都', 'Chengdu', '中國', ['TFU', 'CTU']],
@@ -284,9 +290,61 @@ function flyMoney(x) {
   if ((m = x.match(/([一二兩三四五六七八九])千(?:([一二三四五六七八九])百?)?|([一二兩三四五六七八九])百(?=蚊|美|塊|元|以)/))) return m[1] ? DIGITS[m[1]] * 1000 + (m[2] ? DIGITS[m[2]] * 100 : 0) : DIGITS[m[3]] * 100;
   return null;
 }
+// The part of the world she named, for the price map. None: the whole world.
+var FLY_REGIONS = [
+  ['seasia', /東南亞|东南亚|south ?east asia/i, '东南亚', '東南亞', [29, 141, -11, 92]],
+  ['asia', /亞洲|亚洲|\basia\b/i, '亚洲', '亞洲', [55, 150, -10, 60]],
+  ['europe', /歐洲|欧洲|\beurope\b/i, '欧洲', '歐洲', [62, 45, 34, -25]],
+  ['japan', /日本|\bjapan\b/i, '日本', '日本', [46, 146, 30, 129]],
+  ['korea', /韓國|韩国|\bkorea\b/i, '韩国', '韓國', [39, 130, 33, 125]],
+  ['taiwan', /台灣|臺灣|台湾|\btaiwan\b/i, '台湾', '台灣', [26, 123, 21, 119]],
+  ['thailand', /泰國|泰国|\bthailand\b/i, '泰国', '泰國', [21, 106, 5, 97]],
+  ['vietnam', /越南|\bvietnam\b/i, '越南', '越南', [24, 110, 8, 102]],
+  ['china', /中國(?!城|餐|超|銀行)|中国(?!城|餐|超|银行)|大陸|内地|內地|\bchina\b(?! ?town)/i, '中国', '中國', [54, 135, 18, 73]],
+  ['uk', /英國|英国|\bengland\b|\bbritain\b|\bUK\b/i, '英国', '英國', [59, 2, 50, -8]],
+  ['france', /法國|法国|\bfrance\b/i, '法国', '法國', [51, 8, 42, -5]],
+  ['italy', /意大利|義大利|\bitaly\b/i, '意大利', '意大利', [47, 19, 36, 6]],
+  ['spain', /西班牙|\bspain\b/i, '西班牙', '西班牙', [44, 4, 36, -10]],
+  ['canada', /加拿大|\bcanada\b/i, '加拿大', '加拿大', [70, -52, 42, -141]],
+  ['australia', /澳洲|澳大利亞|澳大利亚|\baustralia\b/i, '澳洲', '澳洲', [-10, 154, -44, 113]],
+  ['mexico', /墨西哥|\bmexico\b/i, '墨西哥', '墨西哥', [33, -86, 14, -118]],
+  ['caribbean', /加勒比|\bcaribbean\b/i, '加勒比海', '加勒比海', [27, -59, 10, -87]]
+];
+// Far from home, the map's starting budget is higher: nothing in Asia or Europe is under $500.
+function flyBudget(f) { return f.price > 0 ? f.price : f.region && f.region !== 'mexico' && f.region !== 'caribbean' && f.region !== 'canada' ? 1500 : 500; }
+// A place that is in no list of ours, taken from her sentence as she said it. Google reads the name.
+var NOT_A_PLACE = /食|飲|饮|館|馆|菜|邊|哪|幾|返|玩|紐約|纽约|度假|渡假|旅行|旅游|旅遊|機|机|票|我|你|佢|一|飛|飞|去|嘅|的|看|睇|查|搵|找|幫|帮|酒店|同|有|咩|乜|地方|要|唔|簽|证|證|嗎|吗|呢|冇|錢|钱|探|朋友|親戚|屋企|^平|下平|超市|醫|医|銀行|银行|藥房|药房|公園|公园|圖書|图书|郵局|邮局|學校|学校|車站|车站|餐廳|餐厅|舖|店|廁所|厕所/;
+// Words about the ticket or the date, taken out before looking for the place: "冰島三月最平機票".
+var NOT_PART_OF_PLACE = /(?:[一二兩两三四五六幾几]|[1-6])[張张]|[張张](?=平|特)|國泰|国泰|航空|(?:下個|下个)?(?:星期|禮拜|礼拜)[一二三四五六日天]?|下(?:週|周|個月|个月)|(?:十[一二]|[一二三四五六七八九十]|1[0-2]|[1-9])月(?:份)?(?:[一二三四五六七八九十\d]+[號号日])?|今日|聽日|明天|過完年|過年|新年|春節|聖誕|暑假|寒假|中秋|清明|單程|单程|來回|来回|雙程|直航|直飛|直飞|最?(?:便宜|抵)|最平|平嘅|平啲|特價|特价|優惠|优惠|學生|学生|商務|經濟|有冇|有没有|有沒有|嘅|的/g;
+function flyPlace(x) {
+  var plain = x.replace(NOT_PART_OF_PLACE, ' ').replace(/\s+/g, ' ').trim();
+  var latin = "((?:(?:St|Mt|Ft) )?[A-Za-z][A-Za-z'-]*(?: [A-Z][A-Za-z'-]*){0,3})";
+  var tries = [
+    /(?:去|飛(?!機)(?:去|到)?|飞(?!机)(?:去|到)?)\s*([一-鿿]{2,8}?)(?=\s|機票|机票|飛機|飞机|航班|$)/g,
+    /(?:查|搵|找|訂|订|買|买)(?:下|一下)?\s*([一-鿿]{2,8}?)(?=\s*(?:機票|机票|飛機票|航班))/g,
+    /^\s*([一-鿿]{2,8}?)(?=\s*(?:機票|机票|航班))/g,
+    new RegExp('(?:去|飛|飞)\\s*' + latin, 'g'),
+    new RegExp('\\b(?:[Ff]lights?|[Tt]ickets?|[Ff]ly(?:ing)?|[Tt]ravel(?:ing)?|[Tt]rip|[Gg]o(?:ing)?) (?:to|for) (?:the )?' + latin, 'g')
+  ];
+  for (var i = 0; i < tries.length; i++) {
+    var m;
+    while ((m = tries[i].exec(plain))) {
+      var name = m[1].replace(/(?:玩|旅行)$/, '').replace(/ (?:in|on|for|next|this|please|from|and)\b.*$/i, '').trim();
+      if (name.length >= 2 && !NOT_A_PLACE.test(name) && !/^(?:the|a|an|see|get|buy|my|new york|fly|visit|go|take|find|look|book|check|some|china ?town|korea ?town)\b/i.test(name)) return name;
+      tries[i].lastIndex = m.index + 1;
+    }
+  }
+  return '';
+}
+// "我想去日本", "去東南亞玩": going there and nothing else. Not dinner, a phone call, money sent or family who went.
+function flyGoingTo(x, region) {
+  var rest = x.replace(NOT_PART_OF_PLACE, '').replace(region[1], '#').replace(/\s+/g, ' ').trim();
+  return /^(?:我(?:哋|们|們)?)? ?(?:想|要|可以)? ?(?:去|飛|飞) ?# ?(?:玩|旅行|旅游|旅遊|度假|睇下|走走|有咩(?:地方|好)?(?:去|玩))? ?(?:呀|啊)?$/.test(rest) ||
+    /^(?:i |we )?(?:(?:want to|would like to|wanna) )?(?:go|fly|travel|take a trip) to (?:the )?#(?: (?:in|next|for) [a-z]+)?$/i.test(rest);
+}
 // Only what these words say; anything not said is left out.
 // No place in mind: "二月五百蚊有咩地方去", "something around $500 for feb".
-var ANYWHERE = /(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
+var ANYWHERE = /(?:邊度|邊到|哪里|哪裡|哪儿|有咩地方).{0,4}(?:機票|机票|飛)?.{0,2}(?:最?平|便宜|抵)|(?:好|抵|平).{0,2}(?:deal|機票|机票).{0,4}(?:邊度|邊到|哪里|哪裡|去邊|去哪)|\b(?:good|cheap|best) (?:flight )?deals?\b|\b(?:go|fly) anywhere\b|(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
 function flightFacts(text, now) {
   var x = String(text || '').trim().replace(/[。，,!?！？]+/g, ' ').trim(), f = {}, m;
   var places = [];
@@ -296,10 +354,14 @@ function flightFacts(text, now) {
     if (hit) places.push({ at: hit.index, name: c[0].split('|')[0] });
   });
   places.sort(function (a, b) { return a.at - b.at; });
+  var region = places.length ? null : FLY_REGIONS.filter(function (r) { return r[1].test(x); })[0];
+  var named = places.length ? '' : flyPlace(x);          // any other place: Google knows it
+  if (region && named) named = named.replace(region[1], '').trim();          // "日本京都" is Kyoto, "日本" is the map
+  if (named.length < 2) named = '';
+  if (region && !named) { f.region = region[0]; f.anywhere = true; }
   var to = places.filter(function (p) { return /(?:去|到|飛|返|回|\bto|\binto) ?$/i.test(x.slice(0, p.at)); })[0] || places[0];
   if (to) f.to = to.name;
-  else if (!/中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x) &&
-    (m = x.replace(/嘅|的/g, ' ').match(/(?:去|飛(?!機))\s*([一-鿿]{2,5}?)(?=\s|機票|飛機|航班|$)/)) && !/邊|哪|幾|返|玩|紐約/.test(m[1])) f.to = m[1];      // a city that isn't in the table
+  else if (named) f.to = named;
   var days = flyDates(x, now);
   if (days.length > 1) { f.depart = flyIso(days[0].day); f.back = flyIso(days[1].day); }
   else if (days.length === 1) {
@@ -332,20 +394,28 @@ function flightTalk(text, ctx) {
   var none = flightFacts(x, ctx.now);
   if (x.length <= 110 && none.anywhere && (none.price >= 100 || none.ym)) return flightReply(none, ctx, false);
   // "買 ticket 去 Hong Kong", "我想飛 San Francisco", "Cathay 去香港幾錢": loose words, but only with a city far away.
-  var far = FLY_CITIES.some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
+  var far = FLY_CITIES.concat(FLY_REGIONS.map(function (r) { return [r[1].source]; })).some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);
-  if (x.length > 110 || !(FLIGHT.test(x) || loose) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
+  var area = none.region && FLY_REGIONS.filter(function (r) { return r[0] === none.region; })[0];
+  var there = area && flyGoingTo(x, area);
+  // "去日本東京": a country and then the city is going there too.
+  if (!there && none.to) {
+    var land = FLY_REGIONS.filter(function (r) { return r[1].test(x); })[0];
+    if (land) there = flyGoingTo(x.replace(land[1], ''), ['', new RegExp((flyCity(none.to) || [none.to])[0], 'i')]);
+  }
+  var named = !none.region && none.to && /飛(?!機)|飞(?!机)|[坐搭](?:飛機|飞机)|機票|机票|\bfl(?:y|ights?)\b/i.test(x);          // "我想飛去冰島"
+  if (x.length > 110 || !(FLIGHT.test(x) || loose || there || named) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
   return flightReply(flightFacts(x, ctx.now), ctx, false);
 }
 // The card on screen is open and she said more about the trip.
 function flightMore(text, ctx) {
   var s = String(text || '').trim();
-  if (/^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
-    var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo' }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
+  if (/^(?:(?:啱|係|好)[呀啊喇啦]?[，, ]*)?(?:帮我找|帮我搵|幫我搵|幫我找)(?:机票|機票)?[啊呀喇啦。！!]*$/.test(s) || /^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|对|對|可以|没问题|冇問題|沒問題|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
+    var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo', tickets: /机票|機票/.test(s) }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
   }
   var f = flightFacts(s, ctx.now), m;
   if (intent(s) && !/去|飛|號|返|單程|來回|人/.test(s)) return null;      // she asked for something else
-  if (!f.to && (m = s.match(/^(?:去|飛)([一-鿿]{2,5})$/))) f.to = m[1];    // a city that isn't in the table
+  if (!f.to && !f.region && (m = s.match(/^(?:去|飛)([一-鿿]{2,5})$/)) && !/超市|醫|医|屋企|返|銀行|银行|藥|药|買|买|食|飲|廁|公園|圖書|郵|教堂|街|睇|舖|店|餐|學|車站|车站|要|嗎|吗/.test(m[1])) f.to = m[1];    // a city that isn't in the table
   return Object.keys(f).length ? flightReply(f, ctx, true) : null;
 }
 function flightReply(f, ctx, more) {
@@ -376,12 +446,14 @@ function flyTrip(f, now) {
   var out = {};
   for (var k in f) out[k] = f[k];
   out.depart = flyIso(d);
+  out.date = false;
   if (!f.oneWay && !(f.back > out.depart)) { var back = new Date(d); back.setDate(back.getDate() + 14); out.back = flyIso(back); }
   return out;
 }
 // The card's line for a month: the days it will really search.
 function flyWhen(f, now) {
   if (f.depart || !f.ym) return '';
+  if (f.to && !flyCity(f.to)) return zh(+f.ym.split('-')[1]) + '月（两个星期）';          // Google picks the two weeks
   var t = flyTrip(f, now), from = t.depart.split('-'), month = +f.ym.split('-')[1];
   var day = function (iso) { var p = iso.split('-'); return +p[1] === month ? +p[2] + '日' : flyShowDay(iso); };
   return zh(month) + '月（例子：' + (+from[1] === month ? +from[2] + '日' : flyShowDay(t.depart)) + '去' + (t.oneWay ? '' : '，' + day(t.back) + '回') + '）';
@@ -398,7 +470,7 @@ function flightWords(f, now) {
     say = tip[0] + FLY_ASK[next.key][0]; show = tip[1] + FLY_ASK[next.key][1]; en = (tip[2] ? tip[2] + ' ' : '') + FLY_ASK[next.key][2];
   }
   else if (step === 'anywhere') {
-    var price = f.price > 0 ? f.price : 500;
+    var price = flyBudget(f);
     if (f.ym) { say = zh(+f.ym.split('-')[1]) + '月,來回機票每人' + price + '美金以內,睇下可以去邊度,啱唔啱?'; show = zh(+f.ym.split('-')[1]) + '月，来回机票每人 $' + price + ' 以内。看看可以去哪里？'; en = 'Round trip under $' + price + ' each. See where you can go?'; }
     else { say = '幾月去?機票大概幾多錢呀?'; show = '几月去？机票大概几多钱？'; en = 'Which month, and about how much for the ticket?'; }
   }
@@ -447,7 +519,8 @@ function flyNext(f, now) {
 function flySummary(f, now) {
   if (flyStep(f) !== 'after') return '';
   var month = f.ym ? zh(+f.ym.split('-')[1]) + '月' : '';
-  if (f.anywhere) return [month, '每人 $' + (f.price > 0 ? f.price : 500) + ' 以内'].filter(Boolean).join(' · ');
+  var part = FLY_REGIONS.filter(function (r) { return r[0] === f.region; })[0];
+  if (f.anywhere) return [part && part[2], month, '每人 $' + flyBudget(f) + ' 以内'].filter(Boolean).join(' · ');
   var when = f.depart ? flyShowDay(f.depart) + (f.back && !f.oneWay ? '到' + flyShowDay(f.back) : '') : flyWhen(f, now);
   return [f.to, when].filter(Boolean).join(' · ');
 }
@@ -464,11 +537,15 @@ function webBase64(bytes) {
   }
   return out;
 }
+// Google Flight Deals takes plain words, fills the address in "q", and honours "at most one stop" (checked in a browser).
+function dealsURL(f) {
+  var when = f.ym && !f.date ? zh(+f.ym.split('-')[1]) + (f.oneWay ? '月，单程' : '月，两个星期') : flyShowDay(f.depart) + '出发' + (f.oneWay || !f.back ? '，单程' : '，' + flyShowDay(f.back) + '回来');
+  var words = ['从纽约去' + f.to, when, f.sort === 'cheap' ? '最便宜的' : '', '最多转一次机', f.price > 0 ? f.price + '美元以内' : '', f.people > 1 ? f.people + '个人' : ''].filter(Boolean).join('，');
+  return 'https://www.google.com/travel/flights/deals?q=' + encodeURIComponent(words) + '&hl=zh-CN&gl=us&curr=USD';
+}
 function flightURL(f) {
   var city = flyCity(f.to), end = 'hl=zh-CN&gl=us&curr=USD';
-  if (!city) {          // not in the table: Google reads the name; it can't limit the stops this way
-    return 'https://www.google.com/travel/flights?q=' + encodeURIComponent('Flights from JFK to ' + f.to + ' on ' + f.depart + (f.oneWay ? ' one way' : ' through ' + f.back)) + '&' + end;
-  }
+  if (!city) return dealsURL(f);          // any other place: Google's AI search reads the name from her words
   var port = function (code) { return pbInt(1, code.charAt(0) === '/' ? 2 : 1).concat(pbText(2, code)); };
   var there = city[5] ? [city[5]] : city[4];
   var leg = function (day, from, to) {
@@ -486,22 +563,45 @@ function flightURL(f) {
   return 'https://www.google.com/travel/flights/search?tfs=' + webBase64(bytes) + (f.sort === 'cheap' ? '&tfu=EgoIABAAGAAgAigB' : '') + '&' + end;
 }
 // No place in mind: Google's map of where the money goes, New York there and back, at most 1 stop.
-function exploreURL(f) {
+// Given now and only a month up to six months ahead, the map takes the whole month: each place shows its own cheapest
+// two weeks. Google's own link for that has no days, and field 16 = { month (January is 0), length (3 is two weeks) }.
+function flyWholeMonth(f, now) {
+  if (!f.anywhere || !f.ym || f.depart || !now) return false;
+  var p = f.ym.split('-'), d = new Date(now), ahead = (+p[0] - d.getFullYear()) * 12 + (+p[1] - 1 - d.getMonth());
+  return ahead >= 1 && ahead <= 6;
+}
+// Where the map opens: [north, east, south, west]. The list beside it shows the places in view.
+var FLY_VIEWS = { world: [72, 175, -50, -170] };
+FLY_REGIONS.forEach(function (r) { FLY_VIEWS[r[0]] = r[4]; });
+function pbDouble(field, value) {
+  var view = new DataView(new ArrayBuffer(8)), out = pbNumber(field * 8 + 1);
+  view.setFloat64(0, value, true);
+  for (var i = 0; i < 8; i++) out.push(view.getUint8(i));
+  return out;
+}
+function exploreView(region) {
+  var v = FLY_VIEWS[region] || FLY_VIEWS.world;
+  var corner = function (field, lat, lng) { return pbBytes(field, pbDouble(1, lat).concat(pbDouble(2, lng))); };
+  return webBase64(pbBytes(3, pbBytes(3, corner(1, v[0], v[1]).concat(corner(2, v[2], v[3])))));
+}
+function exploreURL(f, now) {
+  var whole = flyWholeMonth(f, now);
   var port = function (code) { return pbInt(1, 1).concat(pbText(2, code)); };
   var leg = function (day, field) {
-    var bytes = pbText(2, day).concat(pbInt(5, 1));
+    var bytes = (whole ? [] : pbText(2, day)).concat(pbInt(5, 1));
     FLY_FROM.forEach(function (c) { bytes = bytes.concat(pbBytes(field, port(c))); });
     return pbBytes(3, bytes);
   };
   var bytes = pbInt(1, 28).concat(pbInt(2, 3), leg(f.depart, 13), leg(f.back, 14), pbInt(8, 1), pbInt(9, 1),
-    pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, 1), pbInt(19, 1));
-  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&hl=zh-CN&gl=us&curr=USD';
+    pbInt(12, flyBudget(f)), pbInt(14, whole ? 2 : 1),
+    whole ? pbBytes(16, pbInt(1, +f.ym.split('-')[1] - 1).concat(pbInt(2, 3))) : [], pbInt(19, 1));
+  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&tfu=' + exploreView(f.region) + '&hl=zh-CN&gl=us&curr=USD';
 }
 // The card asks after every press: what to say now, and the link once everything is chosen.
 function flightStateJSON(json) {
   var f = JSON.parse(json), words = flightWords(f, f.now);
   var after = words.step === 'after', map = (after || words.step === 'anywhere') && f.anywhere;
-  words.url = map ? (f.ym ? exploreURL(flyTrip(f, f.now)) : '') : words.step === 'confirm' || (after && (f.depart || f.ym)) ? flightURL(flyTrip(f, f.now)) : '';
+  words.url = map ? (f.ym ? exploreURL(flyWholeMonth(f, f.now) ? f : flyTrip(f, f.now), f.now) : '') : words.step === 'confirm' || (after && (f.depart || f.ym)) ? flightURL(flyTrip(f, f.now)) : '';
   words.when = flyWhen(f, f.now);
   words.next = after ? flyNext(f, f.now) : [];
   words.summary = flySummary(f, f.now);
