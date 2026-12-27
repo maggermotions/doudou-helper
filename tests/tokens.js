@@ -43,7 +43,7 @@ const sizes = {
   'space-edge': 'Space.edge', 'space-section': 'Space.section',
   'radius-box': t + 'cornerRadius', 'radius-tile': t + 'tileCornerRadius',
   'tap-min': t + 'minTapTarget', 'chip-height': t + 'chipHeight', 'button-height': t + 'buttonHeight', 'row-height': t + 'minRowHeight',
-  'tap-emergency': t + 'emergencyHeight', 'tap-talk': t + 'talkButtonHeight', 'disc': t + 'discBaseSize', 'keyboard-button': t + 'keyboardButton',
+  'tap-emergency': t + 'emergencyHeight', 'tap-talk': t + 'talkButtonHeight', 'disc': t + 'discBaseSize', 'disc-max': t + 'discMaxSize', 'keyboard-button': t + 'keyboardButton',
   'tile-height': t + 'tileHeight', 'tile-value-foot': t + 'tileValueFoot', 'home-talk-gap': t + 'homeTalkGap',
   'hand-height': t + 'handHeight', 'hand-ring': t + 'handRing', 'hand-line': t + 'handLine',
 };

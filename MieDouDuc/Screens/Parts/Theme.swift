@@ -59,6 +59,7 @@ enum DouDouTheme {
     static let rowVerticalPadding: CGFloat = 12      // inset: 12 above and below the words in a list row
     static let rowSpacing: CGFloat = 10
     static let discBaseSize: CGFloat = 32
+    static let discMaxSize: CGFloat = 40         // the circle stops growing here at large text sizes
     static let minRowHeight: CGFloat = 48
     static let chipHeight: CGFloat = 42          // choice chips: the one exception to the 44 pt press area
     static let minTapTarget: CGFloat = 44

@@ -289,12 +289,15 @@ struct IconDisc: View {
         DouDouScaleResolver.effectiveScale(userScale: userScale, sizeCategory: sizeCategory)
     }
 
+    /// Grows with the words, up to the cap.
+    static func size(_ scale: CGFloat) -> CGFloat { min(DouDouTheme.discBaseSize * scale, DouDouTheme.discMaxSize) }
+
     var body: some View {
-        let discSize = DouDouTheme.discBaseSize * scale
+        let discSize = Self.size(scale)
         ZStack {
             Circle()
                 .fill(DouDouTheme.celadon)          // one disc for everything: celadon with a jade mark
-            glyph.image(size: D.Text.body * scale, weight: .semibold)
+            glyph.image(size: D.Text.body * discSize / DouDouTheme.discBaseSize, weight: .semibold)          // the mark stops with its circle
                 .foregroundStyle(DouDouTheme.jade)
         }
         .frame(width: discSize, height: discSize)
@@ -351,7 +354,7 @@ struct ListRow<Trailing: View>: View {
     private var dividerLeadingInset: CGFloat {
         if glyph != nil {
             return DouDouTheme.rowHorizontalPadding
-                + (DouDouTheme.discBaseSize * scale)
+                + IconDisc.size(scale)
                 + DouDouTheme.rowSpacing
         } else {
             return DouDouTheme.rowHorizontalPadding

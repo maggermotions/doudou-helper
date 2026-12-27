@@ -89,7 +89,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Choice chip | `D.Tap.chip` | 42 tall (the one exception to the 44 press area) |
 | Emergency (911, 988) | `D.Tap.emergency` | 72 |
 | Talk button | `D.Tap.talk` | 80, capsule; keyboard button (`D.Tap.keyboard`) is a 44 circle on its right |
-| Icon disc | `D.Icon.disc` | 32, celadon with jade mark |
+| Icon disc | `D.Icon.disc` | 32, celadon with jade mark. Grows with text size, never past 40; the mark stops with it |
 
 ## Corners (`D.Radius`)
 
