@@ -122,9 +122,9 @@ private struct Zoomable<Content: View>: UIViewRepresentable {
         }
     }
 
-    private var sized: AnyView { AnyView(content.environment(\.textSetting, textSetting)) }
+    private var inside: AnyView { AnyView(content.environment(\.textSetting, textSetting)) }
 
-    func makeCoordinator() -> Coordinator { Coordinator(sized) }
+    func makeCoordinator() -> Coordinator { Coordinator(inside) }
 
     func makeUIView(context: Context) -> UIScrollView {
         let scroll = UIScrollView()
@@ -152,7 +152,7 @@ private struct Zoomable<Content: View>: UIViewRepresentable {
         return scroll
     }
 
-    func updateUIView(_ scroll: UIScrollView, context: Context) { context.coordinator.host.rootView = sized }
+    func updateUIView(_ scroll: UIScrollView, context: Context) { context.coordinator.host.rootView = inside }
 }
 
 /// Point and see Chinese, take or pick a photo, or look at one again. Back goes one step.
