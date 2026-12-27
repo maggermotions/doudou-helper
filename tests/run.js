@@ -942,6 +942,9 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     ok('not a trip', J('附近有冇地方食嘢'), J('附近有冇地方食嘢').action?.type !== 'flightPicker');
     // Opened in a browser on 2026-12-21: the map showed JFK LGA, the dates and 不超过 US$500.
     const map = S({ anywhere: true, ym: '2027-02', price: 500 }); ok('map link', map, /travel\/explore\?tfs=CBwQAx/.test(map.url)); console.log('MAPURL', map.url);
+    { const tfs = u => Buffer.from(u.match(/tfs=([^&]+)/)[1], 'base64url').toString('hex');
+      ok('map takes the whole month', map, tfs(map.url).includes('82010408011003') && !tfs(map.url).includes(Buffer.from('2027-02').toString('hex')) && /&tfu=GgA&/.test(map.url));
+      const far = S({ anywhere: true, ym: '2027-10', price: 500 }); ok('a month too far ahead keeps days', far, tfs(far.url).includes(Buffer.from('2027-10-10').toString('hex')) && !/tfu=/.test(far.url)); }
     ok('find', L.flightFindJSON('曼'), JSON.parse(L.flightFindJSON('曼')).map(c => c.name).join() === '曼谷,曼徹斯特'); }
   t('去邊度玩', /Where could we go/, r => r.buttons.length === 2, P); t('機票地圖', /Which month/, r => r.action.type === 'flightPicker' && r.action.anywhere, P);
   t('YouTube 睇咩', /what to watch/, r => r.pending.kind === 'fill', P); t('粵劇', /YouTube/, r => /youtube\.com\/results/.test(r.action.url), { ...P, pending: { kind: 'fill', before: 'YouTube 睇', after: '' } }); t('開 YouTube', /./, r => r.action.url === 'https://www.youtube.com', P);

@@ -486,22 +486,31 @@ function flightURL(f) {
   return 'https://www.google.com/travel/flights/search?tfs=' + webBase64(bytes) + (f.sort === 'cheap' ? '&tfu=EgoIABAAGAAgAigB' : '') + '&' + end;
 }
 // No place in mind: Google's map of where the money goes, New York there and back, at most 1 stop.
-function exploreURL(f) {
+// Given now and only a month up to six months ahead, the map takes the whole month: each place shows its own cheapest
+// two weeks. Google's own link for that has no days, and field 16 = { month (January is 0), length (3 is two weeks) }.
+function flyWholeMonth(f, now) {
+  if (!f.anywhere || !f.ym || f.depart || !now) return false;
+  var p = f.ym.split('-'), d = new Date(now), ahead = (+p[0] - d.getFullYear()) * 12 + (+p[1] - 1 - d.getMonth());
+  return ahead >= 1 && ahead <= 6;
+}
+function exploreURL(f, now) {
+  var whole = flyWholeMonth(f, now);
   var port = function (code) { return pbInt(1, 1).concat(pbText(2, code)); };
   var leg = function (day, field) {
-    var bytes = pbText(2, day).concat(pbInt(5, 1));
+    var bytes = (whole ? [] : pbText(2, day)).concat(pbInt(5, 1));
     FLY_FROM.forEach(function (c) { bytes = bytes.concat(pbBytes(field, port(c))); });
     return pbBytes(3, bytes);
   };
   var bytes = pbInt(1, 28).concat(pbInt(2, 3), leg(f.depart, 13), leg(f.back, 14), pbInt(8, 1), pbInt(9, 1),
-    pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, 1), pbInt(19, 1));
-  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&hl=zh-CN&gl=us&curr=USD';
+    pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, whole ? 2 : 1),
+    whole ? pbBytes(16, pbInt(1, +f.ym.split('-')[1] - 1).concat(pbInt(2, 3))) : [], pbInt(19, 1));
+  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + (whole ? '&tfu=GgA' : '') + '&hl=zh-CN&gl=us&curr=USD';
 }
 // The card asks after every press: what to say now, and the link once everything is chosen.
 function flightStateJSON(json) {
   var f = JSON.parse(json), words = flightWords(f, f.now);
   var after = words.step === 'after', map = (after || words.step === 'anywhere') && f.anywhere;
-  words.url = map ? (f.ym ? exploreURL(flyTrip(f, f.now)) : '') : words.step === 'confirm' || (after && (f.depart || f.ym)) ? flightURL(flyTrip(f, f.now)) : '';
+  words.url = map ? (f.ym ? exploreURL(flyWholeMonth(f, f.now) ? f : flyTrip(f, f.now), f.now) : '') : words.step === 'confirm' || (after && (f.depart || f.ym)) ? flightURL(flyTrip(f, f.now)) : '';
   words.when = flyWhen(f, f.now);
   words.next = after ? flyNext(f, f.now) : [];
   words.summary = flySummary(f, f.now);
