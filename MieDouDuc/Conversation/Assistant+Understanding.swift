@@ -310,8 +310,8 @@ extension Assistant {
                 showFlight(plan, more: more)
                 speak(voice) { AudioSession.release() }
                 return
-            case .flightGo?:
-                if let kept = flightKept, kept.searched, !kept.anywhere, let next = brain.flight(kept)?.next.first(where: { $0.main }) {
+            case .flightGo(let tickets)?:
+                if !tickets, let kept = flightKept, kept.searched, !kept.anywhere, let next = brain.flight(kept)?.next.first(where: { $0.main }) {
                     flight = kept          // "好" after Google answers the question on screen: hotels, then the rest
                     phase = .idle
                     openNext(next)

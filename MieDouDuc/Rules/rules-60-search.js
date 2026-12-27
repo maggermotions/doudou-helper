@@ -211,7 +211,7 @@ function shopping(text) {
 }
 // ---------- plane tickets ----------
 // "可唔可以幫我搵三月由紐約去廣州嘅機票": the card asks what is missing, then Google Flights opens with everything filled in.
-var FLIGHT = /機票|飛機票|航班|班機|(?:有冇|有無|有沒有|搵|幾點(?:有)?)(?:直航)?飛?機(?:去|飛|返|到)|\b(?:air ?fares?|flights?|(?:plane|air(?:line)?) tickets?|fly(?:ing)? (?:to|from))\b/i;
+var FLIGHT = /機票|机票|飛機票|飞机票|航班|班機|(?:有冇|有無|有沒有|搵|幾點(?:有)?)(?:直航)?飛?機(?:去|飛|返|到)|\b(?:air ?fares?|flights?|(?:plane|air(?:line)?) tickets?|fly(?:ing)? (?:to|from))\b/i;
 var MONTHS_EN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 var FLY_FROM = ['JFK', 'LGA'];                 // New York: these two only, not EWR
 // Where she can fly: [words for it, name, English, country, airports, Google's city id if the airport code alone fails]
@@ -313,9 +313,9 @@ var FLY_REGIONS = [
 // Far from home, the map's starting budget is higher: nothing in Asia or Europe is under $500.
 function flyBudget(f) { return f.price > 0 ? f.price : f.region && f.region !== 'mexico' && f.region !== 'caribbean' && f.region !== 'canada' ? 1500 : 500; }
 // A place that is in no list of ours, taken from her sentence as she said it. Google reads the name.
-var NOT_A_PLACE = /邊|哪|幾|返|玩|紐約|纽约|度假|渡假|旅行|旅游|旅遊|機|机|票|我|你|佢|一|飛|飞|去|嘅|的|看|睇|查|搵|找|幫|帮|酒店|同|有|咩|乜|地方|要|唔|簽|证|證|嗎|吗|呢|冇|錢|钱|探|朋友|親戚|屋企|^平|下平|超市|醫|医|銀行|银行|藥房|药房|公園|公园|圖書|图书|郵局|邮局|學校|学校|車站|车站|餐廳|餐厅|舖|店|廁所|厕所/;
+var NOT_A_PLACE = /食|飲|饮|館|馆|菜|邊|哪|幾|返|玩|紐約|纽约|度假|渡假|旅行|旅游|旅遊|機|机|票|我|你|佢|一|飛|飞|去|嘅|的|看|睇|查|搵|找|幫|帮|酒店|同|有|咩|乜|地方|要|唔|簽|证|證|嗎|吗|呢|冇|錢|钱|探|朋友|親戚|屋企|^平|下平|超市|醫|医|銀行|银行|藥房|药房|公園|公园|圖書|图书|郵局|邮局|學校|学校|車站|车站|餐廳|餐厅|舖|店|廁所|厕所/;
 // Words about the ticket or the date, taken out before looking for the place: "冰島三月最平機票".
-var NOT_PART_OF_PLACE = /(?:下個|下个)?(?:星期|禮拜|礼拜)[一二三四五六日天]?|下(?:週|周|個月|个月)|(?:十[一二]|[一二三四五六七八九十]|1[0-2]|[1-9])月(?:份)?(?:[一二三四五六七八九十\d]+[號号日])?|今日|聽日|明天|過完年|過年|新年|春節|聖誕|暑假|寒假|中秋|清明|單程|单程|來回|来回|雙程|直航|直飛|直飞|最?(?:便宜|抵)|最平|平嘅|平啲|特價|特价|優惠|优惠|學生|学生|商務|經濟|有冇|有没有|有沒有|嘅|的/g;
+var NOT_PART_OF_PLACE = /(?:[一二兩两三四五六幾几]|[1-6])[張张]|[張张](?=平|特)|國泰|国泰|航空|(?:下個|下个)?(?:星期|禮拜|礼拜)[一二三四五六日天]?|下(?:週|周|個月|个月)|(?:十[一二]|[一二三四五六七八九十]|1[0-2]|[1-9])月(?:份)?(?:[一二三四五六七八九十\d]+[號号日])?|今日|聽日|明天|過完年|過年|新年|春節|聖誕|暑假|寒假|中秋|清明|單程|单程|來回|来回|雙程|直航|直飛|直飞|最?(?:便宜|抵)|最平|平嘅|平啲|特價|特价|優惠|优惠|學生|学生|商務|經濟|有冇|有没有|有沒有|嘅|的/g;
 function flyPlace(x) {
   var plain = x.replace(NOT_PART_OF_PLACE, ' ').replace(/\s+/g, ' ').trim();
   var latin = "((?:(?:St|Mt|Ft) )?[A-Za-z][A-Za-z'-]*(?: [A-Z][A-Za-z'-]*){0,3})";
@@ -398,6 +398,11 @@ function flightTalk(text, ctx) {
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);
   var area = none.region && FLY_REGIONS.filter(function (r) { return r[0] === none.region; })[0];
   var there = area && flyGoingTo(x, area);
+  // "去日本東京": a country and then the city is going there too.
+  if (!there && none.to) {
+    var land = FLY_REGIONS.filter(function (r) { return r[1].test(x); })[0];
+    if (land) there = flyGoingTo(x.replace(land[1], ''), ['', new RegExp((flyCity(none.to) || [none.to])[0], 'i')]);
+  }
   var named = !none.region && none.to && /飛(?!機)|飞(?!机)|[坐搭](?:飛機|飞机)|機票|机票|\bfl(?:y|ights?)\b/i.test(x);          // "我想飛去冰島"
   if (x.length > 110 || !(FLIGHT.test(x) || loose || there || named) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
   return flightReply(flightFacts(x, ctx.now), ctx, false);
@@ -405,8 +410,8 @@ function flightTalk(text, ctx) {
 // The card on screen is open and she said more about the trip.
 function flightMore(text, ctx) {
   var s = String(text || '').trim();
-  if (/^(?:(?:啱|係|好)[呀啊喇啦]?[，, ]*)?(?:帮我找|帮我搵|幫我搵|幫我找)(?:机票|機票)?[啊呀喇啦。！!]*$/.test(s) || /^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
-    var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo' }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
+  if (/^(?:(?:啱|係|好)[呀啊喇啦]?[，, ]*)?(?:帮我找|帮我搵|幫我搵|幫我找)(?:机票|機票)?[啊呀喇啦。！!]*$/.test(s) || /^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|对|對|可以|没问题|冇問題|沒問題|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
+    var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo', tickets: /机票|機票/.test(s) }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
   }
   var f = flightFacts(s, ctx.now), m;
   if (intent(s) && !/去|飛|號|返|單程|來回|人/.test(s)) return null;      // she asked for something else

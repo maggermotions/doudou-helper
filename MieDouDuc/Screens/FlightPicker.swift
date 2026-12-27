@@ -328,7 +328,7 @@ struct FlightPicker: View {
         } else {
             cityChips
             DouDouButton(look: .other, title: "还没想好？看价钱找地方", meaning: english ? "Not sure? Look by price" : nil, minHeight: D.Tap.button, titleSize: 17) {
-                change { $0.anywhere = true; $0.price = nil }
+                change { $0.anywhere = true; $0.price = nil; $0.region = "" }
             }
         }
     }

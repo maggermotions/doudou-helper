@@ -950,6 +950,10 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     for (const q of ['幫我搵特價機票', '有冇平嘅機票', '來回機票幾錢', '直航機票', '學生機票', '下星期嘅機票', '訂酒店同機票']) ok('no place in ' + q, J(q), J(q).action?.type === 'flightPicker' && !J(q).action.to);
     for (const q of ['我想去食泰國菜', '我想去食韓國燒烤', 'go to Korea town', '我想打電話去中國', '匯錢去中國', '寄藥去中國', '我想去中國領事館', '我阿女去咗日本', '我孫仔去咗英國讀書']) ok('not a flight ask: ' + q, J(q), J(q).action?.type !== 'flightPicker');
     for (const q of ['去超市', '去睇醫生', '去屋企', '去返工', '去冰島要唔要簽證']) ok('over the card, no place from ' + q, more(q), !more(q)?.to);
+    for (const q of ['国泰机票', '两张机票', '搵张平机票']) ok('still no place in ' + q, J(q), J(q).action?.type === 'flightPicker' && !J(q).action.to);
+    for (const [q, to] of [['去日本东京', '東京'], ['去日本京都', '京都'], ['我想去泰国曼谷', '曼谷'], ['張家界機票', '張家界']]) ok('country then city ' + q, J(q), J(q).action?.to === to && !J(q).action.region);
+    for (const q of ['对', '可以', '没问题']) ok('yes over the card ' + q, more(q), more(q)?.type === 'flightGo' && !more(q).tickets);
+    ok('tickets by name', more('帮我找机票'), more('帮我找机票').tickets === true);
     ok('a city is still a city', J('我想飛去東京'), J('我想飛去東京').action.to === '東京');
     ok('far away starts higher', S({ anywhere: true, ym: '2027-03', region: 'japan' }).summary === '' && /1500/.test(S({ anywhere: true, ym: '2027-03', region: 'japan' }).show), S({ anywhere: true, ym: '2027-03', region: 'japan' }));
     for (const q of ['啱，帮我找机票', '帮我搵机票']) ok('the button words ' + q, J(q, P0), J(q, P0).action.type === 'flightGo');
