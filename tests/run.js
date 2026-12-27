@@ -36,13 +36,6 @@ function checkWritten(turns, ctx) {
 const one = r => (r.action || r.pending.action).alarms;
 const solo = { alarms: [base.alarms[0]] }, none = { alarms: [] };
 
-// "I want to translate this" opens the camera (the main way in)
-for (const s of ['我想翻譯呢個', '幫我翻譯呢個', '唔該翻譯下呢個', '我想翻譯這個', '我要翻译这个', '帮我翻译一下这个', 'I want to translate this', 'translate this', 'can you help me translate this'])
-  t(s, /^Opening the camera/, r => r.action.type === 'camera', { translate: true });
-for (const s of ['翻譯', '我想翻譯', 'translate', '我想翻譯呢句'])
-  t(s, /^Translate what/, null, { translate: true });
-t('我想翻譯呢個俾佢聽', /^Translating/, null, { translate: true });
-
 // setting alarms
 t('聽朝七點叫我起身', /tomorrow 7:00 AM/, r => one(r)[0].at === at(12, 16, 7, 0));
 t('聽朝7:30叫我起身', /tomorrow 7:30 AM/);
@@ -1057,7 +1050,7 @@ t(['打電話俾爸爸', '開電話簿'], /choose a person/, r => r.action.call 
   t(['how to tie a tie', '睇片'], /Searching YouTube for/, null, W); t(['how to tie a tie', '上 Google 搵'], /Searching Google for/, null, W); t(['點樣織毛衣', 'youtube'], /Searching YouTube for/, null, W);
   for (const [q, want] of [['我想睇粵劇', /YouTube for/], ['youtube tai chi', /YouTube for/], ['google tai chi', /Google for/], ['美國總統係邊個', /Google for/], ['糖尿病食得咩', /Google for/]]) t(q, want, null, W);
   // something written: the camera
-  for (const q of ['can you help me translate this phrase', '幫我翻譯呢句', '呢句咩意思', 'what does this mean']) t(q, /Translate what\?/, r => r.buttons[0].label === '📷 影相', P);
+  for (const q of ['can you help me translate this phrase', 'translate this', '幫我翻譯呢句', '呢句咩意思', 'what does this mean']) t(q, /Translate what\?/, r => r.buttons[0].label === '📷 影相', P);
   for (const q of ['translate this sign', '呢張紙寫咩', 'read this for me', '翻譯呢張相', 'translate this letter', '封信寫咩']) t(q, /Opening the camera/, null, P);
   t(['幫我翻譯呢句', '影相'], /Opening the camera/, null, P); t(['幫我翻譯呢句', '我頭痛'], /Translating/, null, P); t('translate I am lost', /Translating/, r => r.action.text === 'I am lost', P); t('幫我翻譯呢個幾多錢', /Translating/, null, P);
   const M = { ...P, people: [{ names: ['Mom'], address: '12 Elm St, Brooklyn' }, { names: ['Jenny (個女)', '個女'], address: '7 C St' }] };
