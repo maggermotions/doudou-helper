@@ -36,6 +36,8 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
     @Published private(set) var boxes: [Box] = []
     @Published private(set) var chinese: [String: String] = [:]
     private var asking = false
+    /// The screen's translator: used when the quick way can't (iOS doesn't always say the languages are on the phone).
+    weak var translator: Translator?
 
     lazy var scanner: DataScannerViewController = {
         let scanner = DataScannerViewController(recognizedDataTypes: [.text(languages: ["en-US"])], qualityLevel: .balanced,
@@ -75,8 +77,10 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
         guard !new.isEmpty else { return }
         asking = true
         Task {
-            let found = await Translator.now(new)
+            var found = await Translator.now(new)
+            if found == nil { found = await translator?.translate(new, toEnglish: false, patience: 20) }
             if let found { for (english, answer) in zip(new, found) { chinese[english] = answer } }
+            else { try? await Task.sleep(for: .seconds(3)) }          // don't ask again on every camera frame
             asking = false
             if found != nil { translate() }
         }
@@ -237,6 +241,7 @@ struct CameraScreen: View {
                         try? await Task.sleep(for: .seconds(1))
                     }
                 }
+                .onAppear { live.translator = assistant.translator }
                 .onDisappear { live.stop() }
             DouDouButton(look: .main, title: taking ? "等一等…" : "拍照翻译", glyph: .system("camera.fill"), meaning: english ? "Take and translate" : nil) {
                 guard !taking else { return }
