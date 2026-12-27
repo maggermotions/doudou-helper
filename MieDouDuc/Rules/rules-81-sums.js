@@ -215,4 +215,4 @@ function sos(said) {
     return reply('即刻打九一一!講清楚你喺邊度。', 'Please call 911 now. Say where you are.', { buttons: [{ label: '📞 打 911', text: '打九一一' }, { label: '👤 打俾屋企人', text: '打電話' }], action: null });
   return reply('即刻坐低。如果好辛苦,或者越嚟越差,就打九一一!', 'Sit down now. If it is bad or getting worse, call 911.', { buttons: [{ label: '📞 打 911', text: '打九一一' }, { label: '👤 打俾屋企人', text: '打電話' }], action: null });
 }
-function scam() { return reply('小心,可能係呃人!唔好過錢,唔好講密碼,唔好撳條 link。收線先,再問屋企人。', 'Careful, this may be a scam. Send no money, share no passwords or codes, press no links. Hang up and ask family.', { buttons: [{ label: '👤 打俾屋企人', text: '打電話' }] }); }
+function scam() { return reply('小心,可能係呃人!唔好過錢,唔好講密碼,唔好撳條 link。收線先。', 'Careful, this may be a scam. Send no money, share no passwords or codes, press no links. Hang up.', { buttons: [{ label: '👤 打俾屋企人', text: '打電話' }] }); }

@@ -5,39 +5,85 @@ import UserNotifications
 import WebKit
 
 extension Assistant {
-    func openCamera() {
+    /// The camera screen. `album`: straight to her photos.
+    func openCamera(album: Bool = false) {
         beginTurn()
         speaker.stop()
         phase = .idle
         pending = nil
         heard = ""
         show("", en: "")
+        shot = nil
+        albumFirst = album
         cameraOpen = true
     }
 
-    /// nil: she pressed Back.
-    func tookPicture(_ picture: UIImage?) {
-        cameraOpen = false
-        guard let picture else { return goHome() }
+    /// Back on the camera screen goes one step: from a photo to the live camera, from the camera to "how?".
+    func cameraBack() {
         beginTurn()
-        tapped = true
-        heard = "拍照看字"
-        show("", en: "")
-        phase = .thinking
+        speaker.stop()
+        if shot != nil {
+            shot = nil
+            if photo != nil { cameraOpen = false }          // the photo was opened from its list
+        } else {
+            cameraOpen = false
+            run("翻譯", shown: "翻译")
+        }
+    }
+
+    /// A photo she took or picked. Every word on it comes out in Chinese; a food label also gets its cards.
+    func tookPicture(_ picture: UIImage) {
+        beginTurn()
+        speaker.stop()
+        let taken = PhotoShot(picture: picture)
+        shot = taken
+        photo = nil          // a new photo: any list still underneath belongs to the old one
         let thisVisit = visit
         Task {
-            try? await Task.sleep(for: .seconds(0.5))          // let the camera close first
             let lines = await PhotoReader.read(picture)
             guard visit == thisVisit else { return }
-            guard let page = brain.photo(lines), !page.items.isEmpty || !page.nutrition.isEmpty else {
-                return photoFailed("我睇唔到有字。影近啲，對準啲字，再試多次。", "我看不到字。拍近一點，對準字，再試一次。", en: "No words found in the picture.")
+            var marks = PhotoReader.blocks(lines).filter { $0.text.contains { $0.isASCII && $0.isLetter } }
+            guard !marks.isEmpty else { return finish(taken, [], .noWords) }
+            var label: PhotoPage?
+            if let page = brain.photo(lines), page.kind == .label, !page.items.isEmpty || !page.nutrition.isEmpty {
+                label = await inChinese(page)
+                guard visit == thisVisit else { return }
             }
-            guard !page.tooMuch else {
-                tell("字好多。行近啲，淨係影你想睇嗰部分。", "字很多。走近一點，只拍你想看的部分。", en: "There is a lot of text. Move closer and take just the part you want.")
-                return showPhoto(page)
+            let found = await translator.translate(marks.map { readable($0.text) }, toEnglish: false)
+            guard visit == thisVisit else { return }
+            if let found, found.contains(where: { !$0.isEmpty }) {
+                for index in marks.indices where found.indices.contains(index) { marks[index].chinese = found[index] }
+                finish(taken, marks.filter { !$0.chinese.isEmpty }, .ready)
+            } else if label?.nutrition.isEmpty ?? true {
+                return finish(taken, [], .failed)
+            } else {
+                finish(taken, [], .ready)          // a nutrition panel has its own Chinese; "see photo" still shows this photo
             }
-            await translatePage(page, visit: thisVisit)
+            guard let label, !label.nutrition.isEmpty || label.items.contains(where: { !$0.zh.isEmpty }) else { return }
+            cameraOpen = false
+            tapped = true
+            describe(label)
+            showPhoto(label)
         }
+    }
+
+    private func finish(_ taken: PhotoShot, _ marks: [PhotoMark], _ state: PhotoShot.State) {
+        var done = taken
+        done.marks = marks
+        done.state = state
+        shot = done
+        if state == .ready { lastShot = done }
+    }
+
+    /// "See photo" under a label, and "last photo" on the camera.
+    func seePhoto() {
+        guard let last = lastShot else { return }
+        if !cameraOpen {
+            speaker.stop()
+            albumFirst = false
+            cameraOpen = true          // the list stays underneath, for Back
+        }
+        shot = last
     }
 
     /// Puts the Chinese in, says the short line and shows the page.
@@ -56,7 +102,8 @@ extension Assistant {
     func showPhoto(_ page: PhotoPage) {
         heard = ""
         photo = page
-        buttons = [ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
+        aiNote = false          // read on the phone: no AI note, even when nothing is said
+        buttons = [ReplyButton(label: "看照片", text: "#photo", english: "See photo"), ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
         speak(voice) { AudioSession.release() }
     }
 
@@ -135,19 +182,20 @@ extension Assistant {
                 // "Mostly" only if the first three all translated; otherwise later ones would pass for the main ones.
                 let top = page.items.filter { !$0.head }.prefix(3)
                 let first = top.contains { $0.zh.isEmpty } ? "" : top.map { $0.zh }.joined(separator: "、")
-                cantonese = "呢個係成分表。" + (first.isEmpty ? "" : "主要係\(first.traditional)。") + cantonese
-                written = "这是成分表。" + (first.isEmpty ? "" : "主要是\(first)。") + written
-                meaning = "An ingredients list. " + meaning
+                if !first.isEmpty {
+                    cantonese = "主要係\(first.traditional)。" + cantonese
+                    written = "主要是\(first)。" + written
+                }
             }
             tell(cantonese.traditional, written, en: meaning)
         case .menu:
-            tell("呢個係餐牌。撳一下菜名，我讀俾你聽。", "這是餐牌。按一下菜名，我讀給你聽。", en: "A menu. Tap a dish to hear it. EN says it in English to the waiter.")
+            tell("", "", en: "")          // only the translation: no talk about it
         case .text:
             let words = page.items.map { $0.zh }.filter { !$0.isEmpty }.joined(separator: "。")
             if page.items.count <= 3 {
-                tell(words.traditional, words.traditional, en: "What it says.")
+                tell(words.traditional, words.traditional, en: page.items.map { $0.en }.joined(separator: ". "))          // EN: the words as printed
             } else {
-                tell("上面寫住呢啲。撳一下，我讀俾你聽。", "上面寫了這些。按一下，我讀給你聽。", en: "What it says. Tap a line to hear it.")
+                tell("", "", en: "")
             }
         }
     }
@@ -171,7 +219,7 @@ extension Assistant {
         guard let english = found?.first, !english.isEmpty else { return cannotTranslate() }
         pending = once ? nil : ["kind": "say"]              // and the next thing too
         pendingSince = Date()
-        show(chinese, en: english, buttons: help + (once ? [] : [Assistant.doneTranslating]))
+        show(chinese, en: english, buttons: help)
         replied = true
         interpreted = Interpreted(hers: true, english: english, chinese: chinese)
         speak(english, evenIfMuted: true, inEnglish: true) { AudioSession.release() }
@@ -191,15 +239,12 @@ extension Assistant {
         heard = ""
         pending = once ? nil : ["kind": "say"]              // what she says next is her answer
         pendingSince = Date()
-        show(chinese, en: english, buttons: once ? [] : [Assistant.doneTranslating])
+        show(chinese, en: english)
         saidBefore = ""
         replied = true
         interpreted = Interpreted(hers: false, english: english, chinese: chinese)
         speak(chinese.traditional) { AudioSession.release() }
     }
-
-    /// Out of translating: after this he listens to her as usual.
-    static let doneTranslating = ReplyButton(label: "✓ 翻译完了", text: "唔譯喇", english: "Done translating")
 
     func cannotTranslate() {
         pending = ["kind": "say"]              // her next try is still for translating

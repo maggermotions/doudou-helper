@@ -103,7 +103,10 @@ final class Assistant: ObservableObject {
     @Published var subway: [SubwayAlert] = []  // changes on her lines
     @Published var shopping: [ShopItem] = []   // what a dish needs
     @Published var cityWeather: [CityWeather] = []
-    @Published var cameraOpen = false
+    @Published var cameraOpen = false { didSet { keepAwake() } }
+    @Published var albumFirst = false          // she said "choose a photo": the picker opens with the camera screen
+    @Published var shot: PhotoShot?            // the photo on the camera screen; nil while the camera is live
+    var lastShot: PhotoShot?                   // the one "last photo" and "see photo" bring back
     @Published var web: WebPage? {      // Google or YouTube, inside the app
         didSet {
             if oldValue !== web { oldValue?.quiet() }
@@ -186,7 +189,7 @@ final class Assistant: ObservableObject {
         refreshHome()
     }
 
-    func keepAwake() { UIApplication.shared.isIdleTimerDisabled = photo != nil || interpreted != nil || web != nil }
+    func keepAwake() { UIApplication.shared.isIdleTimerDisabled = photo != nil || cameraOpen || interpreted != nil || web != nil }
 
     /// Moves what's on screen up into the conversation, before the next answer takes its place.
     var helperRests = Date.distantPast
@@ -278,7 +281,9 @@ final class Assistant: ObservableObject {
 
     /// Back: one step, so a form or the 7-day record returns to her medicine list.
     func goBack() {
-        if let web, phase != .listening, phase != .thinking {
+        if photo?.kind == .label, lastShot != nil, phase != .listening, phase != .thinking {       // one step back: the camera
+            openCamera()
+        } else if let web, phase != .listening, phase != .thinking {
             if web.view.canGoBack { web.view.goBack() } else if flight != nil { self.web = nil } else if cameFromList { backToList() } else { goHome() }
         } else if pageBefore != nil, phase != .listening, phase != .thinking {
             backToPage()
@@ -373,7 +378,7 @@ final class Assistant: ObservableObject {
 
     func appBecameActive() {
         // Back after a while: an old question is no longer waiting for an answer.
-        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty, !waitingForClock, flight?.searched != true {          // her trip stays until Back
+        if let leftAt, medScreen == nil, taskForm == nil, !say.isEmpty || photo != nil, !waitingForClock, flight?.searched != true {          // her trip stays until Back
             let away = Date().timeIntervalSince(leftAt), steps = Pending(pending)?.kind == .steps
             if steps ? away > 10800 : away > (photo != nil || web != nil || pageBefore != nil ? 600 : 180) { goHome() }
         }
@@ -442,6 +447,7 @@ final class Assistant: ObservableObject {
         guard phase != .thinking else { return }      // a second tap on the same button
         if text == "#listen" { return listen() }        // "let me say it again"
         if text == "#page" { return backToPage() }
+        if text == "#photo" { return seePhoto() }
         if text == "#map" { return openTripMap() }
         if text == "#way" { return anotherWay() }
         if text.hasPrefix("#qr "), let link = URL(string: String(text.dropFirst(4))) {     // the page a QR code pointed to, after she said yes

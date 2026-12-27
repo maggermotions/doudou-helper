@@ -20,6 +20,7 @@ final class Translator: ObservableObject {
     /// nil when it couldn't: no languages downloaded yet, it took too long, or she pressed Back.
     /// `mayDownload: false` never shows Apple's download question; it just gives up at once.
     func translate(_ texts: [String], toEnglish: Bool, patience: Double = 90, mayDownload: Bool = true) async -> [String]? {
+        if !mayDownload && current != nil { return nil }          // a background job never cuts off what she is waiting for
         cancel()
         guard !texts.isEmpty else { return [] }
         let new = Job(texts: texts, toEnglish: toEnglish)
@@ -55,6 +56,12 @@ final class Translator: ObservableObject {
     nonisolated private static func installed(toEnglish: Bool) async -> Bool {
         let pair = languages(toEnglish)
         return await LanguageAvailability().status(from: pair.from, to: pair.to) == .installed
+    }
+
+    /// English to Chinese at once, for the live camera. nil when the languages aren't on the phone.
+    /// Tried even when iOS says they aren't installed, because that answer isn't always right.
+    nonisolated static func now(_ texts: [String]) async -> [String]? {
+        await direct(texts, toEnglish: false)
     }
 
     /// Straight to Apple's translator, without a view.

@@ -150,8 +150,8 @@ extension HomeView {
             if assistant.off.isEmpty { showFamily = true } else if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } label: {
             VStack(spacing: 0) {
-                Label(assistant.off.isEmpty ? "请家人检查药和闹钟" : "提醒关了，请家人打开", systemImage: "exclamationmark.triangle.fill").sized(D.Text.body, .semibold)
-                Text(assistant.off.isEmpty ? "For family: some saved data was lost" : "For family: turn on " + assistant.off.joined(separator: ", ")).sized(D.Text.small)
+                Label(assistant.off.isEmpty ? "请检查药和闹钟" : "提醒关了，请打开", systemImage: "exclamationmark.triangle.fill").sized(D.Text.body, .semibold)
+                Text(assistant.off.isEmpty ? "Some saved data was lost" : "Turn on " + assistant.off.joined(separator: ", ")).sized(D.Text.small)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)

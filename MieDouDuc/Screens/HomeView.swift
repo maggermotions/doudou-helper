@@ -30,7 +30,7 @@ struct HomeView: View {
     @State var opening = true          // the picture shown for a moment when the app starts
     @ObservedObject var guides = GuideStore.shared      // 做法: Goo Goo's photo guides, over everything
 
-    var waiting: Bool { !assistant.typing && assistant.medScreen == nil && assistant.phase != .listening && assistant.say.isEmpty && (assistant.phase == .idle || assistant.heard.isEmpty) }
+    var waiting: Bool { !assistant.typing && assistant.medScreen == nil && assistant.phase != .listening && assistant.say.isEmpty && assistant.photo == nil && (assistant.phase == .idle || assistant.heard.isEmpty) }          // a photo can be up with nothing said
 
     /// She is answering his question: the conversation stays on screen while he listens and thinks.
     var chatting: Bool { assistant.followUp && !assistant.typing && !assistant.hearingEnglish && (assistant.phase == .listening || assistant.phase == .thinking) }
@@ -48,7 +48,7 @@ struct HomeView: View {
         } else if assistant.phase == .listening {
             listening
         } else if assistant.typing {
-            if assistant.say.isEmpty && assistant.turns.isEmpty { typingTop } else { answer }          // what was on screen stays; the writing bar is at the bottom
+            if assistant.say.isEmpty && assistant.turns.isEmpty && assistant.photo == nil { typingTop } else { answer }          // what was on screen stays; the writing bar is at the bottom
         } else if assistant.medScreen != nil && assistant.phase != .thinking {
             MedicineView()
         } else if waiting {
@@ -205,8 +205,8 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             titleBar
-                .background { if guides.route == nil { TranslationWorker(translator: assistant.translator) } }          // 做法 has its own while it is open, so Apple's download question shows above it
-                .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(done: { assistant.tookPicture($0) }) }
+                .background { if guides.route == nil && !assistant.cameraOpen { TranslationWorker(translator: assistant.translator) } }          // 做法 has its own while it is open, so Apple's download question shows above it
+                .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(assistant: assistant) }
             TimerStrip(english: store.showEnglish)
             if assistant.torchOn {
                 Button { assistant.torch(false) } label: {

@@ -57,12 +57,18 @@ function rowsOf(all) {
   return rows;
 }
 // lines: [{ t, x, y, w, h }] as the iPhone read them; 0 to 1, y counted from the top.
+var DRUG = /\bdrug facts\b|\binactive ingredients?\b/i;
 function readPhoto(lines) {
   var all = (lines || []).map(function (l) { return { t: String(l.t || '').trim(), x: +l.x || 0, y: +l.y || 0, w: +l.w || 0, h: +l.h || 0.02 }; }).filter(function (l) { return l.t; });
   all.sort(function (a, b) { return (a.y + a.h / 2) - (b.y + b.h / 2); });
   var rows = [];
   columns(all).forEach(function (column) { rows = rows.concat(rowsOf(column)); });
   var full = rows.map(function (r) { return r.t; }).join('\n');
+  // medicine is only translated, every line: no summary, no call-outs, never "too much text"
+  if (DRUG.test(full) || (/\bactive ingredients?\b/i.test(full) && /\bpurposes?\b/i.test(full))) {
+    var drug = readPlain(rows); drug.tooMuch = false;
+    return drug;
+  }
   var nutrition = readNutrition(rows), label = /\bingred[il1]ents?\b/i.test(full) ? readLabel(full) : null;
   if (nutrition || (label && label.items.length)) {
     label = label || { items: [], lists: 0 };
@@ -241,8 +247,7 @@ function labelWords(n, items) {
     var head = [], headEn = [];
     if (n.serving) { head.push('一份 ' + n.serving); headEn.push('One serving is ' + n.serving.replace(' 克', ' g').replace(' 毫升', ' ml')); }
     if (n.calories !== null) { head.push(n.calories + ' 卡路里' + (n.calories >= 400 ? '，占一天的 ' + Math.round(n.calories / 20) + '%' : '')); headEn.push(n.calories + ' calories' + (n.calories >= 400 ? ', ' + Math.round(n.calories / 20) + '% of a day' : '')); }
-    if (head.length) { show.push(head.join('，') + '。'); en.push(headEn.join(', ') + '.'); } else { show.push('这是营养标签。'); en.push('A nutrition label.'); }
-    say.push(show[0]);
+    if (head.length) { show.push(head.join('，') + '。'); say.push(show[0]); en.push(headEn.join(', ') + '.'); }
     n.rows.forEach(function (x) {
       if (!x.flag || x.key === 'calories') return;
       // the share of a day is said here only when the label gives no amount

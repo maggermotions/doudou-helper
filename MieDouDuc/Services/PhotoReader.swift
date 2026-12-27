@@ -32,6 +32,30 @@ enum PhotoReader {
         }.value
     }
 
+    /// Lines that sit together become one block, so a sentence is translated whole.
+    static func blocks(_ lines: [PhotoLine]) -> [PhotoMark] {
+        var blocks: [(mark: PhotoMark, line: Double)] = []
+        for line in lines.sorted(by: { $0.y < $1.y }) {
+            let near = blocks.lastIndex { block in
+                let gap = line.y - (block.mark.y + block.mark.h)
+                return gap > -line.h && gap < line.h * 0.7 && (abs(line.x - block.mark.x) < line.h * 1.5 || abs(line.x + line.w / 2 - block.mark.x - block.mark.w / 2) < line.h * 1.5)          // same left edge, or centred
+                    && line.h > block.line * 0.7 && line.h < block.line * 1.4
+            }
+            guard let near else {
+                blocks.append((PhotoMark(text: line.text, x: line.x, y: line.y, w: line.w, h: line.h, line: line.h), line.h))
+                continue
+            }
+            var mark = blocks[near].mark
+            let right = max(mark.x + mark.w, line.x + line.w), bottom = max(mark.y + mark.h, line.y + line.h)
+            mark.x = min(mark.x, line.x)
+            mark.w = right - mark.x
+            mark.h = bottom - mark.y
+            mark.text += " " + line.text
+            blocks[near] = (mark, line.h)
+        }
+        return blocks.map(\.mark)
+    }
+
     private nonisolated static func words(in image: CGImage, _ up: CGImagePropertyOrientation, languages: [String]) -> [PhotoLine]? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate

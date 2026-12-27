@@ -102,7 +102,7 @@ function unwell(text) {
   if (!UNWELL.test(x) || (/^i(?:'m| am| feel)? ?(?:feeling )?(?:very )?(?:well|good)$/i.test(x))) return null;
   return /舒服|唔妥|辛苦|精神|well|sick|ill|good|病/i.test(x) ? reply('你邊度唔舒服呀?如果好辛苦,即刻打九一一。', 'Where does it hurt? If it is bad, call 911 right away.', { pending: { kind: 'unwell' }, buttons: careButtons() }) : careFor();
 }
-function careFor() { return reply('坐低休息下,話俾屋企人知。如果好辛苦,或者越嚟越差,即刻打九一一。', 'Sit down and tell the family. If it is bad or getting worse, call 911.', { buttons: careButtons() }); }
+function careFor() { return reply('坐低休息下。如果好辛苦,或者越嚟越差,即刻打九一一。', 'Sit down. If it is bad or getting worse, call 911.', { buttons: careButtons() }); }
 
 // The online helper put her words into plain wording. Looking something up is harmless; anything else he asks about first.
 function suggested(sentence, ctx) {
@@ -272,7 +272,9 @@ function interpret(text) {
   if (!bare) return null;
   if (/^(?:算|算喇|算啦|算數|取消|返回|停|停止翻譯|夠喇?|夠啦|完喇?|講完喇?|唔好譯喇?|唔好翻譯喇?|返主頁|唔使譯喇?|唔使翻譯喇?|不用翻譯了?|唔使喇?|唔使啦|冇嘢|冇事|cancel|stop|back)$/i.test(bare)) return reply('好,算喇。', 'OK, never mind.');
   if (/^(?:幫我|快啲|快點)*(?:打|撥打|call)(?:電話)?(?:俾|去|到)?(?:911|九一一)$/i.test(bare)) return reply('好,撳一下確認就打。', 'Calling 911. iPhone asks to confirm.', { action: { type: 'open', url: 'tel://911' } });
-  if (/^(?:幫我|唔該)?(?:影相|影張相|拍照|拍張照|打開相機|開相機|揀相|camera|(?:take|snap) (?:a )?(?:photo|picture))$/i.test(bare) || /^(?:open (?:the )?camera|take (?:a )?(?:photo|picture))$/i.test(raw) || /(?:寫|写)(?:咗|緊|住|了)?(?:啲)?(?:咩|乜|什麼)/.test(raw)) return OPEN_CAMERA();
+  if (bare === '揀相') return reply('好,揀張相。', 'Choose a photo.', { action: { type: 'camera', album: true } });
+  if (bare === '講嘢翻譯') return reply('撳紅色掣,講中文。', 'Press the red button and speak Chinese.', { pending: { kind: 'say' }, pose: 'GooGooFuse' });
+  if (/^(?:幫我|唔該)?(?:影相|影張相|拍照|拍張照|打開相機|開相機|camera|(?:take|snap) (?:a )?(?:photo|picture))$/i.test(bare) || /^(?:open (?:the )?camera|take (?:a )?(?:photo|picture))$/i.test(raw) || /(?:寫|写)(?:咗|緊|住|了)?(?:啲)?(?:咩|乜|什麼)/.test(raw)) return OPEN_CAMERA();
   var words = sayWhat(raw), r = sayFor(words === null ? raw : words);
   if (URGENT.test(swapWords(raw, MIX1)) || /救命/.test(raw)) r.buttons = [{ label: '📞 打 911', text: '打九一一' }];
   return r;

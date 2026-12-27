@@ -149,12 +149,6 @@ extension HomeView {
             }
             .card()
         }
-        if !page.tooMuch {
-            VStack(alignment: .leading, spacing: D.Space.line) {
-                Text("照片翻译可能有错。有医疗或过敏方面的问题，请找人确认。").sized(D.Text.small).foregroundStyle(D.quietInk)
-                english("Photo translation can be wrong. For medical or allergy concerns, confirm with someone.")
-            }
-        }
     }
 
     /// A food or skin-care label: tabs only when there is both a nutrition panel and an ingredient list.
@@ -299,7 +293,7 @@ extension HomeView {
             HStack(spacing: D.Space.inset) {
                 // The red button is for her own next sentence.
                 smallButton(line.hers ? "再说一次" : "再听一次", "Again", .other) { assistant.sayAgain() }
-                smallButton(line.hers ? "听对方说" : "请对方再说", line.hers ? "Their turn" : "Ask them again", .main) { assistant.hearThem() }
+                smallButton(line.hers ? "对方说英文" : "请对方再说", line.hers ? "Their turn" : "Ask them again", .main) { assistant.hearThem() }
             }
         }
     }

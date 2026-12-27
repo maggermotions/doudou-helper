@@ -157,7 +157,7 @@ extension Assistant {
         } else if waiting.isEmpty, let next = open.first(where: { $0.due <= Date().addingTimeInterval(3 * 3600) }) {
             showMedicine(.dose)
             dose = next
-            speak(spoken("呢次仲未到時間。如果真係食咗，就撳「吃了」。唔肯定就問下屋企人先。", "這次還沒到時間。如果真的吃了，就按「吃了」。不確定就先問家人。")) { AudioSession.release() }
+            speak(spoken("呢次仲未到時間。如果真係食咗，就撳「吃了」。", "這次還沒到時間。如果真的吃了，就按「吃了」。")) { AudioSession.release() }
         } else {
             showMedicine(.list)
             // Already written down: say which time, so she doesn't take it twice.

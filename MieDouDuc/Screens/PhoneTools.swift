@@ -301,7 +301,7 @@ struct PhotosScreen: View {
             ToolBar(title: "我的照片", close: close)
             if !photos.allowed {
                 Spacer()
-                Text("都都看不到照片。请家人在设置里允许“照片”。").sized(D.Text.body, .semibold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
+                Text("都都看不到照片。请在设置里允许“照片”。").sized(D.Text.body, .semibold).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding()
                 Spacer()
             } else if photos.pictures.isEmpty {
                 Spacer()

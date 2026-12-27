@@ -119,7 +119,7 @@ struct ButtonFace {
         let signs: [(String, String)] = [
             ("✓", "checkmark"), ("✗", "xmark"), ("📞", "phone.fill"),
             ("🔍", "magnifyingglass"), ("📍", "mappin.and.ellipse"), ("🗺️", "map.fill"), ("🚏", "bus"), ("🚌", "bus.fill"), ("🚗", "car.fill"), ("🚶", "figure.walk"), ("👤", "person.crop.circle"), ("🚕", "car.side.fill"), ("🔄", "arrow.left.arrow.right"),
-            ("📋", "checklist"), ("🔖", "bookmark.fill"), ("＋", "plus.circle"), ("▶", "play.fill"), ("📷", "camera.fill"), ("👂", "ear"), ("🔁", "arrow.counterclockwise"),
+            ("📋", "checklist"), ("🔖", "bookmark.fill"), ("＋", "plus.circle"), ("▶", "play.fill"), ("📷", "camera.fill"), ("🖼️", "photo.fill"), ("👂", "ear"), ("🔁", "arrow.counterclockwise"),
             ("⚙️", "gearshape.fill"), ("🎤", "mic.fill"), ("❓", "questionmark"), ("💬", "bubble.left.and.bubble.right.fill"), ("🏥", "cross.case.fill"), ("☎️", "phone.fill"), ("↩️", "arrow.uturn.backward"),
             ("⏰", "alarm.fill"), ("☀️", "sun.max.fill"), ("🌙", "moon.fill")
         ]

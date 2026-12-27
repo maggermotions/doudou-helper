@@ -9,6 +9,7 @@ A voice-first iPhone helper for Maggie's mom, an older Cantonese speaker. Code i
 3. **Mockup first** for a visual change, and get her yes before coding.
 4. **Check before the PR:** run `node tests/tokens.js` (it catches values that differ from `design/tokens.json`, new bare numbers and new shadows), then compare the screens with `STYLE.md` by eye. The test doesn't catch everything.
 5. **Changing the guide:** update the design system, `STYLE.md`, `design/tokens.json` and `Theme.swift` together.
+6. **Either/or buttons go in rows** where it makes sense: two side by side in equal widths, a third on the second row. Stack two only when the words don't fit.
 
 ## Working with Maggie
 
@@ -20,6 +21,8 @@ A voice-first iPhone helper for Maggie's mom, an older Cantonese speaker. Code i
 - She can't read Chinese. When you quote screen text to her, give the English meaning and Cantonese pronunciation.
 - Use Sonnet on medium effort for build work.
 - Short, plain messages.
+
+- **Never tell her to ask family, or anyone, for help** (on screen, spoken, or in a spec or mockup). It treats her as unable to cope. Say what to do herself.
 
 ## App language
 
