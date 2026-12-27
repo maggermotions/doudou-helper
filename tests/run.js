@@ -925,7 +925,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     ok('recommended, never "best"', done, /推荐/.test(done.show) && !/最好/.test(done.show) && S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 0 }).show === '想要推荐的，还是最便宜的？');
     const cheap = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-31', people: 1, price: 1500, sort: 'cheap' });
     ok('price and cheapest', cheap, /WD?3At|3Atw/.test(cheap.url) && /&tfu=EgoIABAAGAAgAigB&/.test(cheap.url));
-    const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\?q=/.test(odd.url));
+    const odd = S({ to: '台山', depart: '2027-03-10', oneWay: true, people: 1, price: 0, sort: 'best' }); ok('unknown city', odd, odd.known === false && /travel\/flights\/deals\?q=/.test(odd.url));
     const twoWeeks = S({ to: '廣州', depart: '2027-03-10', back: '2027-03-24', people: 1, price: 0, sort: 'best' });
     const month = S({ to: '廣州', ym: '2027-03', people: 1, sort: 'best' }); ok('month searches two weeks from the 10th', month, month.url === twoWeeks.url && month.when === '三月（例子：10日去，24日回）' && month.show === '三月去廣州。啱唔啱？');
     ok('month crosses', S({ to: '廣州', ym: '2027-02' }), S({ to: '廣州', ym: '2027-02' }).when === '二月（例子：10日去，24日回）');
@@ -935,7 +935,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
       ok('next suggestion moves on', seen, seen.next[0].seen && !seen.next[0].main && seen.next[1].main && /看看有什么好玩/.test(seen.show));
       ok('next searches use her dates', after, /hotels%20in%20Guangzhou%202027-03-10%20to%202027-03-24/.test(after.next[0].url) && decodeURIComponent(after.next[1].url).includes('廣州 三月 好玩'));
       ok('food is a Google search, not the map', after, after.next[2].url.startsWith('https://www.google.com/search?q=') && decodeURIComponent(after.next[2].url).endsWith('廣州 美食'));
-      const picked = S({ to: '台山', ym: '2027-03', searched: true }); ok('a town we have no line for', picked, picked.show === '要不要看看酒店？' && /travel\/flights\?q=/.test(picked.url));
+      const picked = S({ to: '台山', ym: '2027-03', searched: true }); ok('a town we have no line for', picked, picked.show === '要不要看看酒店？' && /travel\/flights\/deals\?q=/.test(picked.url));
       const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
       ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
     for (const q of ['二月大概五百蚊有咩地方去', 'show me something around $500 for feb']) ok(q, J(q), J(q).action.anywhere === true && J(q).action.ym === '2027-02' && J(q).action.price === 500 && !J(q).action.to);
@@ -943,6 +943,8 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     ok('a country over the card', more('日本'), more('日本').region === 'japan' && !more('日本').to);
     for (const q of ['邊度機票平', '有咩好deal機票去邊', 'any good flight deals']) ok('anywhere cheap ' + q, J(q), J(q).action && J(q).action.anywhere && !J(q).action.region);
     for (const q of ['去中國城', '附近日本超市', '我想去日本餐廳食飯']) ok('not a trip ' + q, J(q), J(q).action?.type !== 'flightPicker');
+    for (const [q, to] of [['幫我查京都機票', '京都'], ['我想去度假，幫我查下去京都嘅機票', '京都'], ['我想飛去冰島', '冰島'], ['機票去布宜諾斯艾利斯', '布宜諾斯艾利斯'], ['聖地牙哥機票', '聖地牙哥'], ['I want to go on vacation, can you help me look up flights to Iceland', 'Iceland']]) ok('any place she names ' + q, J(q), J(q).action?.type === 'flightPicker' && J(q).action.to === to);
+    for (const q of ['查下平機票', '幫我搵下週嘅機票', '查下機票幾錢', '我想飛返去探朋友', '我想搵機票']) ok('no place made up from ' + q, J(q), !J(q).action?.to);
     ok('a city is still a city', J('我想飛去東京'), J('我想飛去東京').action.to === '東京');
     ok('far away starts higher', S({ anywhere: true, ym: '2027-03', region: 'japan' }).summary === '' && /1500/.test(S({ anywhere: true, ym: '2027-03', region: 'japan' }).show), S({ anywhere: true, ym: '2027-03', region: 'japan' }));
     for (const q of ['啱，帮我找机票', '帮我搵机票']) ok('the button words ' + q, J(q, P0), J(q, P0).action.type === 'flightGo');
