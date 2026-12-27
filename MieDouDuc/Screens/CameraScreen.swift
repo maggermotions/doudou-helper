@@ -242,7 +242,7 @@ struct CameraScreen: View {
                     }
                 }
                 .onAppear { live.translator = assistant.translator }
-                .onDisappear { live.stop() }
+                .onDisappear { live.stop(); live.translator = nil }          // a late live request must not cancel the photo's translation
             DouDouButton(look: .main, title: taking ? "等一等…" : "拍照翻译", glyph: .system("camera.fill"), meaning: english ? "Take and translate" : nil) {
                 guard !taking else { return }
                 taking = true
