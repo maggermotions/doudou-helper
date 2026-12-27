@@ -42,7 +42,7 @@ enum PhotoReader {
                     && line.h > block.line * 0.7 && line.h < block.line * 1.4
             }
             guard let near else {
-                blocks.append((PhotoMark(text: line.text, x: line.x, y: line.y, w: line.w, h: line.h), line.h))
+                blocks.append((PhotoMark(text: line.text, x: line.x, y: line.y, w: line.w, h: line.h, line: line.h), line.h))
                 continue
             }
             var mark = blocks[near].mark

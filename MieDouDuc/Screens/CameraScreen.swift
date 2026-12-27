@@ -14,6 +14,7 @@ struct PhotoMark: Identifiable, Sendable {
     var y: Double
     var w: Double
     var h: Double
+    var line: Double = 0          // the height of one line of it
 }
 
 /// A photo she took or picked, on the camera screen.
@@ -111,7 +112,7 @@ private struct WordBox: View {
     }
 }
 
-/// Pinch and drag, or tap twice, on whatever is inside.
+/// Pinch and drag on whatever is inside.
 private struct Zoomable<Content: View>: UIViewRepresentable {
     let content: Content
     @Environment(\.textSetting) private var textSetting          // her text size doesn't cross into the zoom view by itself
@@ -120,10 +121,6 @@ private struct Zoomable<Content: View>: UIViewRepresentable {
         let host: UIHostingController<AnyView>
         init(_ view: AnyView) { host = UIHostingController(rootView: view) }
         func viewForZooming(in scrollView: UIScrollView) -> UIView? { host.view }
-        @objc func twice(_ tap: UITapGestureRecognizer) {
-            guard let scroll = tap.view as? UIScrollView else { return }
-            scroll.setZoomScale(scroll.zoomScale > 1 ? 1 : 2, animated: true)
-        }
     }
 
     private var inside: AnyView { AnyView(content.environment(\.textSetting, textSetting)) }
@@ -136,10 +133,6 @@ private struct Zoomable<Content: View>: UIViewRepresentable {
         scroll.maximumZoomScale = 5
         scroll.showsVerticalScrollIndicator = false
         scroll.showsHorizontalScrollIndicator = false
-        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.twice(_:)))
-        tap.numberOfTapsRequired = 2
-        tap.cancelsTouchesInView = false          // one tap on a word still reads it
-        scroll.addGestureRecognizer(tap)
         context.coordinator.host.safeAreaRegions = []
         guard let inside = context.coordinator.host.view else { return scroll }
         inside.backgroundColor = .clear
@@ -168,6 +161,7 @@ struct CameraScreen: View {
     @State private var picking = false
     @State private var original = false          // "see English": the Chinese is put away
     @State private var taking = false
+    @State private var picked: [PhotoMark] = []          // the part she tapped, shown large
     @State private var access = AVCaptureDevice.authorizationStatus(for: .video)
 
     private var english: Bool { store.showEnglish }
@@ -175,7 +169,7 @@ struct CameraScreen: View {
 
     var body: some View {
         VStack(spacing: D.Space.inset) {
-            NavTopBar(onBack: { assistant.cameraBack() })
+            NavTopBar(onBack: { if picked.isEmpty { assistant.cameraBack() } else { wholePhoto() } })
             if let shot = assistant.shot {
                 shown(shot)
             } else {
@@ -187,6 +181,7 @@ struct CameraScreen: View {
         .foregroundStyle(Color.ink)
         .background { CloudSky() }
         .background { TranslationWorker(translator: assistant.translator) }          // Apple's download question shows above this screen
+        .onChange(of: assistant.shot?.id) { _, _ in picked = [] }
         .photosPicker(isPresented: $picking, selection: $chosen, matching: .images)
         .task {
             if assistant.albumFirst { assistant.albumFirst = false; picking = true }
@@ -285,16 +280,73 @@ struct CameraScreen: View {
             .resizable()
             .aspectRatio(contentMode: .fit)
             .overlay {
-                if !original {
-                    GeometryReader { area in
-                        ForEach(shot.marks) { mark in
-                            let width = area.size.width * mark.w, height = area.size.height * mark.h
-                            WordBox(chinese: mark.chinese, width: width, height: height) { assistant.readOut(mark.chinese) }
-                                .position(x: area.size.width * mark.x + width / 2, y: area.size.height * mark.y + height / 2)
+                GeometryReader { area in
+                    ZStack {
+                        if !original {
+                            ForEach(shot.marks) { mark in
+                                let width = area.size.width * mark.w, height = area.size.height * mark.h
+                                WordBox(chinese: mark.chinese, width: width, height: height) {}
+                                    .position(x: area.size.width * mark.x + width / 2, y: area.size.height * mark.y + height / 2)
+                            }
                         }
+                    }
+                    .frame(width: area.size.width, height: area.size.height)
+                    .allowsHitTesting(false)          // the whole photo takes the tap, so she needn't hit a small box
+                    .background {
+                        Color.clear.contentShape(Rectangle())
+                            .onTapGesture { point in pick(shot.marks, x: point.x / area.size.width, y: point.y / area.size.height) }
                     }
                 }
             }
+    }
+
+    /// The words nearest her finger and up to four that sit with them, in reading order, read aloud.
+    private func pick(_ marks: [PhotoMark], x: Double, y: Double) {
+        func far(_ mark: PhotoMark) -> Double {
+            hypot(max(mark.x - x, 0, x - mark.x - mark.w), max(mark.y - y, 0, y - mark.y - mark.h))
+        }
+        guard let first = marks.min(by: { far($0) < far($1) }) else { return }
+        var part = [first], rest = marks.filter { $0.id != first.id }
+        while part.count < 5, let next = rest.firstIndex(where: { mark in
+            part.contains { near in
+                let gap = max(mark.y - near.y - near.h, near.y - mark.y - mark.h)
+                return gap < min(mark.line, near.line) * 1.5 && mark.x < near.x + near.w && near.x < mark.x + mark.w
+            }
+        }) {
+            part.append(rest.remove(at: next))
+        }
+        picked = part.sorted { $0.y < $1.y }
+        assistant.readOut(picked.map(\.chinese).joined(separator: "。"))
+    }
+
+    private func wholePhoto() {
+        assistant.speaker.stop()
+        picked = []
+    }
+
+    /// Large, as ordinary text; a long paragraph scrolls. A tap reads that one again.
+    @ViewBuilder private var close: some View {
+        ScrollView {
+            VStack(spacing: D.Space.inset) {
+                ForEach(picked) { mark in
+                    Button { assistant.readOut(mark.chinese) } label: {
+                        VStack(alignment: .leading, spacing: D.Space.line) {
+                            Text(mark.chinese).sized(D.Text.talk, .semibold)
+                            if english { Text(mark.text).sized(D.Text.small).foregroundStyle(D.quietInk) }
+                        }
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(D.Space.edge)
+                        .card()
+                    }
+                    .buttonStyle(SoftPress())
+                }
+            }
+        }
+        HStack(spacing: D.Space.gap) {
+            DouDouButton(look: .other, title: "看全部", meaning: english ? "See whole photo" : nil) { wholePhoto() }
+            again(.main)
+        }
     }
 
     @ViewBuilder private func shown(_ shot: PhotoShot) -> some View {
@@ -303,10 +355,14 @@ struct CameraScreen: View {
             photo(shot)
             WaitLine(english: english)
         case .ready:
-            photo(shot)
-            HStack(spacing: D.Space.gap) {
-                DouDouButton(look: .other, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
-                again(.main)
+            if picked.isEmpty {
+                photo(shot)
+                HStack(spacing: D.Space.gap) {
+                    DouDouButton(look: .other, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
+                    again(.main)
+                }
+            } else {
+                close
             }
         case .noWords:
             title("看不到字", "No words found")
