@@ -61,7 +61,7 @@ enum Action {
     case message(phone: String, name: String, body: String, location: Bool)
     case alarmPicker(String, String?)     // she sets the time herself; what she said so far, and the alarm she is changing
     case flightPicker(FlightPlan, more: Bool)     // the plane ticket card, with what she said
-    case flightGo                                   // yes to what the card says
+    case flightGo(tickets: Bool)                    // yes to what the card says; tickets: she asked for the flights by name
     case pauseTimers([UUID])
     case resumeTimers([UUID])
     case addTask(title: String, due: Date?, hasTime: Bool, repeats: TaskRepeat, foreign: Bool)     // foreign: the title is in English
@@ -589,9 +589,10 @@ final class Brain {
             plan.price = (a["price"] as? NSNumber)?.intValue
             plan.sort = a["sort"] as? String ?? ""
             plan.anywhere = a["anywhere"] as? Bool ?? false
+            plan.region = a["region"] as? String ?? ""
             return .flightPicker(plan, more: a["more"] as? Bool ?? false)
         case "flightGo":
-            return .flightGo
+            return .flightGo(tickets: a["tickets"] as? Bool ?? false)
         case "pauseTimers":
             return .pauseTimers(ids(a["ids"]))
         case "resumeTimers":
