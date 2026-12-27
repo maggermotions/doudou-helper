@@ -13,10 +13,11 @@ struct FlightPlan: Equatable {
     var anywhere = false     // no place in mind: month and price, then Google's map
     var searched = false     // she has been to Google with this trip: the card shows the next steps
     var seen: [String] = []  // the next steps she has opened
+    var region = ""          // "asia" or "europe" when she named one: where the price map opens; empty is the world
 
     var facts: [String: Any] {
         var facts: [String: Any] = ["to": to, "depart": depart, "back": back, "ym": month, "sort": sort, "oneWay": oneWay ?? false, "anywhere": anywhere,
-                                    "searched": searched, "seen": seen]
+                                    "searched": searched, "seen": seen, "region": region]
         if let people { facts["people"] = people }
         if let price { facts["price"] = price }
         return facts
@@ -40,7 +41,7 @@ struct FlightPlan: Equatable {
         var plan = self
         if new != FlightPlan() { plan.searched = false }          // something changed: ask again before searching
         if !new.to.isEmpty, new.to != to { plan.seen = [] }
-        if new.anywhere { plan.anywhere = true; plan.to = "" }
+        if new.anywhere { plan.anywhere = true; plan.to = ""; plan.region = new.region }
         if !new.to.isEmpty {
             plan.to = new.to
             if plan.anywhere { plan.anywhere = false; plan.price = nil }      // that money was for looking around

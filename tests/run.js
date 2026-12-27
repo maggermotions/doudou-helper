@@ -943,8 +943,13 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
     // Opened in a browser on 2026-12-21: the map showed JFK LGA, the dates and 不超过 US$500.
     const map = S({ anywhere: true, ym: '2027-02', price: 500 }); ok('map link', map, /travel\/explore\?tfs=CBwQAx/.test(map.url)); console.log('MAPURL', map.url);
     { const tfs = u => Buffer.from(u.match(/tfs=([^&]+)/)[1], 'base64url').toString('hex');
-      ok('map takes the whole month', map, tfs(map.url).includes('82010408011003') && !tfs(map.url).includes(Buffer.from('2027-02').toString('hex')) && /&tfu=GgA&/.test(map.url));
-      const far = S({ anywhere: true, ym: '2027-10', price: 500 }); ok('a month too far ahead keeps days', far, tfs(far.url).includes(Buffer.from('2027-10-10').toString('hex')) && !/tfu=/.test(far.url)); }
+      ok('map takes the whole month', map, tfs(map.url).includes('82010408011003') && !tfs(map.url).includes(Buffer.from('2027-02').toString('hex')));
+      const view = u => { const b = Buffer.from(u.match(/tfu=([^&]+)/)[1], 'base64url'); return [7, 16, 27, 36].map(i => Math.round(b.readDoubleLE(i))).join(); };
+      const asia = S({ anywhere: true, ym: '2027-02', price: 500, region: 'asia' }), said = J('三月去亞洲一千蚊有咩地方去').action;
+      ok('map opens on the world', map, view(map.url) === '72,175,-50,-170');
+      ok('map opens on Asia when she says so', asia, view(asia.url) === '55,150,-10,60' && said.region === 'asia' && said.anywhere && !said.to);
+      ok('Europe is a region, not a city', J('我想飛去歐洲'), J('我想飛去歐洲').action.region === 'europe' && !J('我想飛去歐洲').action.to);
+      const far = S({ anywhere: true, ym: '2027-10', price: 500 }); ok('a month too far ahead keeps days', far, tfs(far.url).includes(Buffer.from('2027-10-10').toString('hex')) ); }
     ok('find', L.flightFindJSON('曼'), JSON.parse(L.flightFindJSON('曼')).map(c => c.name).join() === '曼谷,曼徹斯特'); }
   t('去邊度玩', /Where could we go/, r => r.buttons.length === 2, P); t('機票地圖', /Which month/, r => r.action.type === 'flightPicker' && r.action.anywhere, P);
   t('YouTube 睇咩', /what to watch/, r => r.pending.kind === 'fill', P); t('粵劇', /YouTube/, r => /youtube\.com\/results/.test(r.action.url), { ...P, pending: { kind: 'fill', before: 'YouTube 睇', after: '' } }); t('開 YouTube', /./, r => r.action.url === 'https://www.youtube.com', P);

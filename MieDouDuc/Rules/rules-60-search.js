@@ -284,6 +284,8 @@ function flyMoney(x) {
   if ((m = x.match(/([一二兩三四五六七八九])千(?:([一二三四五六七八九])百?)?|([一二兩三四五六七八九])百(?=蚊|美|塊|元|以)/))) return m[1] ? DIGITS[m[1]] * 1000 + (m[2] ? DIGITS[m[2]] * 100 : 0) : DIGITS[m[3]] * 100;
   return null;
 }
+// The part of the world she named, for the price map. None: the whole world.
+var FLY_REGIONS = [['asia', /亞洲|亚洲|\basia\b/i, '亚洲', '亞洲'], ['europe', /歐洲|欧洲|\beurope\b/i, '欧洲', '歐洲']];
 // Only what these words say; anything not said is left out.
 // No place in mind: "二月五百蚊有咩地方去", "something around $500 for feb".
 var ANYWHERE = /(?:有咩|有什麼|有什么|有乜|有冇|有没有|有沒有)(?:地方|好去處)(?:可以)?好?(?:去|玩|飛)|(?:可以)(?:去|飛)(?:邊|哪)|(?:邊度|哪里|哪裡)可以(?:去|飛)|\bsome ?(?:thing|where)\b.{0,12}(?:\$|around|under)|where can (?:i|we) (?:go|fly)/i;
@@ -296,9 +298,11 @@ function flightFacts(text, now) {
     if (hit) places.push({ at: hit.index, name: c[0].split('|')[0] });
   });
   places.sort(function (a, b) { return a.at - b.at; });
+  var region = places.length ? null : FLY_REGIONS.filter(function (r) { return r[1].test(x); })[0];
+  if (region) { f.region = region[0]; f.anywhere = true; }
   var to = places.filter(function (p) { return /(?:去|到|飛|返|回|\bto|\binto) ?$/i.test(x.slice(0, p.at)); })[0] || places[0];
   if (to) f.to = to.name;
-  else if (!/中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x) &&
+  else if (!region && !/中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x) &&
     (m = x.replace(/嘅|的/g, ' ').match(/(?:去|飛(?!機))\s*([一-鿿]{2,5}?)(?=\s|機票|飛機|航班|$)/)) && !/邊|哪|幾|返|玩|紐約/.test(m[1])) f.to = m[1];      // a city that isn't in the table
   var days = flyDates(x, now);
   if (days.length > 1) { f.depart = flyIso(days[0].day); f.back = flyIso(days[1].day); }
@@ -332,7 +336,7 @@ function flightTalk(text, ctx) {
   var none = flightFacts(x, ctx.now);
   if (x.length <= 110 && none.anywhere && (none.price >= 100 || none.ym)) return flightReply(none, ctx, false);
   // "買 ticket 去 Hong Kong", "我想飛 San Francisco", "Cathay 去香港幾錢": loose words, but only with a city far away.
-  var far = FLY_CITIES.some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
+  var far = FLY_CITIES.concat(FLY_REGIONS.map(function (r) { return [r[1].source]; })).some(function (c) { return new RegExp(c[0], 'i').test(x); }) || /中國|日本|韓國|泰國|英國|法國|加拿大|\b(?:china|japan|korea|thailand|england|france|canada)\b/i.test(x);
   var loose = far && /\bticket|買飛|搵飛|訂飛|(?:想|要|可以)飛|飛(?:去|返)|飛.{0,15}(?:幾錢|幾多錢|價錢|平唔平)|\bcathay\b|國泰|航空|airline|\bunited\b|\bdelta\b/i.test(x) && !/戲|電影|演唱會|show|concert|車飛|巴士|火車|\btrain\b|\bbus\b|幾點|time/i.test(x);
   if (x.length > 110 || !(FLIGHT.test(x) || loose) || /記低|記住|提(?:醒)?我|清單|買咗|取消|刪|英文點|點講|翻譯|in english|translate|how do you say|\b[a-z]{2} ?\d{2,4}\b/i.test(x)) return null;
   return flightReply(flightFacts(x, ctx.now), ctx, false);
@@ -447,7 +451,8 @@ function flyNext(f, now) {
 function flySummary(f, now) {
   if (flyStep(f) !== 'after') return '';
   var month = f.ym ? zh(+f.ym.split('-')[1]) + '月' : '';
-  if (f.anywhere) return [month, '每人 $' + (f.price > 0 ? f.price : 500) + ' 以内'].filter(Boolean).join(' · ');
+  var part = FLY_REGIONS.filter(function (r) { return r[0] === f.region; })[0];
+  if (f.anywhere) return [part && part[2], month, '每人 $' + (f.price > 0 ? f.price : 500) + ' 以内'].filter(Boolean).join(' · ');
   var when = f.depart ? flyShowDay(f.depart) + (f.back && !f.oneWay ? '到' + flyShowDay(f.back) : '') : flyWhen(f, now);
   return [f.to, when].filter(Boolean).join(' · ');
 }
@@ -493,6 +498,19 @@ function flyWholeMonth(f, now) {
   var p = f.ym.split('-'), d = new Date(now), ahead = (+p[0] - d.getFullYear()) * 12 + (+p[1] - 1 - d.getMonth());
   return ahead >= 1 && ahead <= 6;
 }
+// Where the map opens: [north, east, south, west]. The list beside it shows the places in view.
+var FLY_VIEWS = { world: [72, 175, -50, -170], asia: [55, 150, -10, 60], europe: [62, 45, 34, -25] };
+function pbDouble(field, value) {
+  var view = new DataView(new ArrayBuffer(8)), out = pbNumber(field * 8 + 1);
+  view.setFloat64(0, value, true);
+  for (var i = 0; i < 8; i++) out.push(view.getUint8(i));
+  return out;
+}
+function exploreView(region) {
+  var v = FLY_VIEWS[region] || FLY_VIEWS.world;
+  var corner = function (field, lat, lng) { return pbBytes(field, pbDouble(1, lat).concat(pbDouble(2, lng))); };
+  return webBase64(pbBytes(3, pbBytes(3, corner(1, v[0], v[1]).concat(corner(2, v[2], v[3])))));
+}
 function exploreURL(f, now) {
   var whole = flyWholeMonth(f, now);
   var port = function (code) { return pbInt(1, 1).concat(pbText(2, code)); };
@@ -504,7 +522,7 @@ function exploreURL(f, now) {
   var bytes = pbInt(1, 28).concat(pbInt(2, 3), leg(f.depart, 13), leg(f.back, 14), pbInt(8, 1), pbInt(9, 1),
     pbInt(12, f.price > 0 ? f.price : 500), pbInt(14, whole ? 2 : 1),
     whole ? pbBytes(16, pbInt(1, +f.ym.split('-')[1] - 1).concat(pbInt(2, 3))) : [], pbInt(19, 1));
-  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + (whole ? '&tfu=GgA' : '') + '&hl=zh-CN&gl=us&curr=USD';
+  return 'https://www.google.com/travel/explore?tfs=' + webBase64(bytes) + '&tfu=' + exploreView(f.region) + '&hl=zh-CN&gl=us&curr=USD';
 }
 // The card asks after every press: what to say now, and the link once everything is chosen.
 function flightStateJSON(json) {

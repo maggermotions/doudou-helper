@@ -589,6 +589,7 @@ final class Brain {
             plan.price = (a["price"] as? NSNumber)?.intValue
             plan.sort = a["sort"] as? String ?? ""
             plan.anywhere = a["anywhere"] as? Bool ?? false
+            plan.region = a["region"] as? String ?? ""
             return .flightPicker(plan, more: a["more"] as? Bool ?? false)
         case "flightGo":
             return .flightGo
