@@ -70,6 +70,7 @@ extension Assistant {
 
     func listen(answering: Bool = false, toEnglish: Bool = false) {
         beginTurn()
+        cameraOpen = false          // the Action button: the camera screen would hide the listening
         if !answering { cameFromList = false }      // she started something new by voice
         hearingEnglish = toEnglish
         tapped = false

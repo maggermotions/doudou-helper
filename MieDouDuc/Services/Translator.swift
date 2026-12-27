@@ -20,6 +20,7 @@ final class Translator: ObservableObject {
     /// nil when it couldn't: no languages downloaded yet, it took too long, or she pressed Back.
     /// `mayDownload: false` never shows Apple's download question; it just gives up at once.
     func translate(_ texts: [String], toEnglish: Bool, patience: Double = 90, mayDownload: Bool = true) async -> [String]? {
+        if !mayDownload && current != nil { return nil }          // a background job never cuts off what she is waiting for
         cancel()
         guard !texts.isEmpty else { return [] }
         let new = Job(texts: texts, toEnglish: toEnglish)

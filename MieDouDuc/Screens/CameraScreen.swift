@@ -37,6 +37,8 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
     @Published private(set) var boxes: [Box] = []
     @Published private(set) var chinese: [String: String] = [:]
     private var asking = false
+    private var held: [UUID: String] = [:]          // the last Chinese for each patch of words, so a one-letter misreading doesn't blink it off
+    private var askedToDownload = false             // Apple's download question comes up once, not every few seconds
     /// The screen's translator: used when the quick way can't (iOS doesn't always say the languages are on the phone).
     weak var translator: Translator?
 
@@ -50,7 +52,16 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
 
     /// Once only: asking again while it reads can throw away what it has found. It can't start before the view is up.
     func start() { if !scanner.isScanning { try? scanner.startScanning() } }
-    func stop() { scanner.stopScanning() }
+    func stop() {
+        scanner.stopScanning()
+        boxes = []          // or they'd reappear over the next view
+    }
+
+    func words(for box: Box) -> String? { chinese[box.english] ?? held[box.id] }
+
+    private func hold() {
+        for box in boxes { if let known = chinese[box.english] { held[box.id] = known } }
+    }
 
     func take() async -> UIImage? { try? await scanner.capturePhoto() }
 
@@ -68,6 +79,7 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
             let top = corners.map(\.y).min() ?? 0, bottom = corners.map(\.y).max() ?? 0
             return Box(id: item.id, english: words, rect: CGRect(x: left, y: top, width: right - left, height: bottom - top))
         }
+        hold()
         translate()
     }
 
@@ -79,8 +91,14 @@ final class LiveWords: NSObject, ObservableObject, DataScannerViewControllerDele
         asking = true
         Task {
             var found = await Translator.now(new)
-            if found == nil { found = await translator?.translate(new, toEnglish: false, patience: 20) }
-            if let found { for (english, answer) in zip(new, found) { chinese[english] = answer } }
+            if found == nil, !askedToDownload, let translator {
+                askedToDownload = true
+                found = await translator.translate(new, toEnglish: false)
+            }
+            if let found {
+                for (english, answer) in zip(new, found) { chinese[english] = answer }
+                hold()
+            }
             else { try? await Task.sleep(for: .seconds(3)) }          // don't ask again on every camera frame
             asking = false
             if found != nil { translate() }
@@ -192,10 +210,12 @@ struct CameraScreen: View {
         }
         .onChange(of: chosen) { _, item in
             guard let item else { return }
+            let visit = assistant.visit
             Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 chosen = nil
-                if let picture = data.flatMap({ UIImage(data: $0) }) { original = false; assistant.tookPicture(picture) }
+                guard assistant.visit == visit, assistant.cameraOpen else { return }          // she pressed Back meanwhile
+                if let picture = data.flatMap({ UIImage(data: $0) }) { original = false; assistant.tookPicture(picture) } else { assistant.readOut("没拿到照片，请再选一次。") }
             }
         }
     }
@@ -212,7 +232,11 @@ struct CameraScreen: View {
     }
 
     private func again(_ look: ButtonLook) -> some View {
-        DouDouButton(look: look, title: "再拍一张", meaning: english ? "Take another" : nil) { original = false; assistant.shot = nil }
+        DouDouButton(look: look, title: "再拍一张", meaning: english ? "Take another" : nil) {
+            assistant.speaker.stop()
+            original = false
+            assistant.shot = nil
+        }
     }
 
     // MARK: the live camera
@@ -223,7 +247,7 @@ struct CameraScreen: View {
             LivePicture(words: live)
                 .overlay {
                     ForEach(live.boxes) { box in
-                        if let chinese = live.chinese[box.english], !chinese.isEmpty {
+                        if let chinese = live.words(for: box), !chinese.isEmpty {
                             WordBox(chinese: chinese, width: box.rect.width, height: box.rect.height) { assistant.readOut(chinese) }
                                 .position(x: box.rect.midX, y: box.rect.midY)
                         }
@@ -241,10 +265,12 @@ struct CameraScreen: View {
             DouDouButton(look: .main, title: taking ? "等一等…" : "拍照翻译", glyph: .system("camera.fill"), meaning: english ? "Take and translate" : nil) {
                 guard !taking else { return }
                 taking = true
+                let visit = assistant.visit
                 Task {
                     let picture = await live.take()
                     taking = false
-                    if let picture { original = false; assistant.tookPicture(picture) }
+                    guard assistant.visit == visit, assistant.cameraOpen else { return }
+                    if let picture { original = false; assistant.tookPicture(picture) } else { assistant.readOut("没拍到，请再按一次。") }
                 }
             }
             HStack(spacing: D.Space.gap) {

@@ -24,6 +24,7 @@ extension Assistant {
         speaker.stop()
         if shot != nil {
             shot = nil
+            if photo != nil { cameraOpen = false }          // the photo was opened from its list
         } else {
             cameraOpen = false
             run("翻譯", shown: "翻译")
@@ -36,6 +37,7 @@ extension Assistant {
         speaker.stop()
         let taken = PhotoShot(picture: picture)
         shot = taken
+        photo = nil          // a new photo: any list still underneath belongs to the old one
         let thisVisit = visit
         Task {
             let lines = await PhotoReader.read(picture)
@@ -49,9 +51,14 @@ extension Assistant {
             }
             let found = await translator.translate(marks.map { readable($0.text) }, toEnglish: false)
             guard visit == thisVisit else { return }
-            guard let found, found.contains(where: { !$0.isEmpty }) else { return finish(taken, [], .failed) }
-            for index in marks.indices where found.indices.contains(index) { marks[index].chinese = found[index] }
-            finish(taken, marks.filter { !$0.chinese.isEmpty }, .ready)
+            if let found, found.contains(where: { !$0.isEmpty }) {
+                for index in marks.indices where found.indices.contains(index) { marks[index].chinese = found[index] }
+                finish(taken, marks.filter { !$0.chinese.isEmpty }, .ready)
+            } else if label?.nutrition.isEmpty ?? true {
+                return finish(taken, [], .failed)
+            } else {
+                finish(taken, [], .ready)          // a nutrition panel has its own Chinese; "see photo" still shows this photo
+            }
             guard let label, !label.nutrition.isEmpty || label.items.contains(where: { !$0.zh.isEmpty }) else { return }
             cameraOpen = false
             tapped = true
@@ -71,7 +78,11 @@ extension Assistant {
     /// "See photo" under a label, and "last photo" on the camera.
     func seePhoto() {
         guard let last = lastShot else { return }
-        if !cameraOpen { openCamera() }
+        if !cameraOpen {
+            speaker.stop()
+            albumFirst = false
+            cameraOpen = true          // the list stays underneath, for Back
+        }
         shot = last
     }
 

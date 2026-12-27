@@ -103,7 +103,7 @@ final class Assistant: ObservableObject {
     @Published var subway: [SubwayAlert] = []  // changes on her lines
     @Published var shopping: [ShopItem] = []   // what a dish needs
     @Published var cityWeather: [CityWeather] = []
-    @Published var cameraOpen = false
+    @Published var cameraOpen = false { didSet { keepAwake() } }
     @Published var albumFirst = false          // she said "choose a photo": the picker opens with the camera screen
     @Published var shot: PhotoShot?            // the photo on the camera screen; nil while the camera is live
     var lastShot: PhotoShot?                   // the one "last photo" and "see photo" bring back
@@ -189,7 +189,7 @@ final class Assistant: ObservableObject {
         refreshHome()
     }
 
-    func keepAwake() { UIApplication.shared.isIdleTimerDisabled = photo != nil || interpreted != nil || web != nil }
+    func keepAwake() { UIApplication.shared.isIdleTimerDisabled = photo != nil || cameraOpen || interpreted != nil || web != nil }
 
     /// Moves what's on screen up into the conversation, before the next answer takes its place.
     var helperRests = Date.distantPast

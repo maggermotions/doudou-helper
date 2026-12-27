@@ -38,7 +38,7 @@ enum PhotoReader {
         for line in lines.sorted(by: { $0.y < $1.y }) {
             let near = blocks.lastIndex { block in
                 let gap = line.y - (block.mark.y + block.mark.h)
-                return gap > -line.h && gap < line.h * 0.7 && abs(line.x - block.mark.x) < line.h * 1.5
+                return gap > -line.h && gap < line.h * 0.7 && (abs(line.x - block.mark.x) < line.h * 1.5 || abs(line.x + line.w / 2 - block.mark.x - block.mark.w / 2) < line.h * 1.5)          // same left edge, or centred
                     && line.h > block.line * 0.7 && line.h < block.line * 1.4
             }
             guard let near else {
