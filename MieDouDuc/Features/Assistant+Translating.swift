@@ -56,6 +56,7 @@ extension Assistant {
     func showPhoto(_ page: PhotoPage) {
         heard = ""
         photo = page
+        aiNote = false          // read on the phone: no AI note, even when nothing is said
         buttons = [ReplyButton(label: "📷 再拍一张", text: "影相翻譯", english: "Take another")]
         speak(voice) { AudioSession.release() }
     }
@@ -146,7 +147,7 @@ extension Assistant {
         case .text:
             let words = page.items.map { $0.zh }.filter { !$0.isEmpty }.joined(separator: "。")
             if page.items.count <= 3 {
-                tell(words.traditional, words.traditional, en: "What it says.")
+                tell(words.traditional, words.traditional, en: page.items.map { $0.en }.joined(separator: ". "))          // EN: the words as printed
             } else {
                 tell("", "", en: "")
             }
