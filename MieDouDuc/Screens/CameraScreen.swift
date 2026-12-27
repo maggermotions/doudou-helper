@@ -326,7 +326,7 @@ struct CameraScreen: View {
             }
     }
 
-    /// The words nearest her finger and up to four that sit with them, in reading order, read aloud.
+    /// The words nearest her finger and up to four that sit with them, in reading order.
     private func pick(_ marks: [PhotoMark], x: Double, y: Double) {
         func far(_ mark: PhotoMark) -> Double {
             hypot(max(mark.x - x, 0, x - mark.x - mark.w), max(mark.y - y, 0, y - mark.y - mark.h))
@@ -341,8 +341,7 @@ struct CameraScreen: View {
         }) {
             part.append(rest.remove(at: next))
         }
-        picked = part.sorted { $0.y < $1.y }
-        assistant.readOut(picked.map(\.chinese).joined(separator: "。"))
+        picked = part.sorted { $0.y < $1.y }          // shown, not read: words off a photo can be in pieces
     }
 
     private func wholePhoto() {
@@ -350,7 +349,7 @@ struct CameraScreen: View {
         picked = []
     }
 
-    /// Large, as ordinary text; a long paragraph scrolls. A tap reads that one again.
+    /// Large, as ordinary text; a long paragraph scrolls. A tap on one reads it.
     @ViewBuilder private var close: some View {
         ScrollView {
             VStack(spacing: D.Space.inset) {
