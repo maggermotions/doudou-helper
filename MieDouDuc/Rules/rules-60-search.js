@@ -344,7 +344,7 @@ function flightTalk(text, ctx) {
 // The card on screen is open and she said more about the trip.
 function flightMore(text, ctx) {
   var s = String(text || '').trim();
-  if (/^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
+  if (/^(?:啱|啱喇|啱啦|係|係呀|好|好呀|得|要|睇下|看看|ok(?:ay)?|yes|帮我找|幫我搵)[啊呀喇啦。！!]*$/i.test(s)) {
     var go = reply('好,幫你搵機票。', 'Opening the flights.', { action: { type: 'flightGo' }, pose: 'GoatTravel' }); go.written = '好，帮你找机票。'; return go;
   }
   var f = flightFacts(s, ctx.now), m;

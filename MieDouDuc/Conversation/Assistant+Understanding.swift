@@ -45,7 +45,7 @@ extension Assistant {
             return
         }
         store.dropPastAlarms()
-        if Date().timeIntervalSince(pendingSince) > (translating ? 300 : 180), Pending(pending)?.kind != .steps { pending = nil }
+        if Date().timeIntervalSince(pendingSince) > (translating ? 300 : 180), Pending(pending)?.kind != .steps, flight == nil { pending = nil }          // a card on screen still listens
         placesFound = [:]
         var now = await context()
         let assisting = assistOn && store.smart && !translating
@@ -216,7 +216,15 @@ extension Assistant {
         let answered = followUp
         if medScreen == nil && !listOpen { keepTurn() }
         if wasGuess && assistOn && reply.understood && reply.pending == nil { assistLeft = 0; aiLog = []; aiNote = false }          // she agreed to what he suggested: the help is done
+        let card = flight
         show(reply.show, en: meaning, buttons: reply.buttons)
+        // The trip card stays through a miss, a question about the trip, or a page opened from it.
+        var opens = false
+        if case .open? = reply.action { opens = true }
+        if let card, !reply.understood || reply.topic?["of"] as? String == "trip" || (card.searched && opens) {
+            flight = card
+            if pending == nil { pending = ["kind": "flight", "text": "機票"] }
+        }
         saidBefore = tapped && !answered ? "" : heard
         replied = true
         pose = reply.pose
@@ -303,7 +311,11 @@ extension Assistant {
                 speak(voice) { AudioSession.release() }
                 return
             case .flightGo?:
-                if let kept = flightKept, brain.flight(kept)?.url.isEmpty == false {
+                if let kept = flightKept, kept.searched, !kept.anywhere, let next = brain.flight(kept)?.next.first(where: { $0.main }) {
+                    flight = kept          // "好" after Google answers the question on screen: hotels, then the rest
+                    phase = .idle
+                    openNext(next)
+                } else if let kept = flightKept, brain.flight(kept)?.url.isEmpty == false {
                     flight = kept
                     searchFlights()
                 } else {

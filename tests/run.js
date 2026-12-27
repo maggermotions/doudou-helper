@@ -939,6 +939,7 @@ for (const s of ['打九一一', '有人叫我匯款', 'xyz abc', '我胸口痛'
       const back = S({ anywhere: true, ym: '2027-02', price: 700, searched: true }); ok('back from the map', back, back.step === 'after' && back.show === '哪个地方喜欢？' && back.summary === '二月 · 每人 $700 以内' && back.next.length === 0 && /travel\/explore/.test(back.url));
       ok('best month link', S({ to: '廣州' }), decodeURIComponent(S({ to: '廣州' }).best).endsWith('廣州 幾月去最好') && S({ to: '廣州', ym: '2027-03' }).best === ''); }
     for (const q of ['二月大概五百蚊有咩地方去', 'show me something around $500 for feb']) ok(q, J(q), J(q).action.anywhere === true && J(q).action.ym === '2027-02' && J(q).action.price === 500 && !J(q).action.to);
+    for (const q of ['好', '要呀', '睇下']) ok('yes to the card ' + q, J(q, P0), J(q, P0).action.type === 'flightGo');
     ok('not a trip', J('附近有冇地方食嘢'), J('附近有冇地方食嘢').action?.type !== 'flightPicker');
     // Opened in a browser on 2026-12-21: the map showed JFK LGA, the dates and 不超过 US$500.
     const map = S({ anywhere: true, ym: '2027-02', price: 500 }); ok('map link', map, /travel\/explore\?tfs=CBwQAx/.test(map.url)); console.log('MAPURL', map.url);

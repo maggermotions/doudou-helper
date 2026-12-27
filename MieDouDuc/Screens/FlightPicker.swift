@@ -53,6 +53,12 @@ struct FlightPlan: Equatable {
         if let people = new.people { plan.people = people }
         if let price = new.price { plan.price = price }
         if !new.sort.isEmpty { plan.sort = new.sort }
+        if plan.anywhere, !plan.depart.isEmpty {          // the price map takes a month: a day she says picks its month
+            plan.month = String(plan.depart.prefix(7))
+            plan.depart = ""
+            plan.back = ""
+        }
+        if !new.to.isEmpty, anywhere, searched { plan.searched = true }          // saying a place from the map is the same as tapping it
         // "三十一号返" means the first 31st after she leaves.
         if !plan.depart.isEmpty, !plan.back.isEmpty, plan.back < plan.depart, var day = FlightDay.date(plan.back), let start = FlightDay.date(plan.depart) {
             while day < start, let next = Calendar.current.date(byAdding: .month, value: 1, to: day) { day = next }
