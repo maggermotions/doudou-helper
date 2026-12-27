@@ -80,7 +80,7 @@ enum Action {
     case deleteTask(id: String)
     case deleteTasks(ids: [String])
     case openClock
-    case camera
+    case camera(album: Bool)
     case textSize(Int)                    // +1 bigger, -1 smaller
     case sayInEnglish(String, once: Bool)
     case time(place: String)              // a place the rules don't know
@@ -605,7 +605,7 @@ final class Brain {
         case "textSize":
             return .textSize((a["by"] as? NSNumber)?.intValue ?? 1)
         case "camera":
-            return .camera
+            return .camera(album: a["album"] as? Bool ?? false)
         case "say":
             return .sayInEnglish(a["text"] as? String ?? "", once: a["once"] as? Bool ?? false)
         case "openClock":

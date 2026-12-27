@@ -205,8 +205,8 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             titleBar
-                .background { if guides.route == nil { TranslationWorker(translator: assistant.translator) } }          // 做法 has its own while it is open, so Apple's download question shows above it
-                .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(done: { assistant.tookPicture($0) }) }
+                .background { if guides.route == nil && !assistant.cameraOpen { TranslationWorker(translator: assistant.translator) } }          // 做法 has its own while it is open, so Apple's download question shows above it
+                .fullScreenCover(isPresented: $assistant.cameraOpen) { CameraScreen(assistant: assistant) }
             TimerStrip(english: store.showEnglish)
             if assistant.torchOn {
                 Button { assistant.torch(false) } label: {

@@ -57,6 +57,12 @@ final class Translator: ObservableObject {
         return await LanguageAvailability().status(from: pair.from, to: pair.to) == .installed
     }
 
+    /// English to Chinese at once, for the live camera. nil when the languages aren't on the phone.
+    nonisolated static func now(_ texts: [String]) async -> [String]? {
+        guard await installed(toEnglish: false) else { return nil }
+        return await direct(texts, toEnglish: false)
+    }
+
     /// Straight to Apple's translator, without a view.
     nonisolated private static func direct(_ texts: [String], toEnglish: Bool) async -> [String]? {
         let pair = languages(toEnglish)

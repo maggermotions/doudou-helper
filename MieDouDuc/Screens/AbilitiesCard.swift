@@ -27,7 +27,7 @@ struct AbilityGroup: Identifiable {
             Ability(icon: "calendar", name: "咕咕通胜（农历）", example: "哪天搬家好？", english: "Goo Goo's almanac: lunar calendar, good days", start: "開農曆", kinds: ["moon"]),
             Ability(icon: "plus.forwardslash.minus", name: "计算器", example: "八十四加二十", english: "Calculator", start: "計數", kinds: ["calculator"]),
             Ability(icon: "dollarsign.circle", name: "换钱", example: "一百美金换多少人民币？", english: "Currency exchange rates", start: "換錢", kinds: ["money"]),
-            Ability(icon: "camera.fill", name: "拍照看字", example: "帮我看看这个餐牌", english: "Read a menu or label", start: "影相", kinds: ["camera"]),
+            Ability(icon: "camera.fill", name: "拍照看字", example: "帮我看看这个餐牌", english: "Read a menu or label", start: "翻譯", kinds: ["camera"]),
             Ability(icon: "bubble.left.and.bubble.right.fill", name: "帮我说英文", example: "英文怎么说：我想要热水", english: "Say it in English", start: "幫我講英文", kinds: ["say", "hear"]),
             Ability(icon: "figure.walk", name: "走了多少步", example: "我今天走了多少步？", english: "Steps, from the Health app", start: "我今日行咗幾多步", kinds: ["steps"]),
             Ability(icon: "plus.magnifyingglass", name: "放大镜", example: "字太小，看不清", english: "Magnifier", start: "放大鏡", kinds: ["magnifier"]),

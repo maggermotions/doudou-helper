@@ -361,9 +361,9 @@ extension Assistant {
                 await tellTime(place, visit: thisVisit)
             case .textSize(let by)?:
                 store.textSize = min(2, max(0, store.textSize + by))
-            case .camera?:
+            case .camera(let album)?:
                 phase = .idle
-                openCamera()
+                openCamera(album: album)
                 return
             case .sayInEnglish(let words, once: let once)?:
                 await tellThem(words, once: once, visit: thisVisit)
@@ -441,7 +441,7 @@ extension Assistant {
         guard visit == thisVisit else { return }
         refreshHome()
         let isSteps = Pending(pending)?.kind == .steps
-        // "Translate what?": she chooses first, so the microphone waits for her press.
+        // "How do you want to translate?": she chooses first, so the microphone waits for her press.
         var asksHow = false
         if case .none = reply.action, Pending(pending)?.kind == .say { asksHow = true }
         speak(voice) {

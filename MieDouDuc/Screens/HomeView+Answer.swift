@@ -99,7 +99,7 @@ extension HomeView {
                 goat("GooGooFuse", height: 220).frame(maxWidth: .infinity)          // one-off: Goo Goo translating, big
                 interpreter(line)
             } else {
-                if assistant.photo != nil {          // a photo of hers: Goo Goo beside the words, so the list starts high
+                if assistant.photo != nil || assistant.pose == "GooGooFuse" {          // a photo of hers, or how to translate: Goo Goo beside the words, so the list starts high
                     HStack(alignment: .center, spacing: D.Space.gap) {
                         goat("GooGooFuse", height: 134).frame(width: 140)          // one-off: Goo Goo beside the bubble
                         if !assistant.say.isEmpty { SpeechBubble(tail: nil) { answerWords(D.Text.body) } }          // nothing to tell her: no bubble

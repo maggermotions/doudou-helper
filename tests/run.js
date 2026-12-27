@@ -654,7 +654,7 @@ ph('a little cholesterol', [at3('Nutrition Facts', 0.05, 0.05, 0.3), at3('Calori
 // saying it in English
 const T = { translate: true };
 for (const [q, want] of [['幫我用英文講我要一杯凍水', '我要一杯凍水'], ['用英文同佢講我唔食辣', '我唔食辣'], ['洗手間喺邊度英文點講', '洗手間喺邊度'], ['翻譯做英文 我想退貨', '我想退貨'], ['幫我用英文問有冇大碼', '有冇大碼']]) t(q, /Translating/, r => r.action.type === 'say' && r.action.text === want, T);
-t('幫我講英文', /Translate what\?/, null, T); t('英文', /Translate what\?/, null, T); t(['幫我講英文', '呢個幾多錢'], /Translating/, r => r.action.text === '呢個幾多錢', T); t(['幫我講英文', '聽日朝早七點有冇位'], /Translating/, r => r.action.text === '聽日朝早七點有冇位', T); t(['幫我講英文', '算啦'], /never mind/i, null, T);
+t('幫我講英文', /How do you want to translate\?/, null, T); t('英文', /How do you want to translate\?/, null, T); t(['幫我講英文', '呢個幾多錢'], /Translating/, r => r.action.text === '呢個幾多錢', T); t(['幫我講英文', '聽日朝早七點有冇位'], /Translating/, r => r.action.text === '聽日朝早七點有冇位', T); t(['幫我講英文', '算啦'], /never mind/i, null, T);
 for (const q of ['睇下呢個寫咩', '睇下餐牌', '呢個係咩嚟㗎', '睇唔明餐牌', '影張相翻譯', '幫我睇下呢包嘢嘅成分', '餐牌', '呢張嘢寫咗啲咩', '看一下這個是什麼', 'what does this say']) t(q, /Opening the camera/, r => r.action.type === 'camera', T);
 t('睇下我張單', /to do/, null, T); t('睇下天氣', /weather/, null, T); t('聽朝七點叫我起身', /Set alarm|already/, null, T); t('今日係咩日子', /./, r => !(r.action && r.action.type === 'camera'), T); t('睇下巴士幾時到', /bus/i, null, T);
 for (const [a, b] of [['洗手間喺邊度呀', '洗手間在哪裡'], ['呢個幾多錢', '這個多少錢'], ['我唔食豬肉', '我不吃豬肉'], ['有冇熱水', '有沒有熱水'], ['唔該俾我一杯凍水', '謝謝給我一杯冰水'], ['可唔可以講慢啲', '可不可以說慢些'], ['我唔識講英文', '我不會說英文'], ['請問洗手間在哪裡', '請問洗手間在哪裡']]) plainChinese(a) === b ? pass++ : (fail++, console.log('FAIL plain', a, plainChinese(a)));
@@ -787,7 +787,7 @@ for (const q of ['股票跌咗', '價錢跌咗好多', '記低買煙火', 'gas s
 }
 // the asking is never part of the translation
 for (const q of ['可唔可以幫我翻譯我迷路了', '你可以幫我翻譯嗎 我迷路了', '幫我翻譯一下,我迷路了', '可以幫我翻譯成英文嗎?我迷路了', '麻煩你幫我譯做英文 我迷路了', '都都幫我翻譯我迷路了', '我想翻譯我迷路了', 'can you help me translate 我迷路了', 'please translate 我迷路了', 'Can you translate this for me: 我迷路了', '幫我 translate 我迷路了', '幫我用英文講我迷路了', '請幫我翻譯這句話 我迷路了', '幫我翻譯我迷路了做英文']) { t(q, /Translating/, r => r.action.text === '我迷路了', { translate: true }); t(['幫我講英文', q], /Translating/, r => r.action.text === '我迷路了', { translate: true }); }
-for (const q of ['可唔可以幫我翻譯', '你可以幫我翻譯嗎', 'can you help me translate', '幫我翻譯一下']) t(q, /Translate what\?/, r => r.pending.kind === 'say', { translate: true });
+for (const q of ['可唔可以幫我翻譯', '你可以幫我翻譯嗎', 'can you help me translate', '幫我翻譯一下']) t(q, /How do you want to translate\?/, r => r.pending.kind === 'say', { translate: true });
 t('幫我翻譯我胸口痛', /Translating/, r => r.action.text === '我胸口痛', { translate: true }); t('translate this menu', /camera/i, null, { translate: true });
 // Chinglish
 t('milk 同 bread 加落 list', /Reminders/, r => r.action.title === '牛奶、麵包'); t('牛奶加落清單', /buy milk|牛奶/, r => r.action.title === '牛奶');
@@ -1050,8 +1050,10 @@ t(['打電話俾爸爸', '開電話簿'], /choose a person/, r => r.action.call 
   t(['how to tie a tie', '睇片'], /Searching YouTube for/, null, W); t(['how to tie a tie', '上 Google 搵'], /Searching Google for/, null, W); t(['點樣織毛衣', 'youtube'], /Searching YouTube for/, null, W);
   for (const [q, want] of [['我想睇粵劇', /YouTube for/], ['youtube tai chi', /YouTube for/], ['google tai chi', /Google for/], ['美國總統係邊個', /Google for/], ['糖尿病食得咩', /Google for/]]) t(q, want, null, W);
   // something written: the camera
-  for (const q of ['can you help me translate this phrase', 'translate this', '幫我翻譯呢句', '呢句咩意思', 'what does this mean']) t(q, /Translate what\?/, r => r.buttons[0].label === '📷 影相', P);
+  for (const q of ['can you help me translate this phrase', 'translate this', '幫我翻譯呢句', '呢句咩意思', 'what does this mean']) t(q, /How do you want to translate\?/, r => r.buttons[0].label === '📷 拍照', P);
   for (const q of ['translate this sign', '呢張紙寫咩', 'read this for me', '翻譯呢張相', 'translate this letter', '封信寫咩']) t(q, /Opening the camera/, null, P);
+  t('I want to translate this', /How do you want to translate\?/, r => r.buttons.length === 3 && r.pose === 'GooGooFuse', P);
+  t(['translate this', '揀相'], /Choose a photo/, r => r.action.type === 'camera' && r.action.album === true, P); t(['translate this', '講嘢翻譯'], /Press the red button/, r => r.pending.kind === 'say', P);
   t(['幫我翻譯呢句', '影相'], /Opening the camera/, null, P); t(['幫我翻譯呢句', '我頭痛'], /Translating/, null, P); t('translate I am lost', /Translating/, r => r.action.text === 'I am lost', P); t('幫我翻譯呢個幾多錢', /Translating/, null, P);
   const M = { ...P, people: [{ names: ['Mom'], address: '12 Elm St, Brooklyn' }, { names: ['Jenny (個女)', '個女'], address: '7 C St' }] };
   for (const q of ['teach me how to get to my moms house', "teach me how to get to my mom's house", '教我點去阿媽屋企', '點去我媽咪屋企', 'show me the way to mom\'s house', 'how to get to mom\'s', '話我知點去阿媽屋企']) t([q, 'drive'], /by car/, r => D(r, '12 Elm St, Brooklyn'), M);

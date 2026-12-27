@@ -293,7 +293,7 @@ extension HomeView {
             HStack(spacing: D.Space.inset) {
                 // The red button is for her own next sentence.
                 smallButton(line.hers ? "再说一次" : "再听一次", "Again", .other) { assistant.sayAgain() }
-                smallButton(line.hers ? "听对方说" : "请对方再说", line.hers ? "Their turn" : "Ask them again", .main) { assistant.hearThem() }
+                smallButton(line.hers ? "对方说英文" : "请对方再说", line.hers ? "Their turn" : "Ask them again", .main) { assistant.hearThem() }
             }
         }
     }
