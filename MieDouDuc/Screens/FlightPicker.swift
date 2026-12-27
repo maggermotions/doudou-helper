@@ -447,7 +447,7 @@ struct FlightPicker: View {
 
     private var confirm: some View {
         VStack(spacing: D.Space.gap) {
-            Text(answer.known ? "只找直飞或转一次机。" : "这个城市只能照名字找，不能限转机次数。")
+            Text("只找直飞或转一次机。")
                 .sized(D.Text.note, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DouDouButton(look: .main, title: "啱，帮我找机票", meaning: english ? "Yes, find flights" : nil, minHeight: D.Tap.button, titleSize: 17, action: search)
