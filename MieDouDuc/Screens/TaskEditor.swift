@@ -20,7 +20,7 @@ struct TaskEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(D.Text.talk, .semibold)
+            Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(D.Text.screenTitle, .semibold)
             TextField("例如：买牛奶", text: form.title)
                 .sized(D.Text.body, .semibold)
                 .focused($writing)

@@ -64,7 +64,7 @@ struct MedicineView: View {
             HStack(alignment: .bottom, spacing: D.Space.inset) {
                 Image("GoatMedicine").resizable().scaledToFit().frame(height: 112).accessibilityHidden(true).modifier(Hop(when: assistant.cheered))
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text("我的药").sized(D.Text.talk, .semibold)
+                    Text("我的药").sized(D.Text.screenTitle, .semibold)
                     Text(today.isEmpty ? "今天没有要吃的药" : "今天记录了 \(today.filter { $0.left.isEmpty }.count)/\(today.count) 次").sized(D.Text.body)
                     english("My medicine")
                 }
@@ -165,7 +165,7 @@ struct MedicineView: View {
             HStack(alignment: .bottom, spacing: D.Space.inset) {
                 Image("GoatMedicine").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text(title.0).sized(D.Text.talk, .semibold).minimumScaleFactor(0.8)
+                    Text(title.0).sized(D.Text.screenTitle, .semibold).minimumScaleFactor(0.8)
                     Text(Self.clock(dose.minutes)).sized(D.Text.body)
                     english(title.1)
                 }

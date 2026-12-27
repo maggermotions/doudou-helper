@@ -28,7 +28,7 @@ extension HomeView {
             HStack(alignment: .bottom, spacing: D.Space.gap) {
                 goat("GoatNotes", height: 112).modifier(Hop(when: assistant.cheered))
                 VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text("清单").sized(D.Text.talk, .semibold)
+                    Text("清单").sized(D.Text.screenTitle, .semibold)
                     Text("\(alarms.count) 个闹钟，\(todosLeft) 件事").sized(D.Text.body)
                     english("\(alarms.count) alarms, \(todosLeft) to do")
                 }

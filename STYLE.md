@@ -61,7 +61,8 @@ Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.2
 | Step | Code | Size | Weight | Use |
 |---|---|---|---|---|
 | title | `D.Text.title` | 34 | heavy | 咩都得 and the big numbers (37°F) |
-| talk | `D.Text.talk` | 28 | semibold | screen titles |
+| screen title | `D.Text.screenTitle` | 22 | semibold | the name at the top of a screen |
+| talk | `D.Text.talk` | 28 | semibold | big words: answers, translations, alarm and timer digits |
 | talk button | `D.Text.talkButton` (`TalkBar`) | 24 | bold | the talk button's words |
 | tab / chip | `D.Text.tab` (`TabbedCard`, `DouDouChip`) | 15 | semibold when chosen, else regular | tab names, chip words |
 | heading | `D.Text.heading` (`GroupSection`) | 14 | medium | headings above a card |
@@ -89,7 +90,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | Choice chip | `D.Tap.chip` | 42 tall (the one exception to the 44 press area) |
 | Emergency (911, 988) | `D.Tap.emergency` | 72 |
 | Talk button | `D.Tap.talk` | 80, capsule; keyboard button (`D.Tap.keyboard`) is a 44 circle on its right |
-| Icon disc | `D.Icon.disc` | 32, celadon with jade mark |
+| Icon disc | `D.Icon.disc` | 32, celadon with jade mark. Grows with text size, never past 40; the mark stops with it |
 
 ## Corners (`D.Radius`)
 

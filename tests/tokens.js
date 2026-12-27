@@ -43,7 +43,7 @@ const sizes = {
   'space-edge': 'Space.edge', 'space-section': 'Space.section',
   'radius-box': t + 'cornerRadius', 'radius-tile': t + 'tileCornerRadius',
   'tap-min': t + 'minTapTarget', 'chip-height': t + 'chipHeight', 'button-height': t + 'buttonHeight', 'row-height': t + 'minRowHeight',
-  'tap-emergency': t + 'emergencyHeight', 'tap-talk': t + 'talkButtonHeight', 'disc': t + 'discBaseSize', 'keyboard-button': t + 'keyboardButton',
+  'tap-emergency': t + 'emergencyHeight', 'tap-talk': t + 'talkButtonHeight', 'disc': t + 'discBaseSize', 'disc-max': t + 'discMaxSize', 'keyboard-button': t + 'keyboardButton',
   'tile-height': t + 'tileHeight', 'tile-value-foot': t + 'tileValueFoot', 'home-talk-gap': t + 'homeTalkGap',
   'hand-height': t + 'handHeight', 'hand-ring': t + 'handRing', 'hand-line': t + 'handLine',
 };
@@ -53,7 +53,7 @@ for (const family of ['spacing', 'radius', 'size']) {
     same(tok.name, value(sizes[tok.name]), px(tok.value));
   }
 }
-const textName = { 'talk-button': 'talkButton', answer: 'body' };
+const textName = { 'screen-title': 'screenTitle', 'talk-button': 'talkButton', answer: 'body' };
 for (const style of guide.type.groups[0].styles) {
   const name = textName[style.name] || style.name;
   const got = name === 'small' ? value(t + 'smallText') : value('Text.' + name);
