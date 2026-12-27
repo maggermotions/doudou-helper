@@ -41,6 +41,7 @@ struct NavTopBar<Trailing: View>: View {
     var showBack: Bool = true
     var backTitle: String = "Back"
     var onBack: (() -> Void)? = nil
+    var backGlow = false          // the tour points at Back
     @ViewBuilder var trailing: () -> Trailing
 
     private var scale: CGFloat {
@@ -51,11 +52,13 @@ struct NavTopBar<Trailing: View>: View {
         showBack: Bool = true,
         backTitle: String = "Back",
         onBack: (() -> Void)? = nil,
+        backGlow: Bool = false,
         @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
     ) {
         self.showBack = showBack
         self.backTitle = backTitle
         self.onBack = onBack
+        self.backGlow = backGlow
         self.trailing = trailing
     }
 
@@ -75,6 +78,7 @@ struct NavTopBar<Trailing: View>: View {
                     .contentShape(Rectangle())          // the whole 44 pt row presses, not just the letters
                 }
                 .buttonStyle(.plain)
+                .modifier(TourGlow(on: backGlow))
             }
             Spacer()
             trailing()

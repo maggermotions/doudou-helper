@@ -9,9 +9,7 @@ private struct ToolBar: View {
     let title: String
     let close: () -> Void
     var body: some View {
-        HStack {
-            DouDouButton(look: .other, title: "Back", glyph: .system("chevron.left"), fillsWidth: false, action: close)
-            Spacer()
+        NavTopBar(onBack: close) {
             Text(title).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
         }
         .padding(.horizontal, D.Space.edge)

@@ -343,17 +343,7 @@ struct HomeView: View {
 
     /// Always top left, on every screen except home.
     var backButton: some View {
-        Button { assistant.goBack() } label: {
-            HStack(spacing: D.Space.inline) {
-                Image(systemName: "chevron.left").sized(D.Text.body, .bold)
-                Text("Back").sized(D.Text.body, .semibold)
-            }
-            .foregroundStyle(Color.jade)          // anything she presses is jade
-            .frame(minWidth: 72, minHeight: D.Tap.min, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .modifier(TourGlow(on: assistant.tourTarget == .back))
+        NavTopBar(onBack: { assistant.goBack() }, backGlow: assistant.tourTarget == .back)
     }
 
     /// Small and plain: it's for the family, not for her. Jade and underlined while on. The area to press stays big.
