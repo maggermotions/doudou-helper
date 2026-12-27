@@ -216,7 +216,13 @@ var MONTHS_EN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8
 var FLY_FROM = ['JFK', 'LGA'];                 // New York: these two only, not EWR
 // Where she can fly: [words for it, name, English, country, airports, Google's city id if the airport code alone fails]
 var FLY_CITIES = [
-  ['廣州|guangzhou|canton', '廣州', 'Guangzhou', '中國', ['CAN'], '/m/0393g'], ['香港|hong ?kong', '香港', 'Hong Kong', '中國', ['HKG']],
+  ['廣州|guangzhou|canton', '廣州', 'Guangzhou', '中國', ['CAN'], '/m/0393g'],
+  // Home towns with no airport: Google finds nothing for them, so search Guangzhou's.
+  ['台山|taishan|toisan', '台山', 'Taishan', '中國', ['CAN'], '/m/0393g'],
+  ['開平|开平|kaiping', '開平', 'Kaiping', '中國', ['CAN'], '/m/0393g'],
+  ['恩平|enping', '恩平', 'Enping', '中國', ['CAN'], '/m/0393g'],
+  ['新會|新会|xinhui', '新會', 'Xinhui', '中國', ['CAN'], '/m/0393g'],
+  ['江門|江门|jiangmen', '江門', 'Jiangmen', '中國', ['CAN'], '/m/0393g'], ['香港|hong ?kong', '香港', 'Hong Kong', '中國', ['HKG']],
   ['深圳|shenzhen', '深圳', 'Shenzhen', '中國', ['SZX']], ['上海|shanghai', '上海', 'Shanghai', '中國', ['PVG', 'SHA']],
   ['北京|beijing', '北京', 'Beijing', '中國', ['PEK', 'PKX']], ['澳門|macau', '澳門', 'Macau', '中國', ['MFM']], ['珠海|zhuhai', '珠海', 'Zhuhai', '中國', ['ZUH']],
   ['福州|fuzhou', '福州', 'Fuzhou', '中國', ['FOC']], ['廈門|厦门|xiamen', '廈門', 'Xiamen', '中國', ['XMN']], ['成都|chengdu', '成都', 'Chengdu', '中國', ['TFU', 'CTU']],
