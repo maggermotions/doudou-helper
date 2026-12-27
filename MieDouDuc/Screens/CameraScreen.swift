@@ -383,7 +383,7 @@ struct CameraScreen: View {
             if picked.isEmpty {
                 photo(shot)
                 HStack(spacing: D.Space.gap) {
-                    DouDouButton(look: .main, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
+                    DouDouButton(look: .other, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
                     again(.main)
                 }
             } else {

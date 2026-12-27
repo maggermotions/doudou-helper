@@ -122,7 +122,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 - **All button words are semibold,** with or without a box. The colours come from the button's look (`ButtonFill`), never from the screen.
 - **Add:** a ring with a plus (a bare ＋ reads as 十), then only the noun in Chinese: 闹钟, 药, 提醒. The English line keeps "Add alarm". VoiceOver says the whole phrase. A rounded rectangle, never a pill.
 - **Answers under DouDou are Main** (dark jade): every answer that does something (Maggie, 2026-12-24). Only a way out (不要, 不用, 都不是, 以后都不用, 不对) is Other; 911 and 988 stay red.
-- **Translation screens: every button is Main** (dark jade): camera, translated photo, the close-up and their problem screens (Maggie, 2026-12-26).
+- **Translation screens: every button is Main** (dark jade): camera, translated photo, the close-up and their problem screens, except 看原文 / 看中文 (See English), which is Other (Maggie, 2026-12-26).
 - **Either/or actions share one row** (Maggie, 2026-12-26): when she picks one of them, they sit two to a row in equal widths, where it makes sense; a third goes on the second row, full width. Two stack only when the words don't fit. A 911 or 988 button always has its own row. "See others" is jade words with a ›.
 - **Not part of the button set** (they keep their own look): the talk button, home tiles, calculator keys, the flashlight and magnifier tool buttons, the recent-people cards, and iPhone rows in editor screens.
 - **Calling family is jade.** Only 911 and 988 are red.
