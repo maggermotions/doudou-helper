@@ -274,9 +274,9 @@ struct CameraScreen: View {
                 }
             }
             HStack(spacing: D.Space.gap) {
-                choose(.other)
+                choose(.main)
                 if assistant.lastShot != nil {
-                    DouDouButton(look: .other, title: "看上一张", meaning: english ? "Last photo" : nil) { original = false; assistant.seePhoto() }
+                    DouDouButton(look: .main, title: "看上一张", meaning: english ? "Last photo" : nil) { original = false; assistant.seePhoto() }
                 }
             }
         } else {
@@ -287,7 +287,7 @@ struct CameraScreen: View {
             DouDouButton(look: .main, title: "打开设置", meaning: english ? "Open Settings" : nil) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
-            choose(.other)
+            choose(.main)
         }
     }
 
@@ -369,7 +369,7 @@ struct CameraScreen: View {
             }
         }
         HStack(spacing: D.Space.gap) {
-            DouDouButton(look: .other, title: "看全部", meaning: english ? "See whole photo" : nil) { wholePhoto() }
+            DouDouButton(look: .main, title: "看全部", meaning: english ? "See whole photo" : nil) { wholePhoto() }
             again(.main)
         }
     }
@@ -383,7 +383,7 @@ struct CameraScreen: View {
             if picked.isEmpty {
                 photo(shot)
                 HStack(spacing: D.Space.gap) {
-                    DouDouButton(look: .other, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
+                    DouDouButton(look: .main, title: original ? "看中文" : "看原文", meaning: english ? (original ? "See Chinese" : "See English") : nil) { original.toggle() }
                     again(.main)
                 }
             } else {
@@ -394,7 +394,7 @@ struct CameraScreen: View {
             photo(shot)
             HStack(spacing: D.Space.gap) {
                 again(.main)
-                choose(.other)
+                choose(.main)
             }
         case .failed:
             title("现在翻译不了", "Can't translate right now")
