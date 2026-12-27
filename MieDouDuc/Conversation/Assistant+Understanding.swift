@@ -441,11 +441,14 @@ extension Assistant {
         guard visit == thisVisit else { return }
         refreshHome()
         let isSteps = Pending(pending)?.kind == .steps
+        // "Translate what?": she chooses first, so the microphone waits for her press.
+        var asksHow = false
+        if case .none = reply.action, Pending(pending)?.kind == .say { asksHow = true }
         speak(voice) {
             // It asked her something, so listen for the answer without another press.
             // The first time he didn't understand, he listens again too.
             let again = !reply.understood && spoken && self.misses == 1
-            if (self.pending != nil && !isSteps && !self.quietly) || again { self.listen(answering: true) } else { AudioSession.release() }
+            if (self.pending != nil && !isSteps && !asksHow && !self.quietly) || again { self.listen(answering: true) } else { AudioSession.release() }
         }
     }
 
