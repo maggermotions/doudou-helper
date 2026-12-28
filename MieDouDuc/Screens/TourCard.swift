@@ -14,15 +14,8 @@ struct TourCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: D.Space.inline) {
             HStack(spacing: D.Space.gap) {
-                HStack(spacing: D.Space.inline) {
-                    Image(systemName: "graduationcap.fill").sized(D.Text.tab, .medium)
-                    Text(english ? "新手指南 · Guide" : "新手指南").sized(D.Text.tab, .medium)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, D.Space.inset)
-                .frame(minHeight: 28)
-                .background(Color.jade, in: Capsule())
-                .accessibilityAddTraits(.isHeader)
+                DouDouTag(words: english ? "新手指南 · Guide" : "新手指南", icon: "graduationcap.fill", solid: true)
+                    .accessibilityAddTraits(.isHeader)
                 HStack(spacing: D.Space.inline) {
                     ForEach(0..<Tour.steps.count, id: \.self) { Circle().fill($0 == index ? Color.jade : Color.jade.opacity(0.25)).frame(width: 7, height: 7) }
                 }
