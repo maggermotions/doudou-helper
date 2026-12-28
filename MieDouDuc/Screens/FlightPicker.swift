@@ -336,14 +336,10 @@ struct FlightPicker: View {
     private var typedCity: some View {
         HStack(spacing: D.Space.gap) {
             TextField("城市名", text: $city)
-                .sized(D.Text.body, .semibold)
                 .focused($writing)
                 .submitLabel(.done)
                 .onSubmit(typed)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
+                .fieldBox(writing: writing)
                 .onAppear { writing = true }
             DouDouButton(look: .main, title: "好", meaning: english ? "OK" : nil, fillsWidth: false, action: typed)
         }

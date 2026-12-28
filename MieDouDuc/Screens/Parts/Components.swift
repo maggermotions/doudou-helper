@@ -396,7 +396,7 @@ struct ListRow<Trailing: View>: View {
             .frame(minHeight: DouDouTheme.minRowHeight * scale)
             .contentShape(Rectangle())
         }
-        .buttonStyle(DouDouRowPressStyle())
+        .buttonStyle(RowPress())
         .accessibilityLabel(spokenLabel ?? (title + (subtitle.map { "，" + $0 } ?? "")))
         .overlay(alignment: .bottom) {
             if showDivider {
@@ -416,14 +416,6 @@ extension ListRow where Trailing == EmptyView {
          showChevron: Bool = false, showDivider: Bool = true, onTap: (() -> Void)? = nil, spokenLabel: String? = nil) {
         self.init(glyph: glyph, title: title, subtitle: subtitle, titleFontSize: titleFontSize, titleWeight: titleWeight, showChevron: showChevron,
                   showDivider: showDivider, onTap: onTap, spokenLabel: spokenLabel, trailing: { EmptyView() })
-    }
-}
-
-/// Pressed = a slightly darker fill. No shrinking.
-struct DouDouRowPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? DouDouTheme.celadon : Color.clear)          // the card behind supplies the white
     }
 }
 
@@ -488,7 +480,7 @@ struct TabbedCard<Content: View>: View {
                             .frame(height: isSelected ? 2.5 : 1)
                     }
                 }
-                .buttonStyle(DouDouRowPressStyle())
+                .buttonStyle(RowPress())
                 .accessibilityLabel(tab.spokenLabel ?? tab.name)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
@@ -771,3 +763,50 @@ struct UndoAlertBar: View {
 
 // MARK: - 11. Talk Bar
 // The talk bar is `TalkBar` in Parts/Buttons.swift: the app's own capsule with voice bars, breathing and phase captions, 80 pt tall.
+
+// MARK: - Text field
+
+/// The one text box: white, a 1 pt jade line (2 pt while typing), 17 pt words. Pass the screen's own focus as `writing`.
+struct FieldBox: ViewModifier {
+    let writing: Bool
+    @Environment(\.isEnabled) private var enabled
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: D.Radius.box)
+        content
+            .sized(D.Text.body)
+            .padding(.horizontal, D.Space.edge)
+            .frame(minHeight: D.Tap.min)
+            .background(Color.white, in: shape)
+            .overlay(shape.strokeBorder(Color.jade, lineWidth: writing ? 2 : 1))
+            .opacity(enabled ? 1 : D.disabled)
+    }
+}
+
+extension View {
+    func fieldBox(writing: Bool) -> some View { modifier(FieldBox(writing: writing)) }
+}
+
+/// A text box that keeps its own focus, for screens that don't need to move it.
+struct DouDouField: View {
+    let hint: String
+    @Binding var text: String
+    @FocusState private var writing: Bool
+
+    var body: some View {
+        TextField(hint, text: $text)
+            .focused($writing)
+            .submitLabel(.done)
+            .fieldBox(writing: writing)
+    }
+}
+
+/// The small English line under the Chinese while EN is on.
+struct EnglishLine: View {
+    let words: String
+    let on: Bool
+
+    var body: some View {
+        if on && !words.isEmpty { Text(words).sized(D.Text.small).foregroundStyle(D.quietInk) }
+    }
+}

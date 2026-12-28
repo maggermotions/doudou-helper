@@ -50,7 +50,7 @@ Three rules decide every case:
 | Warning yellow | `Color.warnYellow` #FFC21A | the warning triangle on a food label (`WarningMark`) | fills, buttons, text |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
-Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
+Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for list rows. Answer buttons have no disc: the icon sits beside the words, at their size and colour; only a face and the Google logo keep a circle.
 
 Night: out of scope for this guide.
 
@@ -115,7 +115,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is warm cream `parchment` by day, as is the calculator's number display) | — | — | — |
 | `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
-| Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |
+| Text field (`DouDouField`, `.fieldBox`) | white, jade 1 pt, 44 tall, 17 pt words | — | focus: jade 2 pt | 40 % |
 
 ### Buttons
 

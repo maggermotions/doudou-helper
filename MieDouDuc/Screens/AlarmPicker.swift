@@ -53,13 +53,7 @@ struct AlarmPicker: View {
                     .transition(.opacity)
                 }
             }
-            TextField("名字，例如：起床（可以不写）", text: $name)
-                .sized(D.Text.body, .semibold)
-                .submitLabel(.done)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.min)
-                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1))
+            DouDouField(hint: "名字，例如：起床（可以不写）", text: $name)
             Text(words(alarm) + " 响").sized(D.Text.body, .semibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             DouDouButton(look: .main, title: start == nil ? "设闹钟" : "改闹钟", meaning: english ? (start == nil ? "Set alarm" : "Change alarm") : nil) { save(alarm) }
         }

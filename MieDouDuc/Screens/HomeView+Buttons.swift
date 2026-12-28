@@ -74,7 +74,7 @@ extension HomeView {
         for button in others {
             let face = ButtonFace(button.label.simplified)
             let words = (face.words as NSString).size(withAttributes: [.font: font]).width
-            let icon: CGFloat = face.icon.isEmpty && !face.google ? 0 : iconSize + 10
+            let icon: CGFloat = face.google ? iconSize + 10 : face.icon.isEmpty ? 0 : TextSizes.points(D.Icon.regular, store.textSize) + 10
             if words + icon + 28 > room { return single }
         }
         let pairs = stride(from: 0, to: others.count, by: 2).map { start in
@@ -83,7 +83,7 @@ extension HomeView {
         return (lead.map { [ButtonRow(id: $0.id, buttons: [$0])] } ?? []) + pairs
     }
 
-    /// The one icon disc (32 pt), grown by her text-size setting like the words beside it.
+    /// A face or the Google logo in its circle, grown by her text-size setting. Other icons have no circle.
     var iconSize: CGFloat { TextSizes.points(D.Icon.disc, store.textSize) }
 
     /// Jade words and a ›, no box: "see others" under the people.
@@ -133,17 +133,14 @@ extension HomeView {
                     .frame(width: iconSize, height: iconSize).background(Color.white, in: Circle()).accessibilityHidden(true)
             }
         } else if button.card == "place" {
-            Image(systemName: "mappin.and.ellipse").sized(D.Text.body, .bold).foregroundStyle(DouDouTheme.jade)
-                .frame(width: iconSize, height: iconSize).background(Color.white, in: Circle())
+            Image(systemName: "mappin.and.ellipse").sized(D.Text.body, .bold).frame(minWidth: D.Icon.regular).accessibilityHidden(true)
         } else if face.google {
             Image("GoogleG").resizable().scaledToFit().frame(width: iconSize * 0.66, height: iconSize * 0.66)          // the logo inside the disc
                 .frame(width: iconSize, height: iconSize)
                 .background(Color.white, in: Circle())
                 .accessibilityHidden(true)
-        } else if !face.icon.isEmpty {
-            let size = face.look == .emergency ? D.Tap.min : iconSize          // the 72 pt emergency button carries a bigger disc
-            Image(systemName: face.icon).font(.system(size: size * 0.53, weight: .bold)).foregroundStyle(face.mark)          // the mark is half the disc, so it grows with it
-                .frame(width: size, height: size).background(face.circle, in: Circle())
+        } else if !face.icon.isEmpty {          // no circle: the icon takes the words' size and colour
+            Image(systemName: face.icon).sized(face.look == .emergency ? D.Text.talk : D.Text.body, .bold).frame(minWidth: D.Icon.regular).accessibilityHidden(true)
         }
     }
 }

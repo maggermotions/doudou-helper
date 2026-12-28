@@ -101,8 +101,6 @@ struct AddButton: View {
 struct ButtonFace {
     var words: String
     var icon = ""
-    var mark = DouDouTheme.jade
-    var circle = Color.white
     var look = ButtonLook.main          // every answer that does something is dark jade; only a way out is pale
     var google = false           // its own logo instead of an icon
     var suggested = false        // ✓ or 📞: the one DouDou suggests
@@ -115,7 +113,7 @@ struct ButtonFace {
     init(_ label: String) {
         words = label
         google = label.contains("Google")
-        // One icon disc for everything: a jade mark on white (911 and 988: a red mark on white).
+        // The sign in the label becomes a plain icon, the colour of the words.
         let signs: [(String, String)] = [
             ("✓", "checkmark"), ("✗", "xmark"), ("📞", "phone.fill"),
             ("🔍", "magnifyingglass"), ("📍", "mappin.and.ellipse"), ("🗺️", "map.fill"), ("🚏", "bus"), ("🚌", "bus.fill"), ("🚗", "car.fill"), ("🚶", "figure.walk"), ("👤", "person.crop.circle"), ("🚕", "car.side.fill"), ("🔄", "arrow.left.arrow.right"),
@@ -128,13 +126,11 @@ struct ButtonFace {
             icon = name
             if sign == "✓" { suggested = true }
             if sign == "✗" { look = .other }
-            if sign == "＋" { circle = .clear; mark = .white }          // the ring is its own circle, white on the dark button
             if sign == "📞" {
                 // Red is for real emergencies. Calling her daughter is the main jade button.
                 let urgent = words.contains("911") || words.contains("988")
                 look = urgent ? .emergency : .main
                 suggested = true
-                if urgent { mark = DouDouTheme.ring }
             }
             break
         }
