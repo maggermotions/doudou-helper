@@ -307,8 +307,8 @@ extension HomeView {
         ListCard {
             ForEach(hours) { hour in
                 ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: store.showEnglish ? hour.timeEn + " · " + hour.wordEn : nil,
-                        titleLines: 1, showDivider: hour.id != hours.last?.id,
-                        spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp) {
+                        showDivider: hour.id != hours.last?.id,
+                        spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp, titleLines: 1) {
                     HStack(spacing: D.Space.gap) {          // one line: the words, then the temperature; no rain colour
                         Text(hour.word.simplified).sized(D.Text.body).lineLimit(1).minimumScaleFactor(0.7)
                         Text(hour.temp).sized(D.Text.body, .semibold)
