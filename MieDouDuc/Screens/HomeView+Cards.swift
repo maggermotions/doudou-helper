@@ -306,12 +306,14 @@ extension HomeView {
     func hourList(_ hours: [HourRow]) -> some View {
         ListCard {
             ForEach(hours) { hour in
-                let colour = hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink          // rain in blue
-                let words = hour.word.simplified + (store.showEnglish ? "\n" + hour.timeEn + " · " + hour.wordEn : "")
-                ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: words, subtitleFontSize: D.Text.body, subtitleColor: colour,
-                        titleColor: colour, showDivider: hour.id != hours.last?.id,
+                ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: store.showEnglish ? hour.timeEn + " · " + hour.wordEn : nil,
+                        titleLines: 1, showDivider: hour.id != hours.last?.id,
                         spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp) {
-                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(colour)
+                    HStack(spacing: D.Space.gap) {          // one line: the words, then the temperature; no rain colour
+                        Text(hour.word.simplified).sized(D.Text.body).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(hour.temp).sized(D.Text.body, .semibold)
+                    }
+                    .foregroundStyle(Color.ink)
                 }
             }
         }
