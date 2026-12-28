@@ -39,7 +39,7 @@ struct AbilityGroup: Identifiable {
             Ability(icon: "fork.knife", name: "附近的店", example: "附近有什么餐厅？", english: "Places nearby", start: "附近餐廳", kinds: ["places"]),
             Ability(icon: "bus.fill", name: "Bus 几时到", example: "Q58 什么时候到？", english: "Bus times", start: "附近巴士站", kinds: ["bus"]),
             Ability(icon: "location.fill", name: "告诉家人我在哪", example: "告诉女儿我在哪里", english: "Send family where I am", start: "發我位置"),
-            Ability(icon: "sun.max.fill", name: "天气", example: "明天冷不冷？香港几度？", english: "Weather, here and in other cities", start: "今日天氣", kinds: ["weather", "city"]),
+            Ability(icon: "sun.max.fill", name: "天气", example: "明天冷不冷？香港几度？", english: "Weather, here and in other cities", start: "今日天氣", kinds: ["weather"]),
             Ability(icon: "globe.asia.australia.fill", name: "外地几点", example: "广州现在几点？", english: "Time elsewhere", start: "外地幾點", kinds: ["time"]),
             Ability(icon: "wifi", name: "连 Wi-Fi", example: "连 Wi-Fi", english: "Join Wi-Fi", start: "連wifi", kinds: ["wifi"]),
             Ability(icon: "airplane", name: "机票", example: "三月去广州的机票", english: "Plane tickets", start: "搵機票", kinds: ["open:flights"]),

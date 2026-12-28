@@ -424,7 +424,7 @@ function decide(text, ctx) {
     if (smaller && ctx.textSize <= 0) return reply('啲字已經最細喇。', 'The text is already the smallest.');
     return reply(bigger ? '好,啲字大咗喇。' : '好,啲字細咗喇。', bigger ? 'Text is bigger now.' : 'Text is smaller now.', { action: { type: 'textSize', by: bigger ? 1 : -1 } });
   }
-  var more = busAgain(s, ctx) || cityList(text, s, ctx) || shopping(text) || subway(text, s, ctx);
+  var more = busAgain(s, ctx) || shopping(text) || subway(text, s, ctx);
   if (more) return more;
   var english1 = sayWhat(text), inEn = String(text).match(/^點(?:樣|樣樣)?講(.+?)(?:用)?(?:英文|in english)$/i);
   if (inEn) english1 = inEn[1].trim();

@@ -431,8 +431,6 @@ extension Assistant {
             case .pickContact(name: let name, mode: let mode, call: let call)?:
                 speak(voice) { if call { self.pickPhone(for: name) } else { self.pickContact(for: name, mode: mode) } }
                 return
-            case .city(add: let add, let question)?:
-                await changeCity(question, add: add, visit: thisVisit)
             case .weather(let question)?:
                 await tellWeather(question, visit: thisVisit)
             case .steps(day: let day)?:

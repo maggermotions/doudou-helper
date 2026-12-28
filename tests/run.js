@@ -707,9 +707,9 @@ const sj = (lines) => JSON.parse(subwayJSON(FEED, JSON.stringify({ lines, now: N
 const S7 = sj(['7']), SB = sj(['7', 'E']), SG = sj(['G']);
 S7.alerts.length === 1 && /7 號線有啲站唔停/.test(S7.say) && S7.alerts[0].text === 'Manhattan-bound 7 skips 74 St-Broadway' ? pass++ : (fail++, console.log('FAIL subway 7', JSON.stringify(S7)));
 SB.alerts[0].line === 'E' && SB.alerts.length === 2 && !SG.alerts.length && /冇改動通知/.test(SG.say) ? pass++ : (fail++, console.log('FAIL subway', JSON.stringify(SB), JSON.stringify(SG)));
-// cities
-for (const q of ['幫我加 Boston 入 Weather', '加 Boston 入天氣', 'add Boston to weather']) t(q, /Adding Boston/, r => r.action.type === 'city' && r.action.add, { meds: true });
-t('將廣州加入天氣', /Adding Guangzhou/, r => r.action.lat === 23.13); t('刪咗廣州天氣', /Removed Guangzhou/, r => !r.action.add); t('廣州天氣', /Checking the weather in Guangzhou/);
+// cities: there is no saved list; asking to add or drop one just gives that city's weather (the card opens Apple Weather)
+for (const q of ['幫我加 Boston 入 Weather', '加 Boston 入天氣', 'add Boston to weather']) t(q, /Checking the weather in Boston/, r => r.action.type === 'weather', { meds: true });
+t('將廣州加入天氣', /Checking the weather in Guangzhou/, r => r.action.lat === 23.13); t('刪咗廣州天氣', /Checking the weather in Guangzhou/); t('廣州天氣', /Checking the weather in Guangzhou/);
 
 for (const q of ['nearest gas station', 'where is the nearest gas station?', 'gas station near me']) t(q, /nearby: gas station/, r => /gas%20station/.test(r.action.url));
 

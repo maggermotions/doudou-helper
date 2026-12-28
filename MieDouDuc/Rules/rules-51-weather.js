@@ -147,12 +147,3 @@ function timeJSON(json) {
   return JSON.stringify({ say: q.mandarin ? r.written : r.say, show: r.written, en: r.en, icon: 'clock', buttons: [] });
 }
 
-// ---------- cities she keeps an eye on ----------
-function cityList(text, s, ctx) {
-  var raw = String(text || '').replace(/[，。？！,.?!]/g, ' '), add = /(?:加|新增|放|\badd\b)/i.test(raw), drop = /刪|移除|唔要|取消|\b(?:remove|delete)\b/i.test(raw);
-  if (!(add || drop) || !/天氣|weather/i.test(raw) || /清單|提我|提醒/.test(raw)) return null;
-  var place = raw.replace(/\b(?:please|can you|add|remove|delete|from|into|to|my|the|in|weather|app|list|city)\b/ig, ' ').replace(/幫我|唔該|請|我想|我要|城市|新增|移除|刪(?:除|咗|掉)?|唔要|取消|天氣|加(?:多|埋|入|返|咗|到|進)?|放(?:入|喺|落|到|進)?|(?:去|落|入|到|進)(?=\s|$)|把|將|個|嗰度|度|裡面|入面|嘅|的|呀|啦|喇/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!place) return reply('你想' + (add && !drop ? '加' : '刪') + '邊個城市?', 'Which city?', { pending: { kind: 'city', add: !drop } });
-  var c = CITIES.filter(function (x) { return new RegExp(x[0], 'i').test(place); })[0];
-  return reply(drop ? '好,刪咗' + place + '。' : '等等,我加' + place + '。', (drop ? 'Removed ' : 'Adding ') + (c ? c[1] : place) + '.', { action: { type: 'city', add: !drop, place: c ? c[0].split('|')[0] : place, placeEn: c ? c[1] : '', lat: c ? c[2] : null, lon: c ? c[3] : null } });
-}

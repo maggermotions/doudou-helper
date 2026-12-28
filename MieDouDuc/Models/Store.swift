@@ -125,14 +125,6 @@ struct Place: Codable, Identifiable {
     var phone: String?
 }
 
-struct City: Codable, Identifiable {
-    var id = UUID()
-    var name: String          // as she calls it
-    var english: String
-    var lat: Double
-    var lon: Double
-}
-
 /// A place or search she opened, so she can do it again.
 /// Somebody she called through DouDou (the iPhone lets no app read the Phone app's own history). Newest first.
 struct Called: Codable, Identifiable {
@@ -223,7 +215,6 @@ final class Store: ObservableObject {
     @Published var celsius: Bool { didSet { disk.set(celsius, forKey: "celsius") } }      // otherwise Fahrenheit
     @Published var busServer: String { didSet { disk.set(busServer, forKey: "busServer") } }  // see server/worker.js
     @Published var busStop: String { didSet { disk.set(busStop, forKey: "busStop") } }        // 6-digit code on the sign
-    @Published var cities: [City] { didSet { save(cities, "cities") } }
     @Published var places: [Place] { didSet { save(places, "places") } }
     @Published var appleMaps: Bool { didSet { disk.set(appleMaps, forKey: "appleMaps") } }      // otherwise Google Maps
     @Published var subway: String { didSet { disk.set(subway, forKey: "subway") } }           // the lines she takes, such as "7 E"
@@ -255,7 +246,6 @@ final class Store: ObservableObject {
         missed = Store.load("missed") ?? []
         aiUses = Store.load("aiUses") ?? []
         recipes = Store.load("recipes") ?? []
-        cities = Store.load("cities") ?? []
         places = Store.load("places") ?? []
         appleMaps = UserDefaults.standard.bool(forKey: "appleMaps")
         subway = UserDefaults.standard.string(forKey: "subway") ?? ""

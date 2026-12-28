@@ -67,36 +67,6 @@ extension HomeView {
         }
     }
 
-    var cityCard: some View {
-        whiteCard {
-            ForEach(assistant.cityWeather) { row in
-                HStack(spacing: D.Space.inline) {
-                    Button { assistant.openCity(row.city) } label: {
-                        HStack(spacing: D.Space.gap) {
-                            Image(systemName: row.icon).sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 36)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(row.city.name.simplified).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                                Text(row.city.english).sized(D.Text.small).foregroundStyle(D.quietInk).lineLimit(1)
-                            }
-                            Spacer(minLength: 4)
-                            Text(row.temp).sized(D.Text.body, .semibold)
-                        }
-                        .padding(.leading, D.Space.edge)
-                        .frame(minHeight: D.Tap.button)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    Button { assistant.removeCity(row.city) } label: {
-                        Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk).frame(width: 44, height: 60).contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("不看" + row.city.name.simplified)
-                }
-                .buttonStyle(.plain)
-                if row.id != assistant.cityWeather.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
-            }
-        }
-    }
-
     /// The recipes she kept, newest first.
     var recipeCard: some View {
         whiteCard {
