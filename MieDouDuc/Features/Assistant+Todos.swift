@@ -90,6 +90,8 @@ extension Assistant {
         let thisVisit = visit
         savingTask = true
         taskProblem = ""
+        // New from the form, or the one he just wrote down getting its first time (she chose to pick it herself).
+        let newReminder = due != nil && (form.id == nil || (form.id == lastTask && !actions.taskHasTime(id: lastTask ?? "")))
         Task {
             defer { savingTask = false }
             do {
@@ -99,6 +101,7 @@ extension Assistant {
                     try await actions.addTask(title: title, due: due, hasTime: true, repeats: form.repeats)
                 }
                 guard visit == thisVisit else { return }
+                if newReminder { thumbsUp = Date() }          // not for a plain to-do or a change
                 taskForm = nil
                 await openList()
                 refreshHome()

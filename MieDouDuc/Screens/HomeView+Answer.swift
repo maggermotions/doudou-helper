@@ -68,8 +68,7 @@ extension HomeView {
             }
             .zIndex(1)                    // the rings pass behind it
             if !assistant.heard.isEmpty { herBubble(assistant.heard).id("heard") }
-            goat(assistant.aiNote ? "GoatAI" : "GoatListening", height: 270)          // big DouDou in his glowing rings; one size, so the page doesn't jump when she starts talking
-                .background { VoiceGlow(level: assistant.micLevel) }
+            ListeningGoat(aiNote: assistant.aiNote, level: assistant.micLevel)
         }
     }
 
@@ -216,12 +215,17 @@ extension HomeView {
                     .accessibilityAddTraits(.isHeader)
                 english(inEnglish)
             }
+            // Hidden 都都 sits beside the title, lifted into the page's top padding. The row is tall enough to hold him, so he never covers the words below.
+            .frame(maxWidth: .infinity, minHeight: HideAndSeek.size - D.Space.inline)
+            .overlay(alignment: .topTrailing) { if seek.spot == .top { hiddenDouDou.offset(y: -D.Space.inline) } }
+            .zIndex(1)
             HStack(alignment: .center, spacing: D.Space.section) {
                 goat(picture, height: 156).modifier(Hop(when: assistant.cheered))
                 SpeechBubble(tail: nil) { answerWords(D.Text.body) }
             }
         }
         .frame(maxWidth: .infinity)
+        .zIndex(1)          // caught, he pops up over what is below
     }
 
     /// 都都 in the picture that goes with this answer.
@@ -245,8 +249,9 @@ extension HomeView {
                 .overlay(Circle().stroke(Color.gold, lineWidth: 1.5))
                 .frame(width: 98)          // the same slot as the full-body goat, so the bubble always starts at the same place
                 .accessibilityHidden(true)
+                .modifier(ThumbsUpPicture(when: assistant.thumbsUp))
         } else {
-            goat(assistant.pose, height: 142).frame(width: 98).modifier(Hop(when: assistant.cheered))
+            goat(assistant.pose, height: 142).frame(width: 98).modifier(Hop(when: assistant.cheered)).modifier(ThumbsUpPicture(when: assistant.thumbsUp))
         }
     }
 

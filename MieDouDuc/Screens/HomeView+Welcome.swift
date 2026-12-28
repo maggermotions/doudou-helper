@@ -78,8 +78,9 @@ extension HomeView {
     var homeGoat: some View {
         Button { openAbilities() } label: {
             Group {
-                if dozing { SleepingGoat() } else { LivelyGoat() }
+                if dozing { SleepingGoat() } else { LivelyGoat(relaxing: relaxing) }
             }
+            .modifier(ThumbsUpPicture(when: assistant.thumbsUp))          // back from Shortcuts she lands here
             .frame(maxWidth: .infinity)
             .frame(height: goatHeight)
             .contentShape(Rectangle())

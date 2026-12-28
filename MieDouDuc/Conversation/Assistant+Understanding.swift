@@ -253,6 +253,7 @@ extension Assistant {
                 }
                 try await actions.setAlarms(alarms, replacing: old)
                 if alarms.count == 1 { lastAlarm = (id: alarms[0].id, at: Date()) }
+                if old.isEmpty && alarms.contains(where: { $0.timer == nil }) { thumbsUp = Date() }          // a new alarm, not a change or a timer
             case .cancelAlarms(let ids)?:
                 if !actions.cancelAlarms(ids) {
                     pending = nil
@@ -340,8 +341,11 @@ extension Assistant {
                 var name = title
                 if foreign, let chinese = await translator.translate([title], toEnglish: false, patience: 4, mayDownload: false)?.first, !chinese.isEmpty { name = chinese }
                 lastTask = try await actions.addTask(title: name, due: due, hasTime: hasTime, repeats: repeats)
+                if due != nil && hasTime { thumbsUp = Date() }          // a day without a time gets it when she answers "what time?"
             case .scheduleTask(due: let due, repeats: let repeats)?:
+                let untimed = !actions.taskHasTime(id: lastTask ?? "")
                 try await actions.changeTask(id: lastTask ?? "", title: nil, due: due, repeats: repeats)
+                if untimed { thumbsUp = Date() }          // her answer to "when?" or "what time?" makes it a reminder; a new time for one is a change
             case .taskTime?:
                 await openTaskTime()
             case .renameTask(let title)?:

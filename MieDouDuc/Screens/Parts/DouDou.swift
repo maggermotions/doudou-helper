@@ -5,17 +5,32 @@ import Translation
 import UIKit
 import WebKit
 
-/// 都都 on his cloud, floating slowly and blinking now and then.
+/// 都都 on his cloud, floating slowly and blinking now and then. In the evening he relaxes with a straw.
 struct LivelyGoat: View {
+    static let relaxFrom = 17          // 5 PM: the straw comes out
+    static let relaxUntil = 23         // 11 PM: bedtime, SleepingGoat takes over
+
+    static func relaxing(at date: Date = Date()) -> Bool {
+        let hour = Calendar.current.component(.hour, from: date)
+        return hour >= relaxFrom && hour < relaxUntil
+    }
+
+    var relaxing = false
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var up = false
     @State private var blink = false
 
     var body: some View {
-        Image("GoatOnCloud")
-            .resizable()
-            .scaledToFit()
-            .overlay { if blink { Image("GoatBlink").resizable().scaledToFit() } }
+        ZStack {
+            if relaxing {
+                Image("GoatRelaxCloud").resizable().scaledToFit()          // no blink: GoatBlink only fits GoatOnCloud
+            } else {
+                Image("GoatOnCloud")
+                    .resizable()
+                    .scaledToFit()
+                    .overlay { if blink { Image("GoatBlink").resizable().scaledToFit() } }
+            }
+        }
             .offset(y: up ? -4 : 2)
             .accessibilityHidden(true)
             .task {
@@ -27,6 +42,60 @@ struct LivelyGoat: View {
                     try? await Task.sleep(for: .seconds(0.16))
                     blink = false
                 }
+            }
+    }
+}
+
+extension View {
+    /// Another picture in this one's slot for a while, so nothing on the page moves.
+    func inSameSlot(_ picture: String, when showing: Bool) -> some View {
+        opacity(showing ? 0 : 1)
+            .overlay { if showing { Image(picture).resizable().scaledToFit().accessibilityHidden(true) } }
+    }
+}
+
+/// A thumbs up, with a small hop, right after she makes a new alarm or reminder.
+struct ThumbsUpPicture: ViewModifier {
+    static let lasts: TimeInterval = 2          // long enough to see, then his usual picture is back
+    let when: Date?
+    @State private var over: Date?              // the one already shown
+
+    private var left: TimeInterval { when.map { Self.lasts - Date().timeIntervalSince($0) } ?? 0 }
+
+    func body(content: Content) -> some View {
+        content
+            .inSameSlot("GoatThumbsUp", when: when != over && left > 0)
+            .modifier(Hop(when: when))
+            .task(id: when) {
+                guard left > 0 else { return }
+                try? await Task.sleep(for: .seconds(left))
+                if !Task.isCancelled { over = when }
+            }
+    }
+}
+
+/// His listening picture dozes on the grass when she has talked for a long time. Only a picture: listening goes on.
+struct ListeningGoat: View {
+    static let dozesAfter: TimeInterval = 15          // a gentle cue that this turn is getting long
+    static let height: CGFloat = 270                  // big DouDou in his glowing rings; one size, so the page doesn't jump
+    let aiNote: Bool
+    let level: MicLevel
+    @State private var long = false
+
+    var body: some View {
+        let dozing = long && !aiNote          // the AI armour stays on
+        Image(aiNote ? "GoatAI" : "GoatListening")
+            .resizable()
+            .scaledToFit()
+            .frame(height: Self.height)
+            .opacity(dozing ? 0 : 1)
+            .accessibilityHidden(true)
+            .background { VoiceGlow(level: level) }
+            .frame(maxWidth: .infinity)
+            .overlay { if dozing { Image("GoatDozeGrass").resizable().scaledToFit().accessibilityHidden(true) } }          // a wide picture: the whole row, same height
+            .task {          // the view goes when listening ends, so each turn starts awake
+                try? await Task.sleep(for: .seconds(Self.dozesAfter))
+                if !Task.isCancelled { long = true }
             }
     }
 }

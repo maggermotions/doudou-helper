@@ -100,6 +100,7 @@ extension Assistant {
                     lastAlarm = (id: alarm.id, at: Date())
                 }
                 guard visit == thisVisit else { return }
+                if !there && old == nil { thumbsUp = Date() }          // only a new one
                 tell(there ? "呢個鬧鐘已經有喇，\(aloud)會響。" : old != nil ? "改好喇，\(aloud)會響。" : "較好喇，\(aloud)會響。", there ? "這個鬧鐘已經有了，\(when)會響。" : old != nil ? "改好了，\(when)會響。" : "設好了，\(when)會響。", en: there ? "That alarm is already set." : old != nil ? "Alarm changed." : "Alarm set.")
                 await openList()          // the new alarm, with all the others
             } catch {
@@ -118,6 +119,7 @@ extension Assistant {
             do {
                 try await actions.setAlarms([picked], replacing: [])
                 lastAlarm = (id: picked.id, at: Date())
+                thumbsUp = Date()
             } catch {
                 couldNot("鬧鐘未較到。", "鬧鐘沒有設好。", en: "The alarm wasn't set. Allow Alarms for this app in Settings.")
                 speak(voice)
@@ -180,6 +182,7 @@ extension Assistant {
             return
         }
         clockTrial = nil
+        thumbsUp = Date()                      // his own new alarm is set
         english = "The \"Mom Alarm\" shortcut didn't work, so DouDou set his own alarm. It will ring. He won't use the Clock app from now on."
         refreshHome()
         speak(clockDoneWords ?? spoken("較好喇。", "設好了。")) { AudioSession.release() }

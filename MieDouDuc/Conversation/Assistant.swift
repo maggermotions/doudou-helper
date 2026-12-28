@@ -98,6 +98,7 @@ final class Assistant: ObservableObject {
     @Published var draftProblem = ""           // what is still missing
     @Published var dose: Dose?                 // the dose she is answering
     @Published var cheered: Date?              // when she last finished something: he hops
+    @Published var thumbsUp: Date?             // when she last made a new alarm or reminder: a thumbs up
     @Published var pose = ""                   // his picture for this answer; empty means just his face
 
     @Published var subway: [SubwayAlert] = []  // changes on her lines
@@ -432,6 +433,7 @@ final class Assistant: ObservableObject {
                 actions.cancelAlarms(trial.map { $0.id })
                 actions.noteDone(trial)
             }
+            thumbsUp = Date()                        // only a new alarm goes through Clock
             clockTrial = nil
             waitingForClock = false
             speak(clockDoneWords ?? spoken("較好喇。", "設好了。"))
