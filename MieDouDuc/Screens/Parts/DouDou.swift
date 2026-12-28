@@ -143,6 +143,7 @@ struct SleepingGoat: View {
         Image(peek ? "GoatSleepHalf" : "GoatSleepShut")
             .resizable()
             .scaledToFit()
+            .padding(.bottom, D.Space.gap)          // the whole picture stays inside its box, clear of the bottom edge
             .scaleEffect(x: breathe ? 0.997 : 1, y: breathe ? 1.012 : 1, anchor: .bottom)
             .overlay(alignment: .topTrailing) {
                 if !still {
