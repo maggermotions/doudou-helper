@@ -427,6 +427,8 @@ struct ListRow<Trailing: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
+        .allowsHitTesting(onTap != nil)          // a row with nothing to open does not light up when touched
+        .accessibilityRemoveTraits(onTap == nil ? .isButton : [])
         .accessibilityLabel(spokenLabel ?? (title + (subtitle.map { "，" + $0 } ?? "")))
     }
 

@@ -274,26 +274,19 @@ extension HomeView {
     }
 
     func busCard(_ buses: [BusTime]) -> some View {
-        VStack(spacing: 0) {
+        ListCard {
             ForEach(buses) { bus in
-                HStack(spacing: D.Space.inset) {
-                    Text(bus.line).sized(D.Text.body, .semibold)
-                    Text("往 " + bus.heading).sized(D.Text.body).lineLimit(2).minimumScaleFactor(0.8)
-                    Spacer(minLength: 4)
+                let minutes = bus.minutes < 1 ? "快到了" : "\(bus.minutes) min"
+                ListRow(title: bus.line, subtitle: "往 " + bus.heading, subtitleFontSize: D.Text.body, subtitleColor: Color.ink,
+                        showDivider: bus.id != buses.last?.id, spokenLabel: bus.line + "，往 " + bus.heading + "，" + minutes) {
                     HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {          // the number stands out; "min" stays regular
                         Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes)").sized(D.Text.body, .semibold)
                         if bus.minutes >= 1 { Text("min").sized(D.Text.body) }
                     }
                     .foregroundStyle(Color.ink)
-                    .accessibilityElement(children: .combine)
                 }
-                .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, as in every list row
-                .frame(minHeight: D.Tap.row)
-                if bus.id != buses.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the 1 pt list divider
             }
         }
-        .padding(.horizontal, D.Space.edge)
-        .card()
     }
 
     /// 今天 | 明天 above the hours: two chips, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
@@ -311,30 +304,17 @@ extension HomeView {
     }
 
     func hourList(_ hours: [HourRow]) -> some View {
-        VStack(spacing: 0) {
+        ListCard {
             ForEach(hours) { hour in
-                HStack(spacing: D.Space.gap) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.time.simplified).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                        english(hour.timeEn)
-                    }
-                    .frame(width: 108, alignment: .leading)
-                    Image(systemName: hour.icon).sized(D.Icon.regular).frame(width: 32)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.word.simplified).sized(D.Text.body, hour.wet ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                        english(hour.wordEn)
-                    }
-                    Spacer(minLength: 4)
-                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
+                let colour = hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink          // rain in blue
+                let words = hour.word.simplified + (store.showEnglish ? "\n" + hour.timeEn + " · " + hour.wordEn : "")
+                ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: words, subtitleFontSize: D.Text.body, subtitleColor: colour,
+                        titleColor: colour, showDivider: hour.id != hours.last?.id,
+                        spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp) {
+                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(colour)
                 }
-                .foregroundStyle(hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink)      // rain in blue
-                .frame(minHeight: D.Tap.button)
-                if hour.id != hours.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
-        .padding(.horizontal, D.Space.edge)
-        .padding(.vertical, D.Space.inline)
-        .card()
     }
 
     /// Pressing it opens the same place in Apple's Weather app.
