@@ -24,11 +24,13 @@ struct LivelyGoat: View {
         ZStack {
             if relaxing {
                 Image("GoatRelaxCloud").resizable().scaledToFit()          // no blink: GoatBlink only fits GoatOnCloud
+                    .padding(.bottom, D.Space.inline * 2)          // room for the bob below, so the cloud is never cut off
             } else {
                 Image("GoatOnCloud")
                     .resizable()
                     .scaledToFit()
                     .overlay { if blink { Image("GoatBlink").resizable().scaledToFit() } }
+                    .padding(.bottom, D.Space.inline * 2)          // room for the bob below, so the cloud is never cut off
             }
         }
             .offset(y: up ? -4 : 2)
