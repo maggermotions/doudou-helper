@@ -246,7 +246,7 @@ struct GroupSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: D.Text.heading * scale, weight: .bold))
+                .font(.system(size: D.Text.heading * scale, weight: .semibold))
                 .foregroundStyle(DouDouTheme.ink)
                 .padding(.leading, D.Space.inline)
 

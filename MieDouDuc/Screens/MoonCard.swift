@@ -85,7 +85,7 @@ struct MoonCard: View {
     /// Press one and its good days are marked in the month above. Press it again to clear them.
     private var goodDays: some View {
         VStack(spacing: D.Space.gap) {
-            Text("想找哪种好日子？").sized(D.Text.heading, .bold)
+            Text("想找哪种好日子？").sized(D.Text.heading, .semibold)
             if english { Text("Find good days for").sized(D.Text.small) }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: D.Space.gap), count: 4), spacing: D.Space.gap) {
                 ForEach(Self.deeds, id: \.0) { deed in

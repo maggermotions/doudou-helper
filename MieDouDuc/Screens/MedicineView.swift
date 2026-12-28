@@ -29,7 +29,7 @@ struct MedicineView: View {
 
     private func heading(_ words: String, _ meaning: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(D.Text.heading, .bold)
+            Text(words).sized(D.Text.heading, .semibold)
             english(meaning)
             Spacer(minLength: 0)
         }
