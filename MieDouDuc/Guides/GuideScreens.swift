@@ -93,12 +93,7 @@ struct GuideListView: View {
 
 /// The small 新 on a guide that just arrived from another phone.
 struct NewTag: View {
-    var body: some View {
-        Text("新").sized(D.Text.small, .bold).foregroundStyle(Color.jadeInk)
-            .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(Color.celadon, in: RoundedRectangle(cornerRadius: D.Radius.box))
-            .accessibilityHidden(true)
-    }
+    var body: some View { DouDouTag(words: "新").accessibilityHidden(true) }
 }
 
 // MARK: - Reading a guide

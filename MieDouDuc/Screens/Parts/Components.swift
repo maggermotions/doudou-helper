@@ -312,6 +312,8 @@ struct ListRow<Trailing: View>: View {
     let glyph: DouDouGlyph?
     let title: String
     var subtitle: String? = nil
+    var subtitleFontSize: CGFloat = DouDouTheme.smallText
+    var subtitleColor: Color = DouDouTheme.quietInk
     var titleColor: Color = DouDouTheme.ink
     var titleFontSize: CGFloat = D.Text.body
     var titleWeight: Font.Weight = .semibold
@@ -329,6 +331,8 @@ struct ListRow<Trailing: View>: View {
         glyph: DouDouGlyph? = nil,
         title: String,
         subtitle: String? = nil,
+        subtitleFontSize: CGFloat = DouDouTheme.smallText,
+        subtitleColor: Color = DouDouTheme.quietInk,
         titleColor: Color = DouDouTheme.ink,
         titleFontSize: CGFloat = D.Text.body,
         titleWeight: Font.Weight = .semibold,
@@ -342,6 +346,8 @@ struct ListRow<Trailing: View>: View {
         self.glyph = glyph
         self.title = title
         self.subtitle = subtitle
+        self.subtitleFontSize = subtitleFontSize
+        self.subtitleColor = subtitleColor
         self.titleColor = titleColor
         self.titleFontSize = titleFontSize
         self.titleWeight = titleWeight
@@ -376,8 +382,8 @@ struct ListRow<Trailing: View>: View {
 
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(.system(size: DouDouTheme.smallText * scale, weight: .regular))
-                            .foregroundStyle(DouDouTheme.quietInk)
+                            .font(.system(size: subtitleFontSize * scale, weight: .regular))
+                            .foregroundStyle(subtitleColor)
                             .multilineTextAlignment(.leading)
                     }
                 }
@@ -808,5 +814,25 @@ struct EnglishLine: View {
 
     var body: some View {
         if on && !words.isEmpty { Text(words).sized(D.Text.small).foregroundStyle(D.quietInk) }
+    }
+}
+
+// MARK: - Tag
+
+/// The one small capsule tag. Quiet (celadon, such as 新) or solid (jade, the guide's badge).
+struct DouDouTag: View {
+    let words: String
+    var icon: String? = nil
+    var solid = false
+
+    var body: some View {
+        HStack(spacing: D.Space.inline) {
+            if let icon { Image(systemName: icon).sized(solid ? D.Text.tab : D.Text.pill, .semibold) }
+            Text(words).sized(solid ? D.Text.tab : D.Text.pill, .semibold)
+        }
+        .foregroundStyle(solid ? Color.white : Color.jadeInk)
+        .padding(.horizontal, solid ? D.Space.inset : D.Space.gap)
+        .padding(.vertical, solid ? D.Space.inline : D.Space.line)
+        .background(solid ? Color.jade : Color.celadon, in: Capsule())
     }
 }

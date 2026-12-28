@@ -35,24 +35,12 @@ extension HomeView {
                 .padding(.bottom, D.Space.inset)
                 Spacer(minLength: 0)
             }
-            Button { assistant.showMedicine(.list) } label: {
-                HStack(spacing: D.Space.gap) {
-                    Image(systemName: "pills.fill").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 32)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("我的药").sized(D.Text.body, .semibold)
-                        english("My medicine")
-                    }
-                    Spacer(minLength: 0)
+            ListCard {
+                ListRow(glyph: .system("pills.fill"), title: "我的药", subtitle: store.showEnglish ? "My medicine" : nil, showChevron: true, showDivider: false,
+                        onTap: { assistant.showMedicine(.list) }) {
                     Text(medicineCount).sized(D.Text.body).foregroundStyle(Color.ink)          // values are ink, regular weight
-                    Image(systemName: "chevron.right").sized(D.Text.body, .bold).foregroundStyle(Color.jade)
                 }
-                .padding(.horizontal, D.Space.edge)
-                .frame(maxWidth: .infinity, minHeight: D.Tap.button)
-                .background(Color.parchment, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(.edge, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: D.Radius.box))
             }
-            .buttonStyle(.plain)
             alarmSection
             HStack(alignment: .center) {
                 heading("要做的事", "To do", top: false)
@@ -61,13 +49,14 @@ extension HomeView {
             if assistant.todos.isEmpty {
                 Text(assistant.todosHidden ? "现在看不到清单。等一下再试一次。" : "没有要做的事。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                VStack(spacing: 0) {
+                ListCard {
                     ForEach(assistant.todos) { item in
                         if removing == item.id { removeRow(item) } else { todoRow(item) }
-                        if item.id != assistant.todos.last?.id { Divider().overlay(Color.divider) }
+                        if item.id != assistant.todos.last?.id {          // under the words, as in every shared row
+                            Divider().overlay(Color.divider).padding(.leading, D.Space.inset + D.Icon.disc + D.Space.gap).padding(.trailing, D.Space.inset)
+                        }
                     }
                 }
-                .card()
             }
             Link(destination: URL(string: "x-apple-reminderkit://")!) { appLink("打开 Reminders app") }
         }
@@ -112,13 +101,14 @@ extension HomeView {
         if alarms.isEmpty {
             Text("没有闹钟。").sized(D.Text.body).foregroundStyle(D.quietInk).frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            VStack(spacing: 0) {
+            ListCard {
                 ForEach(alarms) { alarm in
-                    if changing == alarm.id { alarmEditor(alarm).id("alarmForm") } else { alarmRow(alarm) }
-                    if alarm.id != alarms.last?.id { Divider().overlay(Color.divider) }
+                    if changing == alarm.id {
+                        alarmEditor(alarm).id("alarmForm")
+                        if alarm.id != alarms.last?.id { Divider().overlay(Color.divider) }
+                    } else { alarmRow(alarm) }
                 }
             }
-            .card()
         }
     }
 
@@ -146,26 +136,16 @@ extension HomeView {
 
     func alarmRow(_ alarm: SavedAlarm) -> some View {
         let words = assistant.alarmWords(alarm)
-        return Button {
-            newTime = alarm.at ?? Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date()) ?? Date()
-            changing = alarm.id
-            dropping = false
-        } label: {
-            HStack(spacing: D.Space.gap) {
-                Image(systemName: "alarm").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 32)
-                VStack(alignment: .leading, spacing: D.Space.line) {
-                    Text(words.time).sized(D.Text.body, .semibold)
-                    Text(words.day).sized(D.Text.body).multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改")
-            }
-            .padding(.horizontal, D.Space.edge)
-            .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, also for a single alarm
-            .frame(minHeight: D.Tap.button)
-            .contentShape(Rectangle())
+        return ListRow(glyph: .system("alarm"), title: words.time, subtitle: words.day, subtitleFontSize: D.Text.body, subtitleColor: Color.ink,          // the day stays 17 pt
+                       showDivider: alarm.id != alarms.last?.id,
+                       onTap: {
+                           newTime = alarm.at ?? Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date()) ?? Date()
+                           changing = alarm.id
+                           dropping = false
+                       },
+                       spokenLabel: words.time + "，" + words.day + "，改") {
+            Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade)
         }
-        .buttonStyle(RowPress())
     }
 
     func alarmEditor(_ alarm: SavedAlarm) -> some View {
@@ -215,6 +195,7 @@ extension HomeView {
                     Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                         .sized(D.Icon.regular)     // Apple's own circle, at the size of the words beside it
                         .foregroundStyle(Color.jade)
+                        .frame(width: D.Icon.disc)          // words start where they do beside a disc
                     VStack(alignment: .leading, spacing: D.Space.line) {
                         Text(item.title.simplified)
                             .sized(D.Text.body, .semibold)
@@ -248,7 +229,7 @@ extension HomeView {
             .buttonStyle(.plain)
             .accessibilityLabel("删除「" + item.title.simplified + "」")
         }
-        .padding(.leading, D.Space.edge)
+        .padding(.leading, D.Space.inset)
         .padding(.trailing, D.Space.inline)
     }
 
