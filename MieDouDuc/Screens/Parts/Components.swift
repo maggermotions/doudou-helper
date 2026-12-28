@@ -321,6 +321,11 @@ struct ListRow<Trailing: View>: View {
     var showDivider: Bool = true
     var onTap: (() -> Void)? = nil
     var spokenLabel: String? = nil          // what VoiceOver reads; the title and subtitle if left out
+    var checked: Bool? = nil                // a tick circle in place of the disc (a list to tick off)
+    var struck: Bool = false                // crossed out and faded: not needed any more
+    var titleLines: Int? = nil              // nil: as many lines as the words need
+    var onRemove: (() -> Void)? = nil       // a bare ✕ on the right, its own press
+    var removeLabel: String = ""
     @ViewBuilder var trailing: () -> Trailing
 
     private var scale: CGFloat {
@@ -340,9 +345,19 @@ struct ListRow<Trailing: View>: View {
         showDivider: Bool = true,
         onTap: (() -> Void)? = nil,
         spokenLabel: String? = nil,
+        checked: Bool? = nil,
+        struck: Bool = false,
+        titleLines: Int? = nil,
+        onRemove: (() -> Void)? = nil,
+        removeLabel: String = "",
         @ViewBuilder trailing: @escaping () -> Trailing
     ) {
         self.spokenLabel = spokenLabel
+        self.checked = checked
+        self.struck = struck
+        self.titleLines = titleLines
+        self.onRemove = onRemove
+        self.removeLabel = removeLabel
         self.glyph = glyph
         self.title = title
         self.subtitle = subtitle
@@ -358,7 +373,7 @@ struct ListRow<Trailing: View>: View {
     }
 
     private var dividerLeadingInset: CGFloat {
-        if glyph != nil {
+        if glyph != nil || checked != nil {
             return DouDouTheme.rowHorizontalPadding
                 + IconDisc.size(scale)
                 + DouDouTheme.rowSpacing
@@ -367,10 +382,15 @@ struct ListRow<Trailing: View>: View {
         }
     }
 
-    var body: some View {
+    private var main: some View {
         Button(action: { onTap?() }) {
             HStack(spacing: DouDouTheme.rowSpacing) {
-                if let glyph {
+                if let checked {
+                    Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+                        .sized(D.Icon.regular)          // Apple's own circle, at the size of the words beside it
+                        .foregroundStyle(DouDouTheme.jade)
+                        .frame(width: IconDisc.size(scale))          // words start where they do beside a disc
+                } else if let glyph {
                     IconDisc(glyph: glyph)
                 }
 
@@ -378,6 +398,8 @@ struct ListRow<Trailing: View>: View {
                     Text(title)
                         .font(.system(size: titleFontSize * scale, weight: titleWeight))
                         .foregroundStyle(titleColor)
+                        .strikethrough(struck)
+                        .lineLimit(titleLines)
                         .multilineTextAlignment(.leading)
 
                     if let subtitle, !subtitle.isEmpty {
@@ -387,6 +409,7 @@ struct ListRow<Trailing: View>: View {
                             .multilineTextAlignment(.leading)
                     }
                 }
+                .opacity(struck ? 0.7 : 1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 trailing()
@@ -397,13 +420,29 @@ struct ListRow<Trailing: View>: View {
                         .foregroundStyle(DouDouTheme.jade)
                 }
             }
-            .padding(.horizontal, DouDouTheme.rowHorizontalPadding)
+            .padding(.leading, DouDouTheme.rowHorizontalPadding)
+            .padding(.trailing, onRemove == nil ? DouDouTheme.rowHorizontalPadding : 0)
             .padding(.vertical, DouDouTheme.rowVerticalPadding)
             .frame(minHeight: DouDouTheme.minRowHeight * scale)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(spokenLabel ?? (title + (subtitle.map { "，" + $0 } ?? "")))
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            main
+            if let onRemove {
+                Button(action: onRemove) {
+                    Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk)
+                        .frame(width: D.Tap.min, height: D.Tap.button)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(removeLabel)
+            }
+        }
         .overlay(alignment: .bottom) {
             if showDivider {
                 Rectangle()

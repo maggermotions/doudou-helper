@@ -46,21 +46,12 @@ extension HomeView {
 
     var shoppingCard: some View {
         VStack(spacing: D.Space.inset) {
-            whiteCard {
+            ListCard {
                 ForEach(assistant.shopping) { item in
-                    Button { assistant.toggleShopping(item) } label: {
-                        HStack(spacing: D.Space.inset) {
-                            Image(systemName: item.buy ? "checkmark.circle.fill" : "circle").sized(D.Icon.large).foregroundStyle(Color.jade)
-                            Text(item.name).sized(D.Text.body, .semibold).strikethrough(!item.buy).opacity(item.buy ? 1 : 0.7)
-                            Spacer(minLength: 0)
-                            if !item.buy { Text("家里有").sized(D.Text.body) }
-                        }
-                        .padding(.horizontal, D.Space.edge)
-                        .frame(minHeight: D.Tap.button)
-                        .contentShape(Rectangle())
+                    ListRow(title: item.name, showDivider: item.id != assistant.shopping.last?.id, onTap: { assistant.toggleShopping(item) },
+                            spokenLabel: item.name + (item.buy ? "" : "，家里有"), checked: item.buy, struck: !item.buy) {
+                        if !item.buy { Text("家里有").sized(D.Text.body) }
                     }
-                    .buttonStyle(RowPress())
-                    if item.id != assistant.shopping.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
                 }
             }
             smallButton("加入清单", "Save to the list", .main) { assistant.saveShopping() }
@@ -69,33 +60,19 @@ extension HomeView {
 
     /// The recipes she kept, newest first.
     var recipeCard: some View {
-        whiteCard {
+        ListCard {
             ForEach(store.recipes) { recipe in
-                if removingRecipe == recipe.url { removeRecipeRow(recipe) } else { recipeRow(recipe) }
-                if recipe.id != store.recipes.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
-            }
-        }
-    }
-
-    private func recipeRow(_ recipe: Recent) -> some View {
-        HStack(spacing: D.Space.inline) {
-            Button { assistant.openRecipe(recipe) } label: {
-                HStack(spacing: D.Space.inset) {
-                    Image(systemName: recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 36)
-                    Text(recipe.title.simplified).sized(D.Text.body, .semibold).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 4)
+                let last = recipe.id == store.recipes.last?.id
+                if removingRecipe == recipe.url {
+                    removeRecipeRow(recipe)
+                    if !last { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the question is not a row
+                } else {
+                    ListRow(glyph: .system(recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill"), title: recipe.title.simplified,
+                            showDivider: !last, onTap: { assistant.openRecipe(recipe) }, titleLines: 2,
+                            onRemove: { withAnimation { removingRecipe = recipe.url } }, removeLabel: "删除" + recipe.title.simplified) { EmptyView() }
                 }
-                .padding(.leading, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RowPress())
-            Button { withAnimation { removingRecipe = recipe.url } } label: {
-                Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk).frame(width: 44, height: 60).contentShape(Rectangle())
-            }
-            .accessibilityLabel("删除" + recipe.title.simplified)
         }
-        .buttonStyle(.plain)
     }
 
     /// Pressing the ✕ asks first, right there in the row.
