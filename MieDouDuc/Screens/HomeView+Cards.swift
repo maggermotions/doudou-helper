@@ -46,21 +46,12 @@ extension HomeView {
 
     var shoppingCard: some View {
         VStack(spacing: D.Space.inset) {
-            whiteCard {
+            ListCard {
                 ForEach(assistant.shopping) { item in
-                    Button { assistant.toggleShopping(item) } label: {
-                        HStack(spacing: D.Space.inset) {
-                            Image(systemName: item.buy ? "checkmark.circle.fill" : "circle").sized(D.Icon.large).foregroundStyle(Color.jade)
-                            Text(item.name).sized(D.Text.body, .semibold).strikethrough(!item.buy).opacity(item.buy ? 1 : 0.7)
-                            Spacer(minLength: 0)
-                            if !item.buy { Text("家里有").sized(D.Text.body) }
-                        }
-                        .padding(.horizontal, D.Space.edge)
-                        .frame(minHeight: D.Tap.button)
-                        .contentShape(Rectangle())
+                    ListRow(title: item.name, showDivider: item.id != assistant.shopping.last?.id, onTap: { assistant.toggleShopping(item) },
+                            spokenLabel: item.name + (item.buy ? "" : "，家里有"), checked: item.buy, struck: !item.buy) {
+                        if !item.buy { Text("家里有").sized(D.Text.body) }
                     }
-                    .buttonStyle(RowPress())
-                    if item.id != assistant.shopping.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
                 }
             }
             smallButton("加入清单", "Save to the list", .main) { assistant.saveShopping() }
@@ -69,33 +60,19 @@ extension HomeView {
 
     /// The recipes she kept, newest first.
     var recipeCard: some View {
-        whiteCard {
+        ListCard {
             ForEach(store.recipes) { recipe in
-                if removingRecipe == recipe.url { removeRecipeRow(recipe) } else { recipeRow(recipe) }
-                if recipe.id != store.recipes.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
-            }
-        }
-    }
-
-    private func recipeRow(_ recipe: Recent) -> some View {
-        HStack(spacing: D.Space.inline) {
-            Button { assistant.openRecipe(recipe) } label: {
-                HStack(spacing: D.Space.inset) {
-                    Image(systemName: recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill").sized(D.Icon.regular).foregroundStyle(Color.jade).frame(width: 36)
-                    Text(recipe.title.simplified).sized(D.Text.body, .semibold).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 4)
+                let last = recipe.id == store.recipes.last?.id
+                if removingRecipe == recipe.url {
+                    removeRecipeRow(recipe)
+                    if !last { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the question is not a row
+                } else {
+                    ListRow(glyph: .system(recipe.url.contains("youtube.") ? "play.rectangle.fill" : "book.fill"), title: recipe.title.simplified,
+                            showDivider: !last, onTap: { assistant.openRecipe(recipe) }, titleLines: 2,
+                            onRemove: { withAnimation { removingRecipe = recipe.url } }, removeLabel: "删除" + recipe.title.simplified) { EmptyView() }
                 }
-                .padding(.leading, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RowPress())
-            Button { withAnimation { removingRecipe = recipe.url } } label: {
-                Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk).frame(width: 44, height: 60).contentShape(Rectangle())
-            }
-            .accessibilityLabel("删除" + recipe.title.simplified)
         }
-        .buttonStyle(.plain)
     }
 
     /// Pressing the ✕ asks first, right there in the row.
@@ -297,26 +274,19 @@ extension HomeView {
     }
 
     func busCard(_ buses: [BusTime]) -> some View {
-        VStack(spacing: 0) {
+        ListCard {
             ForEach(buses) { bus in
-                HStack(spacing: D.Space.inset) {
-                    Text(bus.line).sized(D.Text.body, .semibold)
-                    Text("往 " + bus.heading).sized(D.Text.body).lineLimit(2).minimumScaleFactor(0.8)
-                    Spacer(minLength: 4)
+                let minutes = bus.minutes < 1 ? "快到了" : "\(bus.minutes) min"
+                ListRow(title: bus.line, subtitle: "往 " + bus.heading, subtitleFontSize: D.Text.body, subtitleColor: Color.ink,
+                        showDivider: bus.id != buses.last?.id, spokenLabel: bus.line + "，往 " + bus.heading + "，" + minutes) {
                     HStack(alignment: .firstTextBaseline, spacing: D.Space.inline) {          // the number stands out; "min" stays regular
                         Text(bus.minutes < 1 ? "快到了" : "\(bus.minutes)").sized(D.Text.body, .semibold)
                         if bus.minutes >= 1 { Text("min").sized(D.Text.body) }
                     }
                     .foregroundStyle(Color.ink)
-                    .accessibilityElement(children: .combine)
                 }
-                .padding(.vertical, D.Space.inset)      // 12 pt above and below the words, as in every list row
-                .frame(minHeight: D.Tap.row)
-                if bus.id != buses.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }          // one-off: the 1 pt list divider
             }
         }
-        .padding(.horizontal, D.Space.edge)
-        .card()
     }
 
     /// 今天 | 明天 above the hours: two chips, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
@@ -334,30 +304,17 @@ extension HomeView {
     }
 
     func hourList(_ hours: [HourRow]) -> some View {
-        VStack(spacing: 0) {
+        ListCard {
             ForEach(hours) { hour in
-                HStack(spacing: D.Space.gap) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.time.simplified).sized(D.Text.body, .semibold).lineLimit(1).minimumScaleFactor(0.7)
-                        english(hour.timeEn)
-                    }
-                    .frame(width: 108, alignment: .leading)
-                    Image(systemName: hour.icon).sized(D.Icon.regular).frame(width: 32)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(hour.word.simplified).sized(D.Text.body, hour.wet ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                        english(hour.wordEn)
-                    }
-                    Spacer(minLength: 4)
-                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(Color.ink)
+                let colour = hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink          // rain in blue
+                let words = hour.word.simplified + (store.showEnglish ? "\n" + hour.timeEn + " · " + hour.wordEn : "")
+                ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: words, subtitleFontSize: D.Text.body, subtitleColor: colour,
+                        titleColor: colour, showDivider: hour.id != hours.last?.id,
+                        spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp) {
+                    Text(hour.temp).sized(D.Text.body, .semibold).foregroundStyle(colour)
                 }
-                .foregroundStyle(hour.wet ? Color(red: 0.11, green: 0.36, blue: 0.54) : Color.ink)      // rain in blue
-                .frame(minHeight: D.Tap.button)
-                if hour.id != hours.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
-        .padding(.horizontal, D.Space.edge)
-        .padding(.vertical, D.Space.inline)
-        .card()
     }
 
     /// Pressing it opens the same place in Apple's Weather app.
