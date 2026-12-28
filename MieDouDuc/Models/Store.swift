@@ -198,6 +198,8 @@ final class Store: ObservableObject {
     var uses: [String: FeatureUse] { didSet { save(uses, "uses") } }          // 常用: how much she uses each feature (names and counts only)
     var usual: [String] { didSet { save(usual, "usual") } }                   // 常用 as shown today: changes at most once a day
     var usualDay: Date { didSet { disk.set(usualDay, forKey: "usualDay") } }       // the last things he did for her; see Done.swift
+    var seekDay: Date { didSet { disk.set(seekDay, forKey: "seekDay") } }         // the last day hidden 都都 turned up
+    var seekDashNext: Bool { didSet { disk.set(seekDashNext, forKey: "seekDashNext") } }          // how he gets away next time
     @Published var missed: [Missed] { didSet { save(missed, "missed") } }
     @Published var aiUses: [AIUse] { didSet { save(aiUses, "aiUses") } }      // every time the AI was asked, newest first
     @Published var homeAddress: String { didSet { disk.set(homeAddress, forKey: "home") } }
@@ -243,6 +245,8 @@ final class Store: ObservableObject {
         uses = Store.load("uses") ?? [:]
         usual = Store.load("usual") ?? []
         usualDay = UserDefaults.standard.object(forKey: "usualDay") as? Date ?? .distantPast
+        seekDay = UserDefaults.standard.object(forKey: "seekDay") as? Date ?? .distantPast
+        seekDashNext = UserDefaults.standard.bool(forKey: "seekDashNext")
         missed = Store.load("missed") ?? []
         aiUses = Store.load("aiUses") ?? []
         recipes = Store.load("recipes") ?? []

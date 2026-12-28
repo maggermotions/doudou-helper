@@ -99,6 +99,10 @@ extension Actions {
         TaskRepeat(every: row["every"] ?? "", days: (row["days"] ?? "").split(separator: ",").compactMap { Int($0) })
     }
 
+    func taskHasTime(id: String) -> Bool {
+        (events.calendarItem(withIdentifier: id) as? EKReminder)?.dueDateComponents?.hour != nil          // a day alone has no hour
+    }
+
     /// Her changes from the form, or the time she told him. No title: it stays the same.
     func changeTask(id: String, title: String?, due: Date?, repeats: TaskRepeat) async throws {
         guard let item = events.calendarItem(withIdentifier: id) as? EKReminder else { throw ActionProblem.notFound }

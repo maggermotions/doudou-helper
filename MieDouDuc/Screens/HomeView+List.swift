@@ -26,7 +26,7 @@ extension HomeView {
     var todoList: some View {
         VStack(spacing: D.Space.gap) {
             HStack(alignment: .bottom, spacing: D.Space.gap) {
-                goat("GoatNotes", height: 112).modifier(Hop(when: assistant.cheered))
+                goat("GoatNotes", height: 112).modifier(Hop(when: assistant.cheered)).modifier(ThumbsUpPicture(when: assistant.thumbsUp))
                 VStack(alignment: .leading, spacing: D.Space.line) {
                     Text("清单").sized(D.Text.screenTitle, .semibold)
                     Text("\(alarms.count) 个闹钟，\(todosLeft) 件事").sized(D.Text.body)

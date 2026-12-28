@@ -72,6 +72,7 @@
 		440C2BFCE2FA5E18D3CC79F4 /* Bubbles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBD5FFBE5BC0CEEE3C85341 /* Bubbles.swift */; };
 		CB0607D5360651F9FD9A56C6 /* Buttons.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3F581F22CB149649938214 /* Buttons.swift */; };
 		B2C735A6F11AC2C84CDD7A2B /* DouDou.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8EEF38C3071B921FD58048F /* DouDou.swift */; };
+		A1D0D0E5EEC0000000000001 /* HiddenDouDou.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0D0E5EEC0000000000002 /* HiddenDouDou.swift */; };
 		8C04F41778D3F82E8CB7929E /* Scenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84DAA85D8251EB6AF3982433 /* Scenery.swift */; };
 		2AF31AA94FC5640B622FFC86 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213942E6FFA113505A04CD4C /* Theme.swift */; };
 		C81837F1B9FA1BA164207DCA /* VoiceMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5FA7F157F416FB5DC666B6 /* VoiceMotion.swift */; };
@@ -222,6 +223,7 @@
 		3CBD5FFBE5BC0CEEE3C85341 /* Bubbles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bubbles.swift; sourceTree = "<group>"; };
 		BF3F581F22CB149649938214 /* Buttons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buttons.swift; sourceTree = "<group>"; };
 		F8EEF38C3071B921FD58048F /* DouDou.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouDou.swift; sourceTree = "<group>"; };
+		A1D0D0E5EEC0000000000002 /* HiddenDouDou.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HiddenDouDou.swift; sourceTree = "<group>"; };
 		84DAA85D8251EB6AF3982433 /* Scenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scenery.swift; sourceTree = "<group>"; };
 		213942E6FFA113505A04CD4C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		CF5FA7F157F416FB5DC666B6 /* VoiceMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceMotion.swift; sourceTree = "<group>"; };
@@ -472,6 +474,7 @@
 				AA11BB22CC33DD44EE550001 /* Components.swift */,
 				BF3F581F22CB149649938214 /* Buttons.swift */,
 				F8EEF38C3071B921FD58048F /* DouDou.swift */,
+				A1D0D0E5EEC0000000000002 /* HiddenDouDou.swift */,
 				84DAA85D8251EB6AF3982433 /* Scenery.swift */,
 				213942E6FFA113505A04CD4C /* Theme.swift */,
 				CF5FA7F157F416FB5DC666B6 /* VoiceMotion.swift */,
@@ -705,6 +708,7 @@
 				AA11BB22CC33DD44EE550002 /* Components.swift in Sources */,
 				CB0607D5360651F9FD9A56C6 /* Buttons.swift in Sources */,
 				B2C735A6F11AC2C84CDD7A2B /* DouDou.swift in Sources */,
+				A1D0D0E5EEC0000000000001 /* HiddenDouDou.swift in Sources */,
 				8C04F41778D3F82E8CB7929E /* Scenery.swift in Sources */,
 				2AF31AA94FC5640B622FFC86 /* Theme.swift in Sources */,
 				C81837F1B9FA1BA164207DCA /* VoiceMotion.swift in Sources */,

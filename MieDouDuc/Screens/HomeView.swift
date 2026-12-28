@@ -10,6 +10,7 @@ struct HomeView: View {
     @EnvironmentObject var assistant: Assistant
     @EnvironmentObject var store: Store
     @Environment(\.scenePhase) var scenePhase
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var showFamily = false
     @State var showSetup = false
     @State var removing: String?       // the to-do whose bin she pressed
@@ -27,6 +28,9 @@ struct HomeView: View {
     @State var tilesHeight: CGFloat = 0
     @State var evening = false         // after sunset: the purple sky
     @State var sleepy = false          // 11 PM to 6 AM: 都都 asleep on his cloud, unless a medicine waits
+    @State var relaxing = false        // 5 to 11 PM: the straw on his cloud
+    @StateObject var seek = HideAndSeek()      // hidden 都都; see HiddenDouDou.swift
+    @State var spareRoom: CGFloat = 0          // the empty height under his answer and buttons
     @State var opening = true          // the picture shown for a moment when the app starts
     @ObservedObject var guides = GuideStore.shared      // 做法: Goo Goo's photo guides, over everything
 
@@ -64,6 +68,36 @@ struct HomeView: View {
     /// Not on home or while listening: those size their pictures to the room, which would go round in circles.
     var hugAnswer: Bool { !choices.isEmpty && !waiting && (assistant.phase != .listening || chatting) && assistant.tourStep == nil && pageHeight > 0 }          // chatting: he asked, the mic opened, his answer is still on screen
 
+    /// The page hidden 都都 may visit: only Goo Goo's, which have no 都都 on them. nil: any other.
+    var seekPage: String? {
+        if waiting || assistant.typing || assistant.medScreen != nil || assistant.listOpen || assistant.web != nil || assistant.photo != nil || assistant.interpreted != nil || assistant.wifiStep != nil { return nil }
+        if assistant.moon != nil { return "moon" }
+        return assistant.pose == "GooGooScrolls" ? "howto" : nil
+    }
+
+    /// Nothing is going on: not talking, asking, filling something in, being shown around or asleep.
+    var seekCalm: Bool {
+        assistant.phase == .idle && assistant.tourStep == nil && !sleepy && !SleepingGoat.asleep() && !opening && scenePhase == .active
+            && guides.route == nil && !assistant.cameraOpen && assistant.tool == nil && !showFamily && !showSetup && assistant.messageDraft == nil
+            && assistant.alarmAsked == nil && !assistant.timerOpen && !assistant.calculatorOpen && assistant.flight == nil && !typingAmount
+            && !assistant.aiNote && !assistant.followUp && !assistant.say.contains("？") && !assistant.say.contains("?")
+    }
+
+    /// The empty corners he could use now: beside Goo Goo's title, or above the talk row when that space is free.
+    var seekSpots: [HideAndSeek.Spot] {
+        guard seekCalm, seekPage != nil else { return [] }
+        return [.top] + (roomBelow ? [.bottomLeading, .bottomTrailing] : [])
+    }
+
+    var roomBelow: Bool { spareRoom + (hugAnswer ? 0 : max(0, pageRoom - pageHeight)) >= HideAndSeek.size + D.Space.inline }
+
+    var hiddenDouDou: some View {
+        HiddenDouDou(seek: seek, english: store.showEnglish) { what in
+            guard !store.muted, what != .floating else { return }
+            assistant.speak(what == .caught ? spoken("咩～ 揾到我喇！", "咩～ 找到我了！") : "嘻嘻！") { AudioSession.release() }
+        }
+    }
+
     var browsing: Bool { assistant.web != nil && assistant.phase != .listening && assistant.phase != .thinking && !assistant.typing }
 
     var pageArea: some View {
@@ -79,6 +113,7 @@ struct HomeView: View {
         .padding(.horizontal, -D.Space.edge)          // full width, so outlines and glows aren't trimmed at the sides
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        .onScrollPhaseChange { _, now in if now == .interacting { seek.touchedElsewhere() } }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageRoom = $0 }
         // The newest answer comes into view; what was said before is just above it.
         .onChange(of: assistant.say) { if !assistant.turns.isEmpty { withAnimation { page.scrollTo("now", anchor: .top) } } }
@@ -161,8 +196,12 @@ struct HomeView: View {
                 herWords.lineLimit(2).truncationMode(.head).frame(maxWidth: .infinity, alignment: .trailing)          // the newest words stay in view.padding(.top, D.Space.inline)
             }
             Spacer(minLength: 0)          // what's left over goes under the buttons, not between his answer and them
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { spareRoom = $0 }
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        .overlay(alignment: seek.spot == .bottomLeading ? .bottomLeading : .bottomTrailing) {
+            if seek.spot != .top && roomBelow { hiddenDouDou.padding(.bottom, D.Space.inline) }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { buttonWidth = $0 }
     }
 
@@ -244,6 +283,17 @@ struct HomeView: View {
             if store.waitingDose == nil { try? await Task.sleep(for: .seconds(0.7)) }
             withAnimation(.easeOut(duration: 0.25)) { opening = false }
         }
+        // Hidden 都都: a page opens, he may turn up once it is calm, and anything else she does sends him off.
+        .onChange(of: seekPage, initial: true) { seek.opened(seekPage) }
+        .onChange(of: seekCalm) { if !seekCalm { seek.busy() } }
+        .onChange(of: assistant.phase) { _, phase in if phase == .listening || phase == .thinking { seek.leave() } }
+        .onChange(of: assistant.typing) { if assistant.typing { seek.leave() } }
+        .task(id: "\(seekPage ?? "") \(seekSpots)") {          // a new page asks again, even with the same corners
+            try? await Task.sleep(for: .seconds(HideAndSeek.settle))
+            if !Task.isCancelled { seek.appear(in: seekSpots, still: reduceMotion) }
+        }
+        // A tap anywhere else; the pause lets a tap on him count first.
+        .simultaneousGesture(TapGesture().onEnded { Task { seek.touchedElsewhere() } }, including: seek.stage == nil ? .subviews : .all)
         // While the home screen is open, its numbers stay fresh.
         .task {
             while !Task.isCancelled {
@@ -251,6 +301,7 @@ struct HomeView: View {
                 let down = Sun.isDown(Date())
                 if down != evening { withAnimation(.easeInOut(duration: 1.5)) { evening = down } }
                 if SleepingGoat.asleep() != sleepy { withAnimation(.easeInOut(duration: 1.5)) { sleepy = SleepingGoat.asleep() } }
+                if LivelyGoat.relaxing() != relaxing { withAnimation(.easeInOut(duration: 1.5)) { relaxing = LivelyGoat.relaxing() } }
                 if waiting && scenePhase == .active { assistant.refreshHome() }
             }
         }
@@ -291,12 +342,14 @@ struct HomeView: View {
         .onAppear {
             evening = Sun.isDown(Date())
             sleepy = SleepingGoat.asleep()
+            relaxing = LivelyGoat.relaxing()
             if !store.setupDone { showSetup = true } else { assistant.startTourIfNeeded() }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 evening = Sun.isDown(Date())
                 sleepy = SleepingGoat.asleep()
+                relaxing = LivelyGoat.relaxing()
                 assistant.appBecameActive()
             }
             if phase == .background { assistant.appLeft() }
