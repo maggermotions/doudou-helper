@@ -96,7 +96,6 @@ enum Action {
     case amount(Double)                   // US dollars for the table already on screen
     case taskTime                         // pick a date and time for the thing just written down
     case goAhead                          // open the trip he warned her about
-    case city(add: Bool, WeatherQuestion)
     case bus(line: String, near: Bool, after: Bool, other: Bool)            // empty line: whichever comes first; near: around her, not her own stop
     case guide(String)                    // 做法: open this photo guide (its id)
     case guides                           // 做法: Goo Goo's list of photo guides
@@ -140,7 +139,7 @@ struct WeatherAnswer {
 /// Kinds: address again alarmTime ampm city confirm delete dest done editTime fill flight guess mode near
 /// pick recipe say shopping steps subway task taskRepeat taskWhen timer unwell web where who youtube
 enum PendingKind: String {
-    case aiHelp, address, again, alarmTime, ampm, city, confirm, delete, dest, done, editTime, fill, flight, guess, mode, near
+    case aiHelp, address, again, alarmTime, ampm, confirm, delete, dest, done, editTime, fill, flight, guess, mode, near
     case pick, recipe, say, shopping, steps, subway, task, taskRepeat, taskWhen, timer, unwell, web, where_ = "where", who, youtube
 }
 
@@ -663,9 +662,6 @@ final class Brain {
             return .taskTime
         case "goAhead":
             return .goAhead
-        case "city":
-            return .city(add: a["add"] as? Bool ?? true, WeatherQuestion(place: a["place"] as? String ?? "", placeEn: a["placeEn"] as? String ?? "",
-                                                                         lat: (a["lat"] as? NSNumber)?.doubleValue, lon: (a["lon"] as? NSNumber)?.doubleValue))
         case "steps":
             return .steps(day: (a["day"] as? NSNumber)?.intValue ?? 0)
         case "weather":

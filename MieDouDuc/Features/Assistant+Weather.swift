@@ -18,61 +18,6 @@ extension Assistant {
         }
     }
 
-    func changeCity(_ question: WeatherQuestion, add: Bool, visit thisVisit: Int) async {
-        if !add {
-            let name = question.place.simplified.lowercased(), english = question.placeEn
-            let before = store.cities.count
-            store.cities.removeAll { $0.name.simplified.lowercased() == name || (!english.isEmpty && $0.english == english) || $0.english.lowercased().hasPrefix(name) }
-            if store.cities.count == before { tell("你冇加過呢個城市。", "你沒有加過這個城市。", en: "That city isn't on her list.") }
-            return
-        }
-        await tellWeather(question, visit: thisVisit)
-        guard visit == thisVisit, let weather, let lat = weather.lat, let lon = weather.lon else { return }
-        if !store.cities.contains(where: { $0.english == weather.place }) {
-            store.cities = Array((store.cities + [City(name: question.place, english: weather.place, lat: lat, lon: lon)]).suffix(6))
-        }
-        let added = spoken("加咗喇。", "加好了。")
-        say = "加好了。" + say
-        voice = added + voice
-    }
-
-    /// Fills in the temperatures under the weather at home, one city at a time.
-    func lookUpCities(visit thisVisit: Int) {
-        cityWeather = store.cities.map { CityWeather(city: $0) }
-        guard !cityWeather.isEmpty else { return }
-        Task {
-            for city in store.cities {
-                let question = WeatherQuestion(place: city.name, placeEn: city.english, lat: city.lat, lon: city.lon)
-                let facts = try? await actions.weather(question)
-                guard visit == thisVisit, let row = cityWeather.firstIndex(where: { $0.id == city.id }) else { return }
-                guard let facts, let words = brain.weather(facts) else { continue }
-                let card = WeatherCard(facts, icon: words.icon, hours: [])
-                cityWeather[row].temp = card.now
-                cityWeather[row].icon = card.icon
-            }
-        }
-    }
-
-    func openCity(_ city: City) {
-        beginTurn()
-        speaker.stop()
-        pending = nil
-        tapped = true
-        heard = city.name.simplified
-        phase = .thinking
-        let thisVisit = visit
-        Task {
-            await tellWeather(WeatherQuestion(place: city.name, placeEn: city.english, lat: city.lat, lon: city.lon), visit: thisVisit)
-            guard visit == thisVisit else { return }
-            speak(voice) { AudioSession.release() }
-        }
-    }
-
-    func removeCity(_ city: City) {
-        store.cities.removeAll { $0.id == city.id }
-        cityWeather.removeAll { $0.id == city.id }
-    }
-
     func tellTime(_ place: String, visit thisVisit: Int) async {
         let found = await actions.timeZone(of: place)
         guard visit == thisVisit else { return }
@@ -102,6 +47,5 @@ extension Assistant {
         weather = card
         if UIImage(named: words.pose) != nil { pose = words.pose }      // just his face until that picture is in the app
         voice = words.say
-        if question.place.isEmpty && question.day == 0 { lookUpCities(visit: thisVisit) }
     }
 }

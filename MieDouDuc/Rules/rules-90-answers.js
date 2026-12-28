@@ -107,7 +107,6 @@ function answer(s, ctx) {
     case 'unwell': return NO.test(bare) && bare.length < 5 ? reply('好。有咩唔妥就話我知。', 'OK. She can tell him any time.') : intent(s) ? null : careFor();
     case 'near': return nearby(s);
     case 'subway': return subway((subwayLine(s) ? s : s.replace(/[一二三四五六七]/, function (x) { return LINE_ZH[x]; }).replace(/([1-7A-Z])/i, ' $1 號線')) + ' 有冇事', s, ctx);
-    case 'city': return cityList((p.add ? '加 ' : '刪 ') + String(s) + ' 天氣', s, ctx);
     case 'shopping': return YES.test(bare) || /加|存|保存|全部/.test(bare) ? reply('好,加咗落清單。', 'Saved to the list.', { action: { type: 'saveShopping' } }) : null;
     case 'trip': return YES.test(bare) || /照開|開地圖|照去|去啦/.test(bare) ? reply('好,開地圖。', 'Opening the map.', { action: { type: 'goAhead' } }) : null;
     case 'web': return webSearch(s);

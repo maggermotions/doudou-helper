@@ -129,7 +129,6 @@ extension HomeView {
                     }
                 }
                 if let weather = assistant.weather { weatherCard(weather) }
-                if !assistant.cityWeather.isEmpty { cityCard }
                 if let steps = assistant.steps { StepsView(card: steps).id(steps.asked) }
                 if !assistant.rateRows.isEmpty {
                     RateTable(rows: assistant.rateRows, amount: assistant.rateAmount, english: store.showEnglish) { typingAmount = $0 }

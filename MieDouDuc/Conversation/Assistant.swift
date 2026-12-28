@@ -42,14 +42,6 @@ struct WeatherCard {
     }
 }
 
-/// One of her cities under the weather answer.
-struct CityWeather: Identifiable {
-    let city: City
-    var temp = "…"
-    var icon = "cloud.fill"
-    var id: UUID { city.id }
-}
-
 /// What was said earlier in this conversation, shown small above the answer.
 struct ChatTurn: Identifiable {
     let id = UUID()
@@ -102,7 +94,6 @@ final class Assistant: ObservableObject {
 
     @Published var subway: [SubwayAlert] = []  // changes on her lines
     @Published var shopping: [ShopItem] = []   // what a dish needs
-    @Published var cityWeather: [CityWeather] = []
     @Published var cameraOpen = false { didSet { keepAwake() } }
     @Published var albumFirst = false          // she said "choose a photo": the picker opens with the camera screen
     @Published var shot: PhotoShot?            // the photo on the camera screen; nil while the camera is live
@@ -589,7 +580,6 @@ final class Assistant: ObservableObject {
         interpreted = nil
         subway = []
         shopping = []
-        cityWeather = []
     }
 
     /// A message of the app's own: written Chinese on screen, her language out loud.
