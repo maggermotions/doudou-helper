@@ -15,8 +15,8 @@ struct TourCard: View {
         VStack(alignment: .leading, spacing: D.Space.inline) {
             HStack(spacing: D.Space.gap) {
                 HStack(spacing: D.Space.inline) {
-                    Image(systemName: "graduationcap.fill").sized(D.Text.heading, .medium)
-                    Text(english ? "新手指南 · Guide" : "新手指南").sized(D.Text.heading, .medium)
+                    Image(systemName: "graduationcap.fill").sized(D.Text.tab, .medium)
+                    Text(english ? "新手指南 · Guide" : "新手指南").sized(D.Text.tab, .medium)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, D.Space.inset)

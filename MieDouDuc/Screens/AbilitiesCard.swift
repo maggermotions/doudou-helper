@@ -217,7 +217,7 @@ struct AbilitiesCard: View {
             }
             .buttonStyle(.plain)
             HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-                Text("最近帮你做了").sized(D.Text.body, .semibold)
+                Text("最近帮你做了").sized(D.Text.heading, .bold)
                 if english { Text("Lately").sized(D.Text.small) }
             }
             card(done) { item, last in

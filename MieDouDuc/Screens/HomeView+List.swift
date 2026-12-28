@@ -80,7 +80,7 @@ extension HomeView {
 
     func heading(_ words: String, _ meaning: String, top: Bool = true) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(D.Text.body, .semibold)
+            Text(words).sized(D.Text.heading, .bold)
             english(meaning)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
