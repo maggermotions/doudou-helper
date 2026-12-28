@@ -69,11 +69,23 @@ extension HomeView {
     /// Asleep at night, but awake when a medicine is waiting.
     var dozing: Bool { sleepy && store.waitingDose == nil }
 
+    /// His list of everything he can do. The bubble and 都都 himself both open it.
+    func openAbilities() {
+        if assistant.tourStep == Tour.listStep { assistant.openListForTour() } else { assistant.run("你識做咩", shown: "都都会做什么？") }          // the guide opens it and moves on
+    }
+
+    /// Pressing 都都 opens his list too, so she isn't limited to the bubble's button.
     var homeGoat: some View {
-        Group {
-            if dozing { SleepingGoat() } else { LivelyGoat() }
+        Button { openAbilities() } label: {
+            Group {
+                if dozing { SleepingGoat() } else { LivelyGoat() }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: goatHeight)
+            .contentShape(Rectangle())
         }
-        .frame(height: goatHeight)
+        .buttonStyle(SoftPress())
+        .accessibilityLabel("都都，看都都的本领")
         .background {
             Ellipse()
                 .fill(RadialGradient(colors: evening ? [Color(hex: 0xECE4FF).opacity(0.9), Color(hex: 0xECE4FF).opacity(0)] : [Color(hex: 0xFBE3A5).opacity(0.5), Color(hex: 0xFBE3A5).opacity(0)], center: .center, startRadius: 10, endRadius: 165))
@@ -95,9 +107,7 @@ extension HomeView {
             .buttonStyle(.plain)
         } else {
             // Pressing his question answers it: the list of everything he can do.
-            Button {
-                if assistant.tourStep == Tour.listStep { assistant.openListForTour() } else { assistant.run("你識做咩", shown: "都都会做什么？") }          // the guide opens it and moves on
-            } label: {
+            Button { openAbilities() } label: {
                 talkBubble {
                     // The same greeting muted or not, so nothing changes or moves; the speaker button shows that he is muted.
                     HStack(spacing: D.Space.inline) {
