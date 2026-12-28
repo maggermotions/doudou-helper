@@ -59,7 +59,7 @@ extension HomeView {
                         .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(RowPress())
                     if item.id != assistant.shopping.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
                 }
             }
@@ -81,16 +81,17 @@ extension HomeView {
                             Spacer(minLength: 4)
                             Text(row.temp).sized(D.Text.body, .semibold)
                         }
+                        .padding(.leading, D.Space.edge)
                         .frame(minHeight: D.Tap.button)
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(RowPress())
                     Button { assistant.removeCity(row.city) } label: {
                         Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk).frame(width: 44, height: 60).contentShape(Rectangle())
                     }
                     .accessibilityLabel("不看" + row.city.name.simplified)
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, D.Space.edge)
                 if row.id != assistant.cityWeather.last?.id { Rectangle().fill(Color.divider).frame(height: 1) }
             }
         }
@@ -114,16 +115,17 @@ extension HomeView {
                     Text(recipe.title.simplified).sized(D.Text.body, .semibold).lineLimit(2).multilineTextAlignment(.leading)
                     Spacer(minLength: 4)
                 }
+                .padding(.leading, D.Space.edge)
                 .frame(minHeight: D.Tap.button)
                 .contentShape(Rectangle())
             }
+            .buttonStyle(RowPress())
             Button { withAnimation { removingRecipe = recipe.url } } label: {
                 Image(systemName: "xmark").sized(D.Text.body, .semibold).foregroundStyle(D.quietInk).frame(width: 44, height: 60).contentShape(Rectangle())
             }
             .accessibilityLabel("删除" + recipe.title.simplified)
         }
         .buttonStyle(.plain)
-        .padding(.leading, D.Space.edge)
     }
 
     /// Pressing the ✕ asks first, right there in the row.
@@ -261,7 +263,7 @@ extension HomeView {
                 .frame(maxWidth: .infinity, minHeight: D.Tap.button, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPress())
             if ordering {
                 Button { assistant.sayToThem(item, ordering: true) } label: {
                     VStack(spacing: D.Space.line) {

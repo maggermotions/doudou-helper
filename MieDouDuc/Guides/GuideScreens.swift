@@ -401,7 +401,7 @@ struct GuideModeSwitch: View {
             .background(chosen ? Color.jade : Color.clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(DouDouRowPressStyle())          // pressed: the whole half fills, clipped by the switch's corners
+        .buttonStyle(RowPress())          // pressed: the whole half fills, clipped by the switch's corners
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

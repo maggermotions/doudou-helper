@@ -18,16 +18,12 @@ struct TypingView: View {
     var body: some View {
         HStack(spacing: D.Space.gap) {
             TextField(foreign ? "Type here" : "写给都都看", text: $words)
-                .sized(D.Text.body)
                 .focused($writing)
                 .textContentType(.none)
                 .accessibilityIdentifier("typeField")          // no AutoFill chip over the bar
                 .submitLabel(.send)
                 .onSubmit { send() }
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.min)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: writing ? 2 : 1))          // a field: jade 1 pt, 2 pt while typing
+                .fieldBox(writing: writing)
             if ready {          // the send arrow comes only once there are words, so it never looks broken
             Button { send() } label: {
                 Image(systemName: "arrow.up").sized(D.Text.body, .bold)

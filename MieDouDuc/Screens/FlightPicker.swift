@@ -322,7 +322,7 @@ struct FlightPicker: View {
     }
 
     @ViewBuilder private var cities: some View {
-        Text(english ? "Where to?" : "去哪里？").sized(D.Text.body, .semibold)
+        Text(english ? "Where to?" : "去哪里？").sized(D.Text.heading, .semibold)
         if other {
             typedCity
         } else {
@@ -336,14 +336,10 @@ struct FlightPicker: View {
     private var typedCity: some View {
         HStack(spacing: D.Space.gap) {
             TextField("城市名", text: $city)
-                .sized(D.Text.body, .semibold)
                 .focused($writing)
                 .submitLabel(.done)
                 .onSubmit(typed)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
+                .fieldBox(writing: writing)
                 .onAppear { writing = true }
             DouDouButton(look: .main, title: "好", meaning: english ? "OK" : nil, fillsWidth: false, action: typed)
         }
@@ -381,7 +377,7 @@ struct FlightPicker: View {
         if exact {
             calendar("出发日期", from: Date(), ahead: 0) { plan, day in plan.depart = day; plan.month = "" }
         } else {
-            Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
+            Text(english ? "Which month?" : "几月去？").sized(D.Text.heading, .semibold)
             months(chosen: plan.month) { month in change { $0.month = month; $0.back = "" } }
             DouDouButton(look: .other, title: "选日子", meaning: english ? "Pick exact days" : nil, minHeight: D.Tap.button, titleSize: 17) { exact = true }
             DouDouButton(look: .other, title: "不知道几月好？", meaning: english ? "Not sure which month?" : nil, minHeight: D.Tap.button, titleSize: 17) { bestMonth(answer.best) }
@@ -391,9 +387,9 @@ struct FlightPicker: View {
     /// No place in mind.
     private var lookAround: some View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
-            Text(english ? "Which month?" : "几月去？").sized(D.Text.body, .semibold)
+            Text(english ? "Which month?" : "几月去？").sized(D.Text.heading, .semibold)
             months(chosen: ideaMonth) { ideaMonth = $0 }
-            Text(english ? "About how much for the ticket?" : "机票大概几多钱？").sized(D.Text.body, .semibold)
+            Text(english ? "About how much for the ticket?" : "机票大概几多钱？").sized(D.Text.heading, .semibold)
             Text(english ? "Round trip, each, under $\(Int(ideaPrice))" : "来回每人 $\(Int(ideaPrice)) 以内").sized(D.Text.talk, .semibold).frame(maxWidth: .infinity)
             Slider(value: $ideaPrice, in: 200...2000, step: 50) { Text("价钱") } minimumValueLabel: {
                 Text("$200").sized(D.Text.small)

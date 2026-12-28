@@ -25,13 +25,11 @@ struct MedicineView: View {
         }
     }
 
-    @ViewBuilder private func english(_ words: String) -> some View {
-        if store.showEnglish { Text(words).sized(D.Text.small).foregroundStyle(D.quietInk) }
-    }
+    private func english(_ words: String) -> some View { EnglishLine(words: words, on: store.showEnglish) }
 
     private func heading(_ words: String, _ meaning: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(D.Text.body, .semibold)
+            Text(words).sized(D.Text.heading, .semibold)
             english(meaning)
             Spacer(minLength: 0)
         }
@@ -202,7 +200,7 @@ struct MedicineView: View {
                                 .frame(minHeight: D.Tap.button)
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(RowPress())
                         }
                     }
                 }
@@ -305,7 +303,7 @@ struct MedicineView: View {
                                 assistant.draft?.meds.removeAll { $0.id == med.id }
                             } keep: { removingMed = nil }
                         }
-                        field("照药瓶上写", text: $med.name, size: D.Text.body)
+                        DouDouField(hint: "照药瓶上写", text: $med.name)
                         heading("要注意什么？", "Anything to watch for? Optional")
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: D.Space.gap)], spacing: D.Space.gap) {
                             ForEach(Self.chips, id: \.0) { chip in
@@ -313,7 +311,7 @@ struct MedicineView: View {
                                 toggle(chip.0, chip.1, on: on) { if on { med.notes.removeAll { $0 == chip.0 } } else { med.notes.append(chip.0) } }
                             }
                         }
-                        field("其他，例如：睡觉前吃", text: $med.other, size: D.Text.body)
+                        DouDouField(hint: "其他，例如：睡觉前吃", text: $med.other)
                     }
                 }
             }
@@ -371,16 +369,6 @@ struct MedicineView: View {
                 assistant.draft?.times[index] = (c.hour ?? 8) * 60 + (c.minute ?? 0)
             }
         )
-    }
-
-    private func field(_ hint: String, text: Binding<String>, size: CGFloat) -> some View {
-        TextField(hint, text: text)
-            .sized(size)
-            .submitLabel(.done)
-            .padding(.horizontal, D.Space.inset)
-            .frame(minHeight: D.Tap.button)
-            .background(.chip, in: RoundedRectangle(cornerRadius: D.Radius.chip))
-            .overlay(RoundedRectangle(cornerRadius: D.Radius.chip).strokeBorder(Color.jade, lineWidth: 1))
     }
 
     private func toggle(_ words: String, _ meaning: String, on: Bool, action: @escaping () -> Void) -> some View {

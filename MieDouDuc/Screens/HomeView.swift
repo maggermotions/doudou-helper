@@ -362,11 +362,7 @@ struct HomeView: View {
     }
 
     /// The small English line shown under the Chinese while EN is on.
-    @ViewBuilder func english(_ words: String) -> some View {
-        if store.showEnglish && !words.isEmpty {
-            Text(words).sized(D.Text.small).foregroundStyle(D.quietInk)
-        }
-    }
+    func english(_ words: String) -> some View { EnglishLine(words: words, on: store.showEnglish) }
 
     /// Always in view while the medicine form is open.
     var saveButton: some View {

@@ -50,7 +50,7 @@ Three rules decide every case:
 | Warning yellow | `Color.warnYellow` #FFC21A | the warning triangle on a food label (`WarningMark`) | fills, buttons, text |
 | Blue | tile palettes | Bus tile, MTA line colours, the Wi-Fi iOS picture (data) | general accent |
 
-Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for everything.
+Home tiles keep their own blue / yellow / green palettes (`TileColors`). One icon disc for list rows. Answer buttons have no disc: the icon sits beside the words, at their size and colour; only a face and the Google logo keep a circle.
 
 Night: out of scope for this guide.
 
@@ -65,7 +65,7 @@ Text steps, set at **Standard**. Settings: Standard ×1.0, Large ×1.1, XL ×1.2
 | talk | `D.Text.talk` | 28 | semibold | big words: answers, translations, alarm and timer digits |
 | talk button | `D.Text.talkButton` (`TalkBar`) | 24 | bold | the talk button's words |
 | tab / chip | `D.Text.tab` (`TabbedCard`, `DouDouChip`) | 15 | semibold when chosen, else regular | tab names, chip words |
-| heading | `D.Text.heading` (`GroupSection`) | 14 | medium | headings above a card |
+| heading | `D.Text.heading` (`GroupSection`) | 17 | semibold | headings and questions above a card |
 | pill | `D.Text.pill` (`StatusPill`) | 12 | semibold | status pills |
 | body | `D.Text.body` | 17 | semibold / regular | buttons, row titles (semibold); DouDou's words and her own words (regular) |
 | note | `D.Text.note` | 17 | semibold | dates, warnings |
@@ -115,7 +115,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is warm cream `parchment` by day, as is the calculator's number display) | — | — | — |
 | `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
-| Text field | white, jade 1 pt | — | focus: jade 2 pt | 40 % |
+| Text field (`DouDouField`, `.fieldBox`) | white, jade 1 pt, 44 tall, 17 pt words | — | focus: jade 2 pt | 40 % |
 
 ### Buttons
 
@@ -132,7 +132,7 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 
 ### Headings
 
-Headings sit above a card, outside it, at 14. Look for a component before building a view; build a missing one once, in a shared file.
+Headings sit above a card, outside it, at 17 semibold. Look for a component before building a view; build a missing one once, in a shared file.
 
 ## Feature list (都都的本领)
 

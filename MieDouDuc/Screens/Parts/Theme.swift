@@ -182,7 +182,7 @@ enum D {
         static let body: CGFloat = 17       // semibold for button labels and row titles; regular for DouDou's and her words
         static let note: CGFloat = 17       // semibold: dates, warnings
         static let tab: CGFloat = 15        // tab names and chip words: semibold when chosen, else regular
-        static let heading: CGFloat = 14    // medium: headings above a card (GroupSection)
+        static let heading: CGFloat = 17    // semibold: headings above a card
         static let pill: CGFloat = 12       // semibold: status pills
         static let small = DouDouTheme.smallText   // 13 regular: second lines, tile details, example and English lines, captions
     }

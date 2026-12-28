@@ -22,13 +22,9 @@ struct TaskEditor: View {
         VStack(alignment: .leading, spacing: D.Space.gap) {
             Text(form.wrappedValue.id == nil ? "加一件事" : "提醒我").sized(D.Text.screenTitle, .semibold)
             TextField("例如：买牛奶", text: form.title)
-                .sized(D.Text.body, .semibold)
                 .focused($writing)
                 .submitLabel(.done)
-                .padding(.horizontal, D.Space.edge)
-                .frame(minHeight: D.Tap.button)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: D.Radius.box))
-                .overlay(RoundedRectangle(cornerRadius: D.Radius.box).strokeBorder(Color.jade, lineWidth: 1))
+                .fieldBox(writing: writing)
             HStack(spacing: D.Space.gap) {
                 choice("要提醒", "Remind me", on: form.wrappedValue.remind) { form.wrappedValue.remind = true }
                 choice("不用提醒", "No reminder", on: !form.wrappedValue.remind) { form.wrappedValue.remind = false }

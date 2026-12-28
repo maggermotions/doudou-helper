@@ -80,7 +80,7 @@ extension HomeView {
 
     func heading(_ words: String, _ meaning: String, top: Bool = true) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: D.Space.gap) {
-            Text(words).sized(D.Text.body, .semibold)
+            Text(words).sized(D.Text.heading, .semibold)
             english(meaning)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,7 +165,7 @@ extension HomeView {
             .frame(minHeight: D.Tap.button)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RowPress())
     }
 
     func alarmEditor(_ alarm: SavedAlarm) -> some View {
@@ -231,7 +231,7 @@ extension HomeView {
                 .frame(minHeight: D.Tap.button)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPress())
             .accessibilityLabel(item.title.simplified + (item.done ? "，完成了" : "，按一下就完成"))
             Button { assistant.editTask(item) } label: {
                 Image(systemName: "pencil").sized(D.Text.body, .semibold).foregroundStyle(Color.jade).accessibilityLabel("改")
