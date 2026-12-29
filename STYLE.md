@@ -110,9 +110,10 @@ line 2 · inline 4 · **gap 10** (between siblings) · inset 12 (inside a card o
 | `DouDouChip` | white, jade-ink words, jade line | celadon fill (chosen: `jadeInk` fill) | solid jade, white words, no check mark | 40 % |
 | `DayCircles` | 38 circles S M T W T F S in 44 press areas, coloured as chips | as chips | as chips | 40 % |
 | `ListCard` + `ListRow` | white card, soft shadow, **no outline**; dividers (`divider`) start under the words, none after the last row | `celadon` fill edge to edge, clipped by the card | — | 40 % |
-| `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
+| `TabbedCard` (feature list) | tabs are plain words on the same white card; chosen tab jade with a 3 pt jade underline; strip scrolls sideways at XL | darker square, no shrink | jade + underline | — |
 | `StatusPill` | 吃了 celadon · 还没到 white + outline · 没记录 soft red + red line | — | — | — |
 | `SpeechBubble` | white, gold line, warm glow, tail to the speaker (the home welcome bubble is warm cream `parchment` by day, as is the calculator's number display) | — | — | — |
+| `PageDots` | 10 pt dots, `gap` apart, under something that swipes: jade for the page on screen, gold at half strength for the rest. Not a button | — | — | — |
 | `UndoAlertBar` | soft red, 1 pt red line, ink words, underlined 撤销 | — | — | — |
 | `TalkBar` | red lacquer capsule 80 | 10 % darker | listening: deep red | busy: pale |
 | Text field (`DouDouField`, `.fieldBox`) | white, jade 1 pt, 44 tall, 17 pt words | — | focus: jade 2 pt | 40 % |
@@ -137,6 +138,10 @@ Headings sit above a card, outside it, at 17 semibold. Look for a component befo
 ## Feature list (都都的本领)
 
 One `TabbedCard`: 常用 · 查一查 · 去哪里 · 提醒 · 消遣. Opens on 常用. Tap a tab or swipe sideways; the page slides like turning a page. Each page ends with 「下一组：<next> →」; 常用 ends with 「找不到？直接问都都」. Six 常用 rows chosen by recent use (starters 天气, Bus, 打电话, 闹钟, 带路, 看照片).
+
+## Weather hours
+
+A `TabbedCard` with two tabs, 今天 (sun) and 明天 (sunrise), over the hour rows. She taps a tab or swipes sideways (`.swipePages`, 50 pt and clearly sideways); the rows slide like turning a page. `PageDots` sit under the card. A day further off shows its hours with no tab chosen and no dots.
 
 ## Days of the week
 

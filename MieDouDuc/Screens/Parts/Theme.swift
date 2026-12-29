@@ -69,6 +69,9 @@ enum DouDouTheme {
     /// Smallest text anywhere (second lines, example lines, captions).
     static let smallText: CGFloat = 13
     static let talkButtonHeight: CGFloat = 80
+    static let tabUnderline: CGFloat = 3         // under the chosen tab of every TabbedCard
+    static let pageDot: CGFloat = 10             // PageDots: which of the swipeable pages is on screen
+    static let swipeDistance: CGFloat = 50       // a sideways swipe this long turns the page
 
     // MARK: - Home screen
     static let tileHeight: CGFloat = 128         // the three home tiles
@@ -188,6 +191,10 @@ enum D {
     }
     /// The one box shadow, for white boxes that hold things (colour: DouDouTheme.cardShadow). Buttons are flat.
     enum Shadow { static let cardRadius: CGFloat = 2.5, cardY: CGFloat = 1 }
+    /// The dots under something she can swipe (PageDots).
+    enum Dot { static let size = DouDouTheme.pageDot, off = Color.gold.opacity(0.5) }
+    /// A page swipe: the finger moves this far before it is watched, then this far sideways, and much more sideways than up or down.
+    enum Swipe { static let start: CGFloat = 24, distance = DouDouTheme.swipeDistance, sideways: CGFloat = 1.5 }
     static let alert = DouDouTheme.alert             // the flashlight bar only
     static let quietInk = DouDouTheme.quietInk
     static let disabled = 0.4                        // opacity of a main button that can't be used

@@ -524,7 +524,7 @@ struct TabbedCard<Content: View>: View {
                     .overlay(alignment: .bottom) {
                         Rectangle()
                             .fill(isSelected ? DouDouTheme.jade : DouDouTheme.divider)
-                            .frame(height: isSelected ? 2.5 : 1)
+                            .frame(height: isSelected ? DouDouTheme.tabUnderline : 1)
                     }
                 }
                 .buttonStyle(RowPress())
@@ -532,6 +532,34 @@ struct TabbedCard<Content: View>: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+    }
+}
+
+// MARK: - Swiping between pages
+
+/// The dots under something she can swipe: the filled one is the page on screen. Not a button.
+struct PageDots: View {
+    let count: Int
+    let index: Int
+
+    var body: some View {
+        HStack(spacing: D.Space.gap) {
+            ForEach(0..<count, id: \.self) { Circle().fill($0 == index ? Color.jade : D.Dot.off).frame(width: D.Dot.size, height: D.Dot.size) }
+        }
+        .accessibilityHidden(true)          // the tabs or step words already say it
+    }
+}
+
+extension View {
+    /// A clearly sideways swipe turns the page: +1 for a swipe to the left (next), -1 to the right (back).
+    /// Simultaneous, so the screen still scrolls up and down and anything tappable inside still works.
+    func swipePages(_ turn: @escaping (Int) -> Void) -> some View {
+        contentShape(Rectangle())
+            .simultaneousGesture(DragGesture(minimumDistance: D.Swipe.start).onEnded { drag in
+                let x = drag.translation.width, y = drag.translation.height
+                guard abs(x) > D.Swipe.distance, abs(x) > abs(y) * D.Swipe.sideways else { return }
+                turn(x < 0 ? 1 : -1)
+            })
     }
 }
 
