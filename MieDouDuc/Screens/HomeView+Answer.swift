@@ -148,12 +148,7 @@ extension HomeView {
                 if assistant.timerOpen { TimerPicker(english: store.showEnglish, presets: timerPresets.map { ($0.label.simplified, $0.text) }, preset: { assistant.run($0.1, shown: $0.0) }) { assistant.startTimer($0) }.id("picker") }
                 if assistant.abilitiesOpen { AbilitiesCard(done: Array(store.done.prefix(8)), english: store.showEnglish, again: { done in assistant.fromList { assistant.again(done) } }, settings: { showFamily = true }, usual: store.usualFeatures) { item in assistant.fromList { item.opensList ? assistant.showList() : assistant.run(item.start, shown: item.name) } } }
                 if let moon = assistant.moon { MoonCard(month: moon, english: store.showEnglish, turn: { assistant.turnMoon(by: $0) }, find: { assistant.showGoodDays($0) }) }
-                if let weather = assistant.weather {
-                    VStack(spacing: D.Space.inline) {          // the day buttons sit right on the hours they switch
-                        weatherDays(weather)
-                        if !weather.hours.isEmpty { hourList(weather.hours) }
-                    }
-                }
+                if let weather = assistant.weather { weatherDays(weather) }
                 if !assistant.buses.isEmpty { busCard(assistant.buses) }
                 ForEach(assistant.nearStops) { stop in nearStop(stop) }
                 if let photo = assistant.photo { photoWords(photo) }
@@ -192,10 +187,8 @@ extension HomeView {
                 .contentShape(Rectangle())
                 .onTapGesture { if assistant.phase == .idle { assistant.repeatLast() } }
             WifiPicture(step: step, english: store.showEnglish)
-            HStack(spacing: D.Space.gap) {
-                ForEach(0..<WifiPicture.stepCount, id: \.self) { Circle().fill($0 == step ? Color.jade : Color.gold.opacity(0.5)).frame(width: 10, height: 10) }
-            }
-            .padding(.top, D.Space.line)
+            PageDots(count: WifiPicture.stepCount, index: step)
+                .padding(.top, D.Space.line)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())

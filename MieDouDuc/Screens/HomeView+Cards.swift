@@ -289,32 +289,40 @@ extension HomeView {
         }
     }
 
-    /// 今天 | 明天 above the hours: two chips, the day on screen filled in. Switching shows no bubble of hers: it is like flipping a page.
+    /// 今天 | 明天 as tabs on top of the hours, one card. She taps a tab or swipes sideways; the dots say it swipes.
+    /// Switching shows no bubble of hers: it is like flipping a page. A day further off has no tab chosen and no dots.
     func weatherDays(_ weather: WeatherCard) -> some View {
-        HStack(spacing: D.Space.gap) {
-            dayButton("今天", "Today", on: weather.day == 0) { assistant.run(weather.asked + "今日天氣", shown: "") }
-            dayButton("明天", "Tomorrow", on: weather.day == 1) { assistant.run(weather.asked + "聽日天氣", shown: "") }
-            Spacer(minLength: 0)
+        let days = [("今天", "Today", "sun.max.fill"), ("明天", "Tomorrow", "sunrise.fill")]
+        let tabs = days.map { TabItem(name: store.showEnglish ? $0.0 + " " + $0.1 : $0.0, icon: $0.2, spokenLabel: $0.0 + "的天气") }
+        let go = { (day: Int) -> Void in
+            guard days.indices.contains(day), day != weather.day, assistant.phase != .thinking else { return }
+            UISelectionFeedbackGenerator().selectionChanged()
+            assistant.run(weather.asked + (day == 0 ? "今日天氣" : "聽日天氣"), shown: "")
+        }
+        return VStack(spacing: D.Space.gap) {
+            TabbedCard(tabs: tabs, selectedIndex: .constant(weather.day), onSelect: go) {
+                ZStack(alignment: .top) {          // the old day slides out over the same place the new one slides into
+                    VStack(spacing: 0) { hourRows(weather.hours) }
+                        .id(weather.day)
+                        .transition(.move(edge: weather.day == 0 ? .leading : .trailing).combined(with: .opacity))
+                }
+                .animation(.easeInOut(duration: 0.3), value: weather.day)
+            }
+            .swipePages { step in if days.indices.contains(weather.day) { go(weather.day + step) } }
+            if days.indices.contains(weather.day) { PageDots(count: days.count, index: weather.day) }
         }
     }
 
-    private func dayButton(_ words: String, _ meaning: String, on: Bool, go: @escaping () -> Void) -> some View {
-        DouDouChip(title: words, meaning: store.showEnglish ? meaning : nil, isChosen: on, fillsWidth: false) { if !on { go() } }
-        .accessibilityLabel(words + "的天气")
-    }
-
-    func hourList(_ hours: [HourRow]) -> some View {
-        ListCard {
-            ForEach(hours) { hour in
-                ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: store.showEnglish ? hour.timeEn + " · " + hour.wordEn : nil,
-                        showDivider: hour.id != hours.last?.id,
-                        spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp, titleLines: 1) {
-                    HStack(spacing: D.Space.gap) {          // one line: the words, then the temperature; no rain colour
-                        Text(hour.word.simplified).sized(D.Text.body).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(hour.temp).sized(D.Text.body, .semibold)
-                    }
-                    .foregroundStyle(Color.ink)
+    func hourRows(_ hours: [HourRow]) -> some View {
+        ForEach(hours) { hour in
+            ListRow(glyph: .system(hour.icon), title: hour.time.simplified, subtitle: store.showEnglish ? hour.timeEn + " · " + hour.wordEn : nil,
+                    showDivider: hour.id != hours.last?.id,
+                    spokenLabel: hour.time.simplified + "，" + hour.word.simplified + "，" + hour.temp, titleLines: 1) {
+                HStack(spacing: D.Space.gap) {          // one line: the words, then the temperature; no rain colour
+                    Text(hour.word.simplified).sized(D.Text.body).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(hour.temp).sized(D.Text.body, .semibold)
                 }
+                .foregroundStyle(Color.ink)
             }
         }
     }

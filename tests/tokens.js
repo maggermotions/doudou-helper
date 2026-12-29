@@ -46,6 +46,7 @@ const sizes = {
   'tap-emergency': t + 'emergencyHeight', 'tap-talk': t + 'talkButtonHeight', 'disc': t + 'discBaseSize', 'disc-max': t + 'discMaxSize', 'keyboard-button': t + 'keyboardButton',
   'tile-height': t + 'tileHeight', 'tile-value-foot': t + 'tileValueFoot', 'home-talk-gap': t + 'homeTalkGap',
   'hand-height': t + 'handHeight', 'hand-ring': t + 'handRing', 'hand-line': t + 'handLine',
+  'tab-underline': t + 'tabUnderline', 'page-dot': t + 'pageDot', 'swipe-distance': t + 'swipeDistance',
 };
 for (const family of ['spacing', 'radius', 'size']) {
   for (const tok of guide[family].tokens) {
